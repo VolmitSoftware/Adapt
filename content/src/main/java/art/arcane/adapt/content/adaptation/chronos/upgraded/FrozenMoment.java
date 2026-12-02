@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.entity.Hand;
@@ -38,6 +39,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -118,6 +120,11 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
 
   public long getFieldBreakMillis() {
     return Math.max(0L, getConfig().fieldBreakMillis);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
   }
 
   @Handle

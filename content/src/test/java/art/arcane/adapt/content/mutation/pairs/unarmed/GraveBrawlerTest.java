@@ -9,9 +9,11 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -73,6 +75,24 @@ class GraveBrawlerTest {
       graves.when(() -> CombatXp.isGraveMob(any())).thenReturn(true);
 
       assertThat(killWithBones().drops()).hasSize(2);
+    }
+  }
+
+  @Test
+  void aStackTheGraveMobPickedUpIsNeverCopied() {
+    learn(3);
+    FakeItem diamonds = new FakeItem(Id.minecraft("diamond"), 64);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, diamonds);
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 2F);
+    try (MockedStatic<CombatXp> graves = mockStatic(CombatXp.class, CALLS_REAL_METHODS)) {
+      graves.when(() -> CombatXp.isGraveMob(any())).thenReturn(true);
+      zombie.setDead(true);
+
+      EntityDeathEvent death = bench.adapt.post(new EntityDeathEvent(zombie, bench.player, bench.player, bench.player,
+          DamageCause.ENTITY_ATTACK, new ArrayList<>(List.of(FakeItem.of("bone"), diamonds.copy())), 0));
+
+      assertThat(death.drops()).hasSize(3);
+      assertThat(death.drops()).filteredOn((ItemRef drop) -> drop.type().equals(Id.minecraft("diamond"))).hasSize(1);
     }
   }
 

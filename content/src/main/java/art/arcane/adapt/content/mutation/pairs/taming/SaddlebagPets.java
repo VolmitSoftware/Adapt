@@ -28,8 +28,10 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
@@ -71,9 +73,19 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
     super.unregister();
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    errands.on(e);
+  }
+
   @Handle
   public void on(PlayerQuitEvent e) {
     errands.abort(e.player().uuid());
+  }
+
+  @Handle
+  public void on(EntityDeathEvent e) {
+    PetSaddlebags.spill(e);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -86,13 +98,19 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
       return;
     }
     int slots = byLevel(getConfig().slotsByLevel, getActiveLevel(player));
-    if (PetSaddlebags.slots(pet) >= slots) {
+    int worn = PetSaddlebags.slots(pet);
+    if (worn >= slots) {
       return;
     }
     e.setCancelled(true);
     PetSaddlebags.strap(pet, slots);
     hand.setAmount(hand.amount() - 1);
     player.inventory().setMainHand(hand.amount() <= 0 ? AdaptApi.platform().host().items().empty() : hand);
+    if (worn > 0) {
+      for (ItemRef rest : player.inventory().addItem(PetSaddlebags.backpack(worn))) {
+        WolfErrands.drop(player.location(), player.uuid(), rest);
+      }
+    }
     cue(pet.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_SADDLEBAG_STRAP,
             FxArgs.builder().vector("direction", pet.location().direction()).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,

@@ -41,15 +41,21 @@ import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.AdaptEvent;
+import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -187,6 +193,27 @@ final class AdaptationRuntimeGuards {
     }
   }
 
+  /**
+   * False while the player's hit or kill is being dispatched and its victim is one the skill's own combat XP refuses
+   * (farmed, minion, grave mob, own pet, armor stand), so an adaptation cannot pay where its skill would not.
+   */
+  static boolean paysCombatXp(Adaptation<?> adaptation, PlayerRef player) {
+    EntityRef victim = combatVictim(AdaptEventBus.dispatching(), player);
+    return victim == null || (!victim.has(EntityTrait.ARMOR_STAND)
+        && MobOrigin.paysKillReward(XpTuning.of(adaptation.getSkill()), player, victim));
+  }
+
+  private static EntityRef combatVictim(AdaptEvent event, PlayerRef player) {
+    if (event instanceof EntityDamageByEntityEvent hit) {
+      EntityRef attacker = hit.damager() instanceof ProjectileRef projectile ? projectile.shooter() : hit.damager();
+      return attacker != null && attacker.uuid().equals(player.uuid()) ? hit.entity() : null;
+    }
+    if (event instanceof EntityDeathEvent death) {
+      return death.killer() != null && death.killer().uuid().equals(player.uuid()) ? death.entity() : null;
+    }
+    return null;
+  }
+
   static double claimUsageBaselineXp(Adaptation<?> adaptation, PlayerRef p, int level) {
     if (adaptation == null || p == null || level <= 0 || !isServerPlayer(p) || runtimePlayer(p) == null) {
       return 0D;
@@ -274,7 +301,7 @@ final class AdaptationRuntimeGuards {
     }
 
     if (target instanceof PlayerRef victim) {
-      return adaptation.canPVP(attacker, victim.location());
+      return adaptation.allows(ProtectionCheck.PVP, attacker, victim.location(), victim);
     }
 
     return adaptation.canPVE(attacker, target);

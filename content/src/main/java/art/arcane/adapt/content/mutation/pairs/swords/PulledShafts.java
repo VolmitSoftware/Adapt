@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -60,6 +61,7 @@ public final class PulledShafts extends PairAbility<PulledShafts.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void onArrow(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof ProjectileRef arrow) || !ARROW.equals(arrow.type())
+        || arrow.pickupRule() != ArrowPickup.ALLOWED
         || !(arrow.shooter() instanceof PlayerRef shooter) || !(e.entity() instanceof LivingRef target)
         || getActiveLevel(shooter) <= 0) {
       return;

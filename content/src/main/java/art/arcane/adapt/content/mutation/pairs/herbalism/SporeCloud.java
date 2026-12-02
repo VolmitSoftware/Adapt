@@ -22,6 +22,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryLookup;
+import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -112,7 +113,11 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
       if (!(entity instanceof LivingRef living) || living.isDead()) {
         continue;
       }
+      boolean mayHarm = living.uuid().equals(player.uuid()) || canDamageTarget(player, living);
       for (EffectInstance effect : effects) {
+        if (!mayHarm && registries.effectCategory(effect.type()) == EffectCategory.HARMFUL) {
+          continue;
+        }
         if (registries.isInstantEffect(effect.type())) {
           if (!struck.contains(living.uuid())) {
             living.addEffect(effect);

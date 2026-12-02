@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -91,24 +92,26 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
     PlayerRef p = use.player();
     int ticks = byLevel(getConfig().freezeTicksByLevel, use.level());
     double bonus = byLevel(getConfig().releaseBonusByLevel, use.level());
-    Frozen held = new Frozen(target.hasAi());
+    Frozen held = new Frozen(TemporalFreezeRegistry.acquire(target));
     frozen.put(target.uuid(), held);
     target.setAi(false);
     target.setVelocity(STILL);
     TimePort.current().scale(target, 0.0D, ticks);
     cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FREEZE, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.waveRig(this, target.location().add(0D, target.height() * 0.5D, 0D), 0.7D, 0.7D, 14,
         Rgb.of(0xE8C878), FxKind.AESTHETIC, p));
-    AdaptApi.scheduler().runEntity(target, () -> thaw(p, target, held, bonus), ticks,
-        () -> frozen.remove(target.uuid()));
+    AdaptApi.scheduler().runEntity(target, () -> thaw(p, target, held, bonus), ticks, () -> {
+      frozen.remove(target.uuid());
+      TemporalFreezeRegistry.forget(target.uuid());
+    });
     return Outcome.lasting(target, ticks);
   }
 
   private void thaw(PlayerRef p, LivingRef target, Frozen held, double bonus) {
     frozen.remove(target.uuid());
+    TemporalFreezeRegistry.release(target, held.lease(), STILL);
     if (!target.isValid()) {
       return;
     }
-    target.setAi(held.hadAi());
     LayerPort.current().hide(target, LAYER_CRACKS);
     cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SHATTER,
         KineticsKit.args(this).integer("cracks", held.hits()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
@@ -120,12 +123,12 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
   }
 
   private static final class Frozen {
-    private final boolean hadAi;
+    private final TemporalFreezeRegistry.Lease lease;
     private double total;
     private int hits;
 
-    private Frozen(boolean hadAi) {
-      this.hadAi = hadAi;
+    private Frozen(TemporalFreezeRegistry.Lease lease) {
+      this.lease = lease;
     }
 
     synchronized int add(double damage) {
@@ -141,8 +144,8 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
       return total;
     }
 
-    boolean hadAi() {
-      return hadAi;
+    TemporalFreezeRegistry.Lease lease() {
+      return lease;
     }
   }
 

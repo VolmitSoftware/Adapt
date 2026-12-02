@@ -40,9 +40,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -107,6 +110,17 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     fetcher.abortOwnerFetches(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    for (EntityRef entity : e.entities()) {
+      if (e.phase() == ChunkEntitiesEvent.Phase.UNLOAD) {
+        fetcher.unloading(entity);
+      } else {
+        fetcher.loaded(entity);
+      }
+    }
   }
 
   @Override

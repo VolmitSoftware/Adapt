@@ -6,6 +6,7 @@ import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
+import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -66,6 +67,39 @@ class SpawnerHuntTest {
     }
 
     assertThat(spawnerDropped()).isFalse();
+  }
+
+  @Test
+  void spawnerMobsThatLeaveWithoutDyingFreeTheirPlace() {
+    hunter.learn(AbilitySlot.FIRST, 3);
+    SpawnerHunt hunt = hunter.bench.handler("hunter", "pickaxe", AbilitySlot.FIRST, SpawnerHunt.class);
+    hunt.getConfig().maxTracked = 1;
+    hunt.getConfig().killsByLevel = new int[]{1, 1, 1};
+    HunterMob despawned = spawned();
+    hunter.bench.adapt.post(new EntityRemoveEvent(despawned, EntityRemoveEvent.Cause.DESPAWN));
+
+    hunter.kill(spawned());
+
+    assertThat(spawnerDropped()).isTrue();
+  }
+
+  @Test
+  void pastTheLimitTheNewestSpawnIsStillCounted() {
+    hunter.learn(AbilitySlot.FIRST, 3);
+    SpawnerHunt hunt = hunter.bench.handler("hunter", "pickaxe", AbilitySlot.FIRST, SpawnerHunt.class);
+    hunt.getConfig().maxTracked = 1;
+    hunt.getConfig().killsByLevel = new int[]{1, 1, 1};
+    spawned();
+
+    hunter.kill(spawned());
+
+    assertThat(spawnerDropped()).isTrue();
+  }
+
+  private HunterMob spawned() {
+    HunterMob zombie = hunter.zombie(4.5D, 4.5D);
+    hunter.bench.adapt.post(new CreatureSpawnEvent(zombie, zombie.location(), CreatureSpawnEvent.Reason.SPAWNER));
+    return zombie;
   }
 
   private void killFromSpawner(int kills) {

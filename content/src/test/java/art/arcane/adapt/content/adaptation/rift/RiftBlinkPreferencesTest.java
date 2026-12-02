@@ -4,9 +4,13 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.AdaptationTeleportPort;
@@ -45,6 +49,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -73,6 +78,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class RiftBlinkPreferencesTest {
+  @Test
+  void aPredictedBlinkIntoProtectedGroundIsPutBackAndNotBooked() throws Exception {
+    try (Fixture fixture = new Fixture()) {
+      doReturn(false).when(fixture.blink).canInteract(eq(fixture.player), any(Loc.class));
+      Vec3 departure = new Vec3(-4.5D, 64D, 0.5D);
+      MotionResult result = MotionResult.blink(MotionState.IDLE, new Vec3(5D, 0D, 0D))
+          .withCue(new FxCue(RiftCues.BLINK, FxArgs.EMPTY))
+          .departedFrom(departure);
+      Method blinked = RiftBlink.class.getDeclaredMethod("blinked", PlayerRef.class, MotionResult.class);
+      blinked.setAccessible(true);
+
+      blinked.invoke(fixture.blink, fixture.player, result);
+      fixture.adapt.platform().scheduler().advance(1);
+
+      ArgumentCaptor<Loc> destination = ArgumentCaptor.forClass(Loc.class);
+      verify(fixture.player).teleport(destination.capture(), eq(TeleportCause.PLUGIN));
+      assertThat(destination.getValue().x()).isCloseTo(-4.5D, offset(0.000001D));
+    }
+  }
+
   @Test
   void personalLandingAndMomentumRemainWithinServerBounds() {
     assertThat(RiftBlink.landingSnapDepth(1, RiftBlink.Landing.NEAR)).isEqualTo(1);

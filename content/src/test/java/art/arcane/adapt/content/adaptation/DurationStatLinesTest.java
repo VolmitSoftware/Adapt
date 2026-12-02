@@ -9,6 +9,9 @@ import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
+import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestContent;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -66,6 +69,22 @@ class DurationStatLinesTest {
     List<String> lines = lines(TestContent.adaptation(SkillBlocking.ID, BlockingBulwarkBash::new), 5);
 
     assertThat(lines.get(1)).isEqualTo("§a+ 3.5§7 Bash Damage");
+  }
+
+  @Test
+  void poisonedBladeShowsHowLongItsPoisonLasts() {
+    List<String> lines = lines(TestContent.adaptation(SkillSwords.ID, SwordsPoisonedBlade::new), 4);
+
+    assertThat(lines.get(1)).startsWith("\u00a7e* 10s\u00a77");
+  }
+
+  @Test
+  void whetstoneRitualShowsTheDamageItAdds() {
+    SwordsWhetstoneRitual ritual = TestContent.adaptation(SkillSwords.ID, SwordsWhetstoneRitual::new);
+    List<String> lines = lines(ritual, 3);
+
+    assertThat(lines.get(0)).startsWith("\u00a7a+ "
+        + (int) SwordsWhetstoneRitual.sharpnessDamage(ritual.getBuffStrength(3)) + "\u00a77");
   }
 
   private static List<String> lines(art.arcane.adapt.api.content.Adaptation<?> adaptation, int level) {

@@ -26,7 +26,10 @@ public final class CombatXp {
     return Engine.bridge().world().creditCombat(skill, player, event);
   }
 
-  /** As {@link #credit}, for {@code damage} the player took from the attacker of {@code event}. */
+  /**
+   * As {@link #credit}, for {@code damage} the player took from the attacker of {@code event}; 0 for a farmed attacker
+   * or a projectile nobody shot.
+   */
   public static double creditDefense(String skill, PlayerRef player, EntityDamageByEntityEvent event, double damage) {
     return Engine.bridge().world().creditDefense(skill, player, event, damage);
   }

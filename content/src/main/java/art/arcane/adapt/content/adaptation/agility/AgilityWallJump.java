@@ -206,8 +206,8 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     }
   }
 
-  private int getMaxJumps(int level) {
-    return (int) (level + (level / getConfig().maxJumpsLevelBonusDivisor));
+  int getMaxJumps(int level) {
+    return (int) (level + (level / Math.max(1D, getConfig().maxJumpsLevelBonusDivisor)));
   }
 
   private double getJumpHeight(int level) {

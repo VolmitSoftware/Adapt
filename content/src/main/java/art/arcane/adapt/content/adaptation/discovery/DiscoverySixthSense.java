@@ -415,13 +415,18 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
   public void onMove(PlayerMoveEvent event) {
     PlayerRef player = event.player();
     UUID playerId = player.uuid();
-    if (getActiveLevel(player) > 0) {
+    if (!hasSenseState(playerId) || getActiveLevel(player) > 0) {
       return;
     }
 
     pulseThrottle.clear(playerId);
     cueThrottle.clear(playerId);
     clearTarget(player);
+  }
+
+  private boolean hasSenseState(UUID playerId) {
+    return targets.containsKey(playerId) || targetBounds.containsKey(playerId) || expPins.containsKey(playerId)
+        || sense.sweeping(playerId);
   }
 
   @Override

@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,7 @@ public final class WetMasonry extends PairAbility<WetMasonry.Config> {
   private static final List<String> SHAPES = List.of("_slab", "_stairs", "_fence", "_wall", "_pane", "lantern", "_trapdoor",
       "chain", "_sign", "iron_bars");
 
-  private final Map<UUID, Long> wetAt = playerState();
+  private final Map<UUID, Wet> wetAt = playerState();
 
   public WetMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_brick_slab"));
@@ -58,7 +59,7 @@ public final class WetMasonry extends PairAbility<WetMasonry.Config> {
       if (player != null) {
         withPlayerThread(player, () -> {
           if (SeaborneKit.wet(player)) {
-            wetAt.put(player.uuid(), System.currentTimeMillis());
+            wetAt.put(player.uuid(), new Wet(player.world().uid(), System.currentTimeMillis()));
           }
         });
       }
@@ -70,15 +71,16 @@ public final class WetMasonry extends PairAbility<WetMasonry.Config> {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
     BlockStateRef state = e.block().state();
-    if (level <= 0 || !shaped(e.block().type()) || !"false".equals(state.property(WATERLOGGED))) {
+    if (level <= 0 || !shaped(e.block().type()) || !"false".equals(state.property(WATERLOGGED))
+        || e.block().world().environment() == Environment.NETHER) {
       return;
     }
     long now = System.currentTimeMillis();
     if (SeaborneKit.wet(player)) {
-      wetAt.put(player.uuid(), now);
+      wetAt.put(player.uuid(), new Wet(player.world().uid(), now));
     }
-    Long wet = wetAt.get(player.uuid());
-    if (wet != null && now - wet <= byLevel(getConfig().lingerMillisByLevel, level)) {
+    Wet wet = wetAt.get(player.uuid());
+    if (wet != null && wet.world().equals(e.block().world().uid()) && now - wet.at() <= byLevel(getConfig().lingerMillisByLevel, level)) {
       fire(player, null, e.block().center(), false, e);
     }
   }
@@ -105,6 +107,10 @@ public final class WetMasonry extends PairAbility<WetMasonry.Config> {
       }
     }
     return false;
+  }
+
+  /** When and in which world the player was last wet; the window closes in any other world. */
+  private record Wet(UUID world, long at) {
   }
 
   @ConfigDescription("While you are wet, and for a while after, slabs, stairs, fences, walls, panes and lanterns you place come waterlogged.")

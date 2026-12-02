@@ -8,6 +8,10 @@ import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.content.adaptation.nether.NetherNetherrackMason;
+import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +63,26 @@ class MoltenBoreTest {
 
     assertThat(bench.world.blockAt(0, 61, 1).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, 62, 1).type()).isEqualTo(Id.minecraft("lava"));
+  }
+
+  @Test
+  void theNetherStoneSpeedEndsWhenTheNextBlockIsNotNetherStone() {
+    bench.kit.learn("pickaxe", "nether", AbilitySlot.FIRST, 3);
+    PickaxeKit.learn(bench, "nether", NetherNetherrackMason.class, 1);
+    double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+    hit(bench.world.blockAt(0, 60, 1));
+    bench.adapt.awaitTicks(() -> bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+
+    double bored = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+
+    hit(bench.world.set(3, 60, 3, "obsidian").blockAt(3, 60, 3));
+    bench.advance(2);
+
+    assertThat(bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isLessThan(bored);
+  }
+
+  private void hit(BlockRef block) {
+    bench.adapt.post(new BlockDamageEvent(bench.player, block, bench.player.inventory().mainHand(), false));
   }
 
   @Test

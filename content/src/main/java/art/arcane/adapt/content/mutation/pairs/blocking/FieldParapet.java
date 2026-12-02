@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
@@ -94,8 +95,7 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
       return;
     }
     ItemRef stack = p.inventory().mainHand();
-    if (holding && now >= nextRaise.getOrDefault(p.uuid(), 0L) && stack != null && !stack.isEmpty()
-        && AdaptApi.platform().host().items().isBlock(stack.type())) {
+    if (holding && now >= nextRaise.getOrDefault(p.uuid(), 0L) && ArchitectBuilds.placedState(stack) != null) {
       fire(p, null, p.location(), false);
     }
   }
@@ -104,7 +104,7 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
     ItemRef stack = p.inventory().mainHand();
-    if (stack == null || stack.isEmpty()) {
+    if (ArchitectBuilds.placedState(stack) == null) {
       return Outcome.MISSED;
     }
     Id type = stack.type();
@@ -135,18 +135,27 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
     }
   }
 
+  /** Takes the wall down; the blocks go back to a living player, or drop where the wall stood. */
   private void fold(@Nullable PlayerRef p, Raised up) {
+    boolean alive = p != null && p.isOnline() && !p.isDead();
     int back = 0;
     for (BlockRef block : up.blocks()) {
       boolean folded = wall.lower(block, up.type());
       back += folded ? 1 : 0;
-      if (folded && p != null) {
+      if (folded && alive) {
         GuardFx.flyIn(AdaptApi.platform().host().items().create(up.type(), 1), block.location().add(0.5D, 0.5D, 0.5D), p);
       }
     }
-    if (p != null && back > 0) {
-      CaughtArrows.give(p, AdaptApi.platform().host().items().create(up.type(), back));
+    if (back <= 0) {
+      return;
     }
+    ItemRef refund = AdaptApi.platform().host().items().create(up.type(), back);
+    if (alive) {
+      CaughtArrows.give(p, refund);
+      return;
+    }
+    BlockRef site = up.blocks().get(0);
+    AdaptApi.scheduler().runAt(site.location(), () -> site.world().dropItem(site.center().position(), refund));
   }
 
   private record Raised(Id type, List<BlockRef> blocks, long at) {

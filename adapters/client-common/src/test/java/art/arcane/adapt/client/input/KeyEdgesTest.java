@@ -52,15 +52,37 @@ class KeyEdgesTest {
     }
 
     @Test
-    void holdAndRebaseProduceNoEdges() {
+    void aScreenOpeningLetsGoOfHeldKeysOnce() {
         KeyEdges edges = new KeyEdges(2);
-        edges.update(states(true, false), ON_SHIFT, NEEDS_SHIFT, true);
-        edges.hold();
-        assertFalse(edges.pressed(WALL_JUMP));
-        assertTrue(edges.down(WALL_JUMP));
+        edges.update(states(false, true), ON_SHIFT, NO_SHIFT, false);
+        edges.hold(ON_SHIFT);
+        assertTrue(edges.released(TURN_AHEAD));
+        assertFalse(edges.down(TURN_AHEAD));
+        edges.hold(ON_SHIFT);
+        assertFalse(edges.released(TURN_AHEAD));
         edges.rebase(states(false, false));
+        assertFalse(edges.pressed(TURN_AHEAD));
+        assertFalse(edges.released(TURN_AHEAD));
+    }
+
+    @Test
+    void aKeyStillHeldWhenTheScreenClosesPressesNothing() {
+        KeyEdges edges = new KeyEdges(2);
+        edges.update(states(false, true), ON_SHIFT, NO_SHIFT, false);
+        edges.hold(ON_SHIFT);
+        edges.rebase(states(false, true));
+        assertFalse(edges.pressed(TURN_AHEAD));
+        assertTrue(edges.down(TURN_AHEAD));
+    }
+
+    @Test
+    void aScreenOpeningDuringAModifierHoldKeepsTheShiftReleaseSwallowed() {
+        KeyEdges edges = new KeyEdges(2);
+        edges.update(states(true, true), ON_SHIFT, NEEDS_SHIFT, true);
+        edges.hold(ON_SHIFT);
         assertFalse(edges.released(WALL_JUMP));
-        assertFalse(edges.down(WALL_JUMP));
+        assertTrue(edges.released(TURN_AHEAD));
+        assertFalse(edges.modifierHold());
     }
 
     @Test

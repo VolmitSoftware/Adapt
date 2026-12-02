@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -66,18 +67,14 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
               FxKind.AESTHETIC, use.player()));
       return Outcome.INSTANT;
     }
-    boolean gravity = mob.hasGravity();
+    TemporalFreezeRegistry.Lease lease = TemporalFreezeRegistry.acquire(mob);
     AdaptApi.scheduler().runEntity(mob, () -> {
       mob.setAi(false);
       mob.setGravity(false);
       mob.setVelocity(Vec3.ZERO);
     });
-    AdaptApi.scheduler().runEntity(mob, () -> {
-      if (mob.isValid() && !mob.isDead()) {
-        mob.setAi(true);
-        mob.setGravity(gravity);
-      }
-    }, ticks);
+    AdaptApi.scheduler().runEntity(mob, () -> TemporalFreezeRegistry.release(mob, lease, Vec3.ZERO), ticks,
+        () -> TemporalFreezeRegistry.forget(mob.uuid()));
     cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROST_LOCK, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
       ElementLooks.spikesRig(this, mob.location(), ElementLooks.Spike.ICE, 0.85D, 1.4D, true, 16, FxKind.AESTHETIC, use.player());
       fallback.sound(Sounds.BLOCK_GLASS_PLACE, 0.6F, 0.6F);

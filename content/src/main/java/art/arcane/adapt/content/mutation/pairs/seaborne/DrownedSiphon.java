@@ -66,11 +66,7 @@ public final class DrownedSiphon extends PairAbility<DrownedSiphon.Config> {
     LivingRef drowned = e.entity();
     ItemRef held = drowned.equipment(EquipmentSlot.MAIN_HAND);
     e.drops().removeIf((ItemRef drop) -> SeaborneKit.TRIDENT.equals(drop.type()));
-    ItemRef trident = held.copyWithAmount(1);
-    if (trident.maxDamage() > 0) {
-      trident.setDamage(Math.min(trident.damage(), trident.maxDamage() / 2));
-    }
-    e.drops().add(trident);
+    e.drops().add(held.copyWithAmount(1));
     cue(drowned.location().add(0D, 1D, 0D),
         new FxCue(SeaborneDeclarations.Cues.TRIDENT_WRENCH,
         FxArgs.builder().entity("target", use.player().uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,

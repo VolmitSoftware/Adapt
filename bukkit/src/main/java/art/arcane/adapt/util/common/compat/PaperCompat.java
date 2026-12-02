@@ -61,6 +61,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
+import org.bukkit.projectiles.ProjectileSource;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -653,7 +654,8 @@ public final class PaperCompat {
     }
   }
 
-  public static void setArrowShooter(AbstractArrow arrow, Player shooter) {
+  /** Sets an arrow's shooter without the game's switch of a no-pickup arrow to pickup for a player shooter. */
+  public static void setArrowShooter(AbstractArrow arrow, ProjectileSource shooter) {
     PaperCompat120Version.setArrowShooter(arrow, shooter);
   }
 

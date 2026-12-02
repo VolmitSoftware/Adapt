@@ -72,22 +72,25 @@ public final class PocketWand extends PairAbility<PocketWand.Config> {
     ItemRef hand = e.itemInHand();
     int missing = Math.min(byLevel(getConfig().blocksByLevel, use.level()), face.size() - hand.amount());
     missing = Math.min(missing, hand.maxStackSize() - hand.amount());
-    if (missing <= 0) {
+    if (missing <= 0 || !stored(player.enderChest(), hand)) {
       return Outcome.MISSED;
     }
-    int pulled = pull(player.enderChest(), hand, missing);
-    if (pulled <= 0) {
-      return Outcome.MISSED;
-    }
-    hand.setAmount(hand.amount() + pulled);
-    ItemRef held = player.inventory().mainHand();
-    if (held != hand && held != null && held.isSimilar(hand)) {
-      held.setAmount(held.amount() + pulled);
-      player.inventory().setMainHand(held);
-    }
+    ItemRef template = hand.copyWithAmount(1);
+    int wanted = missing;
+    HandTopUp.later(player, template, (int room) -> pull(player.enderChest(), template, Math.min(wanted, room)));
     cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F));
     return Outcome.INSTANT;
+  }
+
+  private static boolean stored(InventoryRef chest, ItemRef like) {
+    for (int slot = 0; slot < chest.size(); slot++) {
+      ItemRef stored = chest.item(slot);
+      if (stored != null && !stored.isEmpty() && stored.isSimilar(like)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Takes up to {@code most} items like {@code like} out of the chest; how many it took. */

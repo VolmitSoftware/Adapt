@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.projectile.ProjectileReplacements;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
@@ -126,18 +127,20 @@ final class RicochetReplacementTicket {
 }
 
 /** Ricochet state carried by the projectile itself, copied onto every bounced replacement. */
-record RicochetCarriedState(int heavyDrawLevel, boolean piercingInitialized, int piercingHits) {
+record RicochetCarriedState(int heavyDrawLevel, boolean piercingInitialized, int piercingHits, Stormshot.Carry storm) {
   static RicochetCarriedState capture(ProjectileRef source) {
     return new RicochetCarriedState(
         RangedHeavyDraw.readHeavyLevel(source),
         RangedPiercing.isPiercingInitialized(source),
-        RangedPiercing.readHits(source)
+        RangedPiercing.readHits(source),
+        Stormshot.Carry.of(source)
     );
   }
 
   void apply(ProjectileRef target) {
     RangedHeavyDraw.applyHeavyState(target, heavyDrawLevel);
     RangedPiercing.applyPiercingState(target, piercingInitialized, piercingHits);
+    storm.apply(target);
   }
 }
 

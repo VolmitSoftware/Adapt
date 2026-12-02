@@ -148,6 +148,24 @@ class BrewingRuntimeSkillTest {
   }
 
   @Test
+  void lingeringKeepsCustomEffectsAlreadyOnTheBrewedPotion() {
+    platform.host().potion(SWIFTNESS, EffectInstance.of(SPEED, 3600, 0));
+    platform.host().effect(SPEED, EffectCategory.BENEFICIAL, false);
+    learn(BrewingLingering.class, 1);
+    owners.put(standBlock, player.uuid());
+    EffectInstance fireResistance = EffectInstance.of(Id.minecraft("fire_resistance"), 1200, 0);
+    ItemRef brewed = Potions.vanilla(Potions.Type.REGULAR, SWIFTNESS);
+    brewed.setPotionContents(brewed.potionContents().orElseThrow().withCustomEffects(List.of(fireResistance)));
+
+    BrewEvent event = adapt.post(new BrewEvent(standBlock, FakeItem.of("redstone"), List.of(FakeItem.empty()),
+        List.of(brewed, FakeItem.empty(), FakeItem.empty()), 10, 0));
+
+    List<EffectInstance> effects = event.results().get(0).potionContents().orElseThrow().customEffects();
+    assertThat(effects).contains(fireResistance);
+    assertThat(effects).anyMatch((EffectInstance effect) -> effect.type().equals(SPEED) && effect.durationTicks() > 3600);
+  }
+
+  @Test
   void lingeringLeavesStandsWithoutAnOwnerAlone() {
     platform.host().potion(SWIFTNESS, EffectInstance.of(SPEED, 3600, 0));
     learn(BrewingLingering.class, 1);
@@ -167,6 +185,20 @@ class BrewingRuntimeSkillTest {
 
     assertThat(profile.getData().getStat("brewing.consumed")).isEqualTo(1D);
     assertThat(profile.getData().getStat("brewing.strong")).isEqualTo(1D);
+  }
+
+  @Test
+  void drinkingABaseLessAdaptBrewCountsAndPaysXp() {
+    ItemRef potion = Potions.of(Potions.Type.REGULAR)
+        .addEffect(Id.minecraft("absorption"), 1200, 0, true, true, true)
+        .build();
+    double before = profile.getData().getSkillLine("brewing").getXp();
+
+    adapt.post(new PlayerItemConsumeEvent(player, potion, Hand.MAIN_HAND, null));
+    profile.getData().getSkillLine("brewing").flushXpPool(null);
+
+    assertThat(profile.getData().getStat("brewing.consumed")).isEqualTo(1D);
+    assertThat(profile.getData().getSkillLine("brewing").getXp()).isGreaterThan(before);
   }
 
   @Test

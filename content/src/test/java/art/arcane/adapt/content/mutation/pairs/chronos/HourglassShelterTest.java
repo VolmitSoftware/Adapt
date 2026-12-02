@@ -67,6 +67,31 @@ class HourglassShelterTest {
     assertThat(first.type().path()).isEqualTo("stone");
   }
 
+  @Test
+  void aBlockHoldingABlockEntityStaysWhereItIs() {
+    bench.ability("chronos", "architect", AbilitySlot.SECOND, 1);
+    GuardBench.learnGuard(bench);
+    bench.world.blockEntity(new BlockPos(6, SignatureBench.Y, 0));
+    BlockRef chest = place(6, 0);
+
+    GuardBench.lethalHit(bench, MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D));
+
+    assertThat(chest.type().path()).isEqualTo("stone");
+    assertThat(chest.blockEntityData()).isNotNull();
+  }
+
+  @Test
+  void aBlockThatGainedABlockEntityAfterPlacingStays() {
+    bench.ability("chronos", "architect", AbilitySlot.SECOND, 1);
+    GuardBench.learnGuard(bench);
+    BlockRef chest = place(6, 0);
+    bench.world.blockEntity(new BlockPos(6, SignatureBench.Y, 0));
+
+    GuardBench.lethalHit(bench, MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D));
+
+    assertThat(chest.type().path()).isEqualTo("stone");
+  }
+
   private BlockRef place(int x, int z) {
     bench.world.set(new BlockPos(x, SignatureBench.Y, z), FakeBlockState.of("stone"));
     BlockRef block = bench.world.blockAt(x, SignatureBench.Y, z);

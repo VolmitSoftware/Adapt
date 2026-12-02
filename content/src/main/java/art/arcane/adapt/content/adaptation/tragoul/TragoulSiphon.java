@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -55,7 +56,8 @@ public final class TragoulSiphon {
 
   /** Queues a siphon for the attributed attacker of {@code event}; call from a MONITOR handler. */
   public void capture(EntityDamageEvent event) {
-    if (!acceptingWork.get() || event.finalDamage() <= 0D || !(event.entity() instanceof LivingRef victim)) {
+    if (!acceptingWork.get() || event.finalDamage() <= 0D || !(event.entity() instanceof LivingRef victim)
+        || victim.has(EntityTrait.ARMOR_STAND)) {
       return;
     }
 

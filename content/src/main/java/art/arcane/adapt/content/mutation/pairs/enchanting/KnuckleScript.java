@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Enchanting leading Unarmed, first ability: sneak and use a weapon book to ink your fists with it for a while;
@@ -128,15 +127,8 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     if (killer == null || e.directDamager() != killer || !barehanded(killer) || e.drops().isEmpty() || e.entity() instanceof PlayerRef) {
       return;
     }
-    int looting = live(killer).getOrDefault(LOOTING, 0);
-    List<ItemRef> drops = e.drops();
-    for (int i = 0; i < looting; i++) {
-      if (ThreadLocalRandom.current().nextDouble() < getConfig().lootingChance) {
-        ItemRef extra = drops.get(ThreadLocalRandom.current().nextInt(drops.size())).copy();
-        extra.setAmount(1);
-        drops.add(extra);
-      }
-    }
+    EnchantingPairKit.lootingDrops(this, killer, e.entity(), live(killer).getOrDefault(LOOTING, 0), getConfig().lootingChance,
+        e.drops());
   }
 
   @Handle(priority = EventPriority.MONITOR)

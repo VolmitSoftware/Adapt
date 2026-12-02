@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -136,6 +137,7 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
     }
 
     int dmg = 0;
+    int wild = 0;
     Loc ctr = p.eyeLocation().add(p.location().direction().multiply(2.25)).add(0, -0.5, 0);
 
     int lvl = getLevel(p);
@@ -160,8 +162,12 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
           if (!canBlockBreak(p, i.location())) {
             continue;
           }
+          boolean farmed = Mutations.farmed(i);
           if (ProtectionProbes.callBlockBreak(p, i)) {
             dmg += 1;
+            if (!farmed) {
+              wild += 1;
+            }
             if (staged) {
               cut.add(i);
               continue;
@@ -196,7 +202,9 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
           .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.05D, 0)
           .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, sweepPitch, Sounds.ITEM_AXE_STRIP, 0.35F, 1.4F));
       damageHand(p, dmg * getDamagePerBlock(getLevelPercent(lvl)));
-      xp(p, dmg * 11.25, "foliage-cut");
+      if (wild > 0) {
+        xp(p, wild * 11.25, "foliage-cut");
+      }
       addStat(p, "swords.machete.foliage-cut", dmg);
     }
   }

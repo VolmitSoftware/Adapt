@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
@@ -70,6 +71,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
           new PlayerPreference.Choice<>(Gesture.DOUBLE, Text.key("adapt.stealthshadowmeld.preferences.preference_gesture_double"), Id.minecraft("rabbit_foot"), 1))).labelled(Text.key("adapt.stealthshadowmeld.preferences.preference_gesture"));
 
   private final Map<UUID, Long> lastArmPress = playerState();
+  private final Cooldowns meldXp = cooldowns();
   private static final Set<UUID> MELDED = ConcurrentHashMap.newKeySet();
   private static final int HARD_MAX_ACTIVE_SESSIONS = 2_048;
   static final long CANDIDATE_SCAN_INTERVAL_MILLIS = 250L;
@@ -292,7 +294,11 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     HudStatus.toggle(session.id, this, true);
     applyInvisibility(session);
     addStat(player, "stealth.shadowmeld.melds", 1);
-    xp(player, getConfig().xpOnMeld);
+    // Pays at most once per level-one meld delay, so re-sneaking for fast melds earns no more than slow ones.
+    if (meldXp.isReady(session.id, getConfig().meldDelayStartMillis)) {
+      meldXp.mark(session.id);
+      xp(player, getConfig().xpOnMeld);
+    }
     if (UnarmedFx.registered()) {
       fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.5F, 0.6F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 0.7F);

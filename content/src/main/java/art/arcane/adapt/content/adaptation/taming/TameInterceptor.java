@@ -6,6 +6,7 @@ import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -71,7 +72,8 @@ public final class TameInterceptor {
 
   private static boolean intoPet(ProjectileRef shot, LivingRef pet, double petDamage) {
     BoltPort bolts = BoltPort.current();
-    if (!bolts.available()) {
+    // A bolt ends without dropping anything, so a shot someone could collect stays the real projectile.
+    if (!bolts.available() || shot.pickupRule() == ArrowPickup.ALLOWED) {
       return false;
     }
     BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT).damage(petDamage).lifetimeTicks(INTERCEPT_TICKS).build();

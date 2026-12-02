@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.mutation.tool;
 
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.VanillaUse;
@@ -35,6 +36,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 public final class MutationToolGuard {
   private static final long REFUSAL_GAP_MILLIS = 1000L;
   private final Map<UUID, Long> refused = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> entityUseTicks = new ConcurrentHashMap<>();
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
@@ -55,6 +57,12 @@ public final class MutationToolGuard {
       if (e.action() == InteractAction.RIGHT_CLICK_AIR || e.action() == InteractAction.RIGHT_CLICK_BLOCK) {
         refuse(player, tool);
       }
+      return;
+    }
+    // A client that gets PASS for an entity click sends an air use the same tick; the entity use already ran.
+    Long entityUseTick = entityUseTicks.remove(player.uuid());
+    if (e.action() == InteractAction.RIGHT_CLICK_AIR && entityUseTick != null
+        && entityUseTick == AdaptCore.platform().host().currentTick()) {
       return;
     }
     tool.use(new ToolUse(player, item, level, e.action(), e.clickedBlock(), e.clickedFace(), null));
@@ -79,6 +87,7 @@ public final class MutationToolGuard {
       refuse(player, tool);
       return;
     }
+    entityUseTicks.put(player.uuid(), AdaptCore.platform().host().currentTick());
     tool.use(new ToolUse(player, item, level, InteractAction.RIGHT_CLICK_AIR, null, null, e.clicked()));
   }
 

@@ -53,6 +53,7 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
     if (e.protectionProbe()) {
       return;
     }
+    PickaxeSignals.clearShown(this, e);
     PlayerRef player = e.player();
     if (BonusBreaks.isActive(player) || !player.isSneaking() || getActiveLevel(player) <= 0
         || !ItemKinds.isPickaxe(player.inventory().mainHand())

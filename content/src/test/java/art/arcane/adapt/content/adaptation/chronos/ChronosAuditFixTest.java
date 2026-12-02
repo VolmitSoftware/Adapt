@@ -251,12 +251,12 @@ class ChronosAuditFixTest {
     adaptation.on(new PlayerQuitEvent(player));
 
     InOrder order = inOrder(player);
-    order.verify(player).setAllowFlight(true);
-    order.verify(player).setFlying(true);
     order.verify(player).setGravity(false);
     order.verify(player).setGravity(true);
     order.verify(player).setFlying(false);
     order.verify(player).setAllowFlight(false);
+    verify(player, never()).setAllowFlight(true);
+    verify(player, never()).setFlying(true);
     verify(data).remove(any(DataKey.class));
     assertThat(frozenPlayers(adaptation)).doesNotContainKey(playerId);
   }

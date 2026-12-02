@@ -19,6 +19,8 @@ import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.item.ChalkWandItem;
+import art.arcane.adapt.content.item.multiItems.MultiArmor;
+import art.arcane.adapt.content.item.multiItems.OmniTool;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
@@ -223,6 +225,33 @@ class AdaptItemSinkTest {
       for (Sink sink : sinks()) {
         assertThat(sink.passes().test(plain.copy())).as(material + " / " + sink.name()).isTrue();
       }
+    }
+  }
+
+  @Test
+  void mergedToolsAndArmorAreNeverSpentByARepairGrindstoneOrAnvil() {
+    ItemRef omni = new OmniTool().build(FakeItem.of("diamond_pickaxe"), FakeItem.of("netherite_axe"));
+    ItemRef armor = new MultiArmor().build(FakeItem.of("diamond_chestplate"), FakeItem.of("elytra"));
+    for (ItemRef merged : List.of(omni, armor)) {
+      Id base = merged.type();
+      assertThat(post(new PrepareItemCraftEvent(player, List.of(merged.copy(), new FakeItem(base, 1)),
+          Id.minecraft("repair_item"), CraftItemEvent.RecipeKind.OTHER, true, new FakeItem(base, 1))).result().isEmpty())
+          .as(base + " crafting repair").isTrue();
+      assertThat(post(new PrepareAnvilEvent(player, InventoryKind.ANVIL, List.of(new FakeItem(base, 1), merged.copy()),
+          new FakeItem(base, 1), "", 1)).result().isEmpty()).as(base + " anvil right input").isTrue();
+      assertThat(post(new PrepareResultEvent(player, InventoryKind.GRINDSTONE, List.of(new FakeItem(base, 1),
+          merged.copy()), new FakeItem(base, 1))).result().isEmpty()).as(base + " grindstone merge").isTrue();
+      assertThat(post(new BlockCookEvent(platform.world().blockAt(8, 63, 0), merged.copy(), FakeItem.of("iron_nugget")))
+          .isCancelled()).as(base + " smelt").isTrue();
+
+      assertThat(post(new PrepareAnvilEvent(player, InventoryKind.ANVIL, List.of(merged.copy(), FakeItem.of("enchanted_book")),
+          merged.copy(), "", 1)).result().isEmpty()).as(base + " anvil left input").isFalse();
+      assertThat(post(new PrepareResultEvent(player, InventoryKind.GRINDSTONE, List.of(merged.copy(), FakeItem.empty()),
+          merged.copy())).result().isEmpty()).as(base + " grindstone alone").isFalse();
+      assertThat(post(new PrepareResultEvent(player, InventoryKind.SMITHING, List.of(FakeItem.of("template"), merged.copy(),
+          FakeItem.of("netherite_ingot")), merged.copy())).result().isEmpty()).as(base + " smithing").isFalse();
+      assertThat(click(merged.copy(), platform.world().blockAt(0, 63, 0)).useItem()).as(base + " use")
+          .isNotEqualTo(UseResult.DENY);
     }
   }
 

@@ -174,7 +174,7 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
       return;
     }
     reconcileWith(p, mainHand, offHand);
-    xp(p, 0.321 * factor * e.damage(), "unarmed-hit");
+    xp(p, 0.321 * factor * UnarmedXp.credited(this, p, e.entity(), e.damage()), "unarmed-hit");
     if (factor >= 0.5) {
       float pitch = (float) (0.9D + (factor * 0.3D));
       cue(e.entity(), new FxCue(UnarmedDeclarations.cue("power_hit"), FxArgs.builder().number("pitch", pitch)

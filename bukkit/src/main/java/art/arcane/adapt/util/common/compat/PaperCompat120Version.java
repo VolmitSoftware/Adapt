@@ -7,8 +7,8 @@ import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Mob;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.Random;
 import java.util.function.Consumer;
@@ -90,11 +90,13 @@ final class PaperCompat120Version {
     }
   }
 
-  static void setArrowShooter(AbstractArrow arrow, Player shooter) {
+  static void setArrowShooter(AbstractArrow arrow, ProjectileSource shooter) {
     try {
       arrow.setShooter(shooter, false);
     } catch (NoSuchMethodError absent) {
+      AbstractArrow.PickupStatus pickup = arrow.getPickupStatus();
       arrow.setShooter(shooter);
+      arrow.setPickupStatus(pickup);
     }
   }
 

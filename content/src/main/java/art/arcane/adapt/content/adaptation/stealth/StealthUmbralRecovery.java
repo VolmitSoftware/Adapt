@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -84,7 +85,8 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     PlayerRef killer = e.killer();
-    if (e.platformCancelled() || killer == null || GolemKillCredit.isGolemKill(e.entity()) || !killer.isSneaking()) {
+    if (e.platformCancelled() || killer == null || GolemKillCredit.isGolemKill(e.entity()) || !killer.isSneaking()
+        || !MobOrigin.paysKillReward(getSkill(), killer, e.entity())) {
       return;
     }
 

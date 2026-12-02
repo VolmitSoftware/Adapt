@@ -36,6 +36,9 @@ public final class ShellRig {
   private double size;
   private int stepTicks;
   private boolean ending;
+  private @Nullable PackScene twin;
+  private double twinEndSize = 1D;
+  private int twinStepTicks = 10;
 
   public ShellRig(DisplayRig rig, double radius, double startSize) {
     this.rig = rig;
@@ -49,6 +52,17 @@ public final class ShellRig {
 
   public double radius() {
     return radius;
+  }
+
+  /**
+   * Ties {@code scene}, the same effect for pack viewers, to this shell: it starts, ends and closes with it, turning
+   * every {@code stepTicks} and ending at {@code endSize} of its size.
+   */
+  public ShellRig twin(@Nullable PackScene scene, int stepTicks, double endSize) {
+    this.twin = scene;
+    this.twinStepTicks = stepTicks;
+    this.twinEndSize = endSize;
+    return this;
   }
 
   /** A group of parts turning {@code radiansPerStep} about {@code axis} each step; returns its index. */
@@ -85,6 +99,9 @@ public final class ShellRig {
   /** Shows the shell, grows it to full size over {@code growTicks}, then turns its groups every {@code stepTicks}. */
   public void start(int growTicks, int stepTicks) {
     this.stepTicks = Math.max(1, stepTicks);
+    if (twin != null) {
+      twin.start(growTicks, twinStepTicks);
+    }
     rig.reveal();
     rig.later(2, () -> {
       size = 1D;
@@ -95,6 +112,9 @@ public final class ShellRig {
 
   /** Shrinks the shell into its centre over {@code ticks}, then removes it. */
   public void collapse(int ticks) {
+    if (twin != null) {
+      twin.end(ticks, twinEndSize);
+    }
     if (ending || rig.closed()) {
       return;
     }
@@ -105,6 +125,9 @@ public final class ShellRig {
   }
 
   public void close() {
+    if (twin != null) {
+      twin.close();
+    }
     rig.close();
   }
 

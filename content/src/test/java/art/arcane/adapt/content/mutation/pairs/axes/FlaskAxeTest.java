@@ -5,6 +5,7 @@ import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -83,9 +84,24 @@ class FlaskAxeTest {
     assertThat(axes.bench.player.inventory().offHand().amount()).isEqualTo(1);
   }
 
-  private void throwAxe() {
-    axes.thrown("iron_axe");
+  @Test
+  void aThrowThatNeverLandsHandsThePotionBack() throws Exception {
+    axes.bench.ability("axes", "brewing", AbilitySlot.FIRST, 1);
+    axes.bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("splash_potion"), 1));
+
+    ProjectileRef ball = throwAxe();
+    assertThat(axes.bench.player.inventory().offHand().isEmpty()).isTrue();
+    ball.remove();
+    axes.bench.advance(20);
+
+    assertThat(axes.bench.count(Id.minecraft("splash_potion"))).isEqualTo(1);
+    assertThat(Tracked.size(axes.bench.handler("axes", "brewing", AbilitySlot.FIRST, FlaskAxe.class), "flasks")).isZero();
+  }
+
+  private ProjectileRef throwAxe() {
+    ProjectileRef ball = axes.thrown("iron_axe");
     axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
         FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    return ball;
   }
 }

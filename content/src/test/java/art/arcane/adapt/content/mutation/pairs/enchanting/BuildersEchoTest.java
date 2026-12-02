@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
+import java.util.Map;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.engine.data.WorldDataPort;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
@@ -68,6 +74,64 @@ class BuildersEchoTest {
     lay(200);
 
     assertThat(bench.player.inventory().offHand().type()).isEqualTo(Id.minecraft("torch"));
+  }
+
+  @Test
+  void placingAndBreakingOneBlockOverAndOverChargesNothing() {
+    AdaptPorts.install(WorldDataPort.class, new Placements());
+    try {
+      bench.ability("enchanting", "architect", AbilitySlot.SECOND, 3);
+      bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
+
+      for (int i = 0; i < 200; i++) {
+        lay(1);
+        bench.breakBlock(bench.world.blockAt(3, SignatureBench.Y, 0));
+        bench.world.set(3, SignatureBench.Y, 0, "air");
+      }
+
+      assertThat(level()).isEqualTo(1);
+    } finally {
+      AdaptPorts.uninstall(WorldDataPort.class);
+    }
+  }
+
+  /** Block placements kept in memory, so placed and broken blocks are remembered. */
+  private static final class Placements implements WorldDataPort {
+    private final Map<BlockPos, Placement> placements = new ConcurrentHashMap<>();
+
+    @Override
+    public double reportEarnings(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public double getEarningsMultiplier(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public Placement placement(BlockRef block) {
+      return placements.get(block.pos());
+    }
+
+    @Override
+    public void setPlacement(BlockRef block, Placement placement) {
+      placements.put(block.pos(), placement);
+    }
+
+    @Override
+    public void clearPlacement(BlockRef block) {
+      placements.remove(block.pos());
+    }
+
+    @Override
+    public UUID blockOwner(BlockRef block) {
+      return null;
+    }
+
+    @Override
+    public void setBlockOwner(BlockRef block, UUID owner) {
+    }
   }
 
   private void lay(int blocks) {

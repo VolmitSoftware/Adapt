@@ -244,6 +244,36 @@ class ChronosBorrowedTimeDamageTest {
   }
 
   @Test
+  void aPaybackPulseWhoseDamageIsCancelledStaysOwed() throws Exception {
+    QuietBorrowedTime borrowedTime = QuietBorrowedTime.create();
+    borrowedTime.cancelPaybacks = true;
+    PlayerRef player = mock(PlayerRef.class);
+    DataHolder data = mock(DataHolder.class);
+    UUID id = UUID.randomUUID();
+    when(player.uuid()).thenReturn(id);
+    when(player.isOnline()).thenReturn(true);
+    when(player.health()).thenReturn(16D);
+    when(player.data()).thenReturn(data);
+    when(player.maxNoDamageTicks()).thenReturn(20);
+    Deque<ChronosDebt.DeferredDamage> queue = new ConcurrentLinkedDeque<>();
+    queue.add(new ChronosDebt.DeferredDamage(0.5D, 3));
+    deferred(borrowedTime).put(id, queue);
+    ChronosDebt debt = debt(borrowedTime);
+
+    debt.settle(player, queue);
+
+    assertThat(borrowedTime.paybacks).hasSize(1);
+    assertThat(ChronosDebt.encodeDeferredDamage(queue)).isEqualTo("0.5,3");
+    assertThat(deferred(borrowedTime)).containsEntry(id, queue);
+    verify(data, never()).set(any(), any());
+
+    borrowedTime.cancelPaybacks = false;
+    debt.settle(player, queue);
+
+    assertThat(ChronosDebt.encodeDeferredDamage(queue)).isEqualTo("0.5,2");
+  }
+
+  @Test
   void logoutPersistsDebtBeforeDroppingTheRuntimeCopy() throws Exception {
     ChronosBorrowedTime borrowedTime = TestContent.adaptation(Id.adapt("chronos"), ChronosBorrowedTime::new);
     PlayerRef player = mock(PlayerRef.class);
@@ -288,6 +318,7 @@ class ChronosBorrowedTimeDamageTest {
   private static final class QuietBorrowedTime extends ChronosBorrowedTime {
     private final List<Double> paybacks = new ArrayList<>();
     private double damageCredit;
+    private boolean cancelPaybacks;
 
     private static QuietBorrowedTime create() {
       QuietBorrowedTime borrowedTime = TestContent.adaptation(Id.adapt("chronos"), QuietBorrowedTime::new);
@@ -300,6 +331,11 @@ class ChronosBorrowedTimeDamageTest {
       doAnswer(call -> {
         assertThat(debt(borrowedTime).isPaying()).isTrue();
         borrowedTime.paybacks.add(call.<Double>getArgument(1));
+        if (borrowedTime.cancelPaybacks) {
+          EntityDamageEvent payback = damage(call.getArgument(0), call.<Double>getArgument(1), 0D);
+          payback.setCancelled(true);
+          borrowedTime.finishDamage(payback);
+        }
         return null;
       }).when(runtime).applyPlayerDamage(any(PlayerRef.class), anyDouble());
       return borrowedTime;

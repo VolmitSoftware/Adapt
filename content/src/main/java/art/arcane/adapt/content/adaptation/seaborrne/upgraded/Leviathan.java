@@ -183,7 +183,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
   public void onBroken(BlockBreakEvent e) {
     SeaborneShrines.Shrine shrine = shrineAt(e.block());
     if (shrine != null) {
-      shrines.remove(shrine);
+      forget(shrine);
     }
   }
 
@@ -244,7 +244,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       if (world != null && world.isChunkLoaded(shrine.x() >> 4, shrine.z() >> 4)
           && AdaptApi.scheduler().owns(world, shrine.x() >> 4, shrine.z() >> 4)
           && !shrineBlock(world.blockAt(shrine.x(), shrine.y(), shrine.z()))) {
-        shrines.remove(shrine);
+        forget(shrine);
       }
     }
   }
@@ -276,7 +276,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       if (shrineBlock(player.world().blockAt(shrine.x(), shrine.y(), shrine.z()))) {
         return shrine;
       }
-      shrines.remove(shrine);
+      forget(shrine);
     }
     return null;
   }
@@ -311,6 +311,11 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       return;
     }
     calm(player, level);
+    for (SeaborneShrines.Shrine other : shrines.of(player.uuid())) {
+      if (!other.equals(shrine)) {
+        closeDome(other);
+      }
+    }
     dome(player, shrine, level);
     if (inShrine.put(player.uuid(), true) == null) {
       showShrine(player, shrine, level);
@@ -338,19 +343,22 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
 
   /**
    * The shrine's breathable dome of clear water, where fields exist: the owner inside sees no water fog. Opened when
-   * the owner first comes near and kept while it stands.
+   * the owner comes near, sized to their level, and closed when they leave its reach or the shrine goes.
    */
   private void dome(PlayerRef player, SeaborneShrines.Shrine shrine, int level) {
     if (!FieldPort.current().available()) {
       return;
     }
-    String key = shrine.world() + ":" + shrine.x() + ":" + shrine.y() + ":" + shrine.z();
+    String key = domeKey(shrine);
     Field open = domes.get(key);
+    double radius = getShrineRadius(level);
     if (open != null && open.active()) {
+      if (open.radius() != radius) {
+        open.resize(radius);
+      }
       return;
     }
     Loc center = new Loc(player.world(), shrine.x() + 0.5D, shrine.y() + 0.5D, shrine.z() + 0.5D);
-    double radius = getShrineRadius(level);
     FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.TIDE_DOME, radius)
         .shape(FieldSpec.Shape.SPHERE, radius)
         .owner(player)
@@ -381,9 +389,29 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
   }
 
   private void leaveShrine(PlayerRef player) {
+    for (SeaborneShrines.Shrine shrine : shrines.of(player.uuid())) {
+      closeDome(shrine);
+    }
     if (inShrine.remove(player.uuid()) != null) {
       removeShrineMining(player);
     }
+  }
+
+  /** Drops a shrine that is gone, and its dome with it. */
+  private void forget(SeaborneShrines.Shrine shrine) {
+    shrines.remove(shrine);
+    closeDome(shrine);
+  }
+
+  private void closeDome(SeaborneShrines.Shrine shrine) {
+    Field dome = domes.remove(domeKey(shrine));
+    if (dome != null) {
+      dome.close();
+    }
+  }
+
+  private static String domeKey(SeaborneShrines.Shrine shrine) {
+    return shrine.world() + ":" + shrine.x() + ":" + shrine.y() + ":" + shrine.z();
   }
 
   private void removeShrineMining(PlayerRef player) {

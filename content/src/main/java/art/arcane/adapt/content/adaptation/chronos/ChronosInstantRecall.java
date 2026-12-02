@@ -118,7 +118,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
   private Subscription bound = Subscription.NONE;
-  private final Map<UUID, Long> cooldowns = playerState();
+  private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
   private final Map<UUID, Boolean> cooldownReadyNotify = playerState();
   private final Map<UUID, Long> rewindProtection = playerState();
   private final Map<UUID, UUID> rewinding = playerState();
@@ -811,7 +811,6 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   private void clearPlayerState(UUID id) {
     history.forget(id);
-    cooldowns.remove(id);
     cooldownReadyNotify.remove(id);
     rewindProtection.remove(id);
     rewinding.remove(id);

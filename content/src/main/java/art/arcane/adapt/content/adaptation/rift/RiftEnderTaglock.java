@@ -39,6 +39,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.xp.ItemTransferXp;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.projectile.Thrown;
@@ -209,6 +210,8 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
       e.setCancelled(true);
       return;
     }
+    boolean retag = target.uuid().equals(getTaggedTarget(hand));
+    int stackSize = hand.maxStackSize();
     if (!tagIntoPearl(p, hand, target)) {
       return;
     }
@@ -232,7 +235,13 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
           .start();
     });
     addStat(p, "rift.ender-taglock.entities-tagged", 1);
-    xp(p, getConfig().xpOnTag);
+    if (retag) {
+      return;
+    }
+    double credited = ItemTransferXp.claim(getSkill(), p, "rift:taglock", 1, stackSize, getConfig().tagXpWindowMillis);
+    if (credited > 0D) {
+      xp(p, credited * getConfig().xpOnTag);
+    }
   }
 
   @ReceiveCancelledEvents
@@ -862,6 +871,11 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     return width >= largeWidth || height >= largeHeight;
   }
 
+  @Override
+  protected void normalizeLoadedConfig(Config config) {
+    config.tagXpWindowMillis = Math.max(1000L, Math.min(86400000L, config.tagXpWindowMillis));
+  }
+
   private int getThrowCooldownTicks(int level) {
     return Math.max(4, (int) Math.round(getConfig().throwCooldownTicksBase - (getLevelPercent(level) * getConfig().throwCooldownTicksFactor)));
   }
@@ -884,6 +898,8 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     double largeHeightThreshold = LARGE_HEIGHT;
     @ConfigDoc(value = "Controls XP On Tag for the Rift Ender Taglock adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnTag = 8;
+    @ConfigDoc(value = "Milliseconds to replenish one stack of tagging XP credit.", impact = "Higher values reduce rewards for tagging pearl after pearl.")
+    long tagXpWindowMillis = 600000L;
     @ConfigDoc(value = "Controls XP On Throw for the Rift Ender Taglock adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpOnThrow = 5;
     @ConfigDoc(value = "Controls who takes the ender pearl teleport damage when a taglocked pearl lands.", impact = "True damages the thrower like a normal pearl; false damages the taglocked target instead.")

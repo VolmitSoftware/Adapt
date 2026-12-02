@@ -132,7 +132,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     if (packing == null) {
       return;
     }
-    if (!packing.fits() || !packing.missing().isEmpty() || !crafts(e)) {
+    if (!packing.fits() || !packing.missing().isEmpty() || !crafts(e) || repeats(e)) {
       e.setCancelled(true);
       return;
     }
@@ -160,6 +160,22 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       case DROP_ALL_SLOT, DROP_ONE_SLOT, MOVE_TO_OTHER_INVENTORY, HOTBAR_SWAP -> true;
       default -> false;
     };
+  }
+
+  /**
+   * Whether vanilla would keep crafting after this click: a shift-click or ctrl-drop repeats while every ingredient has
+   * more left, but this event fires once, so every crate after the first would hold no blocks.
+   */
+  private static boolean repeats(CraftItemEvent e) {
+    if (e.action() != InventoryAction.MOVE_TO_OTHER_INVENTORY && e.action() != InventoryAction.DROP_ALL_SLOT) {
+      return false;
+    }
+    for (ItemRef cell : e.matrix()) {
+      if (!empty(cell) && cell.amount() < 2) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Whether the crate has somewhere to go once the blocks are taken: room in the inventory or the pressed hotbar slot. */

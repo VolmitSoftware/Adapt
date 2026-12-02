@@ -64,6 +64,18 @@ class UnendingServantTest {
   }
 
   @Test
+  void aReplacementSummonedBeforeTheRiseKeepsTheFallenDown() {
+    bench.ability("tragoul", "chronos", AbilitySlot.SECOND, 1);
+    ServantTestRaise.ServantTestMob servant = servants.servantAt(4.5D, 0.5D);
+
+    die(servant);
+    servants.servantAt(2.5D, 0.5D);
+    bench.advance(61);
+
+    assertThat(risen()).isNull();
+  }
+
+  @Test
   void withoutTheAbilityAFallenServantStaysDown() {
     bench.kit.mutate("tragoul", "chronos");
     ServantTestRaise.ServantTestMob servant = servants.servantAt(4.5D, 0.5D);

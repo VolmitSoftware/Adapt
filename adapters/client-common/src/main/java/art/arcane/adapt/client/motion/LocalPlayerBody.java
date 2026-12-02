@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Optional;
@@ -64,6 +65,12 @@ final class LocalPlayerBody implements MotionBody {
     @Override
     public boolean sprinting() {
         return player.isSprinting();
+    }
+
+    @Override
+    public boolean drawingBow() {
+        return !mounted && player instanceof LivingEntity living && living.isUsingItem()
+                && living.getUseItem().getItem() instanceof BowItem;
     }
 
     @Override

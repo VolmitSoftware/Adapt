@@ -3390,8 +3390,7 @@ name = "Phá Lá Hàng Loạt"
 description = "Phá cả cụm lá cùng lúc."
 lore1 = "Đào các khối lá nối liền"
 lore2 = "Tầm, theo khối"
-lore3 = "Lá phá theo cách này không rơi gì"
-lore = ["Đào các khối lá nối liền", "Tầm, theo khối", "Lá phá theo cách này không rơi gì"]
+lore = ["Đào các khối lá nối liền", "Tầm, theo khối"]
 
 [adapt.axe.wood_miner]
 usage = "Cúi người và phá một khúc gỗ bằng rìu"
@@ -8898,6 +8897,10 @@ description = ["Các giá trị tùy chọn mà máy chủ cho phép.", "Tác d�
 [adapt.config.fields.core.effects]
 label = "Hiệu ứng"
 description = ["Điều khiển hiệu ứng trong phần core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Chế độ hiệu ứng"
+description = ["Cách vẽ hiệu ứng của kỹ năng và năng lực thích nghi: FULL, SIMPLE hoặc PER_PLAYER.", "Tác dụng: FULL vẽ mọi hiệu ứng như thiết kế: mô hình trên client có mod và cụm thực thể hiển thị ở nơi khác. SIMPLE thay mô hình và cụm thực thể bằng các hạt vanilla nhỏ theo màu kỹ năng, kèm âm thanh của hiệu ứng, mọi người ở gần đều thấy. PER_PLAYER vẽ cùng các hạt đó và phát âm thanh chỉ cho người chơi gây ra hiệu ứng; hiệu ứng không có người chơi gây ra thì không ai thấy. Các hiệu ứng chức năng như ping, dấu phạm vi và tín hiệu báo trước luôn được vẽ như ở FULL trong mọi chế độ. Có thể tải lại nóng."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Hạt hiệu ứng thẩm mỹ"
@@ -34507,6 +34510,7 @@ lore5 = "Thời Gian Hồi Loạt Bắn"
 name = "Ống Tên"
 arrows = "Mũi Tên"
 spectral_arrows = "Mũi Tên Quang Phổ"
+stacked = "Hãy cầm một ống tên, không phải cả chồng"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Mũi Tên Bẫy"
@@ -35063,6 +35067,7 @@ full = "Đai thuốc đã đầy"
 nothing = "Không có bình thuốc để nạp"
 unreadable = "Không đọc được bình thuốc trong đai"
 unstorable = "Không thể cất bình thuốc này"
+stacked = "Hãy cầm một đai thuốc, không phải cả chồng"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Toàn Tri"

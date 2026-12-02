@@ -190,6 +190,29 @@ class PrefabCrateTest {
     assertThat(bench.count(STONE)).isEqualTo(3);
   }
 
+  @Test
+  void aShiftClickOrCtrlDropThatWouldCraftAgainFromStackedTemplatesTakesNothing() {
+    bench.signature("crafting", "architect", 1);
+    bench.upgrade("architect", Skyhook.class, 1);
+    List<ItemRef> stacked = List.of(template().copyWithAmount(2), new FakeItem(Id.minecraft("chest"), 2));
+
+    CraftItemEvent shift = craft(InventoryAction.MOVE_TO_OTHER_INVENTORY, stacked);
+    CraftItemEvent throwAll = craft(InventoryAction.DROP_ALL_SLOT, stacked);
+    CraftItemEvent single = craft(InventoryAction.MOVE_TO_OTHER_INVENTORY, matrix());
+
+    assertThat(shift.isCancelled()).isTrue();
+    assertThat(throwAll.isCancelled()).isTrue();
+    assertThat(single.isCancelled()).isFalse();
+    assertThat(bench.count(STONE)).isEqualTo(3);
+  }
+
+  private CraftItemEvent craft(InventoryAction action, List<ItemRef> matrix) {
+    bench.adapt.post(new PrepareItemCraftEvent(bench.player, matrix, KEY, CraftItemEvent.RecipeKind.SHAPELESS, false,
+        FakeItem.of("chest")));
+    return bench.adapt.post(new CraftItemEvent(bench.player, InventoryKind.WORKBENCH, 0, 0, ClickKind.SHIFT_LEFT,
+        action, -1, FakeItem.of("chest"), FakeItem.empty(), KEY, CraftItemEvent.RecipeKind.SHAPELESS, matrix));
+  }
+
   private void hold(ItemRef crate) {
     bench.player.inventory().setHeldSlot(8);
     bench.player.inventory().setItem(8, crate);

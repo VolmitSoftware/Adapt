@@ -38,8 +38,9 @@ import java.util.function.Consumer;
 /**
  * Time Lord's restoration. Blocks that explosions, fire or endermen destroy near a holder are logged for a while; a
  * holder brings the logged blocks around a spot back through build batches, one layer per tick from the bottom up,
- * paid in stored bottle time. Player breaks are never logged. A block whose plain drop spawned in its own cell right
- * after an explosion comes back only while that drop still lies on the ground, and the drop is taken; a block an
+ * paid in stored bottle time. Player breaks are never logged. A block whose plain drop spawned right after an
+ * explosion comes back only while that drop still lies on the ground, and the drop is taken; a stack the explosion
+ * merged from several blocks is split back across them by what each drops. A block an
  * enderman carried off needs its own item from the ground; burned blocks dropped nothing. A protected block or one
  * whose drop is gone is skipped and the rest continue. Containers, block entities, two-block states, TNT and respawn
  * anchors are never logged.
@@ -81,8 +82,12 @@ public final class ChronosRestoration {
   private record Holder(UUID world, double x, double y, double z) {
   }
 
-  /** A destroyed block; {@code drops} holds what it dropped that must be taken back from the ground. */
-  private record Entry(Key key, BlockStateRef state, long at, Set<Id> dropTypes, Map<Id, Integer> drops) {
+  /**
+   * A destroyed block; {@code drops} holds what it dropped that must be taken back from the ground, {@code yields}
+   * what one such block drops, and {@code blast} ties together the blocks of one explosion.
+   */
+  private record Entry(Key key, BlockStateRef state, long at, Set<Id> dropTypes, Map<Id, Integer> yields,
+                       Map<Id, Integer> drops, @Nullable Object blast) {
   }
 
   private final Adaptation<?> owner;
@@ -119,16 +124,19 @@ public final class ChronosRestoration {
 
   /** Logs the blocks an explosion is about to destroy; {@code source} is the block that went off, if any. */
   public void exploded(List<BlockRef> blocks, @Nullable BlockRef source, long now) {
+    Object blast = new Object();
     for (BlockRef block : blocks) {
       if ((source == null || !block.pos().equals(source.pos())) && watched(block) && loggable(block)) {
         Set<Id> types = new HashSet<>();
         types.add(block.state().placementItem());
+        Map<Id, Integer> yields = new HashMap<>();
         for (ItemRef drop : block.drops(null, null)) {
           if (drop != null && !drop.isEmpty()) {
             types.add(drop.type());
+            yields.merge(drop.type(), drop.amount(), Integer::sum);
           }
         }
-        record(block, Set.copyOf(types), now);
+        record(block, Set.copyOf(types), Map.copyOf(yields), blast, now);
       }
     }
   }
@@ -136,7 +144,7 @@ public final class ChronosRestoration {
   /** Logs a block fire is about to destroy; fire drops nothing. */
   public void burned(BlockRef block, long now) {
     if (watched(block) && loggable(block)) {
-      record(block, Set.of(), now);
+      record(block, Set.of(), Map.of(), null, now);
     }
   }
 
@@ -145,23 +153,53 @@ public final class ChronosRestoration {
     if (!ENDERMAN.equals(entity.type()) || !to.isAir() || !watched(block) || !loggable(block)) {
       return;
     }
-    Entry entry = record(block, Set.of(), now);
+    Entry entry = record(block, Set.of(), Map.of(), null, now);
     if (entry != null) {
       entry.drops().put(block.state().placementItem(), 1);
     }
   }
 
-  /** Counts a plain item that spawns in a freshly exploded block's cell as that block's drop when the block drops it. */
+  /**
+   * Counts a plain item that spawns in a freshly exploded block's cell as a drop of that explosion. Explosions merge
+   * same-type drops into one stack at the first block's cell, so the stack is shared out across the blast's blocks of
+   * that type, each up to what it drops, nearest first; anything left over stays with the cell's own block.
+   */
   public void itemSpawned(ItemEntityRef item, Loc at, long now) {
-    Entry entry = log.get(new Key(at.world().uid(), (int) Math.floor(at.x()), (int) Math.floor(at.y()),
-        (int) Math.floor(at.z())));
+    Key cell = new Key(at.world().uid(), (int) Math.floor(at.x()), (int) Math.floor(at.y()), (int) Math.floor(at.z()));
+    Entry entry = log.get(cell);
     if (entry == null || now - entry.at() > DROP_WINDOW_MILLIS) {
       return;
     }
     ItemRef stack = item.item();
-    if (stack != null && !stack.isEmpty() && entry.dropTypes().contains(stack.type()) && plain(stack)) {
-      entry.drops().merge(stack.type(), stack.amount(), Integer::sum);
+    if (stack == null || stack.isEmpty() || !entry.dropTypes().contains(stack.type()) || !plain(stack)) {
+      return;
     }
+    Id type = stack.type();
+    int left = stack.amount();
+    List<Entry> sharers = new ArrayList<>();
+    sharers.add(entry);
+    if (entry.blast() != null) {
+      List<Entry> others = new ArrayList<>();
+      for (Entry other : log.values()) {
+        if (other != entry && other.blast() == entry.blast() && other.dropTypes().contains(type)) {
+          others.add(other);
+        }
+      }
+      others.sort(Comparator.comparingDouble((Entry other) -> distanceSquared(other.key(), cell)));
+      sharers.addAll(others);
+    }
+    for (Entry sharer : sharers) {
+      int room = Math.max(1, sharer.yields().getOrDefault(type, 0)) - sharer.drops().getOrDefault(type, 0);
+      int share = Math.min(left, room);
+      if (share > 0) {
+        sharer.drops().merge(type, share, Integer::sum);
+        left -= share;
+      }
+      if (left <= 0) {
+        return;
+      }
+    }
+    entry.drops().merge(type, left, Integer::sum);
   }
 
   /** Restores the logged blocks around {@code center} for {@code player}, layer by layer; {@code done} gets the outcome. */
@@ -409,14 +447,22 @@ public final class ChronosRestoration {
     return block.container() == null && block.blockInventory() == null && block.blockEntityData() == null;
   }
 
-  private @Nullable Entry record(BlockRef block, Set<Id> dropTypes, long now) {
+  private @Nullable Entry record(BlockRef block, Set<Id> dropTypes, Map<Id, Integer> yields, @Nullable Object blast,
+                                 long now) {
     if (log.size() >= tuning.maxLoggedBlocks()) {
       return null;
     }
     Key key = new Key(block.world().uid(), block.x(), block.y(), block.z());
-    Entry entry = new Entry(key, block.state(), now, dropTypes, new ConcurrentHashMap<>());
+    Entry entry = new Entry(key, block.state(), now, dropTypes, yields, new ConcurrentHashMap<>(), blast);
     log.put(key, entry);
     return entry;
+  }
+
+  private static double distanceSquared(Key key, Key other) {
+    double dx = key.x() - other.x();
+    double dy = key.y() - other.y();
+    double dz = key.z() - other.z();
+    return (dx * dx) + (dy * dy) + (dz * dz);
   }
 
   private static double distanceSquared(Key key, BlockRef center) {

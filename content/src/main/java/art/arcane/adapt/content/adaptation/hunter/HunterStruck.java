@@ -26,6 +26,16 @@ public final class HunterStruck {
     return healthFraction >= 1D ? 0D : maxBonus * (1D - healthFraction);
   }
 
+  /** The effect amplifier for a level-scaled buff: level 1 gives effect level I. */
+  public static int amplifier(int level) {
+    return Math.max(0, level - 1);
+  }
+
+  /** The effect level (I-based) a penalty of {@code base - level} applies, as shown on the stat card. */
+  public static int penaltyLevel(int base, int level) {
+    return Math.max(0, base - level) + 1;
+  }
+
   public static boolean canRegenerate(PlayerRef p, boolean stackBuff) {
     return stackBuff || !p.hasEffect(REGENERATION);
   }

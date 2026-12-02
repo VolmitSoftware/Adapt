@@ -151,11 +151,11 @@ public final class ComponentSupport {
     }
 
     int newDuration = Math.max(1, duration);
-    int newAmplifier = amplifier;
+    int newAmplifier = Math.max(0, amplifier);
     if (activeEffect != null) {
       long combinedDuration = (long) activeEffect.durationTicks() + newDuration;
       newDuration = (int) Math.min(Integer.MAX_VALUE, combinedDuration);
-      newAmplifier = Math.max(activeEffect.amplifier(), amplifier);
+      newAmplifier = Math.max(activeEffect.amplifier(), newAmplifier);
       p.removeEffect(potionEffect);
     }
 

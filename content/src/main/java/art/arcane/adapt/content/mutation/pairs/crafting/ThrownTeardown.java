@@ -72,7 +72,7 @@ public final class ThrownTeardown extends PairAbility<ThrownTeardown.Config> {
         break;
       }
       ItemEntityRef drop = (ItemEntityRef) entity;
-      if (!canSnatchItem(player, drop)) {
+      if (!canSnatchItem(player, drop) || Salvage.check(player, drop) != Salvage.Check.GO) {
         continue;
       }
       ItemRef source = drop.item().copy();

@@ -61,6 +61,34 @@ class BloodSetCraftTest {
   }
 
   @Test
+  void aBoneGlobeNeverHandsBackTheGearARepairCarriesForward() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+    FakeItem worn = FakeItem.tool("iron_pickaxe", 250);
+    worn.setDamage(200);
+    FakeItem other = FakeItem.tool("iron_pickaxe", 250);
+    other.setDamage(150);
+
+    craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("repair_item"), worn, other);
+
+    assertThat(craft.bench.count(Id.minecraft("iron_pickaxe"))).isZero();
+  }
+
+  @Test
+  void aBoneGlobeOnAMendedPieceHandsBackOnlyTheBone() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+    FakeItem worn = FakeItem.tool("netherite_chestplate", 592);
+    worn.setDamage(100);
+
+    craft.craft(FakeItem.tool("netherite_chestplate", 592), Id.adapt("crafting-ossuary-repair"), worn,
+        CraftingBench.item("bone"));
+
+    assertThat(craft.bench.count(Id.minecraft("netherite_chestplate"))).isZero();
+    assertThat(craft.bench.count(Id.minecraft("bone"))).isEqualTo(1);
+  }
+
+  @Test
   void sneakingOverABoneHarvestBloodGlobeKeepsItInTheOffHand() {
     craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
     FakeItemEntity globe = harvested(true);

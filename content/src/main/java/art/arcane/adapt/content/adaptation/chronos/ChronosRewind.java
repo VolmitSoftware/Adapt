@@ -69,6 +69,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public static final Id ID = Id.adapt("chronos/rewind");
@@ -83,7 +84,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   private static final Id CLOCK_ITEM = Id.minecraft("clock");
   private Subscription triggerKey = Subscription.NONE;
   private final Map<UUID, RewindSnapshot> snapshots = playerState();
-  private final Map<UUID, Long> cooldowns = playerState();
+  private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
   private final Map<UUID, Boolean> cooldownReadyNotify = playerState();
   private final Map<UUID, RewindSnapshot> pendingRewinds = playerState();
   private final Map<UUID, ChronosRewindTrail> trails = playerState();
@@ -135,7 +136,6 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
     snapshots.remove(id);
-    cooldowns.remove(id);
     cooldownReadyNotify.remove(id);
     pendingRewinds.remove(id);
     trails.remove(id);

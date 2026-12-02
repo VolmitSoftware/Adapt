@@ -8,6 +8,7 @@ import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -89,6 +91,22 @@ class CraftingPairsTest {
 
     assertThat(k.bench.player.inventory().contents())
         .anyMatch((ItemRef item) -> item != null && item.type().equals(INGOT) && item.amount() == 3);
+  }
+
+  @Test
+  void sweepLungeLeavesDropsThePlayerMayNotTake() {
+    k.learn(AbilitySlot.SECOND, 1, SweepLunge.class);
+    k.holdSpear();
+    ItemEntityRef owned = k.bench.world.dropItem(new Vec3(1D, SignatureBench.Y, 0.5D), FakeItem.of("iron_ingot"));
+    owned.setOwner(UUID.randomUUID());
+    ItemEntityRef locked = k.bench.world.dropItem(new Vec3(1D, SignatureBench.Y, 0.5D), FakeItem.of("iron_ingot"));
+    locked.setPickupDelay(Short.MAX_VALUE);
+
+    k.lunge();
+
+    assertThat(owned.isValid()).isTrue();
+    assertThat(locked.isValid()).isTrue();
+    assertThat(k.bench.player.inventory().contents()).noneMatch((ItemRef item) -> item != null && item.type().equals(INGOT));
   }
 
   @Test

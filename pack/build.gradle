@@ -73,6 +73,49 @@ dependencies {
 }
 
 File builtinAssets = rootProject.file('adapters/client-common/src/main/resources')
+apply from: rootProject.file('gradle/pixel-file.gradle')
+
+// The pack project's images and the client's effect textures (which FxModels draws the effect models from) as one file
+// of raw pixels in place of the PNGs: the plugin jar's payload compresses those far smaller. PackPixels reads it.
+File packImages = file('src/main/resources/art/arcane/adapt/pack')
+// The effect textures FxModels draws from; its test fails when it reads one that is not listed.
+List<String> fxTextures = ['beam', 'blood_drip', 'blood_globe', 'blueprint', 'bolt', 'crack', 'edge_ring', 'ember', 'flame', 'foam', 'fracture',
+                           'gate_coil', 'gate_ring', 'gear_flame', 'gear_shock', 'gear_soulflame', 'gear_splash', 'gear_swirl', 'gear_ward',
+                           'glyph', 'glyph_ring', 'gust', 'hour_dial', 'hour_hand', 'hour_ribs', 'impact', 'light_rise', 'rift_crack',
+                           'rift_tear', 'rift_thread', 'ripple', 'rune_band', 'soul_flame', 'star', 'stasis_glint', 'stasis_shell', 'strand',
+                           'streak', 'tether', 'time_dial', 'time_hand', 'time_sand', 'veil', 'wave']
+Map<String, File> pixelFolders = [
+    'art/': new File(packImages, 'art'),
+    'kits/': new File(packImages, 'kits'),
+    'fx/': new File(builtinAssets, 'assets/adapt/textures/fx')
+]
+TaskProvider<Task> packPixels = tasks.register('packPixels') {
+    Provider<Directory> out = layout.buildDirectory.dir('generated/pack-pixels')
+    pixelFolders.values().each { File folder -> inputs.files(fileTree(folder) { include('**/*.png') }).withPathSensitivity(PathSensitivity.RELATIVE) }
+    inputs.property('fxTextures', fxTextures)
+    outputs.dir(out)
+    doLast {
+        Map<String, File> images = new TreeMap<>()
+        pixelFolders.each { String prefix, File folder ->
+            fileTree(folder) { include('**/*.png') }.visit { FileVisitDetails found ->
+                if (found.directory) {
+                    return
+                }
+                String path = found.relativePath.pathString
+                String key = path.substring(0, path.length() - 4)
+                if (prefix != 'fx/' || fxTextures.contains(key)) {
+                    images.put(prefix + key, found.file)
+                }
+            }
+        }
+        writePixelFile(out.get().file('art/arcane/adapt/pack/art/pixels.bin').asFile, images)
+    }
+}
+
+tasks.named('processResources', ProcessResources) {
+    exclude('art/arcane/adapt/pack/art/**/*.png', 'art/arcane/adapt/pack/kits/**/*.png')
+    from(packPixels)
+}
 
 tasks.named('test', Test) {
     useJUnitPlatform()

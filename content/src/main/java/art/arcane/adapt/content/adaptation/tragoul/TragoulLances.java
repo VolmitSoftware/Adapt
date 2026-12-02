@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -216,7 +217,7 @@ public final class TragoulLances {
   }
 
   private TargetSnapshot captureTargetOwned(UUID ownerId, LivingRef target) {
-    if (!target.isValid() || target.isDead()
+    if (!target.isValid() || target.isDead() || target.has(EntityTrait.ARMOR_STAND)
         || !AdaptationDamageTargets.allows(target, settings.ignorePassiveMobs())) {
       return null;
     }
@@ -335,7 +336,7 @@ public final class TragoulLances {
     int previousNoDamageTicks = target.noDamageTicks();
     double healthBefore = target.health() + target.absorption();
     target.setNoDamageTicks(0);
-    target.damage(pass.damage(), chain.owner());
+    AbilityDamage.deal(target, pass.damage(), chain.owner());
     double healthAfter = target.isDead() ? 0D : target.health() + target.absorption();
     boolean successful = healthAfter < healthBefore;
     if (!successful) {

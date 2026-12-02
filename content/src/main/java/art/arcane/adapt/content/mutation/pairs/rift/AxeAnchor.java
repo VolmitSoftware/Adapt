@@ -99,10 +99,9 @@ public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
       return Outcome.MISSED;
     }
     Loc spot = standAt(player, axe.location());
-    if (spot == null || !canInteract(player, spot) || !checkRegion(player, spot)) {
+    if (spot == null || !RiftBlinkShifts.redirect(this, e, spot)) {
       return Outcome.MISSED;
     }
-    RiftBlinkShifts.redirect(e, spot);
     thrown.remove(player.uuid());
     if (axe instanceof ProjectileRef) {
       axe.remove();

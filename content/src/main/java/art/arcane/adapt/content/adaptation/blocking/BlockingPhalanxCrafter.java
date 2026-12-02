@@ -42,6 +42,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.BannerLayer;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -163,6 +164,9 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
       denyCue(p);
       return;
     }
+    if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
+      return;
+    }
 
     addStat(p, "blocking.phalanx-crafter.items-crafted", 1);
     if (netherite) {
@@ -193,13 +197,22 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
 
   /**
    * Where declared items are registered the recipes make {@code adapt:field_shield} and {@code adapt:netherite_shield},
-   * which carry their own model and durability; the netherite one keeps the banner face of the shield it was made from.
+   * which carry their own model and durability; the netherite one keeps the banner face, enchantments and custom name
+   * of the shield it was made from.
    */
   private static ItemRef registeredShield(boolean netherite, ItemRef source) {
     ItemRef shield = (netherite ? BlockingDeclarations.NETHERITE_SHIELD : BlockingDeclarations.FIELD_SHIELD).create(1);
     ShieldDesign design = source == null ? null : source.shieldDesign();
     if (design != null && hasVisibleShieldDesign(design.baseColor(), design.patterns().size())) {
       shield.setShieldDesign(design);
+    }
+    if (netherite && source != null) {
+      for (Map.Entry<Id, Integer> enchantment : source.enchantments().entrySet()) {
+        shield.setEnchantment(enchantment.getKey(), enchantment.getValue());
+      }
+      if (source.hasDisplayName()) {
+        shield.setDisplayName(source.displayName());
+      }
     }
     return shield;
   }

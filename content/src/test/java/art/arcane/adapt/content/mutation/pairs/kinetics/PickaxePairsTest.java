@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
+import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
 import org.junit.jupiter.api.AfterEach;
@@ -39,6 +40,7 @@ class PickaxePairsTest {
   void start() {
     k = new KineticsBench(data, "pickaxe", SkillPickaxes.class);
     k.holdSpear();
+    ChiselOdds.breakChance(0D);
   }
 
   @AfterEach
@@ -113,6 +115,35 @@ class PickaxePairsTest {
 
     assertThat(k.bench.world.items()).anyMatch((FakeItemEntity item) -> item.item().type().equals(Id.minecraft("raw_iron")));
     assertThat(k.bench.player.inventory().item(1).damage()).isEqualTo(3);
+  }
+
+  @Test
+  void spearChiselCracksTheOreAsOreChiselDoes() {
+    SpearChisel chisel = k.learn(AbilitySlot.THIRD, 1, SpearChisel.class);
+    chisel.getConfig().dropChance = 0D;
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.bench.upgrade("pickaxe", Motherlode.class, 1);
+    pickaxe();
+    k.bench.world.set(0, Y, 5, "iron_ore");
+    ChiselOdds.breakChance(1D);
+
+    strike(k.bench.world.blockAt(0, Y, 5));
+
+    assertThat(k.bench.world.blockAt(0, Y, 5).type()).isEqualTo(Id.minecraft("air"));
+  }
+
+  @Test
+  void spearChiselRefusesASilkTouchPickaxe() {
+    SpearChisel chisel = k.learn(AbilitySlot.THIRD, 1, SpearChisel.class);
+    chisel.getConfig().dropChance = 1D;
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.bench.upgrade("pickaxe", Motherlode.class, 1);
+    k.bench.player.inventory().setItem(1, FakeItem.tool("iron_pickaxe", 250).enchant("silk_touch", 1));
+    k.bench.world.set(0, Y, 5, "iron_ore");
+
+    strike(k.bench.world.blockAt(0, Y, 5));
+
+    assertThat(k.bench.world.items()).isEmpty();
   }
 
   @Test

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -10,7 +11,10 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -65,6 +69,25 @@ class SkillDiscoveryRuntimeTest {
     assertThat(profile.getData().getSeenItems().isNewDiscovery("STONE")).isFalse();
     assertThat(profile.getData().getStat("discovery.blocks")).isEqualTo(1D);
     assertThat(profile.getData().getStat("discovery.items")).isEqualTo(1D);
+  }
+
+  @Test
+  void anotherStateOfTheSameBlockIsNotANewDiscovery() {
+    SkillDiscovery skill = (SkillDiscovery) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("discovery");
+    Loc at = new Loc(world, 2D, 60D, 0D);
+
+    skill.seeBlock(player, noteBlock(3), at);
+    skill.seeBlock(player, noteBlock(4), at);
+
+    assertThat(profile.getData().getStat("discovery.blocks")).isEqualTo(1D);
+    assertThat(profile.getData().getSeenBlocks().getSeen()).containsExactly("minecraft:note_block");
+  }
+
+  private static BlockStateRef noteBlock(int note) {
+    BlockStateRef state = mock(BlockStateRef.class);
+    when(state.type()).thenReturn(Id.minecraft("note_block"));
+    when(state.asString()).thenReturn("minecraft:note_block[instrument=harp,note=" + note + ",powered=false]");
+    return state;
   }
 
   @Test

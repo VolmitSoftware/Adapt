@@ -135,6 +135,32 @@ class UnarmedGrappleKeyTest {
   }
 
   @Test
+  void aHoldThatTimedOutStartsTheCooldown() {
+    zombie(2.5D);
+    press();
+    holds.begun.get(0).end(HoldEnd.Reason.TIMED_OUT);
+    platform.scheduler().advance(1);
+    release();
+
+    press();
+
+    assertThat(holds.begun).hasSize(1);
+  }
+
+  @Test
+  void aHoldTheTargetBrokeFreeOfStartsTheCooldown() {
+    zombie(2.5D);
+    press();
+    holds.begun.get(0).end(HoldEnd.Reason.BROKE_FREE);
+    platform.scheduler().advance(1);
+    release();
+
+    press();
+
+    assertThat(holds.begun).hasSize(1);
+  }
+
+  @Test
   void sneakPunchAndUnsneakLeaveAKeyedPlayerAlone() {
     FakeLiving zombie = zombie(2.5D);
     player.setSneaking(true);

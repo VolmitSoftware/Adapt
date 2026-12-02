@@ -82,7 +82,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.regen.lore1").resolve());
     statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (getConfig().basePoisonFromLevel - level), 3);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));
@@ -156,7 +156,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
   }
 
   private boolean applyBuff(PlayerRef p, int level) {
-    return HunterStruck.regenerate(this, p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
+    return HunterStruck.regenerate(this, p, HunterStruck.amplifier(level), getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
   }
 
   private void recordActivation(PlayerRef p) {

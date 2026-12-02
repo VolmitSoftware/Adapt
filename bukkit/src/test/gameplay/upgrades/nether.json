@@ -13,7 +13,7 @@
       "class": "WitherKing",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/upgraded/WitherKing.java",
       "fuses": ["adapt:nether/skull_toss", "adapt:nether/wither_resist", "adapt:nether/wither_harvest"],
-      "triggers": ["PlayerInteractEvent", "EntityDamageByEntityEvent", "EntityRemoveEvent", "EntityDamageEvent", "EntityDeathEvent"]
+      "triggers": ["PlayerInteractEvent", "EntityDamageByEntityEvent", "EntityRemoveEvent", "EntityDamageEvent", "EntityDeathEvent", "EntityExplodeEvent"]
     },
     {
       "name": "adapt:nether/upgrade/brimstone",

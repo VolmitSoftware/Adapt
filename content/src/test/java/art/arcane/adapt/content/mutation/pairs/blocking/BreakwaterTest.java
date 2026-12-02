@@ -44,12 +44,14 @@ class BreakwaterTest {
   void aWetBlockedTridentFliesBack() {
     shield.ability(AbilitySlot.FIRST, 1, Breakwater.class);
     shield.bench.player.setInWater(true);
-    FakeProjectile trident = shot("trident", shield.zombie(0.5D, 8D));
+    FakeLiving thrower = shield.zombie(0.5D, 8D);
+    FakeProjectile trident = shot("trident", thrower);
 
     assertThat(blockedShot(trident).isCancelled()).isTrue();
     shield.bench.advance(2);
 
-    assertThat(trident.shooter()).isSameAs(shield.bench.player);
+    assertThat(trident.velocity().z()).isPositive();
+    assertThat(trident.shooter()).isSameAs(thrower);
   }
 
   @Test

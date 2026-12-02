@@ -15,6 +15,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsDeadZone;
@@ -48,6 +49,7 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -283,7 +285,8 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityKnockbackEvent e) {
-    if (!(e.entity() instanceof PlayerRef p)) {
+    if (!(e.entity() instanceof PlayerRef p) || !(e instanceof EntityPushedByEntityAttackEvent pushed)
+        || !realAttacker(p, pushed.pushedBy())) {
       return;
     }
     shouldReturnForPlayer(p, e, () -> {
@@ -329,32 +332,46 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         return;
       }
       double amount = KineticsMotion.breakFallXp(fallDistance, getConfig().breakFallXpPerBlock, getConfig().breakFallCap);
-      if (amount > 0) {
+      if (amount > 0 && claimLanding(p)) {
         breakFall.award(p, p.location(), amount);
       }
     });
   }
 
   private void rewardHardLanding(PlayerRef p, double fallDistance, double damage) {
-    if (damage <= 0D || !fallCooldowns.isReady(p.uuid(), getConfig().fallXpCooldownMs)) {
-      return;
-    }
-    Loc landing = p.location();
-    List<Loc> landings = recentLandings.computeIfAbsent(p.uuid(), ignored -> new ArrayList<>());
-    if (KineticsMotion.nearAnyLanding(landings, landing, getConfig().fallXpRepeatRadius)) {
+    if (damage <= 0D) {
       return;
     }
     double amount = KineticsMotion.fallXp(fallDistance, getConfig().fallXpFreeBlocks, getConfig().fallXpPerBlock,
         getConfig().fallXpCap);
-    if (amount <= 0D) {
-      return;
+    if (amount > 0D && claimLanding(p)) {
+      fall.award(p, p.location(), amount);
+    }
+  }
+
+  /** Starts the shared fall cooldown and records the spot, or false while either still blocks a paid landing. */
+  private boolean claimLanding(PlayerRef p) {
+    if (!fallCooldowns.isReady(p.uuid(), getConfig().fallXpCooldownMs)) {
+      return false;
+    }
+    Loc landing = p.location();
+    List<Loc> landings = recentLandings.computeIfAbsent(p.uuid(), ignored -> new ArrayList<>());
+    if (KineticsMotion.nearAnyLanding(landings, landing, getConfig().fallXpRepeatRadius)) {
+      return false;
     }
     fallCooldowns.mark(p.uuid());
     landings.add(landing);
     if (landings.size() > RECENT_LANDINGS) {
       landings.removeFirst();
     }
-    fall.award(p, landing, amount);
+    return true;
+  }
+
+  /** The pusher, or the shooter of a pushing projectile, is a natural mob or another player. */
+  private boolean realAttacker(PlayerRef p, EntityRef pushedBy) {
+    EntityRef attacker = pushedBy instanceof ProjectileRef projectile ? projectile.shooter() : pushedBy;
+    return attacker instanceof LivingRef && !attacker.uuid().equals(p.uuid())
+        && MobOrigin.paysKillReward(this, p, attacker);
   }
 
   @Handle(priority = EventPriority.MONITOR)

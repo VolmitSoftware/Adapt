@@ -82,7 +82,7 @@ class PickaxeBreakCommitTest {
             "event.items().add(item);",
             "pendingDrops.remove(DropKey.of(event))"
         )
-        .doesNotContain("callEvent(", "setDropItems(false)", "BlockBreakEvent");
+        .doesNotContain("callEvent(", "setDropItems(false)", "new BlockBreakEvent");
     assertThat(stat).isGreaterThan(cancellation);
   }
 

@@ -1,13 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +62,7 @@ class CatchAndThrowTest {
     shield.stacks(5);
     punch();
 
+    wallAhead();
     attacker.setVelocity(Vec3.ZERO);
     shield.bench.advance(2);
 
@@ -77,6 +81,7 @@ class CatchAndThrowTest {
     double parried = attacker.damageTaken();
     punch();
 
+    wallAhead();
     attacker.setVelocity(Vec3.ZERO);
     shield.bench.advance(2);
 
@@ -95,11 +100,32 @@ class CatchAndThrowTest {
     double countered = attacker.damageTaken();
     punch();
 
+    wallAhead();
     attacker.setVelocity(Vec3.ZERO);
     shield.bench.advance(2);
 
     assertThat(countered).isCloseTo(2D + (5D * 0.5D), within(0.001D));
     assertThat(attacker.damageTaken() - countered).isCloseTo(2D + (4D * 0.5D), within(0.001D));
+  }
+
+  @Test
+  void aThrowThatSlowsOnOpenGroundKeepsTheStacks() {
+    shield.ability(AbilitySlot.FIRST, 3, CatchAndThrow.class);
+    ShieldMob attacker = ShieldMob.zombie(shield.bench.platform, 0.5D, 2.5D);
+    shield.stacks(5);
+    shield.parry(attacker);
+    double countered = attacker.damageTaken();
+    shield.stacks(5);
+    punch();
+
+    for (int tick = 0; tick < 25; tick++) {
+      attacker.setOnGround(tick > 3);
+      attacker.setVelocity(attacker.velocity().multiply(tick > 3 ? 0.546D : 0.91D));
+      shield.bench.advance(1);
+    }
+
+    assertThat(attacker.damageTaken()).isEqualTo(countered);
+    assertThat(ShieldAbility.Guard.stacks(shield.bench.player)).isEqualTo(5);
   }
 
   @Test
@@ -112,6 +138,12 @@ class CatchAndThrowTest {
     punch();
 
     assertThat(attacker.velocity().lengthSquared()).isZero();
+  }
+
+  /** Stone in front of the attacker along the throw. */
+  private void wallAhead() {
+    shield.bench.world.set(new BlockPos(0, SignatureBench.Y, 3), FakeBlockState.of("stone"));
+    shield.bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 3), FakeBlockState.of("stone"));
   }
 
   private void punch() {

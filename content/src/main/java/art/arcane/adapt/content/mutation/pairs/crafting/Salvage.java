@@ -1,12 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -22,6 +24,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /** Deconstruction's take apart, reused by the abilities that change how much it gives back. */
 final class Salvage {
@@ -34,6 +38,60 @@ final class Salvage {
   static @Nullable CraftingDeconstruction deconstruction() {
     CraftingDeconstruction deconstruction = PairAbility.owned(CraftingDeconstruction.ID, CraftingDeconstruction.class);
     return deconstruction == null || !deconstruction.isEnabled() ? null : deconstruction;
+  }
+
+  /** What Deconstruction's rules allow for one dropped stack. */
+  enum Check {
+    /** Take it apart. */
+    GO,
+    /** Ask the player to repeat the click first, as Deconstruction's Confirmation preference does. */
+    CONFIRM,
+    /** Leave it whole. */
+    REFUSED
+  }
+
+  /**
+   * Deconstruction's own checks for taking {@code drop} apart: the player's Materials and Confirmation preferences,
+   * then whether they may pick the stack up where it lies (region flags, claims, death-drop locks).
+   */
+  static Check check(PlayerRef player, ItemEntityRef drop) {
+    CraftingDeconstruction deconstruction = deconstruction();
+    if (deconstruction == null) {
+      return Check.REFUSED;
+    }
+    ItemRef item = drop.item();
+    Enum<?> materials = deconstruction.preference(player, CraftingDeconstruction.MATERIALS);
+    if (!allows(materials.name(), item.type()) || !ProtectionProbes.attemptItemPickup(player, drop, 0)) {
+      return Check.REFUSED;
+    }
+    return deconstruction.preferenceEnabled(player, CraftingDeconstruction.CONFIRM)
+        && (item.hasDisplayName() || !item.enchantments().isEmpty()) ? Check.CONFIRM : Check.GO;
+  }
+
+  /**
+   * Runs {@code salvage} when Deconstruction's checks allow it, after {@code confirmed} where the player asked to
+   * confirm. True when the click was used, including a click that only asked for the confirmation, so Deconstruction
+   * does not act on it as well.
+   */
+  static boolean attempt(PlayerRef player, ItemEntityRef drop, BooleanSupplier confirmed, BooleanSupplier salvage) {
+    return switch (check(player, drop)) {
+      case REFUSED -> false;
+      case CONFIRM -> !confirmed.getAsBoolean() || salvage.getAsBoolean();
+      case GO -> salvage.getAsBoolean();
+    };
+  }
+
+  /** The Materials categories of Deconstruction, read by name since its preference type is private to it. */
+  private static boolean allows(String category, Id type) {
+    ItemOps items = AdaptApi.platform().host().items();
+    return switch (category) {
+      case "BLOCKS" -> items.isBlock(type);
+      case "EQUIPMENT" -> items.maxDurability(type) > 0;
+      case "FOOD" -> items.isEdible(type);
+      case "MINERALS" -> type.isMinecraft() && (type.path().endsWith("_ingot") || type.path().startsWith("raw_")
+          || Set.of("diamond", "emerald", "redstone", "lapis_lazuli", "coal", "quartz").contains(type.path()));
+      default -> true;
+    };
   }
 
   /** The dropped stack the player looks at within Deconstruction's reach, or null. */

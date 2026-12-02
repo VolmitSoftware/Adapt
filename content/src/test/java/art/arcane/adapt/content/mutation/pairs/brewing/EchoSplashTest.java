@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -74,4 +75,20 @@ class EchoSplashTest {
 
     assertThat(zombie.effect(BrewTestKit.POISON)).isNull();
   }
+
+  @Test
+  void theEchoLeavesAPlayerWhereFightingIsOffUnharmed() {
+    bench.ability("brewing", "chronos", AbilitySlot.SECOND, 1);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 4.5D, SignatureBench.Y, 0.5D);
+    FakePlayer bystander = bench.platform.player("Bystander", 4.5D, SignatureBench.Y, 1.5D);
+
+    BrewTestKit.withoutPvp(() -> {
+      BrewTestKit.splash(bench, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"), zombie.location(), zombie);
+      bench.advance(41);
+    });
+
+    assertThat(bystander.effect(BrewTestKit.POISON)).isNull();
+    assertThat(zombie.effect(BrewTestKit.POISON)).isNotNull();
+  }
+
 }

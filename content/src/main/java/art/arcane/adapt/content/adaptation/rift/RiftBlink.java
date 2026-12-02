@@ -356,7 +356,13 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       if (!p.isOnline() || p.isDead()) {
         return;
       }
-      Loc arrival = p.location();
+      Loc origin = predictedOrigin(p.location(), offset, result);
+      Loc arrival = admitPredicted(this, p, origin, p.location());
+      if (arrival == null) {
+        fizzleFx(this, p);
+        p.teleport(origin, TeleportCause.PLUGIN);
+        return;
+      }
       lastBlink.mark(p.uuid(), Math.max(0L, getConfig().cooldownMillis));
       awardUsageBaselineXp(p, getLevel(p));
       if (getActiveSiblingLevel(p, Id.adapt("rift/resist")) > 0) {
@@ -367,7 +373,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       if (Double.isFinite(damage) && damage > 0D) {
         p.damage(damage, ENDER_PEARL_DAMAGE);
       }
-      RiftTeleports.blinked(p, arrival.add(-offset.x(), -offset.y(), -offset.z()), arrival);
+      RiftTeleports.blinked(p, origin, arrival);
       p.teleport(arrival, TeleportCause.PLUGIN);
       addStat(p, "rift.teleports", 1);
       addStat(p, "rift.blink.blinks", 1);
@@ -555,6 +561,30 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       player.setNoDamageTicks(Math.max(immunity, player.noDamageTicks()));
       replayingAttacks.remove(player.uuid());
     }
+  }
+
+  /** Where a predicted blink began: the departure the runtime reports, else the arrival less the offset. */
+  public static Loc predictedOrigin(Loc arrival, Vec3 offset, MotionResult result) {
+    Vec3 departure = result.departure();
+    if (departure == null) {
+      return arrival.add(-offset.x(), -offset.y(), -offset.z());
+    }
+    return new Loc(arrival.world(), departure.x(), departure.y(), departure.z(), arrival.yaw(), arrival.pitch());
+  }
+
+  /**
+   * The spot a blink the client already made may keep, or null to put the player back: the same teleport
+   * announcement, world border, interaction and region checks a server blink runs on its destination.
+   */
+  public static Loc admitPredicted(Adaptation<?> owner, PlayerRef p, Loc origin, Loc arrival) {
+    Loc admitted = Integrations.announceTeleport(p, owner, origin, arrival).orElse(null);
+    if (admitted == null || !origin.sameWorld(admitted)
+        || !admitted.world().isInsideBorder(admitted.position().add(-0.3D, 0D, -0.3D))
+        || !admitted.world().isInsideBorder(admitted.position().add(0.3D, 0D, 0.3D))
+        || !owner.canInteract(p, admitted) || !owner.checkRegion(p, admitted)) {
+      return null;
+    }
+    return admitted;
   }
 
   public static void fizzleFx(Adaptation<?> owner, PlayerRef p) {

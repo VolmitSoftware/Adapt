@@ -105,7 +105,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
 
   @Override
   public void addStats(int level, StatLines v) {
-    statLore(v, Format.f(getBuffStrength(level) + 1D, 0), 1);
+    statLore(v, Format.f(sharpnessDamage(getBuffStrength(level)), 0), 1);
     statLore(v, Format.duration(getBuffDurationTicks(level) * 50D, 1), 2);
   }
 

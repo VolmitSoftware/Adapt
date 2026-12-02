@@ -75,13 +75,10 @@ public final class KnuckleEraser extends PairAbility<KnuckleEraser.Config> {
   public Outcome run(BlockUse use) {
     BlockRef block = context(BlockRef.class);
     PlayerRef player = use.player();
-    if (block == null || block.isAir()) {
+    if (block == null || !Erasing.erase(player, block)) {
       return Outcome.MISSED;
     }
-    Id type = block.type();
     placed.forget(block);
-    block.setType(Id.minecraft("air"), true);
-    Erasing.giveBack(player, type, block);
     int count = cleared.getOrDefault(player.uuid(), 0) + 1;
     if (count >= byLevel(getConfig().blocksPerStackByLevel, use.level())
         && Combos.build(player, byLevel(getConfig().maxStacksByLevel, use.level()))) {

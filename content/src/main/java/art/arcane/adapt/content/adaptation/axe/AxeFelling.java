@@ -86,30 +86,37 @@ public final class AxeFelling {
     }
   }
 
-  /** Blocks of the origin's type within {@code radius}, scanned shell by shell, up to {@code maxBlocks}. */
+  /**
+   * Blocks of the origin's type connected to it through touching blocks of that type, within {@code radius} of it, up
+   * to {@code maxBlocks}; the nearest by connection come first, so the cap trims the far branches.
+   */
   public static Set<BlockRef> scanWood(Adaptation<?> owner, PlayerRef player, BlockRef origin, int radius, int maxBlocks) {
     Id blockType = origin.type();
-    Set<BlockRef> blockMap = new HashSet<>(maxBlocks);
+    Set<BlockRef> blockMap = new HashSet<>();
+    Deque<BlockRef> queue = new ArrayDeque<>();
+    Set<BlockRef> queued = new HashSet<>();
+    queue.add(origin);
+    queued.add(origin);
     int radiusSquared = radius * radius;
-    scan:
-    for (int i = 0; i < radius; i++) {
-      for (int x = -i; x <= i; x++) {
-        for (int y = -i; y <= i; y++) {
-          for (int z = -i; z <= i; z++) {
-            if (blockMap.size() >= maxBlocks) {
-              break scan;
+    while (!queue.isEmpty() && blockMap.size() < maxBlocks) {
+      BlockRef currentBlock = queue.poll();
+      blockMap.add(currentBlock);
+      for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+          for (int z = -1; z <= 1; z++) {
+            if (x == 0 && y == 0 && z == 0) {
+              continue;
             }
-            BlockRef b = origin.relative(x, y, z);
-            if ((!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().owns(b.location()))
-                && b.type().equals(blockType)) {
-              if ((x * x) + (y * y) + (z * z) > radiusSquared) {
-                continue;
-              }
-              if (!owner.canBlockBreak(player, b.location())) {
-                continue;
-              }
-              blockMap.add(b);
+            BlockRef b = currentBlock.relative(x, y, z);
+            if (queued.contains(b)
+                || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(b.location()))
+                || !b.type().equals(blockType)
+                || distanceSquared(origin, b) > radiusSquared
+                || !owner.canBlockBreak(player, b.location())) {
+              continue;
             }
+            queued.add(b);
+            queue.add(b);
           }
         }
       }

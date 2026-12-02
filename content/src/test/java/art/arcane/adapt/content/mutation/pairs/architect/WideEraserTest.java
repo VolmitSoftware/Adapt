@@ -4,7 +4,10 @@ import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +48,34 @@ class WideEraserTest {
     assertThat(second.isAir()).isTrue();
     assertThat(third.isAir()).isTrue();
     assertThat(fourth.isAir()).isFalse();
+  }
+
+  @Test
+  void aFilledChestTouchingTheErasedOneStaysWithItsContents() {
+    rig.learn(AbilitySlot.SECOND, 3, WideEraser.class);
+    rig.bench.upgrade("architect", WreckingHand.class, 3);
+    BlockRef first = rig.place(0, SignatureBench.Y, 3, "chest");
+    BlockRef second = rig.place(1, SignatureBench.Y, 3, "chest");
+    second.container().setItem(0, FakeItem.of("diamond"));
+
+    rig.bench.breakBlock(first);
+
+    assertThat(second.type()).isEqualTo(Id.minecraft("chest"));
+    assertThat(second.container().item(0).type()).isEqualTo(Id.minecraft("diamond"));
+  }
+
+  @Test
+  void aTouchingDoubleSlabComesBackAsTwoSlabs() {
+    rig.learn(AbilitySlot.SECOND, 3, WideEraser.class);
+    rig.bench.upgrade("architect", WreckingHand.class, 3);
+    BlockRef first = rig.place(0, SignatureBench.Y, 3, "stone_slab");
+    BlockRef second = rig.place(1, SignatureBench.Y, 3, "stone_slab");
+    rig.bench.world.set(second.pos(), FakeBlockState.of("stone_slab").with("type", "double"));
+
+    rig.bench.breakBlock(first);
+
+    assertThat(second.isAir()).isTrue();
+    assertThat(rig.bench.count(Id.minecraft("stone_slab"))).isEqualTo(3);
   }
 
   @Test

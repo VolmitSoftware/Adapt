@@ -76,7 +76,7 @@ public final class EmergencyDraught extends PairAbility<EmergencyDraught.Config>
     List<EffectInstance> effects = Brews.effects(player.inventory().item(slot));
     Brews.fly(player.inventory().item(slot), player.location().add(0D, 0.8D, 0D), player);
     Brews.useUp(player, slot);
-    Brews.apply(player, effects);
+    Brews.apply(player, effects, null);
     cue(player.location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.QUICK_DRINK), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback
         .particle(Particles.HAPPY_VILLAGER, 10, 0.3D, 0.5D, 0.3D, 0D, 0D));

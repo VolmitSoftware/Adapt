@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -48,15 +49,18 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Config> {
   private static final Rgb TURN_WARM = new Rgb(255, 214, 150);
@@ -78,6 +82,7 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
   /** Vanilla sign rotation steps: 16 values of 22.5 degrees, 8 is north. */
   static final int ROTATION_STEPS = 16;
   private static final int NORTH_ROTATION = 8;
+  private static final String ROTATION_LEDGER = "architect:smart-shape";
 
   private Subscription rotateKey = Subscription.NONE;
 
@@ -202,10 +207,19 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
               0.5D, 0D, 8, TURN_WARM, FxKind.AESTHETIC, p);
           fallback.chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f);
         });
-    xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));
-    addStat(p, "architect.smart-shape.rotations", 1);
+    if (CombatXp.claim(ROTATION_LEDGER, p, blockKey(target), 1D, 1D) > 0D) {
+      xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));
+      addStat(p, "architect.smart-shape.rotations", 1);
+    }
     Mutations.landed(this, p);
     return true;
+  }
+
+  /** Keys the block for the once-per-window rotation ledger. */
+  private static UUID blockKey(BlockRef block) {
+    BlockPos pos = block.pos();
+    return UUID.nameUUIDFromBytes((block.world().key() + ":" + pos.x() + "," + pos.y() + "," + pos.z())
+        .getBytes(StandardCharsets.UTF_8));
   }
 
   /**

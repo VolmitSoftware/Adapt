@@ -46,6 +46,19 @@ class RunningBenchTest {
   }
 
   @Test
+  void aRefusedTableBanksNothing() {
+    craft.ability(AbilitySlot.THIRD, 3, RunningBench.class);
+    craft.learn("agility", "agility/armor_up", 1, AgilityArmorUp.class);
+    double before = craft.bench.player.attributeValue(Attributes.ARMOR);
+    craft.bench.player.setSprinting(true);
+    PortableBench.refused(craft);
+
+    craft.craft(CraftingBench.item("stick", 4), Id.minecraft("stick"), CraftingBench.item("oak_planks"));
+
+    assertThat(craft.bench.player.attributeValue(Attributes.ARMOR)).isEqualTo(before);
+  }
+
+  @Test
   void aCraftStandingStillAddsNothing() {
     craft.ability(AbilitySlot.THIRD, 3, RunningBench.class);
     craft.learn("agility", "agility/armor_up", 1, AgilityArmorUp.class);

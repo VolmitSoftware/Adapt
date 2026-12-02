@@ -35,11 +35,9 @@ public final class CombatXp {
 
   public static double creditDefense(CombatXpLedger ledger, String skill, PlayerRef player,
                                     EntityDamageByEntityEvent event, double damage) {
-    EntityRef attacker = event.damager();
-    if (attacker instanceof ProjectileRef projectile && projectile.shooter() != null) {
-      attacker = projectile.shooter();
-    }
-    if (event.isCancelled() || attacker.uuid().equals(player.uuid())) {
+    EntityRef attacker = event.damager() instanceof ProjectileRef projectile ? projectile.shooter() : event.damager();
+    if (event.isCancelled() || attacker == null || attacker.uuid().equals(player.uuid())
+        || !MobOrigin.paysKillReward(XpTuning.of(skill), player, attacker)) {
       return 0D;
     }
     return ledger.claim(skill, attacker.uuid(), damage, player.maxHealth(), System.currentTimeMillis());

@@ -36,11 +36,13 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -143,7 +145,8 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
     }
     PlayerRef p = e.player();
     Id material = e.block().type();
-    if (!isMasonBlock(material)) {
+    if (!isMasonBlock(material) || !ItemKinds.isPickaxe(p.inventory().mainHand())
+        || XpProvenance.hasPermanentPlayerModification(e.block())) {
       return;
     }
 

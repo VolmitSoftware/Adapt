@@ -92,6 +92,31 @@ class ArrowHoardTest {
   }
 
   @Test
+  void anotherPlayersTridentIsLeftForItsThrower() {
+    bench.ability("rift", "blocking", AbilitySlot.THIRD, 3);
+    FakeProjectile trident = shot(TRIDENT, 2D);
+    trident.setShooter(bench.platform.player("Thrower", 6.5D, SignatureBench.Y, 0.5D));
+
+    block(trident);
+    bench.advance(10);
+
+    assertThat(bench.player.enderChest().contains(TRIDENT, 1)).isFalse();
+    assertThat(trident.isValid()).isTrue();
+  }
+
+  @Test
+  void yourOwnTridentIsStillTaken() {
+    bench.ability("rift", "blocking", AbilitySlot.THIRD, 3);
+    FakeProjectile trident = shot(TRIDENT, 2D);
+    trident.setShooter(bench.player);
+
+    block(trident);
+    bench.advance(10);
+
+    assertThat(bench.player.enderChest().contains(TRIDENT, 1)).isTrue();
+  }
+
+  @Test
   void anArrowNobodyMayPickUpIsNeverTaken() {
     bench.ability("rift", "blocking", AbilitySlot.THIRD, 3);
     FakeProjectile arrow = shot(ARROW, 1D);

@@ -21,9 +21,9 @@ import java.util.Set;
 
 /**
  * Crafts stored recipes straight from the player's inventory and backpacks, with no table. Only shaped and shapeless
- * recipes with a plain result that the player may craft are used: Adapt-gated recipes check their gate, tool recipes
- * never run here. Missing parts are crafted on the way from other stored results, up to a chain depth. Thrifty Hands
- * and Bulk Artisan apply as they do at a table; nothing pays skill XP.
+ * recipes with a plain, fixed result that the player may craft are used: Adapt-gated recipes check their gate, tool and
+ * mutation recipes never run here. Missing parts are crafted on the way from other stored results, up to a chain
+ * depth. Thrifty Hands and Bulk Artisan apply as they do at a table; nothing pays skill XP.
  */
 public final class LedgerWorkbench {
   private static final int INVENTORY_SLOTS = 36;
@@ -52,7 +52,8 @@ public final class LedgerWorkbench {
 
   private boolean allowed(PlayerRef p, RecipeView recipe) {
     if (recipe.kind() == RecipeView.Kind.OTHER || recipe.result().isEmpty() || Mutations.isToolRecipe(recipe.key())
-        || !CraftingIngredients.isPlain(recipe.result()) || CraftingIngredients.perCraftChoices(recipe).isEmpty()) {
+        || !CraftingIngredients.isPlain(recipe.result()) || !CraftingIngredients.fixedResult(recipe)
+        || CraftingIngredients.perCraftChoices(recipe).isEmpty()) {
       return false;
     }
     AdaptationRequirement unlock = AdaptApi.content().recipeUnlock(recipe.key()).orElse(null);
@@ -310,6 +311,9 @@ public final class LedgerWorkbench {
         }
         if (!BackpackItem.isBackpack(item)) {
           slots.add(new Slot(index, -1, item.copy(), item.amount()));
+          continue;
+        }
+        if (CraftingBackpacks.isOpen(item)) {
           continue;
         }
         ItemRef[] contents;

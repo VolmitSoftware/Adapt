@@ -75,7 +75,8 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
       return Outcome.MISSED;
     }
     ItemRef drop = PickaxeChisel.getDropFor(target.type());
-    if (drop == null) {
+    ItemRef pickaxe = p.inventory().item(slot).copy();
+    if (drop == null || !PickaxeChisel.admits(p, target, pickaxe)) {
       return Outcome.MISSED;
     }
     LungeBore.wear(p.inventory(), slot, getConfig().wearPerChisel);
@@ -93,6 +94,7 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
     cue(target.center(), KineticsKit.cue(CUE_CHIP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 6, 0, 0, 0, 0.08D, 0.1D)
         .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F));
+    PickaxeChisel.crack(p, target, pickaxe);
     return Outcome.INSTANT;
   }
 

@@ -35,7 +35,8 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Enchanting, first ability: a sword hit on a creature in enchanted gear strips one level from its
- * best enchantment for a while and lends that level to your sword for the same time.
+ * best enchantment for a while and lends that level to your sword for the same time. Players are never robbed: their
+ * gear can leave through a death, a quit or a swap before the level is due back.
  */
 public final class StolenRunes extends PairAbility<StolenRunes.Config> {
   private static final List<EquipmentSlot> GEAR = List.of(EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND,
@@ -69,7 +70,7 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
       player.inventory().setMainHand(held);
     }
     int level = getActiveLevel(player);
-    if (level <= 0 || best(combat.target()) == null || player.inventory().mainHand().data().has(LOAN)) {
+    if (level <= 0 || combat.target() instanceof PlayerRef || best(combat.target()) == null || player.inventory().mainHand().data().has(LOAN)) {
       return;
     }
     Long until = robbed.get(key(player, combat.target()));
@@ -93,7 +94,7 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
   public Outcome run(BlockUse use) {
     LivingRef target = use.target();
     PlayerRef player = use.player();
-    Rune rune = target == null ? null : best(target);
+    Rune rune = target == null || target instanceof PlayerRef ? null : best(target);
     ItemRef sword = player.inventory().mainHand();
     if (rune == null || !SwordsKit.isSword(sword) || sword.data().has(LOAN)) {
       return Outcome.MISSED;

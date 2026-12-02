@@ -95,6 +95,11 @@ final class ModThrown implements Thrown, ProjectileRuntime.Ticking {
         return flight.redirect(toward.multiply(speed / distance));
     }
 
+    /** Turns the flight home to the thrower now, whatever its spec, to be handed over when it arrives. */
+    boolean returnHome() {
+        return flight.recall(home(), 1.0D);
+    }
+
     @Override
     public boolean redirect(Vec3 velocity) {
         return flight.redirect(velocity);
@@ -169,7 +174,7 @@ final class ModThrown implements Thrown, ProjectileRuntime.Ticking {
                 body.discard();
             }
             case EXPIRED -> {
-                if (block) {
+                if (block || spec.keeps() != null) {
                     body.land(flight.position(), false);
                 } else {
                     body.discard();
@@ -187,11 +192,16 @@ final class ModThrown implements Thrown, ProjectileRuntime.Ticking {
         }
     }
 
+    /** Ends the flight as the server stops; the item it keeps drops where it is. */
     @Override
     public void discard() {
         flight.stop();
         setDown();
-        body.discard();
+        if (spec.keeps() != null && body.entity().isValid()) {
+            body.land(flight.position(), false);
+        } else {
+            body.discard();
+        }
     }
 
     private @Nullable Vec3 home() {

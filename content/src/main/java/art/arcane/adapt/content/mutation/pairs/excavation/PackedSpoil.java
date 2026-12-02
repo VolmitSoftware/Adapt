@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +35,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Excavation leading Crafting, first ability: your shovel's drops arrive already worked at their crafting yield: four
  * sand make a sandstone, four clay balls a clay block, mud with a wheat from your inventory packed mud from level 2,
- * and gravel sometimes comes out as flint. Partial batches wait for the next dig.
+ * and gravel sometimes comes out as flint. Partial batches wait for the next dig, and come back as sand and clay balls
+ * when you leave, lose the ability or Adapt stops.
  */
 public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
   private static final Id SAND = Id.minecraft("sand");
@@ -63,14 +65,45 @@ public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
-    if (ItemKinds.isShovel(player.inventory().mainHand()) && !e.items().isEmpty() && getActiveLevel(player) > 0) {
+    if (getActiveLevel(player) <= 0) {
+      giveBack(player, batches.remove(player.uuid()));
+      return;
+    }
+    if (ItemKinds.isShovel(player.inventory().mainHand()) && !e.items().isEmpty()) {
       fire(player, null, e.block().location(), false, e);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    batches.remove(e.player().uuid());
+    giveBack(e.player(), batches.remove(e.player().uuid()));
+  }
+
+  @Override
+  public void unregister() {
+    for (UUID id : new ArrayList<>(batches.keySet())) {
+      PlayerRef player = AdaptApi.platform().host().player(id);
+      Map<Id, Integer> batch = batches.remove(id);
+      if (player != null && player.isOnline()) {
+        giveBack(player, batch);
+      }
+    }
+    super.unregister();
+  }
+
+  /** Hands a partial batch back as the sand and clay balls it was made of. */
+  private static void giveBack(PlayerRef player, @Nullable Map<Id, Integer> batch) {
+    if (batch == null) {
+      return;
+    }
+    for (Map.Entry<Id, Integer> held : batch.entrySet()) {
+      if (held.getValue() <= 0) {
+        continue;
+      }
+      for (ItemRef left : player.inventory().addItem(AdaptApi.platform().host().items().create(held.getKey(), held.getValue()))) {
+        player.world().dropItemNaturally(player.location().position(), left);
+      }
+    }
   }
 
   @Override

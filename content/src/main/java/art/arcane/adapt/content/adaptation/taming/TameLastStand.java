@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -17,22 +18,25 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.IntToLongFunction;
 
 /** Keeps an owned pet alive at 1 HP on a lethal hit, shields it briefly and teleports it to its owner. */
 public final class TameLastStand {
   private final Adaptation<?> owner;
   private final Cooldowns saveCd;
-  private final Consumer<PlayerRef> onSaved;
+  private final BiConsumer<PlayerRef, EntityRef> onSaved;
   private final Map<UUID, Long> protectedPets = new ConcurrentHashMap<>();
   private final Map<UUID, Spent> spent = new ConcurrentHashMap<>();
 
   private record Spent(UUID owner, long until) {
   }
 
-  /** {@code onSaved} runs on the owner's thread for every save, before the pet is teleported. */
-  public TameLastStand(Adaptation<?> owner, Cooldowns saveCd, Consumer<PlayerRef> onSaved) {
+  /**
+   * {@code onSaved} runs on the owner's thread for every save, before the pet is teleported, with the entity that dealt
+   * the lethal hit or null when no entity did.
+   */
+  public TameLastStand(Adaptation<?> owner, Cooldowns saveCd, BiConsumer<PlayerRef, EntityRef> onSaved) {
     this.owner = owner;
     this.saveCd = saveCd;
     this.onSaved = onSaved;
@@ -100,11 +104,12 @@ public final class TameLastStand {
     TamingLastBreath.saveFx(owner, player, living);
 
     UUID ownerId = player.uuid();
-    AdaptApi.scheduler().runEntity(player, () -> recallPet(player, ownerId, living));
+    EntityRef attacker = e instanceof EntityDamageByEntityEvent byEntity ? byEntity.damager() : null;
+    AdaptApi.scheduler().runEntity(player, () -> recallPet(player, ownerId, living, attacker));
     return living;
   }
 
-  private void recallPet(PlayerRef player, UUID ownerId, LivingRef pet) {
+  private void recallPet(PlayerRef player, UUID ownerId, LivingRef pet, EntityRef attacker) {
     if (!player.isOnline()) {
       return;
     }
@@ -114,7 +119,7 @@ public final class TameLastStand {
       safe = player.location();
     }
 
-    onSaved.accept(player);
+    onSaved.accept(player, attacker);
     beginRecallTeleport(ownerId, pet, safe);
   }
 

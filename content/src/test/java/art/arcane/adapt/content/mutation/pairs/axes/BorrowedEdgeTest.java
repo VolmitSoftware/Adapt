@@ -72,6 +72,35 @@ class BorrowedEdgeTest {
     assertThat(zombie.fireTicks()).isZero();
   }
 
+  @Test
+  void aThrowThatNeverLandsIsForgotten() throws Exception {
+    axes.bench.ability("axes", "enchanting", AbilitySlot.FIRST, 1);
+    book();
+
+    throwAxe().remove();
+    axes.bench.advance(20);
+
+    assertThat(Tracked.size(edge(), "carried")).isZero();
+  }
+
+  @Test
+  void aLootingMarkFadesSoALaterDeathGetsNoBonus() throws Exception {
+    axes.bench.ability("axes", "enchanting", AbilitySlot.FIRST, 1);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(Id.minecraft("looting"), 3);
+    axes.bench.player.inventory().setOffHand(book);
+
+    axes.land(throwAxe(), zombie);
+    assertThat(Tracked.size(edge(), "looted")).isEqualTo(1);
+    axes.bench.advance(200);
+
+    assertThat(Tracked.size(edge(), "looted")).isZero();
+  }
+
+  private BorrowedEdge edge() {
+    return axes.bench.handler("axes", "enchanting", AbilitySlot.FIRST, BorrowedEdge.class);
+  }
+
   private void book() {
     FakeItem book = FakeItem.of("enchanted_book");
     book.setStoredEnchantment(Id.minecraft("fire_aspect"), 2);

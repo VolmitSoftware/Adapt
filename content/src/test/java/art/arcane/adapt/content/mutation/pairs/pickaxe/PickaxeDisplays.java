@@ -15,6 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /** Records the private displays abilities show, by channel and key. */
 final class PickaxeDisplays implements ViewerDisplayPort {
   final List<Shown> shown = new CopyOnWriteArrayList<>();
+  final List<Shown> cleared = new CopyOnWriteArrayList<>();
 
   static PickaxeDisplays install() {
     PickaxeDisplays displays = new PickaxeDisplays();
@@ -66,6 +67,7 @@ final class PickaxeDisplays implements ViewerDisplayPort {
 
   @Override
   public void clearViewerKey(String channel, String key, UUID viewerId) {
+    cleared.add(new Shown(channel, key, 0));
   }
 
   @Override

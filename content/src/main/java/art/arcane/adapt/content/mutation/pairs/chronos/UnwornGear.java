@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.rift.VoidReturn;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,7 +53,8 @@ public final class UnwornGear extends RecallKit<UnwornGear.Config> {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
   }
 
-  private record Broken(long at, ItemRef item) {
+  /** A break, kept with its event so a break another ability already paid for is not returned as well. */
+  private record Broken(long at, ItemRef item, PlayerItemBreakEvent source) {
   }
 
   @Override
@@ -82,7 +84,7 @@ public final class UnwornGear extends RecallKit<UnwornGear.Config> {
     long now = System.currentTimeMillis();
     Deque<Broken> list = broken.computeIfAbsent(player.uuid(), (UUID id) -> new ArrayDeque<>());
     synchronized (list) {
-      list.addLast(new Broken(now, e.item().copyWithAmount(1)));
+      list.addLast(new Broken(now, e.item().copyWithAmount(1), e));
       while (list.size() > MAX_BROKEN || now - list.peekFirst().at() > KEEP_BROKEN_MILLIS) {
         list.removeFirst();
       }
@@ -162,6 +164,9 @@ public final class UnwornGear extends RecallKit<UnwornGear.Config> {
       list.removeIf((Broken entry) -> {
         if (!recall.rewound(entry.at())) {
           return false;
+        }
+        if (VoidReturn.salvaged(entry.source())) {
+          return true;
         }
         ItemRef item = entry.item().copy();
         int lost = wear.take(player.uuid(), item, true, recall.markAt(), recall.castAt());

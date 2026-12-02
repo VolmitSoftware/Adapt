@@ -94,7 +94,6 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
   private static final int MAX_RECALL_COOLDOWN_SECONDS = 60;
   private static final int CHANNEL_SOUND_INTERVAL_TICKS = 10;
   private static final int ACCENT_INTERVAL_TICKS = 4;
-  private static final double STATUE_SCALE = 0.25D;
   private static final int STATUE_TICKS = 30;
 
   private final Map<UUID, PackChannel> channelsByGolem = new ConcurrentHashMap<>();
@@ -330,7 +329,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     MobRef golem = channel.golem();
-    GolemBody.of(golem).ifPresent((GolemBody body) -> GolemScale.stepTo(golem, GolemScale.target(body), STATUE_SCALE, channel.progress()));
+    GolemScale.stepToward(golem, GolemScale.STATUE_SCALE, channel.progress());
   }
 
   /** Stands the body's registered statue block where the golem was packed for a beat, as the item leaves for the owner. */
@@ -462,8 +461,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     forget(channel);
-    packNow(channel.owner(), channel.handle(), () -> {
-    });
+    packNow(channel.owner(), channel.handle(), () -> unshrink(channel));
   }
 
   private void abort(PackChannel channel, boolean announce) {
@@ -471,11 +469,21 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       return;
     }
     forget(channel);
-    if (statues() && channel.golem().isValid()) {
-      GolemScale.clearStep(channel.golem());
-    }
+    unshrink(channel);
     if (announce && channel.owner().isOnline()) {
       warn(channel.owner(), Text.key("adapt.golemancy.stasis.interrupted"));
+    }
+  }
+
+  private static void unshrink(PackChannel channel) {
+    MobRef golem = channel.golem();
+    if (!statues() || !golem.isValid()) {
+      return;
+    }
+    if (AdaptApi.scheduler().owns(golem)) {
+      GolemScale.clearStep(golem);
+    } else {
+      AdaptApi.scheduler().runEntity(golem, () -> GolemScale.clearStep(golem));
     }
   }
 

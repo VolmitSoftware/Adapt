@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -36,7 +37,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -53,6 +56,8 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
   private static final Set<Id> FRUITS = Set.of(Id.minecraft("melon"), Id.minecraft("pumpkin"));
   private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST);
   private static final DataKey<Integer> SEEDED = DataKey.adapt("enchanting-fortune-seeds", DataCodecs.INT);
+
+  private final Map<UUID, SeededBreak> seededBreaks = playerState();
 
   public FortuneSeeds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
@@ -120,13 +125,41 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
     }
   }
 
+  /** Both platforms drop a block's data once its break settles, before the drop event, so the mark is read here. */
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void on(BlockBreakEvent e) {
+    PlayerRef player = e.player();
+    if (e.protectionProbe() || player == null) {
+      return;
+    }
+    BlockRef crop = e.block();
+    int fortune = crop.hasData() ? crop.data().getOrDefault(SEEDED, 0) : 0;
+    if (fortune > 0) {
+      seededBreaks.put(player.uuid(), new SeededBreak(crop.world().uid(), crop.x(), crop.y(), crop.z(), fortune));
+    } else {
+      seededBreaks.remove(player.uuid());
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
-    if (player == null || !e.block().data().has(SEEDED) || getActiveLevel(player) <= 0) {
+    if (player == null || seededFortune(player, e.block(), false) <= 0 || getActiveLevel(player) <= 0) {
       return;
     }
     fire(player, null, e.block().center(), Mutations.farmedHarvest(e.block()), e);
+  }
+
+  /** The Fortune the crop was planted with: from its break when the platform already dropped its data. */
+  private int seededFortune(PlayerRef player, BlockRef crop, boolean consume) {
+    SeededBreak broken = seededBreaks.get(player.uuid());
+    if (broken != null && broken.is(crop)) {
+      if (consume) {
+        seededBreaks.remove(player.uuid(), broken);
+      }
+      return broken.fortune();
+    }
+    return crop.data().getOrDefault(SEEDED, 0);
   }
 
   @Override
@@ -167,7 +200,7 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
       MarkPort.current().clearViewerKey(EnchantingDeclarations.MARK_CHANNEL_FORTUNE,
           crop.x() + "," + crop.y() + "," + crop.z(), e.player().uuid());
     }
-    int fortune = crop.data().getOrDefault(SEEDED, 0);
+    int fortune = e.player() == null ? crop.data().getOrDefault(SEEDED, 0) : seededFortune(e.player(), crop, true);
     crop.data().remove(SEEDED);
     boolean added = false;
     for (ItemEntityRef drop : e.items()) {
@@ -181,6 +214,12 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
       }
     }
     return added ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private record SeededBreak(UUID world, int x, int y, int z, int fortune) {
+    boolean is(BlockRef block) {
+      return block.x() == x && block.y() == y && block.z() == z && block.world().uid().equals(world);
+    }
   }
 
   @ConfigDescription("A Fortune book clicked onto seeds makes the crops they grow drop as if harvested with Fortune.")

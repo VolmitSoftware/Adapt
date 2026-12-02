@@ -142,6 +142,8 @@ public class PlayerData {
   private String inspiredSkill = "";
   private long inspiredAssignedAt = 0;
   private PlayerPreferenceData preferences = new PlayerPreferenceData();
+  /** The region power bonus last applied, kept across sessions so a lower bonus next session still prunes. */
+  private volatile int lastRegionPowerBonus;
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @EqualsAndHashCode.Exclude
@@ -189,6 +191,7 @@ public class PlayerData {
       }
     }
     data.normalizeInspiredAssignment();
+    data.normalizeSeenBlocks();
     data.stripRegionGrantedAdaptations();
     return data;
   }
@@ -929,6 +932,22 @@ public class PlayerData {
     inspiredAssignedAt = Math.max(0L, inspiredAssignedAt);
     if (inspiredSkill.isEmpty()) {
       inspiredAssignedAt = 0;
+    }
+  }
+
+  /** Block discoveries are kept per block type; older files hold one entry per full block state. */
+  private void normalizeSeenBlocks() {
+    if (seenBlocks == null) {
+      seenBlocks = new Discovery<>();
+      return;
+    }
+    List<String> saved = List.copyOf(seenBlocks.getSeen());
+    seenBlocks = new Discovery<>();
+    for (String state : saved) {
+      if (state != null) {
+        int properties = state.indexOf('[');
+        seenBlocks.isNewDiscovery(properties < 0 ? state : state.substring(0, properties));
+      }
     }
   }
 

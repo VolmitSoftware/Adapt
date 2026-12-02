@@ -3390,8 +3390,7 @@ name = "Ścinacz Liści"
 description = "Niszcz całe skupiska liści naraz."
 lore1 = "Ścina połączone liście"
 lore2 = "Zasięg w blokach"
-lore3 = "Liście zniszczone w ten sposób nic nie upuszczają"
-lore = ["Ścina połączone liście", "Zasięg w blokach", "Liście zniszczone w ten sposób nic nie upuszczają"]
+lore = ["Ścina połączone liście", "Zasięg w blokach"]
 
 [adapt.axe.wood_miner]
 usage = "Skradając się, zetnij pień siekierą"
@@ -8898,6 +8897,10 @@ description = ["Wartości preferencji dozwolone przez serwer.", "Efekt: Można w
 [adapt.config.fields.core.effects]
 label = "Efekty"
 description = ["Steruje ustawieniem „Efekty” w sekcji core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Tryb efektów"
+description = ["Sposób rysowania efektów umiejętności i adaptacji: FULL, SIMPLE lub PER_PLAYER.", "Efekt: FULL rysuje każdy efekt zgodnie z projektem: modele na kliencie z modami, a gdzie indziej konstrukcje z bytów wyświetlających. SIMPLE zastępuje modele i konstrukcje małymi cząsteczkami vanilla w kolorze umiejętności wraz z dźwiękami efektu, widocznymi dla wszystkich w pobliżu. PER_PLAYER rysuje te same cząsteczki i odtwarza dźwięki tylko dla gracza, który wywołał efekt; efektów bez wywołującego gracza nie widzi nikt. Efekty funkcjonalne, takie jak pingi, znaczniki zasięgu i sygnały ostrzegawcze, są w każdym trybie rysowane jak w FULL. Przeładowywane na gorąco."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Cząsteczki estetyczne"
@@ -34507,6 +34510,7 @@ lore5 = "Odnowienie salwy"
 name = "Kołczan"
 arrows = "Strzały"
 spectral_arrows = "Widmowe strzały"
+stacked = "Trzymaj jeden kołczan, nie stos"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Strzała sidła"
@@ -35063,6 +35067,7 @@ full = "Bandolier pełny"
 nothing = "Brak mikstury do załadowania"
 unreadable = "Nie można odczytać mikstur w bandolierze"
 unstorable = "Tej mikstury nie można schować"
+stacked = "Trzymaj jeden bandolier, nie stos"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Wszechwiedza"

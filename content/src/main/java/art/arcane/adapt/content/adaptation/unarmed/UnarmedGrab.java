@@ -319,10 +319,17 @@ public final class UnarmedGrab {
   }
 
   private void ended(PlayerRef p, HoldEnd end) {
-    holds.remove(p.uuid(), end.hold());
+    boolean tracked = holds.remove(p.uuid(), end.hold());
     grabs.remove(p.uuid());
     HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
-    if (end.reason() != HoldEnd.Reason.THROWN || !(end.hold().target().orElse(null) instanceof LivingRef target)) {
+    if (end.reason() != HoldEnd.Reason.THROWN) {
+      // forget/close untrack the hold before dropping it, so only holds that ran their course cost the cooldown
+      if (tracked) {
+        cooldown.mark(p.uuid(), throwAtLevel.apply(owner.getActiveLevel(p)).cooldownMillis());
+      }
+      return;
+    }
+    if (!(end.hold().target().orElse(null) instanceof LivingRef target)) {
       return;
     }
     Vec3 velocity = end.throwVelocity() == null ? Vec3.ZERO : end.throwVelocity();

@@ -80,7 +80,8 @@ public final class RisenGraves extends PairAbility<RisenGraves.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    graveReady.remove(e.player().uuid());
+    long now = System.currentTimeMillis();
+    graveReady.values().removeIf((Long until) -> until <= now);
   }
 
   @Override

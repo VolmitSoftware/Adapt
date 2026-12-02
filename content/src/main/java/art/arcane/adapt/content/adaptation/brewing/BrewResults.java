@@ -24,10 +24,14 @@ public final class BrewResults {
     return BrewingDeclarations.registered() ? Potions.vanilla(Potions.Type.REGULAR, registered) : vanilla.get();
   }
 
-  /** The effects a bottle gives: its custom effects plus those of a registered brew it is based on. */
+  /** The effects a bottle gives: its custom effects plus those of a registered brew it is based on that no custom one replaces. */
   public static List<EffectInstance> effects(PotionContents contents) {
     List<EffectInstance> effects = new ArrayList<>(contents.customEffects());
-    effects.addAll(BrewingDeclarations.effectsOf(contents.potion()));
+    for (EffectInstance base : BrewingDeclarations.effectsOf(contents.potion())) {
+      if (effects.stream().noneMatch((EffectInstance custom) -> custom.type().equals(base.type()))) {
+        effects.add(base);
+      }
+    }
     return effects;
   }
 

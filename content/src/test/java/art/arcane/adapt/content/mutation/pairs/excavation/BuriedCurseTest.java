@@ -5,6 +5,8 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -89,6 +92,28 @@ class BuriedCurseTest {
         assertThat(item.item().enchantmentLevel(Id.minecraft("binding_curse"))).isZero();
       }
     }
+  }
+
+  @Test
+  void aBurialSurvivesALostRuntimeWithoutAnAnchor() throws ReflectiveOperationException {
+    BuriedCurse curse = learn(3);
+    BlockRef hole = Ground.dig(bench, 0, 60, 3, "dirt");
+    bench.world.items().forEach(art.arcane.adapt.testkit.FakeItemEntity::remove);
+    FakeItem helmet = FakeItem.tool("iron_helmet", 165);
+    helmet.setEnchantment(Id.minecraft("binding_curse"), 1);
+    bench.world.dropItem(hole.center().position(), helmet);
+    bench.world.set(0, 60, 3, "dirt");
+    bench.adapt.post(new art.arcane.adapt.platform.event.block.BlockPlaceEvent(bench.player, hole, art.arcane.adapt.testkit.FakeBlockState.of("air"),
+        hole.relative(art.arcane.adapt.platform.value.BlockFace.DOWN), FakeItem.of("dirt"),
+        art.arcane.adapt.platform.entity.Hand.MAIN_HAND));
+
+    Field memory = BuriedCurse.class.getDeclaredField("buried");
+    memory.setAccessible(true);
+    ((Map<?, ?>) memory.get(curse)).clear();
+    bench.adapt.post(new ChunkEvent(bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    bench.advance(1300);
+
+    assertThat(found("iron_helmet")).isEqualTo(1);
   }
 
   @Test

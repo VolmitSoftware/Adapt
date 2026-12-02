@@ -29,12 +29,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Chronos with Ranged: a fully drawn shot fires again later from where it left, owned by nobody. */
+/** Chronos with Ranged: a fully drawn shot fires again later from where it left, as the archer's uncollectable shot. */
 class ReplayedShotTest {
   private static final Id ARROW = Id.minecraft("arrow");
   private static final Vec3 PATH = new Vec3(2.5D, 0.1D, 0D);
@@ -47,6 +48,7 @@ class ReplayedShotTest {
   private FakePlayer player;
   private MutationKit kit;
   private Loc origin;
+  private final List<FakeProjectile> shots = new ArrayList<>();
 
   @BeforeEach
   void start() {
@@ -66,7 +68,7 @@ class ReplayedShotTest {
   }
 
   @Test
-  void aFullyDrawnShotIsReplayedOnTheSamePathWithoutAnArrowOrShooter() {
+  void aFullyDrawnShotIsReplayedOnTheSamePathAsTheArchersUncollectableShot() {
     kit.mutate("ranged", "chronos");
     kit.learn("ranged", "chronos", AbilitySlot.FIRST, 1);
 
@@ -78,7 +80,7 @@ class ReplayedShotTest {
     List<ProjectileRef> replays = replays();
     assertThat(replays).hasSize(1);
     ProjectileRef replay = replays.get(0);
-    assertThat(replay.shooter()).isNull();
+    assertThat(replay.shooter()).isSameAs(player);
     assertThat(replay.velocity()).isEqualTo(PATH);
     assertThat(replay.location()).isEqualTo(origin);
     assertThat(replay.damage()).isCloseTo(1.2D, within(0.001D));
@@ -158,13 +160,14 @@ class ReplayedShotTest {
     arrow.setShooter(player);
     arrow.setVelocity(PATH);
     arrow.setDamage(2D);
+    shots.add(arrow);
     adapt.post(new EntityShootBowEvent(player, player.inventory().mainHand(), new FakeItem(ARROW, 1), arrow,
         Hand.MAIN_HAND, force, true));
   }
 
   private List<ProjectileRef> replays() {
     return platform.world().entities().stream()
-        .filter((EntityRef entity) -> entity instanceof ProjectileRef arrow && arrow.shooter() == null)
+        .filter((EntityRef entity) -> entity instanceof ProjectileRef && !shots.contains(entity))
         .map(ProjectileRef.class::cast).toList();
   }
 

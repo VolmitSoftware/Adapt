@@ -13,6 +13,7 @@ import art.arcane.adapt.bukkit.platform.data.BlockDataListener;
 import art.arcane.adapt.bukkit.port.BukkitPorts;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.integration.hiddenore.HiddenOreLink;
+import art.arcane.adapt.content.protector.BukkitClaimsProtector;
 import art.arcane.adapt.content.protector.BukkitProtector;
 import art.arcane.adapt.content.protector.ChestProtectProtector;
 import art.arcane.adapt.content.protector.FactionsClaimProtector;
@@ -234,6 +235,7 @@ final class AdaptLifecycle {
     if (pluginManager.isPluginEnabled("LockettePro")) {
       registerProtector(new LocketteProProtector());
     }
+    registerProtector(new BukkitClaimsProtector());
     if (Adapt.isHiddenOreIntegrationAvailable(pluginManager)) {
       HiddenOreLink.activate(adapt);
     } else if (pluginManager.getPlugin("HiddenOre") != null) {

@@ -3,10 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -88,6 +90,29 @@ final class PetSaddlebags {
     pet.data().remove(BAG);
     show(pet, 0, slots(pet));
     return stacks;
+  }
+
+  /**
+   * Adds what a dying pet carries to its drops, with the backpack strapped on as its bag, and clears both so a second
+   * handler finds nothing left.
+   */
+  static void spill(EntityDeathEvent e) {
+    EntityRef pet = e.entity();
+    if (e.platformCancelled()) {
+      return;
+    }
+    int slots = slots(pet);
+    e.drops().addAll(contents(pet));
+    pet.data().remove(BAG);
+    if (slots > 0) {
+      pet.data().remove(SLOTS);
+      e.drops().add(backpack(slots));
+    }
+  }
+
+  /** An empty backpack for a bag of {@code slots}, what a pet hands back for the bag it wore. */
+  static ItemRef backpack(int slots) {
+    return BackpackItem.create(BackpackItem.Data.of(null, BackpackItem.Mode.SLOTS, BackpackItem.snapCapacity(slots), 0));
   }
 
   private static void write(EntityRef pet, List<ItemRef> stacks) {

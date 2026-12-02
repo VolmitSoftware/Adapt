@@ -16,7 +16,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 
 /** An ability that answers a Second Chance rewind; it fires with the rewind's teleport as context. */
-abstract class RewindAbility<C extends PairAbility.Config> extends PairAbility<C> {
+public abstract class RewindAbility<C extends PairAbility.Config> extends PairAbility<C> {
   private Subscription triggerHook = Subscription.NONE;
   private final AuraKit.RewindWatch watch = new AuraKit.RewindWatch();
 

@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -33,6 +34,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
   private static final Id TROPHY = LayerLook.declare(Id.adapt("unarmed/trophy"), LayerLook.pips(0xE8C15A));
   private static final DataKey<Byte> DISARMED = DataKey.adapt("unarmed_snatched_weapon", DataCodecs.BYTE);
+  private final DeathLoot loot = new DeathLoot();
 
   public SnatchedWeapon(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_sword"));
@@ -81,16 +83,33 @@ public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
     return Outcome.INSTANT;
   }
 
+  @Override
+  public void unregister() {
+    loot.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent e) {
+    if (e.entity() instanceof LivingRef victim && victim.data().get(DISARMED) != null) {
+      loot.lethal(e);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
     Byte level = victim.data().get(DISARMED);
-    if (level == null || e.drops().isEmpty()
+    if (level == null) {
+      return;
+    }
+    List<ItemRef> copyable = loot.copyable(e);
+    PlayerRef killer = e.killer();
+    if (copyable.isEmpty() || (killer != null && Mutations.farmed(killer, victim))
         || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().extraRollByLevel, level)) {
       return;
     }
-    List<ItemRef> drops = e.drops();
-    drops.add(drops.get(ThreadLocalRandom.current().nextInt(drops.size())).copy());
+    e.drops().add(copyable.get(ThreadLocalRandom.current().nextInt(copyable.size())).copy());
   }
 
   @ConfigDescription("What Disarm knocks loose flies into your inventory, and the disarmed mob can drop extra loot.")

@@ -40,6 +40,16 @@ final class RiftTaglockMarks {
         && item.data().get(TAGLOCK) == null && item.data().get(MARK) == null;
   }
 
+  /** A plain pearl, or one already marked as {@code kind}, which a new tag of that kind replaces. */
+  static boolean isTaggable(@Nullable ItemRef item, String kind) {
+    return isPlainPearl(item) || target(item, kind) != null;
+  }
+
+  /** Turns the marked pearls in {@code hand} back into plain pearls, for a mark whose target is gone. */
+  static void clear(PlayerRef player, Hand hand, ItemRef stack) {
+    player.inventory().setHand(hand, AdaptApi.platform().host().items().create(ENDER_PEARL, Math.max(1, stack.amount())));
+  }
+
   /** The target a pearl marked as {@code kind} carries, or null for any other item. */
   static @Nullable String target(@Nullable ItemRef item, String kind) {
     if (!ItemKinds.isItem(item) || !RiftEnderTaglock.taglockKind(item)) {

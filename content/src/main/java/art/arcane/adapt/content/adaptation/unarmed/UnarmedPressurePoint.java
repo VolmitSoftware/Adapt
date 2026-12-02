@@ -111,7 +111,9 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
     }
 
     strikeFx(this, p, victim, slowAmplifier, weakened);
-    xp(p, getConfig().xpPerStrike);
+    if (UnarmedXp.pays(this, p, victim)) {
+      xp(p, getConfig().xpPerStrike);
+    }
     addStat(p, "unarmed.pressure-point.pressure-strikes", 1);
   }
 

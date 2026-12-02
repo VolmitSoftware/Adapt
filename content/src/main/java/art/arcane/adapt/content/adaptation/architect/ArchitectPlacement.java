@@ -260,7 +260,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         first = candidate;
         break;
       }
-      if (!items().isBlock(hand.type()) || first == null || !first.type().equals(hand.type())) {
+      if (ArchitectBuilds.placedState(hand) == null || first == null || !first.type().equals(hand.type())) {
         return;
       }
 
@@ -291,7 +291,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         continue;
       }
       BlockRef relative = source.relative(face);
-      if (relative.equals(placed) || !relative.type().isAir()) {
+      if (relative.equals(placed) || !relative.type().isAir() || !source.type().equals(hand.type())) {
         continue;
       }
       batch.place(relative, ArchitectPattern.single(source.state()), hand.copyWithAmount(1));

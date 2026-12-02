@@ -214,7 +214,19 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    Map<UUID, MobRef> golems = buffed.remove(e.player().uuid());
+    release(e.player());
+  }
+
+  /** Unlearning stops the tick for this player, so the golems in the last aura lose its buffs here. */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      release(player);
+    }
+  }
+
+  private void release(PlayerRef player) {
+    Map<UUID, MobRef> golems = buffed.remove(player.uuid());
     if (golems != null) {
       golems.values().forEach(this::strip);
     }

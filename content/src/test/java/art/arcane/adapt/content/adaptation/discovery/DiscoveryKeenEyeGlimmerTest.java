@@ -1,0 +1,71 @@
+package art.arcane.adapt.content.adaptation.discovery;
+
+import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class DiscoveryKeenEyeGlimmerTest {
+  @TempDir
+  Path data;
+
+  private FakeWorld world;
+  private FakePlayer player;
+  private TestAdapt adapt;
+  private AdaptPlayer profile;
+
+  @BeforeEach
+  void start() {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    world = platform.world();
+    player = platform.player("Looker", 0.5D, 61D, 0.5D);
+    adapt = TestAdapt.start(platform, List.of(SkillDiscovery.class));
+    profile = adapt.join(player);
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void aChestSeenOnEveryScanCountsAsOneGlimmer() {
+    DiscoveryKeenEye keenEye = learn();
+    keenEye.getConfig().scanIntervalMillis = 0;
+    keenEye.getConfig().viewConeCos = -1D;
+    world.set(0, 61, 3, "chest");
+
+    for (int scan = 0; scan < 3; scan++) {
+      keenEye.onTick();
+      adapt.platform().scheduler().advance(1);
+    }
+
+    assertThat(profile.getData().getStat("discovery.keen-eye.glimmers")).isEqualTo(1D);
+  }
+
+  private DiscoveryKeenEye learn() {
+    Skill<?> skill = AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("discovery");
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (adaptation instanceof DiscoveryKeenEye keenEye) {
+        profile.getData().getSkillLine("discovery").setAdaptation(adaptation, 5);
+        return keenEye;
+      }
+    }
+    throw new AssertionError("No keen eye");
+  }
+}

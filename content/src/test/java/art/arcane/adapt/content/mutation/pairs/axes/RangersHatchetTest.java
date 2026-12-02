@@ -56,6 +56,20 @@ class RangersHatchetTest {
   }
 
   @Test
+  void aThrowThatNeverLandsIsForgotten() throws Exception {
+    axes.bench.ability("axes", "ranged", AbilitySlot.FIRST, 1);
+    ProjectileRef ball = axes.thrown("iron_axe");
+    axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
+        FakeItem.empty(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    ball.remove();
+    axes.bench.advance(20);
+
+    assertThat(Tracked.size(axes.bench.handler("axes", "ranged", AbilitySlot.FIRST, RangersHatchet.class), "flights"))
+        .isZero();
+  }
+
+  @Test
   void theSecondLevelPiercesTheNextCreature() {
     axes.bench.ability("axes", "ranged", AbilitySlot.FIRST, 2);
     FakeLiving first = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 5.5D);

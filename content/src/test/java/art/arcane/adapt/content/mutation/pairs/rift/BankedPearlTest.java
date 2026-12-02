@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -69,6 +70,30 @@ class BankedPearlTest {
     assertThat(hit(pearl).isCancelled()).isTrue();
     assertThat(hit(flying()).isCancelled()).isTrue();
     assertThat(hit(flying()).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aPearlAnotherHandlerAlreadyRemovedIsNotBanked() {
+    bench.ability("rift", "ranged", AbilitySlot.THIRD, 3);
+    bench.upgrade("ranged", Trueflight.class, 1);
+    FakeProjectile pearl = pearl();
+    pearl.remove();
+
+    hit(pearl);
+
+    assertThat(bench.world.entities().stream().filter((EntityRef entity) -> entity instanceof FakeProjectile && entity.isValid()))
+        .isEmpty();
+  }
+
+  @Test
+  void theBankedCopyIsNoFreshThrow() {
+    bench.ability("rift", "ranged", AbilitySlot.THIRD, 1);
+    bench.upgrade("ranged", Trueflight.class, 1);
+    FakeProjectile pearl = pearl();
+
+    hit(pearl);
+
+    assertThat(RangedProjectiles.isCopy(flying())).isTrue();
   }
 
   @Test

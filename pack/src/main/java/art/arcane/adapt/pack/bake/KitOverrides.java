@@ -84,6 +84,9 @@ public final class KitOverrides {
     }
 
     private static byte[] resource(String path) {
+        if (path.endsWith(".png")) {
+            return PackPixels.png("kits/" + path.substring(0, path.length() - 4));
+        }
         try (InputStream in = KitOverrides.class.getResourceAsStream(ROOT + path)) {
             return in == null ? null : in.readAllBytes();
         } catch (IOException failure) {

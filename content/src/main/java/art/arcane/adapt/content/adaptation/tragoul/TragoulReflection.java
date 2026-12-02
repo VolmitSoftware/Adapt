@@ -41,6 +41,9 @@ public final class TragoulReflection {
   }
 
   public void reflect(PlayerRef player, LivingRef attacker, double damage, boolean ignorePassiveMobs) {
+    if (player.uuid().equals(attacker.uuid())) {
+      return;
+    }
     Reflection reflection = new Reflection(player, attacker, damage, ignorePassiveMobs);
     AdaptApi.scheduler().runEntity(attacker, () -> captureReflectionTargetOwned(reflection));
   }

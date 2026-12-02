@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -58,6 +59,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -88,7 +90,8 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
       Id.minecraft("emerald"), Id.minecraft("ink_sac"), Id.minecraft("glow_ink_sac"), Id.minecraft("tropical_fish"),
       HEART_OF_THE_SEA
   };
-  static final DataKey<Byte> SALVAGED_KEY = DataKey.adapt("seaborne_salvaged", DataCodecs.BYTE);
+  /** A chunk's salvaged container spots as "x,y,z", so breaking and replacing a container does not reset its spot. */
+  static final DataKey<List<String>> SALVAGED_KEY = DataKey.adapt("seaborne_salvaged_spots", DataCodecs.STRING_LIST);
 
   private final Cooldowns shimmerCooldowns = cooldowns();
   private final SeaborneShimmer shimmer = new SeaborneShimmer(this,
@@ -206,12 +209,13 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
       return;
     }
 
-    DataHolder data = block.blockEntityData();
-    if (data == null) {
+    if (XpProvenance.wasPlaced(block)) {
       return;
     }
-
-    if (data.has(SALVAGED_KEY)) {
+    DataHolder spots = block.world().chunkData(block.x() >> 4, block.z() >> 4);
+    String spot = block.x() + "," + block.y() + "," + block.z();
+    List<String> salvaged = spots == null ? null : spots.get(SALVAGED_KEY);
+    if (spots == null || salvaged != null && salvaged.contains(spot)) {
       return;
     }
 
@@ -233,7 +237,9 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
       return;
     }
 
-    data.set(SALVAGED_KEY, (byte) 1);
+    List<String> stamped = salvaged == null ? new ArrayList<>() : new ArrayList<>(salvaged);
+    stamped.add(spot);
+    spots.set(SALVAGED_KEY, stamped);
     addStat(p, "seaborne.deep-salvager.containers-salvaged", 1);
     xp(p, getConfig().salvageXp * added);
     playSalvageEffects(p, block);

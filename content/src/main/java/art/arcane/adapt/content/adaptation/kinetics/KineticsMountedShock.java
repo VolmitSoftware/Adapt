@@ -4,6 +4,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -23,10 +24,17 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Map;
+import java.util.UUID;
 
 public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.Config> {
   public static final Id ID = Id.adapt("kinetics/mounted_shock");
+  /** Ticks a mount sample stays fresh enough to score a hit. */
+  private static final long FRESH_TICKS = 2L;
   private final Cooldowns chargeCooldown = cooldowns();
+  private final Map<UUID, MountSample> mountSamples = playerState();
 
   public KineticsMountedShock() {
     super(ID);
@@ -34,6 +42,41 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("saddle"));
     setInterval(9999);
+    pulseOwners(() -> 50L, this::sampleMount);
+  }
+
+  /**
+   * Remembers where the mount moved this tick. A rider-steered mount keeps no server velocity, so its speed is read
+   * from how far it moved.
+   */
+  private void sampleMount(PlayerRef p) {
+    EntityRef vehicle = p.vehicle();
+    if (vehicle == null) {
+      mountSamples.remove(p.uuid());
+      return;
+    }
+    Loc at = vehicle.location();
+    long tick = AdaptApi.clock().tick();
+    MountSample previous = mountSamples.get(p.uuid());
+    double speed = 0D;
+    if (previous != null && previous.vehicle().equals(vehicle.uuid()) && at.world() != null
+        && at.world().equals(previous.at().world()) && tick > previous.tick()) {
+      speed = Math.hypot(at.x() - previous.at().x(), at.z() - previous.at().z()) / (tick - previous.tick());
+    }
+    mountSamples.put(p.uuid(), new MountSample(vehicle.uuid(), at, tick, speed));
+  }
+
+  /** Blocks per tick the mount moved horizontally on its latest fresh sample, 0 without one. */
+  double mountSpeed(PlayerRef p, EntityRef vehicle) {
+    MountSample sample = mountSamples.get(p.uuid());
+    if (sample == null || !sample.vehicle().equals(vehicle.uuid())
+        || AdaptApi.clock().tick() - sample.tick() > FRESH_TICKS) {
+      return 0D;
+    }
+    return sample.speed();
+  }
+
+  private record MountSample(UUID vehicle, Loc at, long tick, double speed) {
   }
 
   @Override
@@ -58,7 +101,7 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
       return;
     }
 
-    double bonus = mountedBonus(vehicle.velocity().length(), getMountSpeedFactor(combat.level()), getBonusCap(combat.level()));
+    double bonus = mountedBonus(mountSpeed(p, vehicle), getMountSpeedFactor(combat.level()), getBonusCap(combat.level()));
     if (bonus <= 0D) {
       return;
     }

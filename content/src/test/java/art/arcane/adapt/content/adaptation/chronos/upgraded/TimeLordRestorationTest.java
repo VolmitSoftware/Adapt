@@ -291,6 +291,40 @@ class TimeLordRestorationTest {
   }
 
   @Test
+  void pickingUpAMergedBlastStackLeavesEveryCellItCameFromOpen() {
+    mutateAndLearn(1);
+    List<BlockRef> crater = crater(STONE, 3);
+    explode(crater);
+    spawnDrop(crater.getFirst(), STONE, 3).remove();
+    bottle(100D);
+
+    restoreAt(world.blockAt(4, 59, 0));
+    platform.scheduler().advance(3);
+
+    for (BlockRef block : crater) {
+      assertThat(block.isAir()).isTrue();
+    }
+    assertThat(stored()).isEqualTo(100D);
+  }
+
+  @Test
+  void aMergedBlastStackOnTheGroundPaysForEveryCellItCameFrom() {
+    mutateAndLearn(1);
+    List<BlockRef> crater = crater(STONE, 3);
+    explode(crater);
+    ItemEntityRef merged = spawnDrop(crater.getFirst(), STONE, 3);
+    bottle(100D);
+
+    restoreAt(world.blockAt(4, 59, 0));
+    platform.scheduler().advance(3);
+
+    for (BlockRef block : crater) {
+      assertThat(block.type()).isEqualTo(STONE);
+    }
+    assertThat(world.items()).doesNotContain((FakeItemEntity) merged);
+  }
+
+  @Test
   void blocksAPlayerBrokeAreNeverRestored() {
     mutateAndLearn(1);
     BlockRef block = world.blockAt(5, 60, 0);

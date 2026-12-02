@@ -36,9 +36,18 @@ public interface FxRuntime {
   /** A cue that follows {@code entity}; inactive when no viewer's client can play it. */
   FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause);
 
+  /** As {@link #attach}, on {@code player} and sent to their client alone. */
+  FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind);
+
   boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause);
 
   boolean soundsAllowed(ContentComponent owner, FxKind kind, PlayerRef cause);
 
   void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind);
+
+  /** Whether an effect of {@code kind} may use display entities under the server's effects mode. */
+  boolean displaysAllowed(FxKind kind);
+
+  /** The short particle shape a display effect at {@code anchor} draws when the effects mode forbids displays. */
+  void standIn(ContentComponent owner, Loc anchor, FxKind kind, PlayerRef cause);
 }

@@ -286,7 +286,7 @@ class ExcavationUpgradesRuntimeTest {
   }
 
   @Test
-  void earthMoverAnswersTheGroundWhileTheSlamCoolsDown() {
+  void earthMoverNeverAnswersAGroundClick() {
     mutate();
     learn(Landshaper.class, 1);
     ExcavationEarthMover earthMover = registry.getSkill("excavation").getAdaptations().stream()
@@ -296,11 +296,10 @@ class ExcavationUpgradesRuntimeTest {
     BlockRef ground = world.set(0, 60, 1, "dirt").blockAt(0, 60, 1);
 
     slam(ground);
-    double afterSlam = profile.getData().getStat("excavation.earth-mover.waves-unleashed");
     slam(ground);
 
-    assertThat(afterSlam).isZero();
-    assertThat(profile.getData().getStat("excavation.earth-mover.waves-unleashed")).isEqualTo(1D);
+    assertThat(profile.getData().getStat("excavation.landshaper.slams")).isEqualTo(1D);
+    assertThat(profile.getData().getStat("excavation.earth-mover.waves-unleashed")).isZero();
   }
 
   private void certainFinds(Gravekeeper gravekeeper) {

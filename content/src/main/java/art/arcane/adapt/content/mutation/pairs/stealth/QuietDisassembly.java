@@ -72,7 +72,7 @@ public final class QuietDisassembly extends PairAbility<QuietDisassembly.Config>
       return Outcome.MISSED;
     }
     ItemRef weapon = mob.equipment(EquipmentSlot.MAIN_HAND);
-    if (!WeaponParts.weapon(weapon.type())) {
+    if (!WeaponParts.weapon(weapon.type()) || mob.equipmentDropChance(EquipmentSlot.MAIN_HAND) <= 0F) {
       return Outcome.MISSED;
     }
     mob.setEquipment(EquipmentSlot.MAIN_HAND, AdaptApi.platform().host().items().empty());

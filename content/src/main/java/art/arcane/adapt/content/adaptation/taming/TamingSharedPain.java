@@ -35,6 +35,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -43,6 +44,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -104,8 +106,10 @@ public class TamingSharedPain extends SimpleAdaptation<TamingSharedPain.Config> 
       return;
     }
 
-    addStat(owner, "taming.shared-pain.damage-taken", transferred);
-    xp(owner, transferred * getConfig().xpPerRedirectedDamage);
+    if (e instanceof EntityDamageByEntityEvent byEntity && MobOrigin.realAttacker(getSkill(), owner, byEntity.damager())) {
+      addStat(owner, "taming.shared-pain.damage-taken", transferred);
+      xp(owner, transferred * getConfig().xpPerRedirectedDamage);
+    }
   }
 
   private double getRedirectPercent(int level) {

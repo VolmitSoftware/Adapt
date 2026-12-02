@@ -37,9 +37,11 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.fx.NatureLooks;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -55,10 +57,13 @@ import java.util.List;
 
 public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> {
   public static final Id ID = Id.adapt("tame/last_breath");
-  private final TameLastStand lastStand = new TameLastStand(this, cooldowns(), (PlayerRef owner) -> {
-    addStat(owner, "taming.last-breath.saves", 1);
-    xp(owner, getConfig().xpPerSave);
-  });
+  private final TameLastStand lastStand = new TameLastStand(this, cooldowns(),
+      (PlayerRef owner, EntityRef attacker) -> {
+        if (MobOrigin.realAttacker(getSkill(), owner, attacker)) {
+          addStat(owner, "taming.last-breath.saves", 1);
+          xp(owner, getConfig().xpPerSave);
+        }
+      });
 
   public static long cooldownMillis(double levelPercent, double base, double factor, double min) {
     return (long) Math.max(min, base - (levelPercent * factor));

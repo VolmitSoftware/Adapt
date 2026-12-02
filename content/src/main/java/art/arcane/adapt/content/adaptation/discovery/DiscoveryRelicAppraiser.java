@@ -143,7 +143,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
       return;
     }
 
-    if (hand.data().has(RelicAppraisal.APPRAISED)) {
+    if (RelicAppraisal.isAppraised(hand)) {
       cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
               .number("pitch", 0.7D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)

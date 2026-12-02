@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -39,10 +40,10 @@ public final class RiftPearlRicochets {
     return key;
   }
 
-  /** The thrower of a plain ender pearl that hit a block, or null. */
+  /** The thrower of a plain ender pearl that hit a block and is still in the world, or null. */
   public static @Nullable PlayerRef pearlThrower(ProjectileHitEvent e) {
     ProjectileRef pearl = e.projectile();
-    if (e.hitBlock() == null || e.hitFace() == null || !ENDER_PEARL.equals(pearl.type())
+    if (!pearl.isValid() || e.hitBlock() == null || e.hitFace() == null || !ENDER_PEARL.equals(pearl.type())
         || !(pearl.shooter() instanceof PlayerRef player)) {
       return null;
     }
@@ -78,7 +79,10 @@ public final class RiftPearlRicochets {
     int bounced = bounces(projectile.data(), key) + 1;
     e.setCancelled(true);
     projectile.remove();
-    return snapshot.spawn(from, velocity, thrower, (ProjectileRef copy) -> copy.data().set(key, bounced));
+    return snapshot.spawn(from, velocity, thrower, (ProjectileRef copy) -> {
+      copy.data().set(key, bounced);
+      RangedProjectiles.markCopy(copy);
+    });
   }
 
   /**

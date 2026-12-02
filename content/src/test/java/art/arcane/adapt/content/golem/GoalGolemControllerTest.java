@@ -60,12 +60,13 @@ class GoalGolemControllerTest {
   }
 
   @Test
-  void boneRemovesItsSunWolfAvoidingAndStrollGoals() {
+  void boneRemovesItsSunWolfAvoidingStrollAndWildTargetingGoals() {
     assertThat(keys(GolemBody.BONE)).containsExactly(
         "minecraft:restrict_sun",
         "minecraft:flee_sun",
         "minecraft:avoid_entity",
-        "minecraft:water_avoiding_random_stroll");
+        "minecraft:water_avoiding_random_stroll",
+        "minecraft:nearest_attackable");
   }
 
   @Test
@@ -102,7 +103,8 @@ class GoalGolemControllerTest {
         "minecraft:restrict_sun", 2,
         "minecraft:flee_sun", 3,
         "minecraft:avoid_entity", 3,
-        "minecraft:water_avoiding_random_stroll", 5));
+        "minecraft:water_avoiding_random_stroll", 5,
+        "minecraft:nearest_attackable", 3));
   }
 
   @Test
@@ -116,7 +118,7 @@ class GoalGolemControllerTest {
 
     for (GoalEntry goal : vanilla) {
       String key = goal.key().path();
-      if (List.of("restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll").contains(key)) {
+      if (List.of("restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll", "nearest_attackable").contains(key)) {
         verify(goals).remove(goal);
       } else {
         verify(goals, never()).remove(goal);
@@ -284,7 +286,6 @@ class GoalGolemControllerTest {
     assertThat(combatPriorities(GolemBody.FROST)).containsExactlyInAnyOrderEntriesOf(Map.of("minecraft:ranged_attack", 1));
     assertThat(combatPriorities(GolemBody.BONE)).containsExactlyInAnyOrderEntriesOf(Map.of(
         "minecraft:hurt_by", 1,
-        "minecraft:nearest_attackable", 3,
         "minecraft:ranged_bow_attack", 4,
         "minecraft:skeleton_melee", 4));
     assertThat(GoalGolemController.combatGoals(GolemBody.COPPER)).isEmpty();
@@ -339,23 +340,21 @@ class GoalGolemControllerTest {
   }
 
   @Test
-  void combatOffRemovesTheBoneBowMeleeAndTargetingGoals() {
+  void combatOffRemovesTheBoneBowMeleeAndRetaliationGoals() {
     MobRef golem = golem();
     MobGoalsRef goals = goals();
     List<GoalEntry> vanilla = vanillaBoneGoals();
     when(goals.all()).thenReturn(vanilla);
     GoalGolemController controller = new GoalGolemController(golem, GolemBody.BONE, goals);
     controller.attach();
-    remaining(goals, golem, vanilla, "restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll");
+    remaining(goals, golem, vanilla, "restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll",
+        "nearest_attackable");
 
     controller.setCombat(false);
 
     verifyRemoved(goals, golem, goal(vanilla, "ranged_bow_attack", 0));
     verifyRemoved(goals, golem, goal(vanilla, "skeleton_melee", 0));
     verifyRemoved(goals, golem, goal(vanilla, "hurt_by", 0));
-    verifyRemoved(goals, golem, goal(vanilla, "nearest_attackable", 0));
-    verifyRemoved(goals, golem, goal(vanilla, "nearest_attackable", 1));
-    verifyRemoved(goals, golem, goal(vanilla, "nearest_attackable", 2));
     verifyNotRemoved(goals, golem, goal(vanilla, "look_at_player", 0));
     verifyNotRemoved(goals, golem, goal(vanilla, "random_look_around", 0));
   }
@@ -384,14 +383,15 @@ class GoalGolemControllerTest {
   }
 
   @Test
-  void boneRestoresItsTargetingGoalsAtTheirListedPriorities() {
+  void boneRestoresItsCombatGoalsButNotTheWildTargetingGoals() {
     MobRef golem = golem();
     MobGoalsRef goals = goals();
     List<GoalEntry> vanilla = vanillaBoneGoals();
     when(goals.all()).thenReturn(vanilla);
     GoalGolemController controller = new GoalGolemController(golem, GolemBody.BONE, goals);
     controller.attach();
-    remaining(goals, golem, vanilla, "restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll");
+    remaining(goals, golem, vanilla, "restrict_sun", "flee_sun", "avoid_entity", "water_avoiding_random_stroll",
+        "nearest_attackable");
     controller.setCombat(false);
     clearInvocations(goals);
 
@@ -400,9 +400,7 @@ class GoalGolemControllerTest {
     verifyAdded(goals, golem, 4, goal(vanilla, "ranged_bow_attack", 0));
     verifyAdded(goals, golem, 4, goal(vanilla, "skeleton_melee", 0));
     verifyAdded(goals, golem, 1, goal(vanilla, "hurt_by", 0));
-    verifyAdded(goals, golem, 3, goal(vanilla, "nearest_attackable", 0));
-    verifyAdded(goals, golem, 3, goal(vanilla, "nearest_attackable", 1));
-    verifyAdded(goals, golem, 3, goal(vanilla, "nearest_attackable", 2));
+    verify(goals, never()).restore(same(goal(vanilla, "nearest_attackable", 0)), anyInt());
   }
 
   @Test

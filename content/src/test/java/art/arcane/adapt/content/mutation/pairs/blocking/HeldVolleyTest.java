@@ -6,6 +6,9 @@ import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -17,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -79,6 +83,61 @@ class HeldVolleyTest {
     shield.bench.advance(1);
 
     assertThat(arrow.velocity().z()).isCloseTo(1D, within(0.001D));
+  }
+
+  @Test
+  void aDefenderWhoLeavesWhileHoldingLetsTheShotsGo() {
+    shield.ability(AbilitySlot.FIRST, 1, HeldVolley.class);
+    FakeProjectile arrow = shot("arrow", shield.zombie(0.5D, 8D));
+    blockedShot(arrow);
+    shield.bench.advance(1);
+
+    shield.bench.adapt.post(new PlayerQuitEvent(shield.bench.player));
+    shield.bench.advance(1);
+
+    assertThat(arrow.hasGravity()).isTrue();
+    assertThat(arrow.velocity().lengthSquared()).isPositive();
+  }
+
+  @Test
+  void heldShotsFallAtOnceWhenThePluginStops() {
+    HeldVolley volley = shield.ability(AbilitySlot.FIRST, 1, HeldVolley.class);
+    FakeProjectile arrow = shot("arrow", shield.zombie(0.5D, 8D));
+    blockedShot(arrow);
+    shield.bench.advance(1);
+
+    shield.bench.platform.scheduler().setRejectEntityTasks(true);
+    volley.unregister();
+
+    assertThat(arrow.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aShotSavedWhileHeldFallsWhenItsChunkLoads() {
+    shield.ability(AbilitySlot.FIRST, 1, HeldVolley.class);
+    FakeProjectile arrow = shot("arrow", shield.zombie(0.5D, 8D));
+    blockedShot(arrow);
+    shield.bench.advance(1);
+
+    shield.bench.adapt.post(new ChunkEntitiesEvent(shield.bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD,
+        List.of(arrow)));
+
+    assertThat(arrow.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aReturnedTridentKeepsItsThrower() {
+    HeldVolley volley = shield.ability(AbilitySlot.FIRST, 1, HeldVolley.class);
+    FakeLiving drowned = shield.zombie(0.5D, 8D);
+    FakeProjectile trident = shot("trident", drowned);
+    blockedShot(trident);
+
+    shield.bench.player.setBlocking(false);
+    volley.onTick();
+    shield.bench.advance(1);
+
+    assertThat(trident.velocity().z()).isCloseTo(0.6D, within(0.001D));
+    assertThat(trident.shooter()).isSameAs(drowned);
   }
 
   private FakeProjectile shot(String type, FakeLiving shooter) {

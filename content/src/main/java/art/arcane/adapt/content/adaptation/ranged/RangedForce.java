@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -97,7 +98,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
     return (factor * getConfig().speedFactor);
   }
 
-  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (RangedHeartseeker.isSeekingProjectile(e.damager())) {
       return;
@@ -109,16 +110,17 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
       return;
     }
 
-    ForceHitTarget snapshot = captureForceHitTarget(target);
+    ForceHitTarget snapshot = captureForceHitTarget(target, CombatXp.credit(getId().toString(), player, e) > 0D);
     AdaptApi.scheduler().runEntity(player, () -> rewardForceHitOwned(player, snapshot));
   }
 
-  private ForceHitTarget captureForceHitTarget(LivingRef target) {
+  private ForceHitTarget captureForceHitTarget(LivingRef target, boolean paysHitXp) {
     return new ForceHitTarget(
         target.location(),
         target instanceof PlayerRef,
         isProtectedFriendly(null, target),
-        target.tameOwner()
+        target.tameOwner(),
+        paysHitXp
     );
   }
 
@@ -137,7 +139,9 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
 
     Loc targetLocation = target.location().withY(0);
     Loc playerLocation = player.location().withY(0);
-    xp(player, 5);
+    if (target.paysHitXp()) {
+      xp(player, 5);
+    }
     double distanceSquared = targetLocation.distanceSquared(playerLocation);
     boolean longRange = isLongRangeHit(distanceSquared);
 
@@ -212,7 +216,8 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
       Loc location,
       boolean playerTarget,
       boolean protectedTarget,
-      UUID tameOwnerId
+      UUID tameOwnerId,
+      boolean paysHitXp
   ) {
   }
 }

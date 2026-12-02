@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.herbalism;
 
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -124,7 +125,7 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
   @Handle(priority = EventPriority.NORMAL)
   public void on(BlockDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) {
+    if (!hasActiveAdaptation(p) || Mutations.farmed(e.block())) {
       return;
     }
 

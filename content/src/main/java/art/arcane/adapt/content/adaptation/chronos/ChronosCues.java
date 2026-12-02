@@ -2,6 +2,8 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -128,8 +130,15 @@ public final class ChronosCues {
   public static void clockRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
     SigilRig.marks(owner, at, FxKind.AESTHETIC, cause, BRASS, 12, radius * 1.1D, radius * 1.2D, ticks);
     DisplayRig rig = at == null ? null
-        : DisplayRig.open(owner, at, 48D, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+        : DisplayRig.open(owner, at, 48D, ticks + 20, FxKind.AESTHETIC, cause, PackLook::plainViewer);
     if (rig == null) {
+      return;
+    }
+    if (PackScene.viewerNear(at, 48D)) {
+      packHands(owner, at, cause, radius, ticks);
+    }
+    if (!PackScene.plainViewerNear(at, 48D)) {
+      rig.close();
       return;
     }
     DisplayRef minute = rig.block(BRASS, hand(0D, radius, GONE), LIT);
@@ -149,6 +158,22 @@ public final class ChronosCues {
       });
     }
     rig.later(6 + (steps * 3), rig::close);
+  }
+
+  /** The clock's hands for pack viewers: the long one goes round once over {@code ticks}, the short one a twelfth of that. */
+  private static void packHands(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
+    PackScene scene = PackScene.open(owner, at, 48D, ticks + 20, FxKind.AESTHETIC, cause, 0.3D);
+    if (scene == null) {
+      return;
+    }
+    int step = 3;
+    double turn = -(Math.PI * 2D * step) / Math.max(step, ticks);
+    scene.part(PackLook.TIME_HAND, null, new Vec3(0D, 0.08D, 0D), new Vec3(radius, 1D, radius), Quat.IDENTITY, turn);
+    double shorter = radius * 0.6D;
+    scene.part(PackLook.TIME_HAND, null, new Vec3(0D, 0.1D, 0D), new Vec3(shorter, 1D, shorter),
+        Quat.axisAngle(0F, 1F, 0F, (float) (Math.PI / 2D)), turn / 12D);
+    scene.start(3, step);
+    scene.later(Math.max(6, ticks - 4), () -> scene.end(6, 1D));
   }
 
   private static Transform hand(double degrees, double length, double width) {

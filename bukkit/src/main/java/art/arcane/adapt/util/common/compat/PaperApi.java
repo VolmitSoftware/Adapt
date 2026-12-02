@@ -362,6 +362,21 @@ public final class PaperApi {
     }
   }
 
+  public static float dropChance(EntityEquipment equipment, EquipmentSlot slot) {
+    if (PAPER) {
+      return equipment.getDropChance(slot);
+    }
+    return switch (slot) {
+      case HAND -> equipment.getItemInMainHandDropChance();
+      case OFF_HAND -> equipment.getItemInOffHandDropChance();
+      case HEAD -> equipment.getHelmetDropChance();
+      case CHEST -> equipment.getChestplateDropChance();
+      case LEGS -> equipment.getLeggingsDropChance();
+      case FEET -> equipment.getBootsDropChance();
+      default -> throw new UnsupportedOperationException("No drop chance for " + slot);
+    };
+  }
+
   /** Spigot applies the damage directly, without unbreaking or the break event. */
   public static void damageItem(LivingEntity living, EquipmentSlot slot, int amount) {
     if (PAPER) {

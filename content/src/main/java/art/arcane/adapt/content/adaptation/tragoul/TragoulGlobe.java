@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -40,11 +41,13 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
@@ -52,6 +55,7 @@ import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -59,6 +63,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -82,6 +88,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   private static final int GLOBE_FADE_TICKS = 8;
   private static final double GLOBE_START_SIZE = 0.3D;
   private static final double GLOBE_INNER = 0.9D;
+  private static final double PACK_ORB_SIZE = 0.5D;
   private static final double GLOBE_DEGREES_PER_STEP = 5D;
   private static final double ORB_SIZE = 0.8D;
   private static final double ORB_LIFT = 1.2D;
@@ -131,7 +138,9 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef originalTarget) || AbilityDamage.fixed(e)) {
+    if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef originalTarget) || AbilityDamage.fixed(e)
+        || AbilityDamage.dealing() || TragoulReactiveDamage.isActive()
+        || (e.cause() != DamageCause.ENTITY_ATTACK && e.cause() != DamageCause.ENTITY_SWEEP_ATTACK)) {
       return;
     }
 
@@ -208,7 +217,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
       if (candidate.uuid().equals(player.uuid()) || candidate.uuid().equals(originalTarget.uuid()) || !AdaptApi.scheduler().owns(candidate)) {
         continue;
       }
-      if (!candidate.isValid() || candidate.isDead()
+      if (!candidate.isValid() || candidate.isDead() || candidate.has(EntityTrait.ARMOR_STAND)
           || !AdaptationDamageTargets.allows(candidate, getConfig().ignorePassiveMobs || preferenceEnabled(player, TragoulPreferences.PASSIVE))
           || !canDamageTarget(player, candidate)) {
         continue;
@@ -229,7 +238,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
       for (int index = 0; index < targetLimit; index++) {
         LivingRef target = targets.get(index);
         double healthBefore = target.health() + target.absorption();
-        target.damage(damage, player);
+        AbilityDamage.deal(target, damage, player);
         double healthAfter = target.isDead() ? 0D : target.health() + target.absorption();
         if (healthAfter >= healthBefore) {
           continue;
@@ -282,11 +291,12 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
    */
   private void showGlobe(Loc chest, List<Shared> linked, double range, PlayerRef cause) {
     DisplayRig rig = DisplayRig.open(this, chest, range + 48D, GLOBE_LIFETIME_TICKS, FxKind.AESTHETIC, cause,
-        DisplayRig::fallbackViewer);
+        PackLook::plainViewer);
     if (rig == null) {
       return;
     }
     ShellRig globe = new ShellRig(rig, range, GLOBE_START_SIZE);
+    globe.twin(fleshGlobe(chest, linked, range, cause), GLOBE_STEP_TICKS, GLOBE_START_SIZE);
     int turn = globe.group(Vec3.UP, Math.toRadians(GLOBE_DEGREES_PER_STEP));
     int counter = globe.group(Vec3.UP, -Math.toRadians(GLOBE_DEGREES_PER_STEP));
     globe.facets(GLOBE_PANEL, 0.06D, turn, GLOBE_LIGHT, null, null);
@@ -315,6 +325,24 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
         rig.pose(orb, orb(orb.transform().translation(), 0.02D), GLOBE_FADE_TICKS);
       }
     });
+  }
+
+  /** The globe for pack viewers: a shell of flesh with blood running down it, and a small one at each mob that shared the hit. */
+  private @Nullable PackScene fleshGlobe(Loc chest, List<Shared> linked, double range, PlayerRef cause) {
+    PackScene scene = PackScene.open(this, chest, range + 48D, GLOBE_LIFETIME_TICKS, FxKind.AESTHETIC, cause,
+        GLOBE_START_SIZE);
+    if (scene == null) {
+      return null;
+    }
+    PackLook flesh = PackLook.sized(PackLook.BLOOD_SMALL, PackLook.BLOOD, PackLook.BLOOD_LARGE, range);
+    scene.part(flesh, null, Vec3.ZERO, new Vec3(range, range, range), Quat.IDENTITY, Math.toRadians(GLOBE_DEGREES_PER_STEP));
+    Vec3 orb = new Vec3(PACK_ORB_SIZE, PACK_ORB_SIZE, PACK_ORB_SIZE);
+    for (Shared shared : linked) {
+      Loc at = shared.location();
+      scene.part(PackLook.BLOOD_SMALL, null, new Vec3(at.x() - chest.x(), at.y() + ORB_LIFT - chest.y(), at.z() - chest.z()),
+          orb, Quat.IDENTITY, -Math.toRadians(GLOBE_DEGREES_PER_STEP * 3D));
+    }
+    return scene;
   }
 
   private static Transform orb(Vec3 at, double size) {

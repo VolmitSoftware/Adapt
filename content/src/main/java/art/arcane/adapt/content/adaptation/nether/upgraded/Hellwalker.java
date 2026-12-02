@@ -81,6 +81,16 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     NetherSoulStride.release(this, player.player());
     AdaptAttributeService.get().removeAll(player.player(), getId().toString());
     leaveLava(player.player());
+    if (getActiveLevel(player.player()) <= 0) {
+      NetherLavaWalk.hold(player.player(), SURFACE, false);
+    }
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (player != null && getActiveLevel(player) <= 0) {
+      NetherLavaWalk.hold(player, SURFACE, false);
+    }
   }
 
   @Override
@@ -111,6 +121,10 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
+    if (NetherLavaWalk.available() && getActiveLevel(p) <= 0) {
+      NetherLavaWalk.hold(p, SURFACE, false);
+      return;
+    }
     withActiveLevel(p, e, (int level) -> {
       Loc to = e.to();
       if (to != null && soulSupported()) {

@@ -16,6 +16,8 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -56,6 +58,9 @@ public final class ShadowSurvey extends PairAbility<ShadowSurvey.Config> {
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
     if (!player.isSneaking()) {
+      if (surveying.contains(player.uuid()) || glows.showing(player.uuid())) {
+        stop(player);
+      }
       return;
     }
     long now = System.currentTimeMillis();
@@ -81,6 +86,16 @@ public final class ShadowSurvey extends PairAbility<ShadowSurvey.Config> {
     if (!e.isSneaking()) {
       stop(e.player());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    stop(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    stop(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)

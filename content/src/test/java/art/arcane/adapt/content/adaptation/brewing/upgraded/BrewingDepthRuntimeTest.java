@@ -6,6 +6,7 @@ import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
+import art.arcane.adapt.content.adaptation.brewing.BrewingDuration;
 import art.arcane.adapt.content.adaptation.brewing.BrewingHaste;
 import art.arcane.adapt.content.adaptation.brewing.BrewingMixer;
 import art.arcane.adapt.content.skill.SkillBrewing;
@@ -119,6 +120,19 @@ class BrewingDepthRuntimeTest {
     assertThat(stand.ingredient().amount()).isEqualTo(1);
     assertThat(stand.fuelLevel()).isEqualTo(4);
     assertThat(profile.getData().getStat("brewing.apothecary.potions-mixed")).isEqualTo(1D);
+  }
+
+  @Test
+  void potionsLengthenedByLingeringOrMasterDistillerStillMix() {
+    Apothecary apothecary = upgrade(Apothecary.class);
+    FakeItem swiftness = potion("potion", "swiftness");
+    FakeItem nightVision = potion("potion", "night_vision");
+    BrewingDuration.extend(swiftness, swiftness.potionContents().orElseThrow(), 0D, 2D, false);
+    BrewingDuration.extend(nightVision, nightVision.potionContents().orElseThrow(), 0D, 2D, false);
+
+    assertThat(BrewingDoses.effects(swiftness.potionContents().orElseThrow()))
+        .containsExactly(EffectInstance.of(SPEED, 7_200, 0));
+    assertThat(BrewingMixer.mix(List.of(swiftness, nightVision), apothecary.mixRules(1))).isNotNull();
   }
 
   @Test
@@ -264,6 +278,37 @@ class BrewingDepthRuntimeTest {
     assertThat(count(Id.minecraft("potion"))).isZero();
     player.setSneaking(true);
     use();
+    use();
+
+    assertThat(count(Id.minecraft("potion"))).isEqualTo(1);
+    assertThat(AlchemistsBandolier.find(player)).isNull();
+  }
+
+  @Test
+  void aBandolierNeverStacksSoItsPotionsCannotBeSplitIntoTwo() {
+    kit.mutate("brewing", "swords");
+    MasterDistiller distiller = learn(MasterDistiller.class, 1);
+    AlchemistsBandolier bandolier = (AlchemistsBandolier) distiller.getTools().getFirst();
+
+    assertThat(bandolier.create(new AlchemistsBandolier.Data()).maxStackSize()).isEqualTo(1);
+  }
+
+  @Test
+  void aStackOfBandoliersMadeBeforeTheCapNeitherLoadsNorDoses() {
+    kit.mutate("brewing", "swords");
+    MasterDistiller distiller = learn(MasterDistiller.class, 1);
+    AlchemistsBandolier bandolier = (AlchemistsBandolier) distiller.getTools().getFirst();
+    player.holding(bandolier.create(new AlchemistsBandolier.Data()));
+    player.inventory().setItem(5, potion("potion", "swiftness"));
+    use();
+    ItemRef stacked = player.inventory().mainHand();
+    stacked.setMaxStackSize(64);
+    stacked.setAmount(2);
+    player.holding(stacked);
+    player.inventory().setItem(6, potion("potion", "poison"));
+
+    use();
+    player.setSneaking(true);
     use();
 
     assertThat(count(Id.minecraft("potion"))).isEqualTo(1);

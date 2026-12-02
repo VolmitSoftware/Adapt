@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -75,10 +76,11 @@ public final class BlinkReflex extends PairAbility<BlinkReflex.Config> {
     if (destination == null) {
       destination = landing(player, new Vec3(look.z() * side, 0D, -look.x() * side), blocks);
     }
+    Loc from = player.location();
+    destination = destination == null ? null : RiftBlink.admitPredicted(this, player, from, destination);
     if (destination == null) {
       return Outcome.MISSED;
     }
-    Loc from = player.location();
     Vec3 crossed = destination.position().subtract(from.position());
     if (!MotionPush.blink(player, crossed)) {
       RiftTeleports.blinking(player, destination);
@@ -92,12 +94,17 @@ public final class BlinkReflex extends PairAbility<BlinkReflex.Config> {
     return Outcome.INSTANT;
   }
 
-  /** The farthest safe spot up to {@code blocks} along {@code side}, at least one block away, or null. */
+  /**
+   * The farthest safe spot up to {@code blocks} along {@code side} with nothing solid in between, at least one block
+   * away, or null.
+   */
   private static Loc landing(PlayerRef player, Vec3 side, double blocks) {
     Loc from = player.location();
     for (double step = Math.floor(blocks); step >= 1D; step--) {
       Loc candidate = from.add(side.multiply(step));
-      if (RiftBlinkPath.isSafeDestination(candidate, player.height())) {
+      if (RiftBlinkPath.isSafeDestination(candidate, player.height())
+          && RiftBlinkPath.hasClearSight(from.add(0D, 0.5D, 0D), candidate.add(0D, 0.5D, 0D))
+          && RiftBlinkPath.hasClearSight(from.add(0D, 1.5D, 0D), candidate.add(0D, 1.5D, 0D))) {
         return candidate;
       }
     }

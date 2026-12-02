@@ -5,6 +5,8 @@ import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.skill.TamingDeclarations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -12,6 +14,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.entity.ai.GoalEntry;
 import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -44,6 +47,8 @@ final class WolfErrands {
   private static final Id LAVA = Id.minecraft("lava");
   private static final double STALLED_SQUARED = 0.04D;
   private static final double WADE_STEP = 1D;
+  /** The stack a wolf carries home, saved on the wolf so a crash or an unload mid-trip cannot lose it. */
+  private static final DataKey<byte[]> CARRIED = DataKey.adapt("taming_errand_carried", DataCodecs.BYTE_ARRAY);
   private final Map<UUID, Errand> running = new ConcurrentHashMap<>();
   private final Set<UUID> claimed = ConcurrentHashMap.newKeySet();
 
@@ -61,6 +66,11 @@ final class WolfErrands {
 
     /** Shows the load on the wolf while it carries it; the stack in its mouth unless a load draws itself. */
     default void show(MobRef wolf) {
+    }
+
+    /** The stack to save on the carrying wolf; null for a load that is not a stack. */
+    default @Nullable ItemRef saved() {
+      return null;
     }
   }
 
@@ -130,11 +140,28 @@ final class WolfErrands {
       release(errand);
       return false;
     }
-    if (!AdaptApi.scheduler().runEntity(wolf, () -> begin(errand))) {
+    if (!AdaptApi.scheduler().runEntity(wolf, () -> begin(errand), () -> finish(errand))) {
       finish(errand);
       return false;
     }
     return true;
+  }
+
+  /**
+   * Ends the trip of a wolf whose chunk unloads, leaving a carried stack saved on the wolf to drop when it loads again;
+   * drops a stack saved on a wolf that loads with no trip running, as after a crash.
+   */
+  void on(ChunkEntitiesEvent e) {
+    for (EntityRef entity : e.entities()) {
+      if (e.phase() == ChunkEntitiesEvent.Phase.UNLOAD) {
+        Errand errand = running.get(entity.uuid());
+        if (errand != null) {
+          unloading(errand);
+        }
+      } else if (WOLF.equals(entity.type()) && entity.data().has(CARRIED) && !running.containsKey(entity.uuid())) {
+        AdaptApi.scheduler().runEntity(entity, () -> dropSaved(entity));
+      }
+    }
   }
 
   /** Ends every trip of {@code ownerId}, dropping what the wolves carry. */
@@ -151,10 +178,15 @@ final class WolfErrands {
     List.copyOf(running.values()).forEach(this::finish);
   }
 
-  /** Takes the item entity's stack and removes it, when it is still lying there, to hand it over by {@code delivery}. */
+  /**
+   * Takes the item entity's stack and removes it, when it is still lying there and owned by no one but the wolf's
+   * owner, to hand it over by {@code delivery}.
+   */
   static Pickup item(ItemEntityRef item, Delivery delivery) {
     return (MobRef wolf) -> {
-      if (!item.isValid() || item.isDead() || item.item() == null || item.item().isEmpty()) {
+      UUID owner = item.owner();
+      if (!item.isValid() || item.isDead() || item.item() == null || item.item().isEmpty()
+          || (owner != null && !owner.equals(wolf.tameOwner()))) {
         return null;
       }
       ItemRef carried = item.item().copy();
@@ -179,6 +211,11 @@ final class WolfErrands {
       @Override
       public void show(MobRef wolf) {
         PetFx.carry(wolf, carried);
+      }
+
+      @Override
+      public ItemRef saved() {
+        return carried;
       }
     };
   }
@@ -210,7 +247,7 @@ final class WolfErrands {
   }
 
   private void step(Errand errand) {
-    if (!AdaptApi.scheduler().runEntity(errand.wolf, () -> advance(errand), STEP_TICKS)) {
+    if (!AdaptApi.scheduler().runEntity(errand.wolf, () -> advance(errand), STEP_TICKS, () -> finish(errand))) {
       finish(errand);
     }
   }
@@ -241,6 +278,10 @@ final class WolfErrands {
           finish(errand);
           return;
         }
+        ItemRef saved = taken.saved();
+        if (saved != null) {
+          wolf.data().set(CARRIED, AdaptApi.platform().host().items().serialize(saved));
+        }
         taken.show(wolf);
         wolf.pathTo(owner.location(), errand.speed);
       } else if (!(wading && wade(wolf, at, errand.spot))) {
@@ -256,6 +297,7 @@ final class WolfErrands {
       running.remove(wolf.uuid(), errand);
       wolf.stopPathing();
       follow(errand);
+      wolf.data().remove(CARRIED);
       PetFx.release(wolf);
       carried.deliver(owner, wolf);
       return;
@@ -324,10 +366,45 @@ final class WolfErrands {
     follow(errand);
     Load carried = errand.carried;
     errand.carried = null;
-    if (carried != null) {
-      PetFx.release(errand.wolf);
-      Loc at = errand.wolf.isValid() ? errand.wolf.location() : errand.owner.location();
-      carried.drop(at, errand.owner.uuid());
+    if (carried == null) {
+      return;
+    }
+    MobRef wolf = errand.wolf;
+    PetFx.release(wolf);
+    if (wolf.isValid()) {
+      wolf.data().remove(CARRIED);
+      carried.drop(wolf.location(), errand.owner.uuid());
+    } else if (wolf.health() <= 0D || carried.saved() == null) {
+      carried.drop(errand.owner.location(), errand.owner.uuid());
+    }
+    // A wolf gone alive was unloaded: its stack stays saved on it and drops when it loads again.
+  }
+
+  private void unloading(Errand errand) {
+    running.remove(errand.wolf.uuid(), errand);
+    release(errand);
+    Load carried = errand.carried;
+    errand.carried = null;
+    if (carried != null && carried.saved() == null) {
+      carried.drop(errand.owner.location(), errand.owner.uuid());
+    }
+  }
+
+  private static void dropSaved(EntityRef wolf) {
+    byte[] saved = wolf.data().get(CARRIED);
+    if (saved == null || !wolf.isValid()) {
+      return;
+    }
+    wolf.data().remove(CARRIED);
+    ItemRef carried = AdaptApi.platform().host().items().deserialize(saved);
+    UUID owner = wolf.tameOwner();
+    if (carried == null || carried.isEmpty()) {
+      return;
+    }
+    if (owner == null) {
+      wolf.world().dropItem(wolf.location().position(), carried);
+    } else {
+      drop(wolf.location(), owner, carried);
     }
   }
 

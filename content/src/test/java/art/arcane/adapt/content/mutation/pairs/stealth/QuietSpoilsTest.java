@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -57,6 +58,24 @@ class QuietSpoilsTest {
     bench.kit.hit(bench.player, mob, 1D, false);
 
     assertThat(die(mob)).hasSize(2);
+  }
+
+  @Test
+  void aSoulLinkedDropIsLeftForItsOwnersLink() {
+    bench.ability("stealth", "rift", AbilitySlot.THIRD, 1);
+    PairTests.unseen(bench);
+    StealthPairMob mob = PairTests.mob(bench);
+    bench.kit.hit(bench.player, mob, 1D, false);
+    ItemRef sword = bench.platform.host().items().create(Id.minecraft("diamond_sword"));
+    EnchantingSoulVault.link(sword, "token");
+    List<ItemRef> drops = new ArrayList<>(List.of(sword, bench.platform.host().items().create(Id.minecraft("bone"))));
+
+    List<ItemRef> left = bench.adapt.post(new EntityDeathEvent(mob, bench.player, bench.player, bench.player,
+        DamageCause.ENTITY_ATTACK, drops, 0)).drops();
+
+    assertThat(left).extracting(ItemRef::type).containsExactly(Id.minecraft("diamond_sword"));
+    assertThat(bench.player.enderChest().contains(Id.minecraft("diamond_sword"), 1)).isFalse();
+    assertThat(bench.player.enderChest().contains(Id.minecraft("bone"), 1)).isTrue();
   }
 
   private List<ItemRef> die(StealthPairMob mob) {

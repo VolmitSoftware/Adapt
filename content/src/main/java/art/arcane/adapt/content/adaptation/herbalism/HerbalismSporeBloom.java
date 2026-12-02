@@ -41,6 +41,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -144,6 +145,11 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     attemptBloom(e, e.player(), floor, e.itemInHand().type());
   }
 
+  /** Mycelium and podzol only turn into each other, so a bloom that flips them spreads onto no new ground. */
+  static boolean paysForSoil(Id ground) {
+    return !ground.equals(MYCELIUM) && !ground.equals(PODZOL);
+  }
+
   private static Set<Id> ids(String... paths) {
     Set<Id> out = new HashSet<>();
     for (String path : paths) {
@@ -171,12 +177,13 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       }
 
       int pulseChanged = 0;
+      int[] pulseUnpaid = {0};
       int batch = getBlocksPerPulse(level);
       BlockRef frontier = null;
       BooleanSupplier ensureCharged = () -> ensureBloomCharged(player, charge);
       for (int i = 0; i < batch && cursor[0] < path.size(); i++) {
         BlockRef cell = path.get(cursor[0]++);
-        int cellChanged = spreadAt(player, cell, catalyst, spreadSurface, ensureCharged);
+        int cellChanged = spreadAt(player, cell, catalyst, spreadSurface, ensureCharged, pulseUnpaid);
         if (cellChanged > 0) {
           frontier = cell;
         }
@@ -186,7 +193,9 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       if (pulseChanged > 0) {
         totalChanged[0] += pulseChanged;
         addStat(player, "herbalism.spore-bloom.blocks-spread", pulseChanged);
-        xp(player, pulseChanged * getConfig().xpPerMushroomPlaced);
+        if (pulseChanged > pulseUnpaid[0]) {
+          xp(player, (pulseChanged - pulseUnpaid[0]) * getConfig().xpPerMushroomPlaced);
+        }
         BlockRef emitAt = frontier != null ? frontier : center;
         HerbalismFidelity.cue(this, emitAt.location().add(0.5, 1.0, 0.5), "bloom_front", FxArgs.EMPTY,
             FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
@@ -312,8 +321,9 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     return out < 0 ? out + (Math.PI * 2D) : out;
   }
 
+  /** Counts soil changes that pay no XP, fungal ground or soil a player placed, into {@code unpaid}. */
   private int spreadAt(PlayerRef player, BlockRef floor, Id catalyst, Id spreadSurface,
-                       BooleanSupplier ensureCharged) {
+                       BooleanSupplier ensureCharged, int[] unpaid) {
     int changed = 0;
     BlockRef ground = resolveTopSurfaceSoil(floor);
     if (ground == null) {
@@ -330,6 +340,9 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
         && ground.type().equals(groundType)
         && ensureCharged.getAsBoolean()
         && ground.type().equals(groundType)) {
+      if (!paysForSoil(groundType) || XpProvenance.breakXpMultiplier(getSkill(), ground) <= 0D) {
+        unpaid[0]++;
+      }
       ground.setType(spreadSurface, false);
       creep(this, player, ground, spreadSurface);
       changed++;

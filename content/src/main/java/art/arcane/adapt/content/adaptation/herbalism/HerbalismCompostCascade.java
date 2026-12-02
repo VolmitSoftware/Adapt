@@ -68,6 +68,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -89,19 +90,30 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   private static final DataKey<Byte> REWARD_KEY = DataKey.adapt("compost_cascade_reward", DataCodecs.BYTE);
   private static final Id COMPOSTER = Id.minecraft("composter");
   private static final Id AIR = Id.minecraft("air");
-  private static final Set<Id> COMPOSTABLE_TYPES = Set.of(
-      Id.minecraft("wheat"),
-      Id.minecraft("beetroot"),
-      Id.minecraft("carrot"),
-      Id.minecraft("potato"),
-      Id.minecraft("poisonous_potato"),
-      Id.minecraft("nether_wart"),
-      Id.minecraft("cactus"),
-      Id.minecraft("sugar_cane"),
-      Id.minecraft("bamboo"),
-      Id.minecraft("short_grass"),
-      Id.minecraft("tall_grass"),
-      Id.minecraft("sea_pickle")
+  /**
+   * The plant matter a vanilla composter accepts ("grass" is short grass before 1.20.3). Baked food and the produce
+   * blocks the cascade never took (hay, melons, pumpkins, wart blocks, shroomlight) are left out, since it empties
+   * the inventory into the composter.
+   */
+  private static final Set<Id> COMPOSTABLE_TYPES = ids(
+      "grass", "oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling",
+      "cherry_sapling", "dark_oak_sapling", "pale_oak_sapling", "mangrove_propagule", "poplar_sapling",
+      "mangrove_roots", "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves",
+      "cherry_leaves", "dark_oak_leaves", "pale_oak_leaves", "mangrove_leaves", "red_poplar_leaves",
+      "orange_poplar_leaves", "yellow_poplar_leaves", "azalea_leaves", "flowering_azalea_leaves", "grass",
+      "short_grass", "fern", "bush", "red_shrub", "azalea", "flowering_azalea", "firefly_bush", "dry_short_grass",
+      "dry_tall_grass", "seagrass", "sea_pickle", "dandelion", "open_eyeblossom", "closed_eyeblossom", "poppy",
+      "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
+      "oxeye_daisy", "cornflower", "lily_of_the_valley", "wither_rose", "torchflower", "pitcher_plant",
+      "spore_blossom", "brown_mushroom", "red_mushroom", "shelf_mushroom", "crimson_fungus", "warped_fungus",
+      "crimson_roots", "warped_roots", "nether_sprouts", "weeping_vines", "twisting_vines", "sugar_cane", "kelp",
+      "pink_petals", "wildflowers", "leaf_litter", "moss_carpet", "moss_block", "pale_moss_carpet",
+      "pale_hanging_moss", "pale_moss_block", "hanging_roots", "big_dripleaf", "small_dripleaf", "cactus",
+      "cactus_flower", "brown_mushroom_block", "red_mushroom_block", "mushroom_stem", "vine", "glow_lichen",
+      "lily_pad", "sunflower", "lilac", "rose_bush", "peony", "tall_grass", "large_fern", "apple", "wheat_seeds",
+      "wheat", "dried_kelp_block", "cocoa_beans", "melon_slice", "dried_kelp", "pumpkin_seeds", "melon_seeds",
+      "nether_wart", "carrot", "potato", "torchflower_seeds", "pitcher_pod", "beetroot", "beetroot_seeds",
+      "sweet_berries", "glow_berries"
   );
   private static final Set<Id> NON_CROPS = Set.of(Id.minecraft("chorus_plant"), Id.minecraft("sugar_cane"), Id.minecraft("bamboo"));
 
@@ -217,7 +229,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
 
     int matured = matureCrops(p, center, immatureCrops, maturationAttempts(getMaturationAttempts(level), state.totalFills()));
 
-    int updatedLevel = Math.min(MAX_COMPOST_LEVEL, Math.max(oldLevel, state.compostLevel));
+    boolean full = Math.max(oldLevel, state.compostLevel) >= MAX_COMPOST_LEVEL;
+    int updatedLevel = full ? 0 : Math.max(oldLevel, state.compostLevel);
     composter.setState(composter.state().with("level", Integer.toString(updatedLevel)), true);
 
     int cooldownTicks = getCooldownTicks(level);
@@ -258,7 +271,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
           .start();
     }
 
-    if (updatedLevel >= MAX_COMPOST_LEVEL) {
+    if (full) {
       HerbalismFidelity.cue(this, center, "compost_ready", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
           (FxEmitter fx) -> {
             NatureLooks.bloomRig(this, center.add(0, 0.5D, 0), 0.6D, 24, new Rgb(120, 230, 120), FxKind.AESTHETIC, p);
@@ -267,7 +280,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
           });
     }
 
-    dropRewards(p, world, center, level, oldLevel, updatedLevel, state, lent ? valuableShare(state) : 1D);
+    dropRewards(p, world, center, level, full, state, lent ? valuableShare(state) : 1D);
   }
 
   /** {@code forced} counts everything composted here as forced: a lent cascade cannot tell where loose items grew. */
@@ -546,20 +559,20 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     return valuableShare(state.consumed, state.forcedConsumed);
   }
 
-  private void dropRewards(PlayerRef p, WorldRef world, Loc center, int level, int oldLevel, int newLevel, CompostState state,
+  /** A {@code full} composter is emptied by this cascade and pays the base, ready bonus and valuable rolls once. */
+  private void dropRewards(PlayerRef p, WorldRef world, Loc center, int level, boolean full, CompostState state,
                            double valuableShare) {
-    int boneMeal = getBaseBoneMeal(level)
-        + Math.max(0, state.consumed / getItemsPerBoneMeal(level))
+    int boneMeal = Math.max(0, state.consumed / getItemsPerBoneMeal(level))
         + overflowBoneMeal(state.overflowFills, getOverflowFillsPerBoneMeal());
-    if (newLevel >= MAX_COMPOST_LEVEL && oldLevel < MAX_COMPOST_LEVEL) {
-      boneMeal += getReadyBonusBoneMeal(level);
+    if (full) {
+      boneMeal += getBaseBoneMeal(level) + getReadyBonusBoneMeal(level);
     }
 
     if (boneMeal > 0) {
       dropReward(world, center, AdaptApi.platform().host().items().create(Id.minecraft("bone_meal"), Math.min(64, boneMeal)));
     }
 
-    if (newLevel < MAX_COMPOST_LEVEL) {
+    if (!full) {
       return;
     }
 
@@ -696,7 +709,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   private boolean isCropCandidate(Id type) {
-    return !NON_CROPS.contains(type);
+    return !NON_CROPS.contains(type) && HerbalismGrowables.ageIsRipeness(type);
   }
 
   private boolean isLeafBlock(Id type) {
@@ -704,18 +717,15 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   public boolean isCompostable(Id type) {
-    String n = type.legacyName();
-    return n.contains("SEEDS")
-        || n.contains("SAPLING")
-        || n.contains("LEAVES")
-        || n.contains("FLOWER")
-        || n.contains("MUSHROOM")
-        || n.contains("ROOTS")
-        || n.contains("VINE")
-        || n.contains("KELP")
-        || n.contains("DRIPLEAF")
-        || n.contains("MOSS")
-        || COMPOSTABLE_TYPES.contains(type);
+    return COMPOSTABLE_TYPES.contains(type);
+  }
+
+  private static Set<Id> ids(String... paths) {
+    Set<Id> out = new HashSet<>();
+    for (String path : paths) {
+      out.add(Id.minecraft(path));
+    }
+    return Set.copyOf(out);
   }
 
   private int getMaxItems(int level) {

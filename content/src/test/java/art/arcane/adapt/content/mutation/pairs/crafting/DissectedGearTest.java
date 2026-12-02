@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.skill.SkillDiscovery;
@@ -81,6 +82,23 @@ class DissectedGearTest {
 
     assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isEqualTo(4);
     assertThat(capped).isGreaterThan(0D);
+    assertThat(banked()).isEqualTo(capped);
+  }
+
+  @Test
+  void theDailyCapOutlastsTheQuitSweep() {
+    gear = craft.ability(AbilitySlot.THIRD, 3, DissectedGear.class);
+    gear.getConfig().dailyCap = 3;
+    craft.learn("discovery", "discovery/field_notes", 1, DiscoveryFieldNotes.class);
+    craft.dropAhead(dropOf(CraftingBench.item("iron_block")));
+    craft.sneakUse(FakeItem.tool("shears", 238));
+    double capped = banked();
+    craft.clearDrops();
+
+    PlayerStateRegistry.clearPlayer(craft.bench.player.uuid());
+    craft.dropAhead(dropOf(CraftingBench.item("iron_block")));
+    craft.sneakUse(FakeItem.tool("shears", 238));
+
     assertThat(banked()).isEqualTo(capped);
   }
 

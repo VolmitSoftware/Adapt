@@ -3,7 +3,10 @@ package art.arcane.adapt.content.item;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.platform.EngineFeature;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -40,6 +43,7 @@ public final class ItemVariants {
   private static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
       "cherry", "pale_oak");
   private static final List<Variant> ALL = new ArrayList<>();
+  private static final DataKey<Long> FLASH_UNTIL = DataKey.adapt("shield_flash_until", DataCodecs.LONG);
 
   public static final Set<Id> SWORDS = tools("sword");
   public static final Set<Id> SWORDS_AND_AXES = union(SWORDS, tools("axe"));
@@ -136,25 +140,70 @@ public final class ItemVariants {
     return item != null && !item.isEmpty() && variant.fits(item.type()) && variant.model(item.type()).equals(item.itemModel());
   }
 
-  /** Shows {@code variant} on the shield {@code holder} carries for {@code ticks}, then restores its own model. */
+  /**
+   * Shows {@code variant} on the shield {@code holder} carries for {@code ticks}, then restores its own model. The
+   * flashed stack is tagged, so the restore finds it wherever the holder moved it; a stack that escaped the restore is
+   * settled by {@link #bareShield} the next time it could flash.
+   */
   public static void flashShield(PlayerRef holder, Variant variant, int ticks) {
     if (!live()) {
       return;
     }
     for (Hand hand : List.of(Hand.OFF_HAND, Hand.MAIN_HAND)) {
       ItemRef shield = holder.inventory().hand(hand);
-      if (shield != null && SHIELD.contains(shield.type()) && shield.itemModel() == null && apply(shield, variant)) {
+      if (shield != null && SHIELD.contains(shield.type()) && bareShield(shield) && apply(shield, variant)) {
+        long until = System.currentTimeMillis() + Math.max(1, ticks) * 50L;
+        shield.data().set(FLASH_UNTIL, until);
         holder.inventory().setHand(hand, shield);
-        AdaptApi.scheduler().runEntity(holder, () -> {
-          ItemRef held = holder.inventory().hand(hand);
-          if (shows(held, variant)) {
-            clear(held, variant);
-            holder.inventory().setHand(hand, held);
-          }
-        }, Math.max(1, ticks));
+        AdaptApi.scheduler().runEntity(holder, () -> endFlash(holder, until), Math.max(1, ticks));
         return;
       }
     }
+  }
+
+  /**
+   * Whether {@code shield} draws its own model, after dropping a flash whose time has run out. Write the stack back
+   * to its slot afterwards.
+   */
+  public static boolean bareShield(ItemRef shield) {
+    Long until = shield.data().get(FLASH_UNTIL);
+    if (until != null && until <= System.currentTimeMillis()) {
+      shield.setItemModel(null);
+      shield.data().remove(FLASH_UNTIL);
+    }
+    return shield.itemModel() == null;
+  }
+
+  private static void endFlash(PlayerRef holder, long until) {
+    PlayerInventoryRef inventory = holder.inventory();
+    if (unflash(inventory.offHand(), until)) {
+      inventory.setOffHand(inventory.offHand());
+      return;
+    }
+    if (unflash(inventory.cursor(), until)) {
+      inventory.setCursor(inventory.cursor());
+      return;
+    }
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef item = inventory.item(slot);
+      if (unflash(item, until)) {
+        inventory.setItem(slot, item);
+        return;
+      }
+    }
+  }
+
+  private static boolean unflash(@Nullable ItemRef item, long until) {
+    if (item == null || item.isEmpty() || !SHIELD.contains(item.type())) {
+      return false;
+    }
+    Long tagged = item.data().get(FLASH_UNTIL);
+    if (tagged == null || tagged != until) {
+      return false;
+    }
+    item.setItemModel(null);
+    item.data().remove(FLASH_UNTIL);
+    return true;
   }
 
   /** The backpack variant for its mode, fill step 0 to 3, and whether its flap is open. */

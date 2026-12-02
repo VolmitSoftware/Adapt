@@ -2,7 +2,6 @@ package art.arcane.adapt.util.common.io;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptConfig.SqlSettings.Mode;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -13,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.HashMap;
@@ -29,16 +29,10 @@ class StorageMigrationTest {
   private static final UUID SECOND = UUID.fromString("00000000-0000-0000-0000-000000000002");
   private static final String FIRST_JSON = "{\"skillLines\":{\"mining\":{\"xp\":12.5}}}";
   private static final String SECOND_JSON = "{\"name\":\"\\u00e9t\\u00e9\",\"skillLines\":{}}";
+  private static final UUID THIRD = UUID.fromString("00000000-0000-0000-0000-000000000003");
 
   @TempDir
   Path storage;
-
-  @BeforeEach
-  void forgetLegacyMode() throws Exception {
-    Field legacy = AdaptConfig.SqlSettings.class.getDeclaredField("legacyMode");
-    legacy.setAccessible(true);
-    legacy.set(null, null);
-  }
 
   @Test
   void jsonConvertsToSqliteAndBackWithBothArchived() throws Exception {
@@ -112,6 +106,83 @@ class StorageMigrationTest {
   }
 
   @Test
+  void presentSqliteTargetIsArchivedAsReplaced() throws Exception {
+    writeProfiles();
+    Path database = storage.resolve("adapt.db");
+    seed(database, Map.of(THIRD, "{\"old\":true}"));
+
+    StorageMigration.run(config(Mode.SQLITE), storage);
+
+    assertThat(rows(database)).isEqualTo(Map.of(FIRST, FIRST_JSON, SECOND, SECOND_JSON));
+    assertThat(rows(only(storage.resolve("archive"), "sqlite-").resolve("adapt.db")))
+        .isEqualTo(Map.of(THIRD, "{\"old\":true}"));
+    assertThat(only(storage.resolve("archive"), "sqlite-").getFileName().toString()).endsWith("-replaced");
+  }
+
+  @Test
+  void mysqlTargetKeepsNewerRowsAndArchivesReplacedOnes() throws Exception {
+    String localFirst = profile(1_000L, "local");
+    String localSecond = profile(5_000L, "local");
+    String localThird = profile(2_000L, "local");
+    String networkFirst = profile(9_000L, "network");
+    String networkSecond = profile(3_000L, "network");
+    Path players = Files.createDirectories(storage.resolve("players"));
+    Files.writeString(players.resolve(FIRST + ".json"), localFirst);
+    Files.writeString(players.resolve(SECOND + ".json"), localSecond);
+    Files.writeString(players.resolve(THIRD + ".json"), localThird);
+    Path network = storage.resolveSibling(storage.getFileName() + "-network.db");
+    seed(network, Map.of(FIRST, networkFirst, SECOND, networkSecond));
+
+    StorageMigration.run(config(Mode.MYSQL), storage, network(network));
+
+    assertThat(rows(network)).isEqualTo(Map.of(FIRST, networkFirst, SECOND, localSecond, THIRD, localThird));
+    assertThat(only(storage.resolve("archive"), "mysql-").resolve(SECOND + ".json")).hasContent(networkSecond);
+    assertThat(only(storage.resolve("archive"), "json-").resolve("players").resolve(FIRST + ".json"))
+        .hasContent(localFirst);
+    assertThat(storage.resolve("store")).hasContent("MYSQL");
+  }
+
+  @Test
+  void mysqlReadBackMismatchCommitsNothing() throws Exception {
+    writeProfiles();
+    Path network = storage.resolveSibling(storage.getFileName() + "-network.db");
+    seed(network, Map.of());
+    try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + network);
+         Statement statement = connection.createStatement()) {
+      statement.executeUpdate("CREATE TRIGGER tamper AFTER INSERT ON ADAPT_DATA BEGIN "
+          + "UPDATE ADAPT_DATA SET DATA = 'tampered' WHERE UUID = NEW.UUID; END");
+    }
+
+    assertThatThrownBy(() -> StorageMigration.run(config(Mode.MYSQL), storage, network(network)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("did not read back");
+
+    assertThat(rows(network)).isEmpty();
+    assertThat(storage.resolve("players").resolve(FIRST + ".json")).hasContent(FIRST_JSON);
+    assertThat(storage.resolve("archive")).doesNotExist();
+    assertThat(storage.resolve("store")).doesNotExist();
+  }
+
+  @Test
+  void fallbackConfigNeverConverts() throws Exception {
+    writeProfiles();
+    Files.writeString(storage.resolve("store"), "JSON\n");
+    AdaptConfig config = config(Mode.SQLITE);
+    Field fallback = AdaptConfig.class.getDeclaredField("fallback");
+    fallback.setAccessible(true);
+    fallback.setBoolean(config, true);
+
+    assertThatThrownBy(() -> StorageMigration.run(config, storage))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("adapt.toml");
+
+    assertThat(storage.resolve("players").resolve(FIRST + ".json")).hasContent(FIRST_JSON);
+    assertThat(storage.resolve("adapt.db")).doesNotExist();
+    assertThat(storage.resolve("archive")).doesNotExist();
+    assertThat(storage.resolve("store")).hasContent("JSON");
+  }
+
+  @Test
   void relocateMovesEntriesAndKeepsExistingOnes() throws Exception {
     Path legacy = storage.resolve("config").resolve("data");
     Path world = storage.resolve("world").resolve("adapt");
@@ -161,6 +232,31 @@ class StorageMigrationTest {
       List<Path> matches = entries.filter((Path entry) -> entry.getFileName().toString().startsWith(prefix)).toList();
       assertThat(matches).hasSize(1);
       return matches.get(0);
+    }
+  }
+
+  private static String profile(long lastLogout, String origin) {
+    return "{\"origin\":\"" + origin + "\",\"lastLogin\":0,\"lastLogout\":" + lastLogout + "}";
+  }
+
+  private static StorageMigration.Network network(Path database) {
+    return new StorageMigration.Network(SqliteDialect.INSTANCE,
+        () -> SqliteDialect.open(database, AdaptConfig.SqlSettings.JournalMode.DELETE));
+  }
+
+  private static void seed(Path database, Map<UUID, String> rows) throws Exception {
+    try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database);
+         Statement statement = connection.createStatement()) {
+      statement.executeUpdate(SqliteDialect.INSTANCE.createDataTable());
+      statement.executeUpdate(SqliteDialect.INSTANCE.createFenceTable());
+      for (Map.Entry<UUID, String> row : rows.entrySet()) {
+        try (PreparedStatement insert = connection.prepareStatement(
+            "INSERT INTO ADAPT_DATA (UUID, DATA) VALUES(?, ?)")) {
+          insert.setString(1, row.getKey().toString());
+          insert.setString(2, row.getValue());
+          insert.executeUpdate();
+        }
+      }
     }
   }
 

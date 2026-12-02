@@ -300,6 +300,33 @@ class RangedUpgradesRuntimeTest {
   }
 
   @Test
+  void aQuiverNeverStacksSoItsArrowsCannotBeSplitIntoTwo() {
+    mutate();
+    learn(Stormshot.class, 1);
+
+    assertThat(tool(Quiver.ID).maxStackSize()).isEqualTo(1);
+  }
+
+  @Test
+  void aStackOfQuiversMadeBeforeTheCapNeitherTakesNorStoresArrows() {
+    mutate();
+    learn(Stormshot.class, 1);
+    Quiver quiver = (Quiver) MutationTools.find(Quiver.ID);
+    ItemRef stacked = tool(Quiver.ID);
+    stacked.setMaxStackSize(64);
+    stacked.setAmount(2);
+    player.holding(stacked);
+    player.inventory().setItem(1, new FakeItem(Id.minecraft("arrow"), 64));
+
+    useHeld();
+
+    assertThat(quiverData().stored()).isZero();
+    assertThat(loose(Id.minecraft("arrow"))).isEqualTo(64);
+    assertThat(quiver.store(player, Quiver.Kind.ARROW, 1)).isFalse();
+    assertThat(quiverData().stored()).isZero();
+  }
+
+  @Test
   void theQuiverIsInertWithoutStormshot() {
     profile.getData().getSkillLine("ranged").setAdaptation(upgrade(Stormshot.class), 1);
     player.holding(tool(Quiver.ID));

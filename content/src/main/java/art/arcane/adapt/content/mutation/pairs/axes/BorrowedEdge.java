@@ -50,6 +50,7 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
   private static final List<Id> WEAPON = List.of(FIRE_ASPECT, KNOCKBACK, SHARPNESS, SMITE, BANE, LOOTING);
   private static final Set<Id> ARTHROPODS = Set.of(Id.minecraft("spider"), Id.minecraft("cave_spider"), Id.minecraft("bee"),
       Id.minecraft("silverfish"), Id.minecraft("endermite"));
+  private static final long LOOT_WINDOW_TICKS = 100L;
   private final Map<UUID, Map<Id, Integer>> carried = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> looted = new ConcurrentHashMap<>();
 
@@ -98,6 +99,8 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
       return Outcome.MISSED;
     }
     carried.put(ball.id(), taken);
+    UUID id = ball.id();
+    AxesKit.whenGone(use.player(), ball.entity(), () -> carried.remove(id));
     if (ball.ball() == null) {
       Fx.attach(this, ball.entity(), new FxCue(AxesDeclarations.CUE_BORROWED_EDGE, FxArgs.builder()
           .number("enchantments", taken.size()).build()), FxKind.AESTHETIC, use.player());
@@ -173,7 +176,13 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
     }
     int looting = edge.getOrDefault(LOOTING, 0);
     if (looting > 0 && looted.size() < getConfig().maxTracked) {
-      looted.put(target.uuid(), looting);
+      UUID struck = target.uuid();
+      Integer mark = looting;
+      looted.put(struck, mark);
+      Runnable fade = () -> looted.remove(struck, mark);
+      if (!AdaptApi.scheduler().runEntity(target, fade, LOOT_WINDOW_TICKS, fade)) {
+        fade.run();
+      }
     }
     if (bonus > 0D) {
       double damage = bonus;

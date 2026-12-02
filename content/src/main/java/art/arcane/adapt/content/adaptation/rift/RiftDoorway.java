@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -58,6 +59,7 @@ public final class RiftDoorway {
   private final Predicate<EntityRef> follower;
   private final Consumer<PlayerRef> casterCrossed;
   private final Runnable expired;
+  private final BooleanSupplier settle;
   private final Set<UUID> crossed = ConcurrentHashMap.newKeySet();
   private final List<Anchor> anchors = new ArrayList<>();
   private final List<Field> fields = new ArrayList<>();
@@ -72,13 +74,14 @@ public final class RiftDoorway {
   private volatile boolean casterThrough;
 
   private RiftDoorway(PlayerRef caster, Loc near, Loc far, Predicate<EntityRef> follower,
-                      Consumer<PlayerRef> casterCrossed, Runnable expired) {
+                      Consumer<PlayerRef> casterCrossed, Runnable expired, BooleanSupplier settle) {
     this.caster = caster;
     this.near = near;
     this.far = far;
     this.follower = follower;
     this.casterCrossed = casterCrossed;
     this.expired = expired;
+    this.settle = settle;
   }
 
   /** Decides whether a rider's vehicle crosses with them still seated. */
@@ -118,18 +121,26 @@ public final class RiftDoorway {
     return FieldPort.current().available() && AnchorPort.current().available();
   }
 
-  /**
-   * Starts a doorway from {@code near} to {@code far}: a channel of {@code channelTicks}, then {@code openTicks} open.
-   * {@code follower} says who besides the caster may follow; {@code expired} runs when it closes without the caster
-   * having crossed. Null when the doorway could not be placed.
-   */
+  /** As the full {@link #open}, for a doorway that costs nothing when others cross it. */
   public static RiftDoorway open(PlayerRef caster, Loc near, Loc far, int channelTicks, int openTicks,
                                  Predicate<EntityRef> follower, Consumer<PlayerRef> casterCrossed,
                                  Runnable expired) {
+    return open(caster, near, far, channelTicks, openTicks, follower, casterCrossed, expired, () -> true);
+  }
+
+  /**
+   * Starts a doorway from {@code near} to {@code far}: a channel of {@code channelTicks}, then {@code openTicks} open.
+   * {@code follower} says who besides the caster may follow; {@code expired} runs when it closes without the caster
+   * having crossed. {@code settle} runs on the caster's thread before each follower crosses and must pay the trip's
+   * cost if it is not paid yet; false turns the follower away. Null when the doorway could not be placed.
+   */
+  public static RiftDoorway open(PlayerRef caster, Loc near, Loc far, int channelTicks, int openTicks,
+                                 Predicate<EntityRef> follower, Consumer<PlayerRef> casterCrossed,
+                                 Runnable expired, BooleanSupplier settle) {
     if (!available()) {
       return null;
     }
-    RiftDoorway doorway = new RiftDoorway(caster, near, far, follower, casterCrossed, expired);
+    RiftDoorway doorway = new RiftDoorway(caster, near, far, follower, casterCrossed, expired, settle);
     doorway.openTicks = openTicks;
     doorway.channelTicks = Math.max(1, channelTicks);
     if (!doorway.anchor("near", near, channelTicks + openTicks) || !doorway.anchor("far", far, channelTicks + openTicks)) {
@@ -348,7 +359,16 @@ public final class RiftDoorway {
     }
     Vec3 offset = entity.location().position().subtract(near.position()).withY(0D);
     Loc exit = far.add(offset.x(), 0D, offset.z());
-    AdaptApi.scheduler().runEntity(entity, () -> entity.teleport(exit, TeleportCause.PLUGIN, true));
+    boolean scheduled = AdaptApi.scheduler().runEntity(caster, () -> {
+      if (!settle.getAsBoolean()) {
+        crossed.remove(entity.uuid());
+        return;
+      }
+      AdaptApi.scheduler().runEntity(entity, () -> entity.teleport(exit, TeleportCause.PLUGIN, true));
+    });
+    if (!scheduled) {
+      crossed.remove(entity.uuid());
+    }
   }
 
   private boolean riddenByCaster(EntityRef entity) {

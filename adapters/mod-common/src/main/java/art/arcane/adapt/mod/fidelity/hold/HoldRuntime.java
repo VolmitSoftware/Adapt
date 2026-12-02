@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -101,6 +102,11 @@ final class HoldRuntime {
 
     Optional<Hold> holding(EntityRef target) {
         return Optional.ofNullable(byTarget.get(target.uuid()));
+    }
+
+    static boolean stillsAi(UUID target) {
+        ModHold hold = INSTANCE.byTarget.get(target);
+        return hold != null && hold.restoreAware();
     }
 
     static boolean shields(UUID target, UUID attacker) {
@@ -266,7 +272,7 @@ final class HoldRuntime {
         hold.body().unseat();
         hold.body().discard();
         EntityRef target = hold.targetOrNull();
-        if (hold.restoreAware() && target instanceof MobRef mob && mob.isValid()) {
+        if (hold.restoreAware() && target instanceof MobRef mob) {
             mob.setAware(true);
         }
         broadcast(hold, true);
@@ -411,12 +417,37 @@ final class HoldRuntime {
         MotionFrame.HoldState frame = new MotionFrame.HoldState(hold.holder().entityId(), targetId, hold.isBlock(),
                 hold.spec().handOffset(), hold.struggle());
         Loc origin = hold.holder().location();
+        List<UUID> inRange = new ArrayList<>();
         for (PlayerRef viewer : origin.world().players()) {
             if (viewer.location().distanceSquared(origin) <= VIEW_RANGE * VIEW_RANGE
                     && FidelityChannels.has(viewer.uuid(), FidelityProtocol.HOLDS)) {
-                FidelityChannels.send(viewer.uuid(), frame);
+                inRange.add(viewer.uuid());
             }
         }
+        UUID heldPlayer = target instanceof PlayerRef held && FidelityChannels.has(held.uuid(), FidelityProtocol.HOLDS)
+                ? held.uuid() : null;
+        Set<UUID> recipients = recipients(hold.told(), inRange, heldPlayer);
+        for (UUID viewer : recipients) {
+            FidelityChannels.send(viewer, frame);
+        }
+        if (ended) {
+            hold.told().clear();
+        } else {
+            hold.told().addAll(recipients);
+        }
+    }
+
+    /**
+     * Who gets a hold frame: viewers near the holder now, everyone an earlier frame reached, and the held player, so
+     * the end reaches every client still drawing the hold even after the holder changed world or walked off.
+     */
+    static Set<UUID> recipients(Set<UUID> told, List<UUID> inRange, @Nullable UUID heldPlayer) {
+        Set<UUID> recipients = new LinkedHashSet<>(told);
+        recipients.addAll(inRange);
+        if (heldPlayer != null) {
+            recipients.add(heldPlayer);
+        }
+        return recipients;
     }
 
     private void clear() {
@@ -434,6 +465,9 @@ final class HoldRuntime {
                 if (at.isAir()) {
                     at.setState(block, false);
                 }
+            }
+            if (hold.restoreAware() && hold.targetOrNull() instanceof MobRef mob) {
+                mob.setAware(true);
             }
             hold.body().unseat();
             hold.body().discard();

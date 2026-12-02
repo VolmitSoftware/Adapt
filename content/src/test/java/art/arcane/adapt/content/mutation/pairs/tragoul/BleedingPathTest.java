@@ -1,6 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.adaptation.AbilityDamage;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -10,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -75,6 +83,30 @@ class BleedingPathTest {
     bench.advance(1);
 
     assertThat(zombie.health()).isEqualTo(20D);
+  }
+
+  @Test
+  void theBleedIsAbilityDamageSoMeleeUpgradesSkipIt() {
+    BleedingPath path = learn(1);
+    bench.player.setSprinting(true);
+    List<Boolean> dealing = new ArrayList<>();
+    FakeLiving mob = bench.platform.world().add(new FakeLiving(Id.minecraft("zombie"), new Loc(bench.platform.world(), 0.5D, 61D, 0.5D)) {
+      @Override
+      public void damage(double amount, EntityRef source) {
+        dealing.add(AbilityDamage.dealing());
+        super.damage(amount, source);
+      }
+    });
+    mob.trait(EntityTrait.MONSTER);
+    mob.trait(EntityTrait.ENEMY);
+    mob.setAttributeBase(Attributes.MAX_HEALTH, 20D);
+    mob.setHealth(20D);
+    bench.platform.host().track(mob);
+
+    path.step(bench.player, System.currentTimeMillis());
+    bench.advance(1);
+
+    assertThat(dealing).isNotEmpty().containsOnly(true);
   }
 
   private BleedingPath learn(int level) {

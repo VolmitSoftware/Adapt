@@ -90,13 +90,19 @@ public final class KeyEdges {
         modifierHold = false;
     }
 
-    /** No edges this tick, the held state kept, while a screen is open. */
-    public void hold() {
+    /**
+     * While a screen is open: no presses, and every slot still down lets go once, as vanilla releases its keys when a
+     * screen opens, so a hold cannot outlast a release made inside the screen. A modifier hold still swallows the
+     * release of its Shift slots.
+     */
+    public void hold(boolean[] onShift) {
         for (int index = 0; index < down.length; index++) {
             pressed[index] = false;
-            released[index] = false;
+            released[index] = down[index] && !(modifierHold && onShift[index]);
+            down[index] = false;
             sinceTap[index] = -1;
         }
+        modifierHold = false;
     }
 
     public int size() {

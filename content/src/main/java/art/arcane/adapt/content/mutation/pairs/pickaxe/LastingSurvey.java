@@ -15,6 +15,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
@@ -114,6 +115,13 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
   record Survey(Loc spot, List<BlockScan.Match> ores, int ticks, long expiresAt, long quietUntil) {
     Survey shownAt(long quiet) {
       return new Survey(spot, ores, ticks, expiresAt, quiet);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    if (!e.protectionProbe()) {
+      PickaxeSignals.clearShown(this, e);
     }
   }
 

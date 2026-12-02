@@ -32,6 +32,7 @@ import art.arcane.adapt.client.protocol.FeedbackKind;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ServerInfo;
 import art.arcane.adapt.client.protocol.ServerTier;
+import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.client.server.panel.PanelFrameHandler;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.CatalogViews;
@@ -274,6 +275,7 @@ public final class ClientUiService implements ClientFrameHandler {
     Viewer viewer = new Viewer();
     viewers.put(playerId, viewer);
     ReportedJumps.reporting(playerId, capability.has(ClientProtocol.JUMPS));
+    AbilityGlyphs.replay(playerId);
     PlayerRef player = core.getPlatform().host().player(playerId);
     if (player != null) {
       schedule(player, viewer, 0);

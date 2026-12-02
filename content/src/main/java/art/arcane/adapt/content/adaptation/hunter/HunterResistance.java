@@ -58,6 +58,7 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
   private static final Id HUNGER = Id.minecraft("hunger");
   private static final Id POISON = Id.minecraft("poison");
   private static final Id RESISTANCE = Id.minecraft("resistance");
+  private static final int MAX_RESISTANCE_AMPLIFIER = 3;
   private static final Rgb STEEL = new Rgb(180, 180, 200);
   private final Cooldowns fxCooldown = cooldowns();
 
@@ -83,8 +84,8 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.resistance.lore1").resolve());
-    statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (5 + level), 3);
+    statLore(v, resistanceAmplifier(level) + 1, 2);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));
@@ -170,8 +171,13 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
     if (!resistanceExists() || !canApplyBuff(p)) {
       return false;
     }
-    return addPotionStacksNow(p, RESISTANCE, level,
+    return addPotionStacksNow(p, RESISTANCE, resistanceAmplifier(level),
         getConfig().baseEffectbyLevel * level, getConfig().stackBuff);
+  }
+
+  /** Resistance V and above cancel all damage, so the buff tops out at Resistance IV. */
+  static int resistanceAmplifier(int level) {
+    return Math.min(MAX_RESISTANCE_AMPLIFIER, HunterStruck.amplifier(level));
   }
 
   private void recordActivation(PlayerRef p) {

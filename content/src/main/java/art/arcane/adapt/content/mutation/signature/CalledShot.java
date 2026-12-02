@@ -147,9 +147,23 @@ public final class CalledShot extends Signature<CalledShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    Marked mark = marked.remove(e.player().uuid());
+    forget(e.player());
+  }
+
+  /** Unlearning stops the tick for this player, so the quarry's glow and any lock are dropped here. */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      forget(player);
+      locks.remove(player.uuid());
+      releases.remove(player.uuid());
+    }
+  }
+
+  private void forget(PlayerRef player) {
+    Marked mark = marked.remove(player.uuid());
     if (mark != null && mark.target() != null) {
-      ViewerGlowPort.current().unset(LAYER, mark.target().uuid(), mark.target().entityId(), e.player());
+      ViewerGlowPort.current().unset(LAYER, mark.target().uuid(), mark.target().entityId(), player);
     }
   }
 

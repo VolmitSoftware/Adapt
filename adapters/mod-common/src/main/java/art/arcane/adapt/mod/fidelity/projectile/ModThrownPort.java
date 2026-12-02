@@ -39,7 +39,7 @@ public final class ModThrownPort implements ThrownPort {
         if (!available() || thrower == null || item == null || from == null || velocity == null) {
             return Optional.empty();
         }
-        return FlightBodies.item(item, from, spec.style()).map(body -> start(body, thrower, from, velocity, spec, false));
+        return FlightBodies.item(item, from, spec.style(), spec.keeps()).map(body -> start(body, thrower, from, velocity, spec, false));
     }
 
     @Override
@@ -58,7 +58,7 @@ public final class ModThrownPort implements ThrownPort {
                 || blocks.size() != offsets.size() || from == null || velocity == null) {
             return Optional.empty();
         }
-        return FlightBodies.blocks(List.copyOf(blocks), List.copyOf(offsets), from, spec.style())
+        return FlightBodies.blocks(List.copyOf(blocks), List.copyOf(offsets), from, spec.style(), spec.keeps())
                 .map(body -> start(body, thrower, from, velocity, spec, true));
     }
 
@@ -76,7 +76,7 @@ public final class ModThrownPort implements ThrownPort {
             return Optional.empty();
         }
         Loc from = body.location();
-        Optional<Thrown> started = FlightBodies.item(ModRefs.item(ItemStack.EMPTY), from, spec.style())
+        Optional<Thrown> started = FlightBodies.item(ModRefs.item(ItemStack.EMPTY), from, spec.style(), null)
                 .map(flightBody -> start(flightBody, thrower, from, velocity, spec, false));
         if (started.isEmpty()) {
             return started;
@@ -106,7 +106,7 @@ public final class ModThrownPort implements ThrownPort {
         Optional<Thrown> thrown = throwItem(to, carried, from.add(0.0D, 0.2D, 0.0D), velocity, spec);
         thrown.ifPresent((Thrown flight) -> {
             item.remove();
-            flight.redirect(to);
+            ((ModThrown) flight).returnHome();
         });
         return thrown;
     }

@@ -20,8 +20,10 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -78,6 +80,11 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
         AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false));
       }
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    errands.on(e);
   }
 
   @Handle

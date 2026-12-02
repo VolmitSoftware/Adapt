@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -66,7 +67,7 @@ class BuiltinAssetsTest {
         assertThat(bundle.read(entry)).isEqualTo(files.get(entry.path()));
       }
       assertThat(bundle.entries()).hasSize(40);
-      assertThat(loader.lookups.get()).isLessThanOrEqualTo(2);
+      assertThat(loader.lookups.get()).isLessThanOrEqualTo(4);
     }
   }
 
@@ -81,7 +82,7 @@ class BuiltinAssetsTest {
     try (CountingLoader loader = new CountingLoader(root)) {
       AssetBundle bundle = BuiltinAssets.bundle(loader);
       assertThat(bundle.read(bundle.entries().get(0))).isEqualTo(icon);
-      assertThat(loader.lookups.get()).isLessThanOrEqualTo(2);
+      assertThat(loader.lookups.get()).isLessThanOrEqualTo(4);
     }
   }
 
@@ -115,16 +116,58 @@ class BuiltinAssetsTest {
     }
   }
 
+  @Test
+  void packedPixelsReadAsTheirPngAndTheOtherFilesStillReadFromTheJar() throws IOException {
+    int[] pixels = new int[4 * 2];
+    for (int index = 0; index < pixels.length; index++) {
+      pixels[index] = index == 3 ? 0x00ABCDEF : 0xFF000000 | index * 0x102030;
+    }
+    byte[] source = PngImages.encode(4, 2, pixels);
+    byte[] theme = "{}".getBytes(StandardCharsets.UTF_8);
+    Map<String, byte[]> files = new LinkedHashMap<>();
+    files.put("themes/agility.json", theme);
+    Path jar = jar(files, "textures/gui/skill/agility.png\nthemes/agility.json\n",
+        Map.of("textures/gui/skill/agility.png", new AssetPixels.Image(4, 2, pixels)));
+
+    try (CountingLoader loader = new CountingLoader(jar)) {
+      AssetBundle bundle = BuiltinAssets.bundle(loader);
+      byte[] read = bundle.read(bundle.entries().get(0));
+      assertThat(read).isEqualTo(AssetPixels.canonical(source));
+      assertThat(PngImages.decode(read)).isEqualTo(pixels);
+      assertThat(bundle.read(bundle.entries().get(1))).isEqualTo(theme);
+      assertThat(loader.lookups.get()).isLessThanOrEqualTo(4);
+    }
+  }
+
   private Path jar(Map<String, byte[]> files) throws IOException {
     return jar(files, String.join("\n", files.keySet()) + "\n");
   }
 
   private Path jar(Map<String, byte[]> files, String index) throws IOException {
+    return jar(files, index, Map.of());
+  }
+
+  private Path jar(Map<String, byte[]> files, String index, Map<String, AssetPixels.Image> packed) throws IOException {
     Path jar = root.resolve("adapt.jar");
     try (OutputStream raw = Files.newOutputStream(jar); ZipOutputStream zip = new ZipOutputStream(raw)) {
       zip.putNextEntry(new ZipEntry(BuiltinAssets.INDEX));
       zip.write(index.getBytes(StandardCharsets.UTF_8));
       zip.closeEntry();
+      if (!packed.isEmpty()) {
+        zip.putNextEntry(new ZipEntry(AssetPixels.BUILTIN));
+        DataOutputStream data = new DataOutputStream(zip);
+        data.writeInt(packed.size());
+        for (Map.Entry<String, AssetPixels.Image> image : packed.entrySet()) {
+          data.writeUTF(image.getKey());
+          data.writeShort(image.getValue().width());
+          data.writeShort(image.getValue().height());
+          for (int pixel : image.getValue().pixels()) {
+            data.writeInt(pixel);
+          }
+        }
+        data.flush();
+        zip.closeEntry();
+      }
       for (Map.Entry<String, byte[]> file : files.entrySet()) {
         zip.putNextEntry(new ZipEntry("assets/adapt/" + file.getKey()));
         zip.write(file.getValue());

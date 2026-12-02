@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -36,6 +37,7 @@ class KnuckleChiselTest {
     moves = new UnarmedMoves(bench);
     bench.player.holding(FakeItem.empty());
     zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 2.5D);
+    ChiselOdds.breakChance(0D);
   }
 
   @AfterEach
@@ -61,6 +63,16 @@ class KnuckleChiselTest {
     moves.punch(ore("iron_ore"));
 
     assertThat(bench.count(Id.minecraft("raw_iron"))).isEqualTo(1);
+  }
+
+  @Test
+  void aPunchCracksTheOreAsOreChiselDoes() {
+    learn(1).getConfig().chiselChance = 0D;
+    ChiselOdds.breakChance(1D);
+
+    moves.punch(ore("iron_ore"));
+
+    assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).type()).isEqualTo(Id.minecraft("air"));
   }
 
   @Test

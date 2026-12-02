@@ -156,12 +156,17 @@ public final class ThrownFlight {
 
     /** Starts the return flight now; false when there is nothing to return to or it is not meant to return. */
     public boolean recall(@Nullable Vec3 home) {
+        return recall(home, REBOUND);
+    }
+
+    /** Starts the return flight now with the velocity scaled by {@code carry}, such as 1 for a flight already headed home. */
+    public boolean recall(@Nullable Vec3 home, double carry) {
         if (phase == Phase.DONE || home == null) {
             return false;
         }
         phase = Phase.RETURNING;
         returningTicks = 0;
-        velocity = velocity.multiply(REBOUND);
+        velocity = velocity.multiply(carry);
         return true;
     }
 

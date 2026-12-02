@@ -299,6 +299,10 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
       if (entity.has(EntityTrait.TAMEABLE)) {
         nextUpdateAt.remove(entity.uuid());
         activeStatAt.remove(entity.uuid());
+        if (entity instanceof LivingRef pet) {
+          // The boost is not saved, so take it off here and keep the health it held for when the pet loads again.
+          boost.remove(pet);
+        }
       }
     }
   }

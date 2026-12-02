@@ -131,4 +131,9 @@ public final class ModHoldPort implements HoldPort {
     public static boolean shields(UUID target, UUID attacker) {
         return HoldRuntime.shields(target, attacker);
     }
+
+    /** Whether a hold switched off {@code target}'s AI, which then must not be saved with it. */
+    public static boolean stillsAi(UUID target) {
+        return HoldRuntime.stillsAi(target);
+    }
 }

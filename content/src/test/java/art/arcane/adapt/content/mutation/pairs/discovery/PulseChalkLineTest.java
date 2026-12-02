@@ -64,7 +64,24 @@ class PulseChalkLineTest {
 
     place(2);
 
-    assertThat(bench.world.blockAt(5, GROUND, 0).type()).isEqualTo(Id.minecraft("cobblestone"));
+    assertThat(bench.world.blockAt(5, GROUND + 1, 0).type()).isEqualTo(Id.minecraft("cobblestone"));
+    assertThat(bench.world.blockAt(5, GROUND, 0).type()).isEqualTo(Id.minecraft("grass_block"));
+  }
+
+  @Test
+  void theRoadNeverReplacesTheGroundUnderIt() {
+    for (int x = -2; x <= 70; x++) {
+      bench.world.set(new BlockPos(x, GROUND, 0), FakeBlockState.of("bedrock"));
+    }
+    bench.ability("discovery", "architect", AbilitySlot.FIRST, 2);
+    DiscoveryBench.pulse(bench);
+    bench.player.inventory().addItem(new FakeItem(Id.minecraft("cobblestone"), 32));
+
+    place(2);
+
+    for (int x = 3; x <= 10; x++) {
+      assertThat(bench.world.blockAt(x, GROUND, 0).type()).isEqualTo(Id.minecraft("bedrock"));
+    }
   }
 
   @Test

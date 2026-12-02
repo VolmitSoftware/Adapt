@@ -123,6 +123,25 @@ class AxeUpgradesRuntimeTest {
   }
 
   @Test
+  void timberfallLeavesLogsThatDoNotTouchTheFelledTree() {
+    mutate();
+    learn(Timberfall.class, 1);
+    plantTree();
+    for (int y = 61; y <= 64; y++) {
+      world.set(6, y, 3, "oak_log");
+    }
+    player.setSneaking(true);
+
+    fellFrom(world.blockAt(3, 61, 3));
+    platform.scheduler().advance(4);
+
+    assertThat(world.blockAt(3, 62, 3).isAir()).isTrue();
+    for (int y = 61; y <= 64; y++) {
+      assertThat(world.blockAt(6, y, 3).type()).as("separate log at y " + y).isEqualTo(OAK_LOG);
+    }
+  }
+
+  @Test
   void timberfallSendsLogAndLeafDropsToTheInventory() {
     mutate();
     learn(Timberfall.class, 1);

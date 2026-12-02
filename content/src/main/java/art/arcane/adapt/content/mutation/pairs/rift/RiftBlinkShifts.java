@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,23 +24,38 @@ public final class RiftBlinkShifts {
     return RiftMoves.isBlink(e) || RiftMoves.isPhase(e);
   }
 
-  /** Lands the blink at {@code destination}, facing as before, and keeps it known as the same kind of blink. */
-  public static void redirect(PlayerTeleportEvent e, Loc destination) {
-    boolean phase = RiftMoves.isPhase(e);
-    Loc to = destination.withRotation(e.to().yaw(), e.to().pitch());
-    e.setTo(to);
-    if (phase) {
-      RiftTeleports.phasing(e.player(), to);
-    } else {
-      RiftTeleports.blinking(e.player(), to);
+  /**
+   * Lands the blink at {@code destination}, facing as before, and keeps it known as the same kind of blink; false, with
+   * the landing left alone, when {@link #admit} refuses the spot.
+   */
+  public static boolean redirect(Adaptation<?> owner, PlayerTeleportEvent e, Loc destination) {
+    Loc admitted = admit(owner, e, destination.withRotation(e.to().yaw(), e.to().pitch()));
+    if (admitted == null) {
+      return false;
     }
+    boolean phase = RiftMoves.isPhase(e);
+    e.setTo(admitted);
+    if (phase) {
+      RiftTeleports.phasing(e.player(), admitted);
+    } else {
+      RiftTeleports.blinking(e.player(), admitted);
+    }
+    return true;
+  }
+
+  /**
+   * The spot a pair may move a teleport's landing to, or null: the teleport announcement, world border, interaction
+   * and region checks a Rift Blink runs on its own destination.
+   */
+  public static @Nullable Loc admit(Adaptation<?> owner, PlayerTeleportEvent e, Loc destination) {
+    return RiftBlink.admitPredicted(owner, e.player(), RiftMoves.from(e), destination);
   }
 
   /**
    * The farthest safe spot up to {@code extra} blocks past the blink's landing along its line, in clear sight of the
-   * landing, or null when there is none.
+   * landing and open to the player, or null when there is none.
    */
-  public static @Nullable Loc stretched(PlayerTeleportEvent e, double extra) {
+  public static @Nullable Loc stretched(Adaptation<?> owner, PlayerTeleportEvent e, double extra) {
     Loc from = RiftMoves.from(e);
     Loc to = e.to();
     if (!(extra >= 0.5D) || !from.sameWorld(to)) {
@@ -55,7 +72,8 @@ public final class RiftBlinkShifts {
     for (double step = extra; step >= 0.5D; step -= 0.5D) {
       Loc candidate = to.add(direction.multiply(step));
       if (RiftBlinkPath.isSafeDestination(candidate, player.height())
-          && RiftBlinkPath.hasClearSight(sight, candidate.add(0D, eye, 0D))) {
+          && RiftBlinkPath.hasClearSight(sight, candidate.add(0D, eye, 0D))
+          && owner.canInteract(player, candidate) && owner.checkRegion(player, candidate)) {
         return candidate;
       }
     }

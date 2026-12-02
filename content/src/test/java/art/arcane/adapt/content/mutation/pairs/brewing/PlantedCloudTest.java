@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -107,6 +108,22 @@ class PlantedCloudTest {
     bench.advance(41);
 
     assertThat(zombie.effect(BrewTestKit.POISON)).isNull();
+  }
+
+  @Test
+  void theHeldCloudLeavesAPlayerWhereFightingIsOffUnharmed() {
+    bench.ability("brewing", "blocking", AbilitySlot.SECOND, 1);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 3.0D, 61D, 0.5D);
+    FakePlayer bystander = bench.platform.player("Bystander", 2.0D, 61D, 1.5D);
+
+    BrewTestKit.withoutPvp(() -> {
+      plant();
+      stance(true);
+      bench.advance(21);
+    });
+
+    assertThat(bystander.effect(BrewTestKit.POISON)).isNull();
+    assertThat(zombie.effect(BrewTestKit.POISON)).isNotNull();
   }
 
   private FakeEntity plant() {

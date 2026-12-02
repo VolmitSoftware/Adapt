@@ -44,8 +44,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ranged leading Chronos, first ability: a fully drawn bow shot fires again a moment later from where it left, on
- * the same path, without an arrow. The replay has no shooter, so it sets off no Ranged effect and pays no XP; it never
- * hurts its archer or anything the archer may not hurt, and cannot be picked up.
+ * the same path, without an arrow. The replay is owned by the archer, so it pays XP and sets off Ranged effects like
+ * the shot; it never hurts its archer or anything the archer may not hurt, and cannot be picked up.
  */
 public final class ReplayedShot extends Signature<ReplayedShot.Config> {
   private static final ProjectileMemo<UUID> REPLAYS = ProjectileMemo.create();
@@ -121,16 +121,21 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
       if (echo(player, shot, damage)) {
         return;
       }
-      from.world().spawn(shot.type(), from, (EntityRef spawned) -> {
-        if (spawned instanceof ProjectileRef replay) {
+      EntityRef spawned = from.world().spawn(shot.type(), from, (EntityRef added) -> {
+        if (added instanceof ProjectileRef replay) {
           REPLAYS.set(replay, player.uuid());
-          replay.setPickupRule(ArrowPickup.DISALLOWED);
           replay.setCritical(false);
           replay.setDamage(damage);
           replay.setVelocity(shot.velocity());
           replay.setArrowPotion(shot.potion());
         }
       });
+      // Owned only once it is in the world, so launch handlers never take the replay for a fresh shot; the owner
+      // makes an arrow collectable, so pickup is shut after.
+      if (spawned instanceof ProjectileRef replay) {
+        replay.setShooter(player);
+        replay.setPickupRule(ArrowPickup.DISALLOWED);
+      }
       fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.END_ROD, 10, 0.15D, 0.15D, 0.15D, 0.02D, 0D);
     }, delay);
     return Outcome.INSTANT;

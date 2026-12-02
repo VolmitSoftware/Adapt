@@ -46,6 +46,7 @@ public final class OreHound extends PairAbility<OreHound.Config> {
     if (e.protectionProbe()) {
       return;
     }
+    PickaxeSignals.clearShown(this, e);
     PlayerRef player = e.player();
     BlockRef block = e.block();
     if (getActiveLevel(player) <= 0 || !PickaxeVein.isOre(block.type()) || PickaxeSignals.veinBreak(e)

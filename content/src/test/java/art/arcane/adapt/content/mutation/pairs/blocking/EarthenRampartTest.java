@@ -70,6 +70,30 @@ class EarthenRampartTest {
     assertThat(wallBlocks()).isZero();
   }
 
+  @Test
+  void gravelHeapsAWallThatCannotFall() {
+    shield.ability(AbilitySlot.FIRST, 3, EarthenRampart.class);
+    ground("gravel");
+    shield.shield();
+
+    shield.raise();
+
+    int gravel = 0;
+    int standing = 0;
+    for (int x = -1; x <= 1; x++) {
+      for (int y = 0; y <= 1; y++) {
+        Id type = shield.bench.world.blockAt(x, SignatureBench.Y + y, 2).type();
+        gravel += type.equals(Id.minecraft("gravel")) ? 1 : 0;
+        standing += type.equals(Id.minecraft("coarse_dirt")) ? 1 : 0;
+      }
+    }
+    assertThat(gravel).isZero();
+    assertThat(standing).isEqualTo(6);
+
+    shield.bench.advance(101);
+    assertThat(shield.bench.world.blockAt(0, SignatureBench.Y, 2).isAir()).isTrue();
+  }
+
   private void ground(String block) {
     shield.bench.world.set(new BlockPos(0, SignatureBench.Y - 1, 0), FakeBlockState.of(block));
   }

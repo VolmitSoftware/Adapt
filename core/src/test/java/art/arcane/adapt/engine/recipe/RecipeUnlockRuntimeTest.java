@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.event.block.CrafterCraftEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
@@ -14,6 +15,8 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -86,6 +89,16 @@ class RecipeUnlockRuntimeTest {
   void craftingWithoutTheAdaptationIsCancelled() {
     assertThat(adapt.post(craft(BASIC)).isCancelled()).isTrue();
     assertThat(adapt.post(craft(Id.minecraft("crafting_table"))).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aCrafterNeverMakesAnAdaptationRecipe() {
+    BlockRef block = platform.world().blockAt(1, 61, 0);
+    platform.world().blockInventory(block.pos(), new FakeInventory());
+
+    assertThat(adapt.post(new CrafterCraftEvent(block, BASIC, FakeItem.of("stone"))).isCancelled()).isTrue();
+    assertThat(adapt.post(new CrafterCraftEvent(block, Id.minecraft("crafting_table"), FakeItem.of("crafting_table")))
+        .isCancelled()).isFalse();
   }
 
   @Test

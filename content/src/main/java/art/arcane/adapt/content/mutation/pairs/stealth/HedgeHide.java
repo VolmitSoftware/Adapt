@@ -106,12 +106,13 @@ public final class HedgeHide extends PairAbility<HedgeHide.Config> {
       ItemRef stack = drop.item().copy();
       Id crop = SEEDS.get(stack.type());
       if (crop != null && sow(player, crop)) {
+        pulled++;
         stack.setAmount(stack.amount() - 1);
         if (stack.amount() <= 0) {
           drop.remove();
-          pulled++;
           continue;
         }
+        drop.setItem(stack.copy());
       }
       UnarmedFx.flyIn(stack, drop.location(), player);
       if (safeGiveItem(player, drop, stack)) {

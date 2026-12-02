@@ -46,6 +46,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -64,6 +65,8 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
 
   private static final Id AIR = Id.minecraft("air");
   private static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
+  private static final List<EquipmentSlot> GEAR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+      EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND);
 
   public EnchantingArcaneSiphon() {
     super(ID);
@@ -116,7 +119,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
-    if (e.platformCancelled()) {
+    if (e.platformCancelled() || e.entity() instanceof PlayerRef) {
       return;
     }
     LivingRef victim = e.entity();
@@ -124,17 +127,57 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     if (killer == null || GolemKillCredit.isGolemKill(victim)) {
       return;
     }
-
     int level = getActiveDamageLevel(killer, victim);
-    if (level <= 0) {
+    if (!isEligibleVictim(false, level, getConfig().maxLevel)) {
       return;
     }
-    if (!isEligibleVictim(victim instanceof PlayerRef, level, getConfig().maxLevel)
-        || victim instanceof PlayerRef && !preferenceEnabled(killer, PLAYER_VICTIMS)) {
-      return;
-    }
+    siphon(e, killer, victim, level, collectGearEnchants(victim), List.of());
+  }
 
-    Map<Id, Integer> gearEnchants = collectGearEnchants(victim);
+  /**
+   * Player victims run at MONITOR so keep-inventory and Soul Link are settled: only gear that really drops is siphoned,
+   * and the siphoned enchant leaves that dropped stack.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    PlayerRef victim = e.player();
+    PlayerRef killer = e.killer();
+    if (e.platformCancelled() || e.keepInventory() || killer == null || killer.uuid().equals(victim.uuid())
+        || GolemKillCredit.isGolemKill(victim)) {
+      return;
+    }
+    int level = getActiveDamageLevel(killer, victim);
+    if (!isEligibleVictim(true, level, getConfig().maxLevel) || !preferenceEnabled(killer, PLAYER_VICTIMS)) {
+      return;
+    }
+    List<ItemRef> dropped = droppedGear(victim, e.drops());
+    Map<Id, Integer> enchants = new HashMap<>();
+    for (ItemRef item : dropped) {
+      mergeHighest(enchants, item.enchantments());
+    }
+    siphon(e, killer, victim, level, enchants, dropped);
+  }
+
+  /** The death drops that are the victim's equipped gear, leaving out Soul Linked items. */
+  static List<ItemRef> droppedGear(LivingRef victim, List<ItemRef> drops) {
+    List<ItemRef> gear = new ArrayList<>();
+    for (EquipmentSlot slot : GEAR) {
+      ItemRef worn = victim.equipment(slot);
+      if (worn == null || worn.isEmpty() || worn.enchantments().isEmpty()) {
+        continue;
+      }
+      for (ItemRef drop : drops) {
+        if (!gear.contains(drop) && !drop.isEmpty() && !EnchantingSoulVault.linked(drop) && drop.isSimilar(worn)) {
+          gear.add(drop);
+          break;
+        }
+      }
+    }
+    return gear;
+  }
+
+  private void siphon(EntityDeathEvent e, PlayerRef killer, LivingRef victim, int level, Map<Id, Integer> gearEnchants,
+                      List<ItemRef> consumed) {
     if (gearEnchants.isEmpty()) {
       return;
     }
@@ -150,10 +193,11 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
       return;
     }
 
-    ItemRef book = makeSiphonBook(gearEnchants, getQualityBonus(level));
-    if (book == null) {
-      siphonCue(killer, corpse, enchantCount, false);
-      return;
+    List<Map.Entry<Id, Integer>> entries = new ArrayList<>(gearEnchants.entrySet());
+    Map.Entry<Id, Integer> picked = entries.get(ThreadLocalRandom.current().nextInt(entries.size()));
+    ItemRef book = makeSiphonBook(picked, getQualityBonus(level));
+    for (ItemRef item : consumed) {
+      item.removeEnchantment(picked.getKey());
     }
 
     e.drops().add(book);
@@ -184,12 +228,9 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
       return enchants;
     }
 
-    accumulate(enchants, entity.equipment(EquipmentSlot.HEAD));
-    accumulate(enchants, entity.equipment(EquipmentSlot.CHEST));
-    accumulate(enchants, entity.equipment(EquipmentSlot.LEGS));
-    accumulate(enchants, entity.equipment(EquipmentSlot.FEET));
-    accumulate(enchants, entity.equipment(EquipmentSlot.MAIN_HAND));
-    accumulate(enchants, entity.equipment(EquipmentSlot.OFF_HAND));
+    for (EquipmentSlot slot : GEAR) {
+      accumulate(enchants, entity.equipment(slot));
+    }
     return enchants;
   }
 
@@ -207,13 +248,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     }
   }
 
-  private ItemRef makeSiphonBook(Map<Id, Integer> pool, int qualityBonus) {
-    if (pool.isEmpty()) {
-      return null;
-    }
-
-    List<Map.Entry<Id, Integer>> entries = new ArrayList<>(pool.entrySet());
-    Map.Entry<Id, Integer> picked = entries.get(ThreadLocalRandom.current().nextInt(entries.size()));
+  private ItemRef makeSiphonBook(Map.Entry<Id, Integer> picked, int qualityBonus) {
     ItemRef book = AdaptApi.platform().host().items().create(ENCHANTED_BOOK);
     int level = Math.max(1, Math.min(picked.getValue() + qualityBonus, AdaptApi.platform().host().registries().enchantmentMaxLevel(picked.getKey())));
     book.setStoredEnchantment(picked.getKey(), level);

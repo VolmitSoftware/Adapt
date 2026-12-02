@@ -92,6 +92,19 @@ class CalledShotTest {
   }
 
   @Test
+  void unlearningClearsTheQuarryGlow() {
+    kit.mutate("hunter", "ranged");
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
+    PairMob cow = PairMob.animal(platform, COW, 0.5D, 80.5D);
+    mark("hunter", "ranged");
+    verify(viewers).setGlow(player, cow, GlowColor.GOLD);
+
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 0);
+
+    verify(viewers).clearGlow(player, cow.entityId());
+  }
+
+  @Test
   void namedCreaturesNeverGlow() {
     kit.mutate("hunter", "ranged");
     kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);

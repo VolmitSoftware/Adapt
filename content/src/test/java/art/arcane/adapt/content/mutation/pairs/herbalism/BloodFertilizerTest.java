@@ -26,15 +26,11 @@ class BloodFertilizerTest {
   private SignatureBench bench;
   private BloodFertilizer fertilizer;
   private CrimsonTide tide;
+  private int field;
 
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillHerbalism.class, SkillTragOul.class));
-    for (int x = -8; x <= 8; x++) {
-      for (int z = -8; z <= 8; z++) {
-        bench.world.set(new BlockPos(x, SignatureBench.Y, z), FakeBlockState.of("wheat").with("age", "0"));
-      }
-    }
   }
 
   @AfterEach
@@ -80,15 +76,26 @@ class BloodFertilizerTest {
   private void learn(int level) {
     bench.ability("herbalism", "tragoul", AbilitySlot.SECOND, level);
     fertilizer = bench.handler("herbalism", "tragoul", AbilitySlot.SECOND, BloodFertilizer.class);
-    bench.upgrade("herbalism", Wildgrowth.class, 1);
+    Wildgrowth wildgrowth = bench.upgrade("herbalism", Wildgrowth.class, 1);
+    plant((int) Math.ceil(wildgrowth.getRadius(1)));
     tide = bench.upgrade("tragoul", CrimsonTide.class, 3);
     tide.fill(bench.player, 20D);
   }
 
+  /** Wheat over Wildgrowth's whole radius, so every random sample lands on a crop. */
+  private void plant(int radius) {
+    field = radius;
+    for (int x = -field; x <= field; x++) {
+      for (int z = -field; z <= field; z++) {
+        bench.world.set(new BlockPos(x, SignatureBench.Y, z), FakeBlockState.of("wheat").with("age", "0"));
+      }
+    }
+  }
+
   private int grown() {
     int grown = 0;
-    for (int x = -8; x <= 8; x++) {
-      for (int z = -8; z <= 8; z++) {
+    for (int x = -field; x <= field; x++) {
+      for (int z = -field; z <= field; z++) {
         grown += bench.world.blockAt(x, SignatureBench.Y, z).state().age();
       }
     }

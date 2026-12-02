@@ -3390,8 +3390,7 @@ name = "Minero de Hojas"
 description = "Rompe grupos enteros de hojas de una vez."
 lore1 = "Mina hojas conectadas"
 lore2 = "Alcance en bloques"
-lore3 = "Las hojas rotas así no sueltan nada"
-lore = ["Mina hojas conectadas", "Alcance en bloques", "Las hojas rotas así no sueltan nada"]
+lore = ["Mina hojas conectadas", "Alcance en bloques"]
 
 [adapt.axe.wood_miner]
 usage = "Agáchate y rompe un tronco con un hacha"
@@ -8898,6 +8897,10 @@ description = ["Valores de la preferencia permitidos por el servidor.", "Efecto:
 [adapt.config.fields.core.effects]
 label = "Efectos"
 description = ["Controla los efectos en la sección core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Modo de efectos"
+description = ["Cómo se dibujan los efectos de habilidades y adaptaciones: FULL, SIMPLE o PER_PLAYER.", "Efecto: FULL dibuja cada efecto tal como se diseñó: modelos en el cliente con mods y montajes de entidades de visualización en los demás. SIMPLE sustituye modelos y montajes por pequeñas partículas vanilla del color de la habilidad, junto con los sonidos del efecto, visibles para todos los que estén cerca. PER_PLAYER dibuja las mismas partículas y reproduce los sonidos solo para el jugador que causó el efecto; los efectos sin jugador causante no los ve nadie. Los efectos funcionales, como pings, marcadores de alcance y avisos previos, se dibujan como en FULL en todos los modos. Recargable en caliente."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Partículas estéticas"
@@ -34507,6 +34510,7 @@ lore5 = "Recarga de andanada"
 name = "Carcaj"
 arrows = "Flechas"
 spectral_arrows = "Flechas espectrales"
+stacked = "Sostén un carcaj, no una pila"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Flecha de trampa"
@@ -35063,6 +35067,7 @@ full = "Bandolera llena"
 nothing = "No hay poción que cargar"
 unreadable = "Pociones de la bandolera ilegibles"
 unstorable = "Esta poción no se puede guardar"
+stacked = "Sostén una bandolera, no una pila"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Omnisciencia"

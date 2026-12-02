@@ -85,6 +85,70 @@ class EnchantedVialsTest {
     assertThat(potion.potionContents().orElseThrow().customEffects()).isEmpty();
   }
 
+  @Test
+  void theStandRefusesABookWithNoMatchingEnchantment() {
+    bench.ability("brewing", "enchanting", AbilitySlot.FIRST, 3);
+    bench.player.openContainer(stand());
+
+    InventoryClickEvent click = place(book("mending"));
+
+    assertThat(click.isCancelled()).isTrue();
+  }
+
+  @Test
+  void theGiftComesFromTheBookInTheStandNotTheLastBookClicked() {
+    bench.ability("brewing", "enchanting", AbilitySlot.FIRST, 1);
+    EnchantedVials ability = bench.handler("brewing", "enchanting", AbilitySlot.FIRST, EnchantedVials.class);
+    BrewingRecipe recipe = swiftness(ability);
+    BlockRef stand = stand();
+    FakeBrewingStand inside = bench.world.brewingStand(stand.pos());
+    bench.player.openContainer(stand);
+    place(book("protection"));
+    bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING, InventoryKind.PLAYER, 10, 10,
+        SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, book("sharpness"), FakeItem.empty()));
+    inside.setBottle(0, recipe.result().copy());
+
+    complete(stand, recipe);
+
+    List<EffectInstance> effects = Brews.effects(inside.bottle(0));
+    assertThat(effects).contains(EffectInstance.of(BrewTestKit.RESISTANCE, 900, 0));
+    assertThat(effects).noneMatch((EffectInstance effect) -> effect.type().equals(BrewTestKit.STRENGTH));
+  }
+
+  @Test
+  void theBookComesBackWhenTheBrewerCannotTakeTheGift() {
+    bench.ability("brewing", "enchanting", AbilitySlot.FIRST, 1);
+    EnchantedVials ability = bench.handler("brewing", "enchanting", AbilitySlot.FIRST, EnchantedVials.class);
+    BrewingRecipe recipe = swiftness(ability);
+    BlockRef stand = stand();
+    FakeBrewingStand inside = bench.world.brewingStand(stand.pos());
+    bench.player.openContainer(stand);
+    place(book("sharpness"));
+    inside.setBottle(0, recipe.result().copy());
+    bench.player.setHealth(0D);
+
+    complete(stand, recipe);
+
+    assertThat(inside.ingredient().type()).isEqualTo(Id.minecraft("enchanted_book"));
+    assertThat(inside.ingredient().storedEnchantments()).containsKey(Id.minecraft("sharpness"));
+  }
+
+  private InventoryClickEvent place(ItemRef book) {
+    return bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING, InventoryKind.BREWING, 3, 3,
+        SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PLACE_ALL, -1, FakeItem.empty(), book));
+  }
+
+  private static ItemRef book(String enchantment) {
+    ItemRef book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(Id.minecraft(enchantment), 3);
+    return book;
+  }
+
+  private static BrewingRecipe swiftness(EnchantedVials ability) {
+    return ability.getBrewingRecipes().stream()
+        .filter((BrewingRecipe r) -> r.id().path().endsWith("swiftness")).findFirst().orElseThrow();
+  }
+
   private ItemRef brewWith(EnchantedVials ability, String enchantment) {
     BrewingRecipe recipe = ability.getBrewingRecipes().stream()
         .filter((BrewingRecipe r) -> r.id().path().endsWith("swiftness")).findFirst().orElseThrow();

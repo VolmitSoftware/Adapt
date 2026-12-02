@@ -16,8 +16,10 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -47,10 +49,15 @@ public final class RainQuiver extends PairAbility<RainQuiver.Config> {
     statLore(v, "x" + Format.f(byLevel(getConfig().multiplierByLevel, level), 2), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  /**
+   * Pays only for arrows Arrow Recovery could return: pickup allowed, so no Infinity or multishot side arrows, and not
+   * a bounced copy. Runs before Recovery, which closes pickup on the arrows it takes back.
+   */
+  @Handle(priority = EventPriority.LOW, ignoreCancelled = true)
   public void on(ProjectileHitEvent e) {
     ProjectileRef arrow = e.projectile();
-    if (!ARROW.equals(arrow.type()) || !(arrow.shooter() instanceof PlayerRef player) || !(e.hitEntity() instanceof LivingRef target)
+    if (!ARROW.equals(arrow.type()) || arrow.pickupRule() != ArrowPickup.ALLOWED || RangedProjectiles.isCopy(arrow)
+        || !(arrow.shooter() instanceof PlayerRef player) || !(e.hitEntity() instanceof LivingRef target)
         || getActiveLevel(player) <= 0 || !SeaborneKit.wet(player) || SeaborneKit.level(player, RangedArrowRecovery.ID) <= 0) {
       return;
     }

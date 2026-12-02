@@ -45,6 +45,8 @@ public final class SnatchAndPack extends PairAbility<SnatchAndPack.Config> {
       "raw_iron_block", "raw_gold", "raw_gold_block", "raw_copper", "raw_copper_block", "iron_nugget", "iron_ingot",
       "gold_nugget", "gold_ingot", "slime_ball", "slime_block", "bone_meal", "bone_block");
 
+  private static final int STORAGE_SLOTS = 36;
+
   private final Map<UUID, Map<Id, Integer>> counts = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
 
@@ -95,10 +97,11 @@ public final class SnatchAndPack extends PairAbility<SnatchAndPack.Config> {
       if (count.getValue() <= was || blocks <= 0) {
         continue;
       }
-      int removed = player.inventory().removeItem(count.getKey(), blocks * 9);
+      ItemRef unit = AdaptApi.platform().host().items().create(count.getKey());
+      int removed = player.inventory().removeSimilar(unit, blocks * 9);
       int made = removed / 9;
       if (removed % 9 > 0) {
-        player.inventory().addItem(AdaptApi.platform().host().items().create(count.getKey()).copyWithAmount(removed % 9));
+        player.inventory().addItem(unit.copyWithAmount(removed % 9));
       }
       if (made > 0) {
         ItemRef block = AdaptApi.platform().host().items().create(known.get(count.getKey())).copyWithAmount(made);
@@ -129,10 +132,18 @@ public final class SnatchAndPack extends PairAbility<SnatchAndPack.Config> {
     return known;
   }
 
+  /** Counts only plain stacks in the storage slots: named, enchanted or otherwise marked items are never packed. */
   private static Map<Id, Integer> tally(PlayerInventoryRef inventory, Map<Id, Id> known) {
     Map<Id, Integer> tally = new HashMap<>();
-    for (ItemRef slot : inventory.contents()) {
-      if (slot != null && !slot.isEmpty() && known.containsKey(slot.type()) && slot.enchantments().isEmpty()) {
+    Map<Id, ItemRef> units = new HashMap<>();
+    int storage = Math.min(STORAGE_SLOTS, inventory.size());
+    for (int index = 0; index < storage; index++) {
+      ItemRef slot = inventory.item(index);
+      if (slot == null || slot.isEmpty() || !known.containsKey(slot.type())) {
+        continue;
+      }
+      ItemRef unit = units.computeIfAbsent(slot.type(), (Id type) -> AdaptApi.platform().host().items().create(type));
+      if (slot.isSimilar(unit)) {
         tally.merge(slot.type(), slot.amount(), Integer::sum);
       }
     }

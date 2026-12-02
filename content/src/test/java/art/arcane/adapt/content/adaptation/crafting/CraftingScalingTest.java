@@ -33,6 +33,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -273,12 +274,22 @@ class CraftingScalingTest {
   @Test
   void tinkererEnchantMergeKeepsHighestLevelFromEitherTool() {
     Map<String, Integer> merged = new HashMap<>();
-    CraftingTinkerer.mergeEnchants(merged, Map.of("efficiency", 3));
-    CraftingTinkerer.mergeEnchants(merged, Map.of("efficiency", 5, "unbreaking", 2));
+    CraftingTinkerer.mergeEnchants(merged, Map.of("efficiency", 3), String::equals);
+    CraftingTinkerer.mergeEnchants(merged, Map.of("efficiency", 5, "unbreaking", 2), String::equals);
 
     assertThat(merged)
         .containsEntry("efficiency", 5)
         .containsEntry("unbreaking", 2);
+  }
+
+  @Test
+  void tinkererEnchantMergeDropsAnEnchantmentThatConflictsWithOneKept() {
+    Map<String, Integer> merged = new HashMap<>();
+    CraftingTinkerer.mergeEnchants(merged, Map.of("sharpness", 5), String::equals);
+    CraftingTinkerer.mergeEnchants(merged, Map.of("smite", 5, "looting", 3),
+        (String kept, String incoming) -> Set.of(kept, incoming).equals(Set.of("sharpness", "smite")));
+
+    assertThat(merged).containsOnlyKeys("sharpness", "looting");
   }
 
   @Test

@@ -1,6 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.SimpleSkill;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -15,6 +20,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -88,6 +95,79 @@ class StasisKennelTest extends GolemAbilityTest {
     click(wolf);
 
     assertThat(wolf.hasAi()).isTrue();
+  }
+
+  @Test
+  void aTimedFreezeThatUnloadsLeavesNoInvulnerablePet() {
+    withTimedFreeze(() -> {
+      FakeLiving wolf = frozenByTime();
+
+      bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.UNLOAD, List.of(wolf)));
+
+      assertThat(wolf.isInvulnerable()).isFalse();
+    });
+  }
+
+  @Test
+  void aPetLoadedStillMarkedFromATimedFreezeIsHealed() {
+    withTimedFreeze(() -> {
+      FakeLiving wolf = frozenByTime();
+
+      bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(wolf)));
+
+      assertThat(wolf.isInvulnerable()).isFalse();
+      assertThat(wolf.hasAi()).isTrue();
+    });
+  }
+
+  @Test
+  void aTimedFreezeEndsWhenItsTimeRunsOut() {
+    withTimedFreeze(() -> {
+      FakeLiving wolf = frozenByTime();
+
+      bench.advance(20 * 60 * 60 + 1);
+
+      assertThat(wolf.isInvulnerable()).isFalse();
+    });
+  }
+
+  @Test
+  void aPetFrozenWithoutTimeScalingStaysHeldThroughALoad() {
+    learn(1);
+    rig.learn("golemancy", GrandOverseer.class, 1);
+    bench.player.holding(GolemItems.crook());
+    FakeLiving wolf = pet(2.5D);
+    click(wolf);
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(wolf)));
+
+    assertThat(wolf.hasAi()).isFalse();
+    assertThat(wolf.isInvulnerable()).isTrue();
+  }
+
+  private FakeLiving frozenByTime() {
+    learn(1);
+    rig.learn("golemancy", GrandOverseer.class, 1);
+    bench.player.holding(GolemItems.crook());
+    FakeLiving wolf = pet(2.5D);
+    click(wolf);
+    assertThat(wolf.isInvulnerable()).isTrue();
+    return wolf;
+  }
+
+  /** Runs {@code body} where pets freeze by time scaling, as on modded servers, with no AI change. */
+  private static void withTimedFreeze(Runnable body) {
+    AdaptPorts.install(TimePort.class, new TimePort() {
+      @Override
+      public boolean scale(EntityRef entity, double factor, int ticks) {
+        return true;
+      }
+    });
+    try {
+      body.run();
+    } finally {
+      AdaptPorts.uninstall(TimePort.class);
+    }
   }
 
   private FakeLiving pet(double x) {

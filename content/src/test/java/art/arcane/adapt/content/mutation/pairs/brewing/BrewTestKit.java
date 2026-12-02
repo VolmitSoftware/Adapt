@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -13,6 +16,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -117,6 +121,34 @@ final class BrewTestKit {
     wolf.trait(EntityTrait.TAMEABLE);
     wolf.setTameOwner(bench.player.uuid());
     return bench.world.add(wolf);
+  }
+
+  /** Runs {@code action} where players may not hurt each other. */
+  static void withoutPvp(Runnable action) {
+    Protector noPvp = new NoPvp();
+    AdaptApi.protection().register(noPvp);
+    try {
+      action.run();
+    } finally {
+      AdaptApi.protection().unregister(noPvp);
+    }
+  }
+
+  private static final class NoPvp implements Protector {
+    @Override
+    public String name() {
+      return "claims";
+    }
+
+    @Override
+    public boolean enabledByDefault() {
+      return true;
+    }
+
+    @Override
+    public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
+      return check != ProtectionCheck.PVP;
+    }
   }
 
   private static void category(TestPlatform platform, EffectCategory category, boolean instant, Id... effects) {

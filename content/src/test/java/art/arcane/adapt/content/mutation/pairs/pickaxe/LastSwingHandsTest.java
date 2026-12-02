@@ -52,6 +52,23 @@ class LastSwingHandsTest {
   }
 
   @Test
+  void theHandsSpeedEndsWhenAPickaxeDigsTheNextBlock() {
+    bench.kit.learn("pickaxe", "unarmed", AbilitySlot.SECOND, 1);
+    PickaxeKit.pactCatch(bench);
+    bench.player.holding(FakeItem.empty());
+    double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+    punchStone();
+    bench.adapt.awaitTicks(() -> bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+
+    bench.player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    bench.adapt.post(new BlockDamageEvent(bench.player, bench.world.set(3, 60, 2, "obsidian").blockAt(3, 60, 2),
+        bench.player.inventory().mainHand(), false));
+    bench.advance(2);
+
+    assertThat(bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
+  }
+
+  @Test
   void withoutThePactCatchBareHandsStaySlow() {
     bench.kit.learn("pickaxe", "unarmed", AbilitySlot.SECOND, 3);
     bench.player.holding(FakeItem.empty());

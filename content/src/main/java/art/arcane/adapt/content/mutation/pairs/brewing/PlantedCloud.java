@@ -97,9 +97,7 @@ public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
       pulses.decrementAndGet();
       for (EntityRef entity : center.world().nearbyEntities(center.position(), FULL_RADIUS, 1.5D, FULL_RADIUS)) {
         if (entity instanceof LivingRef living && living.location().distance(center) <= FULL_RADIUS + 0.5D) {
-          for (EffectInstance effect : effects) {
-            Brews.give(living, effect);
-          }
+          Brews.dose(this, player, living, effects);
         }
       }
       cue(center.add(0D, 0.3D, 0D), new FxCue(BrewingDeclarations.Cues.CLOUD_DOSE,

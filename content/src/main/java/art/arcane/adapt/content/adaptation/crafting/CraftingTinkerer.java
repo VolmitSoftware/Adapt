@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.crafting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -42,14 +43,16 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 
 public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> {
   public static final Id ID = Id.adapt("crafting/tinkerer");
@@ -93,6 +96,9 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
+    if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
+      return;
+    }
 
     int level = getActiveLevel(p);
     if (level <= 0) {
@@ -158,16 +164,22 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
   }
 
   static Map<Id, Integer> mergeEnchants(List<ItemRef> inputs) {
-    Map<Id, Integer> merged = new HashMap<>();
+    Map<Id, Integer> merged = new LinkedHashMap<>();
     for (ItemRef input : inputs) {
-      mergeEnchants(merged, input.enchantments());
+      mergeEnchants(merged, input.enchantments(), AdaptApi.platform().host().items()::enchantmentsConflict);
     }
     return merged;
   }
 
-  static <T> Map<T, Integer> mergeEnchants(Map<T, Integer> merged, Map<T, Integer> incoming) {
+  /** Keeps the higher level of a shared enchantment and drops an incoming one that conflicts with one already kept. */
+  static <T> Map<T, Integer> mergeEnchants(Map<T, Integer> merged, Map<T, Integer> incoming, BiPredicate<T, T> conflict) {
     for (Map.Entry<T, Integer> entry : incoming.entrySet()) {
-      merged.merge(entry.getKey(), entry.getValue(), Math::max);
+      T enchantment = entry.getKey();
+      if (merged.containsKey(enchantment)) {
+        merged.merge(enchantment, entry.getValue(), Math::max);
+      } else if (merged.keySet().stream().noneMatch((T kept) -> conflict.test(kept, enchantment))) {
+        merged.put(enchantment, entry.getValue());
+      }
     }
     return merged;
   }

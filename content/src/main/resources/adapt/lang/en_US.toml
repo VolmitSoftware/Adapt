@@ -1986,7 +1986,7 @@ description = "Reach a 10-hit combo"
 
 [advancement.challenge_unarmed_combo_25]
 title = "Infinite Combo"
-description = "Reach a 25-hit combo"
+description = "Land 25 hits in one unbroken combo"
 
 [advancement.challenge_unarmed_charge_300]
 title = "Battering Ram"
@@ -3040,7 +3040,7 @@ lore = ["Ladder descent speed (blocks/sec)", "Ladder climb speed (blocks/sec)", 
 
 [agility.super_jump]
 name = "Super Jump"
-description = "Launch a higher jump. Levels raise the apex from 1.5 to 2.5 blocks."
+description = "Launch a higher jump. Levels raise the apex from 1.5 to 3.75 blocks."
 usage = "Sneak + jump"
 lore1 = "Jump height (blocks)"
 lore = ["Jump height (blocks)"]
@@ -3812,6 +3812,7 @@ full = "Bandolier full"
 nothing = "No potion to load"
 unreadable = "Bandolier potions unreadable"
 unstorable = "This potion cannot be stored"
+stacked = "Hold one Bandolier, not a stack"
 
 [tool.crafting.artisans_ledger]
 name = "Artisan's Ledger"
@@ -3905,6 +3906,7 @@ protected = "Stopped at protected ground"
 name = "Quiver"
 arrows = "Arrows"
 spectral_arrows = "Spectral Arrows"
+stacked = "Hold one Quiver, not a stack"
 
 [tool.ranged.snare_arrow]
 name = "Snare Arrow"
@@ -4241,7 +4243,7 @@ planks = "Planks"
 
 [axe.chop]
 name = "Axe Chop"
-description = "Fell a whole tree from its base log."
+description = "Chop logs off the top of a trunk, more per click as you level."
 usage = "Right click the base log of a tree"
 lore1 = "Blocks Per Chop"
 lore2 = "Chop Cooldown"
@@ -4275,8 +4277,7 @@ description = "Break whole clusters of leaves at once."
 usage = "Sneak and break leaves with an axe"
 lore1 = "Mines connected leaves"
 lore2 = "Range in Blocks"
-lore3 = "Leaves broken this way drop nothing"
-lore = ["Mines connected leaves", "Range in Blocks", "Leaves broken this way drop nothing"]
+lore = ["Mines connected leaves", "Range in Blocks"]
 
 [axe.wood_miner]
 name = "Wood-Miner"
@@ -4336,10 +4337,10 @@ lore = ["Absorption Cap", "Lasts After Your Last Log"]
 
 [axe.shield_splitter]
 name = "Shield Splitter"
-description = "Axe hits on blocking foes disable their shield longer and deal bonus damage."
-lore1 = "Shield Disable Duration"
-lore2 = "Bonus Damage vs Blocking"
-lore = ["Shield Disable Duration", "Bonus Damage vs Blocking"]
+description = "Axe hits on blocking foes keep their shield down for at least the listed time, and hits that get past the shield deal bonus damage."
+lore1 = "Shield Down for at Least"
+lore2 = "Bonus Damage Past the Shield"
+lore = ["Shield Down for at Least", "Bonus Damage Past the Shield"]
 
 [blocking.preferences]
 require_sneak = "Require sneaking"
@@ -4631,9 +4632,9 @@ clock-sounds = "Clock sounds"
 name = "Time in a Bottle"
 description = "A bottle that stores time and spends it to speed up timed blocks, growing plants and young animals."
 usage = "Hold the bottle and use it on a target to spend stored time."
-lore1 = "Stored seconds charged each tick"
+lore1 = "Stored seconds gained per second"
 lore2 = "Time acceleration per stored second"
-lore = ["Stored seconds charged each tick", "Time acceleration per stored second"]
+lore = ["Stored seconds gained per second", "Time acceleration per stored second"]
 max_stored_lore = "Maximum stored time"
 
 [chronos.aberrant_touch]
@@ -6156,7 +6157,7 @@ lore = ["Chance to Cancel Fire Damage"]
 [nether.lava_walker]
 name = "Lava Walker"
 description = "Stride over lava at the cost of hunger."
-usage = "Walk onto lava; sneak to sink"
+usage = "Walk onto lava; turn on Sneak to drop through to sink by sneaking"
 lore1 = "Lava Stride Speed"
 lore2 = "Hunger Cost per Push"
 lore = ["Lava Stride Speed", "Hunger Cost per Push"]
@@ -6301,8 +6302,8 @@ short_name = "Silk-Spawner"
 
 [pickaxe.vein_miner]
 name = "Veinminer"
-description = "Break a whole vein of ore at once."
-usage = "Sneak and mine an ore"
+description = "Break a whole vein of ore or connected obsidian at once."
+usage = "Sneak and mine an ore or obsidian"
 lore2 = "Vein reach in blocks"
 lore = ["Vein reach in blocks"]
 
@@ -6405,7 +6406,7 @@ sneaking = "Sneaking only"
 
 [ranged.arrow_recovery]
 name = "Arrow Recovery"
-description = "Recover Arrows after you have killed an enemy."
+description = "Chance to get your arrow back when it hits a creature."
 lore1 = "Chance to Get an Arrow Back on a Hit"
 lore2 = "Chance: "
 chance = "Chance: {chance}"
@@ -6413,7 +6414,7 @@ lore = ["Chance to Get an Arrow Back on a Hit", "Chance: "]
 
 [ranged.web_shot]
 name = "Web Snare"
-description = "Surround cobwebs around your target when you hit them!"
+description = "Throw a crafted web snare to wrap the spot it lands in cobwebs."
 lore1 = "seconds of a cage, roughly."
 lore = ["seconds of a cage, roughly."]
 
@@ -6517,7 +6518,7 @@ confirm_unbind = "Confirm unbinding"
 
 [rift.blink]
 name = "Rift Blink"
-description = "Blink where you look. At level 2 a reactive blink can dodge attacks instead. Blinks cost no pearl and hurt less than one."
+description = "Blink where you look. At level 2 a reactive blink can dodge attacks instead. Blinks cost no pearl; they hurt like one at level 1 and less from level 2."
 usage = "Double-jump to blink."
 lore1 = "Blink Range"
 lore2 = "Self-Damage (hearts)"
@@ -6556,11 +6557,11 @@ lore = ["Reopen Cooldown"]
 
 [rift.descent]
 name = "Anti-Levitation"
-description = "Cancel Levitation and drift down gently with Slow Falling."
+description = "Cancel Levitation and take no fall damage for a few seconds."
 usage = "Tap sneak while levitating."
-lore1 = "Levitation ends in a slow fall"
+lore1 = "No fall damage after Levitation ends"
 cooldown = "Cooldown: {duration}"
-lore = ["Levitation ends in a slow fall"]
+lore = ["No fall damage after Levitation ends"]
 
 [rift.gate]
 name = "Rift Gate"
@@ -6587,7 +6588,7 @@ lore = ["Endermen will not become aggressive if you have Ender Pearls in your in
 
 [rift.void_magnet]
 name = "Void Magnet"
-description = "Pull nearby item drops into your ender chest first, then your inventory."
+description = "Pull nearby item drops into your ender chest or inventory."
 usage = "Sneak to pull items."
 lore1 = "Magnet Radius"
 lore2 = "Max Items Per Pulse"
@@ -7296,7 +7297,7 @@ lore = ["Decoy Duration", "Decoy Attraction Radius", "Decoy Cooldown"]
 
 [stealth.shadowmeld]
 name = "Shadowmeld"
-description = "Become invisible while undetected. Being detected, acting, taking damage, or standing ends it."
+description = "Become invisible after staying undetected. Acting, taking damage, or standing up ends it."
 usage = "Stay sneaking while undetected."
 lore1 = "Unseen Time Before Invisibility"
 lore = ["Unseen Time Before Invisibility"]
@@ -7461,9 +7462,9 @@ lore = ["Bonus Damage", "Damage Reduction"]
 name = "Whetstone Ritual"
 description = "Grind a temporary sharpness buff onto your sword for durability and XP levels."
 usage = "Sneak and right click a grindstone with a sword"
-lore1 = "Sharpness Level"
+lore1 = "Bonus Damage"
 lore2 = "Buff Duration"
-lore = ["Sharpness Level", "Buff Duration"]
+lore = ["Bonus Damage", "Buff Duration"]
 
 [sword.crescent_guard]
 name = "Crescent Guard"
@@ -8075,7 +8076,7 @@ lore1 = "Slow fall time before you land"
 
 [mutated.signature.ranged.chronos.first]
 name = "Replayed Shot"
-description = "A fully drawn bow shot fires again 1.5 s later from where it left, on the same path, without using an arrow. The replay sets off no Ranged effects."
+description = "A fully drawn bow shot fires again 1.5 s later from where it left, on the same path, without using an arrow. The replay is your shot, with its XP and Ranged effects."
 lore1 = "Replay damage share"
 
 [mutated.signature.blocking.taming.first]

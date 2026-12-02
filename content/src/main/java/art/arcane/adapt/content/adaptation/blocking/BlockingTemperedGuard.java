@@ -40,15 +40,19 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import java.util.concurrent.ThreadLocalRandom;
 public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuard.Config> {
   public static final Id ID = Id.adapt("blocking/tempered_guard");
+  private final Map<UUID, Long> naturalHits = playerState();
 
   public BlockingTemperedGuard() {
     super(ID);
@@ -82,6 +86,11 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    BlockingTemper.noteBlockedHit(naturalHits, e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemDamageEvent e) {
     if (!isShieldDamage(e.item()) || e.damage() <= 0) {
       return;
@@ -89,7 +98,7 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
 
     PlayerRef p = e.player();
     int level = getActiveLevel(p);
-    if (level <= 0) {
+    if (!BlockingTemper.spendBlockedHit(naturalHits, p) || level <= 0) {
       return;
     }
 

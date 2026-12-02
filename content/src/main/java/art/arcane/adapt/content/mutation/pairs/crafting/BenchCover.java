@@ -26,7 +26,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -66,7 +68,7 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
   }
 
   private void opened(PlayerRef player) {
-    if (PortableUse.opens(player) && getActiveLevel(player) > 0 && crafting.add(player.uuid())
+    if (PortableUse.opened(player) && getActiveLevel(player) > 0 && crafting.add(player.uuid())
         && AccentPort.current().available()) {
       AtomicReference<TaskHandle> cover = new AtomicReference<>();
       cover.set(AdaptApi.scheduler().repeatEntity(player, () -> {
@@ -86,6 +88,16 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(InventoryCloseEvent e) {
+    crafting.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    crafting.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerDeathEvent e) {
     crafting.remove(e.player().uuid());
   }
 

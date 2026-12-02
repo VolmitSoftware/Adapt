@@ -21,6 +21,9 @@ import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
@@ -98,7 +101,7 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
       }
       e.setCurrentItem(forged);
     } else {
-      for (Id input : Refunds.counts(e.matrix()).keySet()) {
+      for (Id input : consumed(e.matrix(), e.currentItem().type()).keySet()) {
         Refunds.give(player, input, 1);
       }
     }
@@ -107,6 +110,21 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
     player.inventory().setOffHand(globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1)
         : AdaptApi.platform().host().items().empty());
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The plain ingredients the craft uses up. Gear in the grid (a repair, dye or mend carries it into the result), the
+   * result's own type and stacks with data of their own are not refunded.
+   */
+  private static Map<Id, Integer> consumed(List<ItemRef> matrix, Id result) {
+    List<ItemRef> plain = new ArrayList<>();
+    for (ItemRef cell : matrix) {
+      if (cell != null && !cell.isEmpty() && cell.maxStackSize() > 1 && !cell.type().equals(result)
+          && cell.isSimilar(AdaptApi.platform().host().items().create(cell.type(), 1))) {
+        plain.add(cell);
+      }
+    }
+    return Refunds.counts(plain);
   }
 
   @ConfigDescription("Sneaking over a blood globe keeps it. A kept blood globe in the off hand makes a tool or armor craft roll Masterwork high; a bone globe hands back one of each input.")

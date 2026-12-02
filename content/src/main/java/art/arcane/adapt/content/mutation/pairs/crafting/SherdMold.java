@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Crafting leading Discovery, second ability: a pottery sherd pressed into clay at the table makes a copy of it, the
@@ -32,7 +34,8 @@ import java.util.UUID;
 public final class SherdMold extends PairAbility<SherdMold.Config> {
   static final Id RECIPE = Id.adapt("crafting-sherd-mold");
   private static final Id CLAY = Id.minecraft("clay_ball");
-  private final Map<UUID, Day> pressed = playerState();
+  /** Copies pressed today, kept through a quit so a relog does not reset the day's count. */
+  private final Map<UUID, Day> pressed = new ConcurrentHashMap<>();
 
   public SherdMold(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
@@ -49,6 +52,18 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
   @Override
   public boolean paysOut() {
     return true;
+  }
+
+  @Override
+  public void unregister() {
+    pressed.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    LocalDate today = LocalDate.now();
+    pressed.values().removeIf((Day day) -> !day.date().equals(today));
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

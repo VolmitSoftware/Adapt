@@ -52,7 +52,7 @@ class ThunderPyreTest {
   }
 
   @Test
-  void aGlobeOfPainShareStrikingFirstLeavesTheBoltOnTheMobYouHit() {
+  void aGlobeOfPainShareCallsNoBoltAndLeavesItOnTheMobYouHit() {
     sea.close();
     sea = new SeaBench(data, SkillTragOul.class, "tragoul", true);
     sea.ability(AbilitySlot.THIRD, 1, ThunderPyre.class);
@@ -63,8 +63,8 @@ class ThunderPyreTest {
 
     sea.punch(zombie, 9D);
 
-    assertThat(sea.bench.world.lightningStrikes())
-        .containsExactly(neighbour.location().position(), zombie.location().position());
+    assertThat(neighbour.damageTaken()).isPositive();
+    assertThat(sea.bench.world.lightningStrikes()).containsExactly(zombie.location().position());
   }
 
   @Test

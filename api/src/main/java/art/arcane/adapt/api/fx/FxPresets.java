@@ -123,8 +123,8 @@ public final class FxPresets {
 
   /**
    * The level-up cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows: a
-   * client that draws cues draws it; others see a ring of the skill's icon spin up from the feet past the head and
-   * shrink away. The level-up sound is the caller's. Does nothing for null.
+   * client that draws cues draws it; others see a ring of stained-glass runes in the skill's colour open on the ground
+   * while a band of thin glass rises through it. The level-up sound is the caller's. Does nothing for null.
    */
   public static void levelUpBurst(ContentComponent owner, PlayerRef player, int level) {
     if (player == null || !AdaptApi.settings().progressionParticles()) {
@@ -137,7 +137,7 @@ public final class FxPresets {
     Fx.cue(owner, player, new FxCue(LEVEL_UP_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
           if (!Declarations.registered()) {
-            ProgressDisplays.levelUp(owner, player);
+            ProgressDisplays.levelUp(owner, player, fx.color());
           }
         });
   }
@@ -145,8 +145,7 @@ public final class FxPresets {
   /**
    * The learn cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows, with a
    * soft chime when {@link art.arcane.adapt.api.AdaptSettings#progressionSounds()} allows: a client that draws cues
-   * draws it; others see the adaptation's icon rise in front of the player, turn once and scale out. Does nothing for
-   * null.
+   * draws it; others see a smaller rune ring and rising band at the player's feet. Does nothing for null.
    */
   public static void learnCelebration(ContentComponent owner, PlayerRef player) {
     if (player == null) {
@@ -171,15 +170,15 @@ public final class FxPresets {
     Fx.cue(owner, player, new FxCue(LEARN_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
           if (!Declarations.registered()) {
-            ProgressDisplays.learn(owner, player);
+            ProgressDisplays.learn(owner, player, fx.color());
           }
         });
   }
 
   /**
    * The first-find cue at {@code at} for {@code player}, with {@code args} naming what was found (id {@code item} for
-   * an item or block, id {@code biome} for a biome): a client that draws cues draws it; others see {@code shown} float
-   * there, turn slowly and shrink away. {@code accents} adds what the caller draws with it on the fallback emitter,
+   * an item or block, id {@code biome} for a biome): a client that draws cues draws it; when {@code shown} is set,
+   * others see a small rune ring and short rising band there. {@code accents} adds what the caller draws with it on the fallback emitter,
    * such as a chime. Does nothing for a null player or place.
    */
   public static void discovery(ContentComponent owner, PlayerRef player, Loc at, FxArgs args, @Nullable Id shown,
@@ -193,7 +192,7 @@ public final class FxPresets {
             accents.accept(fx);
           }
           if (shown != null && !Declarations.registered()) {
-            ProgressDisplays.discover(owner, player, at, ProgressDisplays.create(shown));
+            ProgressDisplays.discover(owner, player, at, fx.color());
           }
         });
   }

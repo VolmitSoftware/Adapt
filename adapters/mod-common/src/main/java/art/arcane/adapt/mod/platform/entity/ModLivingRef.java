@@ -309,11 +309,8 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         }
         MobEffectInstance instance = new MobEffectInstance(type, effect.durationTicks(), effect.amplifier(), effect.ambient(), effect.particles(),
             effect.icon());
-        CombatHooks.withEffectCause(EntityPotionEffectEvent.Cause.PLUGIN, () -> {
-            living().forceAddEffect(instance, null);
-            return null;
-        });
-        return living().getEffect(type) == instance;
+        return Boolean.TRUE.equals(CombatHooks.withEffectCause(EntityPotionEffectEvent.Cause.PLUGIN,
+            () -> living().addEffect(instance, null)));
     }
 
     @Override
@@ -393,6 +390,11 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         if (living() instanceof Mob mob) {
             mob.setDropChance(ModConversions.slot(slot), chance);
         }
+    }
+
+    @Override
+    public float equipmentDropChance(EquipmentSlot slot) {
+        return living() instanceof Mob mob ? mob.getDropChances().byEquipment(ModConversions.slot(slot)) : 1F;
     }
 
     @Override

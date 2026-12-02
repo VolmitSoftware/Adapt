@@ -67,7 +67,7 @@ public final class BrewingDuration {
         .allMatch(registries::isInstantEffect))
       return false;
 
-    List<EffectInstance> customEffects = new ArrayList<>();
+    List<EffectInstance> customEffects = new ArrayList<>(p.customEffects());
     for (final EffectInstance effect : effects) {
       if (registries.isInstantEffect(effect.type())) {
         addCustomEffect(customEffects, effect);

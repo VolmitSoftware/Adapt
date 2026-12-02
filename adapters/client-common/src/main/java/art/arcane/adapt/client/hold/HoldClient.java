@@ -28,11 +28,14 @@ public final class HoldClient {
     private static final Map<Integer, View> BY_TARGET = new ConcurrentHashMap<>();
     private static final long RELEASED_MILLIS = 3000L;
     private static final Map<Integer, Long> RELEASED_BY_LOCAL = new ConcurrentHashMap<>();
+    /** Ticks a held local player waits for a holder it cannot see before it lets itself go. */
+    private static final int HOLDER_MISSING_TICKS = 20;
     private static volatile Consumer<MotionFrame.ToServer> sender = (MotionFrame.ToServer frame) -> {
     };
     private static volatile boolean ticking;
     private static boolean jumpWasDown;
     private static boolean heldHere;
+    private static int holderMissing;
 
     private HoldClient() {
     }
@@ -136,6 +139,7 @@ public final class HoldClient {
         RELEASED_BY_LOCAL.clear();
         jumpWasDown = false;
         heldHere = false;
+        holderMissing = 0;
     }
 
     private static void startTicking() {
@@ -168,15 +172,26 @@ public final class HoldClient {
         if (held) {
             Vec3 hand = anchorPosition(player.getId(), 1.0F);
             if (hand != null) {
+                holderMissing = 0;
                 Vec3 seat = HoldMath.seatPoint(hand, player.getBbHeight());
                 player.setPos(seat.x(), seat.y(), seat.z());
                 player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
                 player.setNoGravity(true);
                 heldHere = true;
+            } else if (++holderMissing >= HOLDER_MISSING_TICKS) {
+                View lost = BY_TARGET.remove(player.getId());
+                if (lost != null) {
+                    BY_HOLDER.remove(lost.holderId(), lost);
+                }
+                held = false;
             }
-        } else if (heldHere) {
-            player.setNoGravity(false);
-            heldHere = false;
+        }
+        if (!held) {
+            holderMissing = 0;
+            if (heldHere) {
+                player.setNoGravity(false);
+                heldHere = false;
+            }
         }
     }
 }

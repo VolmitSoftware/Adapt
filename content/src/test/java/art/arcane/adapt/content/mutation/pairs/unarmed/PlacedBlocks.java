@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** A world data store that remembers block placements, so a test's placed blocks read as player-placed. */
-final class PlacedBlocks implements WorldDataPort {
+public final class PlacedBlocks implements WorldDataPort {
   private final Map<BlockPos, Placement> placements = new ConcurrentHashMap<>();
   private final WorldDataPort previous;
 
@@ -19,14 +19,14 @@ final class PlacedBlocks implements WorldDataPort {
   }
 
   /** Installs a fresh store in place of the current one. */
-  static PlacedBlocks install() {
+  public static PlacedBlocks install() {
     PlacedBlocks store = new PlacedBlocks(AdaptPorts.get(WorldDataPort.class, null));
     AdaptPorts.install(WorldDataPort.class, store);
     return store;
   }
 
   /** Puts back the store that was there before. */
-  void uninstall() {
+  public void uninstall() {
     if (previous == null) {
       AdaptPorts.uninstall(WorldDataPort.class);
     } else {

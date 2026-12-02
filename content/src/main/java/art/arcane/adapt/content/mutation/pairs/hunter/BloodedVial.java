@@ -82,7 +82,7 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
     int ticks = byLevel(getConfig().draughtTicksByLevel, level);
     ItemRef vial;
     if (HunterFidelity.registered()) {
-      vial = ITEM.create(ticks);
+      vial = ITEM.create(Integer.valueOf(ticks));
     } else {
       vial = AdaptApi.platform().host().items().create(Id.minecraft("honey_bottle"));
       vial.data().set(VIAL, ticks);

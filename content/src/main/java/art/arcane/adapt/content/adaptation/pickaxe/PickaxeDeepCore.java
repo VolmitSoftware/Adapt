@@ -100,11 +100,12 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockDamageEvent e) {
     BlockRef block = e.block();
+    PlayerRef p = e.player();
     if (!DEEPSLATE_BLOCKS.contains(block.type())) {
+      haste.end(p);
       return;
     }
 
-    PlayerRef p = e.player();
     if (!ItemKinds.isPickaxe(p.inventory().mainHand())) {
       return;
     }

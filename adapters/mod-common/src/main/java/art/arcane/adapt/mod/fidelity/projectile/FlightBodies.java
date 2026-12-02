@@ -12,11 +12,15 @@ import java.util.Optional;
 
 /** Spawns thrown, bolt and hook bodies. Each port stays unavailable until its entity installs a factory. */
 public final class FlightBodies {
-    /** Thrown item and thrown block entities. */
+    /**
+     * Thrown item and thrown block entities. {@code keeps} is the real item the body stands for: it drops when the body
+     * lands without being placed, and the saved entity drops it when it is loaded back after its flight ended.
+     */
     public interface ThrownFactory {
-        Optional<FlightBody> item(ItemRef item, Loc at, Id style);
+        Optional<FlightBody> item(ItemRef item, Loc at, Id style, @Nullable ItemRef keeps);
 
-        Optional<FlightBody> blocks(List<BlockStateRef> blocks, List<Vec3> offsets, Loc at, Id style);
+        Optional<FlightBody> blocks(List<BlockStateRef> blocks, List<Vec3> offsets, Loc at, Id style,
+                                    @Nullable ItemRef keeps);
     }
 
     /** Bolt entities. */
@@ -64,14 +68,15 @@ public final class FlightBodies {
         return current == null ? Optional.empty() : current.hook(at, style);
     }
 
-    static Optional<FlightBody> item(ItemRef item, Loc at, Id style) {
+    static Optional<FlightBody> item(ItemRef item, Loc at, Id style, @Nullable ItemRef keeps) {
         ThrownFactory current = thrown;
-        return current == null ? Optional.empty() : current.item(item, at, style);
+        return current == null ? Optional.empty() : current.item(item, at, style, keeps);
     }
 
-    static Optional<FlightBody> blocks(List<BlockStateRef> blocks, List<Vec3> offsets, Loc at, Id style) {
+    static Optional<FlightBody> blocks(List<BlockStateRef> blocks, List<Vec3> offsets, Loc at, Id style,
+                                       @Nullable ItemRef keeps) {
         ThrownFactory current = thrown;
-        return current == null ? Optional.empty() : current.blocks(blocks, offsets, at, style);
+        return current == null ? Optional.empty() : current.blocks(blocks, offsets, at, style, keeps);
     }
 
     static Optional<FlightBody> bolt(Loc at, Id style, @Nullable Id trail) {

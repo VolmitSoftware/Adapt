@@ -7,6 +7,8 @@ import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.engine.component.ComponentSupport;
 import art.arcane.adapt.engine.platform.EngineRecipeView;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -93,6 +96,34 @@ class KnuckleBreakdownTest {
     swingAtCauldron();
 
     assertThat(bench.count(Id.minecraft("iron_ingot"))).isEqualTo(4);
+  }
+
+  @Test
+  void anItemNobodyMayPickUpIsNeverTakenApart() {
+    learn(3);
+    cauldron();
+    ItemEntityRef display = (ItemEntityRef) bench.world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof ItemEntityRef).findFirst().orElseThrow();
+    display.setPickupDelay(Short.MAX_VALUE);
+
+    swingAtCauldron();
+
+    assertThat(display.isValid()).isTrue();
+    assertThat(bench.count(Id.minecraft("iron_ingot"))).isZero();
+  }
+
+  @Test
+  void anotherPlayersDropIsNeverTakenApart() {
+    learn(3);
+    cauldron();
+    ItemEntityRef drop = (ItemEntityRef) bench.world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof ItemEntityRef).findFirst().orElseThrow();
+    drop.setOwner(UUID.randomUUID());
+
+    swingAtCauldron();
+
+    assertThat(drop.isValid()).isTrue();
+    assertThat(bench.count(Id.minecraft("iron_ingot"))).isZero();
   }
 
   @Test

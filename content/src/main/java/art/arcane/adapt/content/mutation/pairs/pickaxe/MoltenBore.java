@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -22,7 +21,6 @@ import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -46,6 +44,8 @@ public final class MoltenBore extends PairAbility<MoltenBore.Config> {
   private static final Id MASON = Id.adapt("nether/netherrack_mason");
   private static final String SLOT = "molten-bore";
 
+  private final DigSpeed speed = new DigSpeed(this, SLOT, playerState());
+
   public MoltenBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherrack"));
   }
@@ -60,13 +60,16 @@ public final class MoltenBore extends PairAbility<MoltenBore.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
+    if (!NETHER_STONE.contains(e.block().type())) {
+      speed.end(player);
+      return;
+    }
     int level = getActiveLevel(player);
-    if (level <= 0 || !NETHER_STONE.contains(e.block().type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
+    if (level <= 0 || !ItemKinds.isPickaxe(player.inventory().mainHand())
         || PickaxeSignals.active(MASON, player) == null || !player.hasAttribute(Attributes.BLOCK_BREAK_SPEED)) {
       return;
     }
-    AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED,
-        getConfig().masonSpeed * byLevel(getConfig().speedShareByLevel, level), AttributeOperation.ADD_MULTIPLIED_BASE, 40L);
+    speed.apply(player, getConfig().masonSpeed * byLevel(getConfig().speedShareByLevel, level), 40L);
   }
 
   @Handle(priority = EventPriority.MONITOR)

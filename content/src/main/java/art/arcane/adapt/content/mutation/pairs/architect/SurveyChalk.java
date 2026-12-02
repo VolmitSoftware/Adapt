@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationOreScan;
@@ -21,14 +22,11 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -131,16 +129,8 @@ public final class SurveyChalk extends PairAbility<SurveyChalk.Config> {
     if (ArchitectMarks.block(player, getId().toString(), ore, ExcavationSeismicPing.oreTint(ore.type()), ticks)) {
       return;
     }
-    BlockStateRef state = ore.state();
-    Loc at = ore.location();
-    BlockDisplayRef display = ore.world().spawnBlockDisplay(at, state, (BlockDisplayRef marker) -> {
-      marker.setPersistent(false);
-      marker.setGlowing(true);
-      marker.setGlowColorOverride(ExcavationSeismicPing.oreTint(ore.type()));
-    });
-    if (display != null) {
-      AdaptApi.scheduler().runEntity(display, display::remove, Math.max(1, ticks));
-    }
+    ViewerDisplayPort.current().showBlock(getId().toString(), "ore-" + ore.x() + ":" + ore.y() + ":" + ore.z(), player,
+        ore.location(), ore.state(), ExcavationSeismicPing.oreTint(ore.type()), ticks);
   }
 
   private static List<Point> guide(PlayerRef player) {

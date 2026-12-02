@@ -1,0 +1,21 @@
+// Writes images as one file of raw pixels, which a jar's payload compresses far smaller than the PNGs:
+// a count, then per image its key, width, height and ARGB pixels row by row. AssetPixels reads it.
+ext.writePixelFile = { File target, Map<String, File> images ->
+    target.parentFile.mkdirs()
+    target.withDataOutputStream { DataOutputStream data ->
+        data.writeInt(images.size())
+        new TreeMap<String, File>(images).each { String key, File file ->
+            java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(file)
+            if (image == null) {
+                throw new GradleException("Not an image: " + file)
+            }
+            data.writeUTF(key)
+            data.writeShort(image.width)
+            data.writeShort(image.height)
+            int[] pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+            java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(pixels.length * 4)
+            bytes.asIntBuffer().put(pixels)
+            data.write(bytes.array())
+        }
+    }
+}

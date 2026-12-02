@@ -18,6 +18,7 @@ import art.arcane.adapt.content.adaptation.taming.TamePainShare;
 import art.arcane.adapt.content.adaptation.taming.TamingLastBreath;
 import art.arcane.adapt.content.adaptation.taming.TamingPreferences;
 import art.arcane.adapt.content.adaptation.taming.TamingSharedPain;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -42,7 +43,7 @@ public class BloodBond extends SkillUpgrade<BloodBond.Config> {
   private final TamePainShare painShare = new TamePainShare(this, cooldowns());
   private final TameInterceptor interceptor = new TameInterceptor(this);
   private final Cooldowns interceptCooldowns = cooldowns();
-  private final TameLastStand lastStand = new TameLastStand(this, cooldowns(), (PlayerRef owner) -> {
+  private final TameLastStand lastStand = new TameLastStand(this, cooldowns(), (PlayerRef owner, EntityRef attacker) -> {
     addStat(owner, "taming.blood-bond.saves", 1);
   });
 

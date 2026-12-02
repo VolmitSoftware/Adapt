@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -20,13 +21,16 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
@@ -81,15 +85,74 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     }
   }
 
+  /**
+   * Curse Cleansing cancels the click it handles and takes the cursed item itself, so cancelled clicks are read too;
+   * any click only counts once the cursed input really left the grindstone next tick.
+   */
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
-    if (e.rawSlot() != 2 || e.viewKind() != InventoryKind.GRINDSTONE || !player.isSneaking() || !lifting.containsKey(player.uuid())
-        || getActiveLevel(player) <= 0) {
+    Id curse = lifting.get(player.uuid());
+    InventoryRef grindstone = player.openMenuInventory();
+    if (e.rawSlot() != 2 || e.viewKind() != InventoryKind.GRINDSTONE || !player.isSneaking() || curse == null
+        || grindstone == null || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    ItemRef taken = null;
+    if (!e.isCancelled()) {
+      if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK || empty(e.currentItem())) {
+        return;
+      }
+      taken = e.currentItem().copy();
+    }
+    for (int slot = 0; slot < 2; slot++) {
+      ItemRef input = grindstone.item(slot);
+      if (curse.equals(curseOf(input))) {
+        Lift lift = new Lift(curse, grindstone, slot, input.copy(), taken);
+        AdaptApi.scheduler().runEntity(player, () -> lift(player, lift), 1L);
+        return;
+      }
+    }
+  }
+
+  private void lift(PlayerRef player, Lift lift) {
+    if (!player.isOnline() || !lift.grindstone().equals(player.openMenuInventory())) {
+      return;
+    }
+    ItemRef left = lift.grindstone().item(lift.slot());
+    if (!empty(left) && left.isSimilar(lift.source()) && left.amount() >= lift.source().amount()) {
+      return;
+    }
+    if (lift.taken() != null && lift.curse().equals(curseOf(lift.taken())) && !stripTaken(player, lift.taken(), lift.curse())) {
+      return;
+    }
+    fire(player, null, player.location(), false, lift);
+  }
+
+  /** Takes the curse off the grindstone result the player now holds; false when it is nowhere to be found. */
+  private static boolean stripTaken(PlayerRef player, ItemRef taken, Id curse) {
+    PlayerInventoryRef inventory = player.inventory();
+    ItemRef cursor = inventory.cursor();
+    if (!empty(cursor) && cursor.isSimilar(taken)) {
+      inventory.setCursor(uncursed(cursor, curse));
+      return true;
+    }
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef stack = inventory.item(slot);
+      if (!empty(stack) && stack.isSimilar(taken)) {
+        inventory.setItem(slot, uncursed(stack, curse));
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static ItemRef uncursed(ItemRef item, Id curse) {
+    ItemRef clean = item.copy();
+    clean.removeEnchantment(curse);
+    clean.removeStoredEnchantment(curse);
+    return clean;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -104,11 +167,10 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    if (context(InventoryClickEvent.class) != null) {
-      Id curse = lifting.remove(player.uuid());
-      if (curse == null) {
-        return Outcome.MISSED;
-      }
+    Lift lift = context(Lift.class);
+    if (lift != null) {
+      Id curse = lift.curse();
+      lifting.remove(player.uuid(), curse);
       hexed.put(player.uuid(), new Hex(curse, byLevel(getConfig().punchesByLevel, use.level())));
       EnchantingCues.layer(player, LayerSpec.of(EnchantingDeclarations.LAYER_HEX_FIST)
           .value(BINDING.equals(curse) ? 1 : 2));
@@ -153,8 +215,12 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     hexed.remove(e.player().uuid());
   }
 
+  private static boolean empty(@Nullable ItemRef item) {
+    return item == null || item.isEmpty() || item.type().isAir();
+  }
+
   private static @Nullable Id curseOf(@Nullable ItemRef item) {
-    if (item == null || item.isEmpty()) {
+    if (empty(item)) {
       return null;
     }
     for (Id curse : new Id[]{BINDING, VANISHING}) {
@@ -166,6 +232,10 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
   }
 
   private record Hex(Id curse, int punches) {
+  }
+
+  /** A sneaking take of a grindstone result over a cursed input, waiting for the grind to go through. */
+  private record Lift(Id curse, InventoryRef grindstone, int slot, ItemRef source, @Nullable ItemRef taken) {
   }
 
   @ConfigDescription("A curse lifted at a grindstone stays on your fist and your next punches turn it on the target.")

@@ -103,7 +103,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.luck.lore1").resolve());
     statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (5 + level), 3);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));
@@ -258,7 +258,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
   }
 
   static double unluckAmount(int basePoisonFromLevel, int level) {
-    return -(basePoisonFromLevel - level + 1.0D);
+    return Math.min(0D, -(basePoisonFromLevel - level + 1.0D));
   }
 
   static long buffDurationTicks(int baseTicksPerLevel, int level, long remainingTicks, boolean stackBuff) {

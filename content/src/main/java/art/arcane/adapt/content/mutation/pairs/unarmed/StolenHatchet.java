@@ -66,12 +66,13 @@ public final class StolenHatchet extends DisarmAbility<StolenHatchet.Config> {
       Loc from = axe.location().add(0D, 0.5D, 0D);
       Vec3 velocity = victim.eyeLocation().position().subtract(from.position()).normalize().multiply(0.8D);
       PlayerRef player = use.player();
-      Optional<Thrown> thrown = ThrownPort.current().throwItem(player, axe.item().copy(), from, velocity,
+      ItemRef flung = axe.item().copy();
+      Optional<Thrown> thrown = ThrownPort.current().throwItem(player, flung, from, velocity,
           ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_AXE).spin(40D).onHit((ThrownHit hit) -> {
             if (hit.entity() != null && hit.entity().uuid().equals(victim.uuid())) {
               AbilityDamage.deal(victim, damage, player);
             }
-          }).build());
+          }).keeps(flung).build());
       if (thrown.isPresent()) {
         axe.remove();
         return Outcome.INSTANT;

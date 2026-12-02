@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -44,6 +45,11 @@ public final class LongFetch extends PairAbility<LongFetch.Config> {
   public void unregister() {
     errands.clear();
     super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    errands.on(e);
   }
 
   @Handle

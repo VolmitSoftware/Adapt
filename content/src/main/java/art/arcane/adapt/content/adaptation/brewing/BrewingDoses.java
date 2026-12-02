@@ -75,11 +75,18 @@ public final class BrewingDoses {
     }) != null;
   }
 
-  /** Every effect a potion gives: its base type's effects, then its custom effects. */
+  /**
+   * Every effect a potion gives, once per type: its base type's effects, then its custom effects. A custom effect
+   * replaces a base effect of the same type, as a lengthened potion keeps its base and carries the longer copy.
+   */
   public static List<EffectInstance> effects(PotionContents potion) {
     List<EffectInstance> effects = new ArrayList<>();
     if (potion.potion() != null) {
-      effects.addAll(AdaptApi.platform().host().registries().potionEffects(potion.potion()));
+      for (EffectInstance base : AdaptApi.platform().host().registries().potionEffects(potion.potion())) {
+        if (potion.customEffects().stream().noneMatch((EffectInstance custom) -> custom.type().equals(base.type()))) {
+          effects.add(base);
+        }
+      }
     }
     effects.addAll(potion.customEffects());
     return effects;

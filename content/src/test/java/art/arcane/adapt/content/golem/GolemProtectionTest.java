@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.EngineTestBase;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class GolemProtectionTest {
+class GolemProtectionTest extends EngineTestBase {
   private final WorldRef world = mock(WorldRef.class);
   private final PlayerRef owner = GolemTestEntities.entity(PlayerRef.class, Id.minecraft("player"));
   @SuppressWarnings("unchecked")

@@ -76,7 +76,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   private final BlockingBrace brace = new BlockingBrace(this, stanceStates, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, new BlockingBrace.Stance() {
     @Override
     public boolean holds(PlayerRef p, int level) {
-      return p.isSneaking() && level > 0;
+      return level > 0 && (!preferenceEnabled(p, BlockingPreferences.SNEAK_STANCE) || p.isSneaking());
     }
 
     @Override

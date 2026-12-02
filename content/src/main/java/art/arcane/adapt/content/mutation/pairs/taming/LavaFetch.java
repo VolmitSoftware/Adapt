@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -73,6 +74,11 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
         AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false));
       }
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    errands.on(e);
   }
 
   @Handle

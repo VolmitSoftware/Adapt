@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -74,13 +75,93 @@ class HexPunchTest {
     assertThat(punch().hasEffect(SLOWNESS)).isFalse();
   }
 
-  private void cleanse(ItemRef cursed) {
+  @Test
+  void theLiftedCurseLeavesTheItemSoItCannotBeLiftedAgain() {
+    bench.ability("enchanting", "unarmed", AbilitySlot.THIRD, 1);
+
+    ItemRef taken = cleanse(FakeItem.tool("iron_sword", 250).enchant("binding_curse", 1));
+    for (int i = 0; i < 3; i++) {
+      punch();
+    }
+    cleanse(taken);
+
+    assertThat(taken.enchantments()).doesNotContainKey(Id.minecraft("binding_curse"));
+    assertThat(punch().hasEffect(SLOWNESS)).isFalse();
+  }
+
+  @Test
+  void aCancelledTakeLeavesNoHex() {
+    bench.ability("enchanting", "unarmed", AbilitySlot.THIRD, 3);
+    ItemRef cursed = FakeItem.tool("iron_sword", 250).enchant("binding_curse", 1);
+    open(cursed);
+
+    take(cursed.copy(), InventoryAction.PICKUP_ALL, true);
+    bench.player.setSneaking(false);
+    bench.advance(2);
+
+    assertThat(punch().hasEffect(SLOWNESS)).isFalse();
+  }
+
+  @Test
+  void aClickThatTakesNothingLeavesNoHex() {
+    bench.ability("enchanting", "unarmed", AbilitySlot.THIRD, 3);
+    ItemRef cursed = FakeItem.tool("iron_sword", 250).enchant("binding_curse", 1);
+    open(cursed);
+
+    take(cursed.copy(), InventoryAction.NOTHING, false);
+    bench.player.setSneaking(false);
+    bench.advance(2);
+
+    assertThat(punch().hasEffect(SLOWNESS)).isFalse();
+  }
+
+  @Test
+  void aCurseCleansedAwayAtTheGrindstoneStillHexesTheFist() {
+    bench.ability("enchanting", "unarmed", AbilitySlot.THIRD, 3);
+    ItemRef cursed = FakeItem.tool("iron_sword", 250).enchant("binding_curse", 1);
+    FakeInventory grindstone = open(cursed);
+
+    take(cursed.copy(), InventoryAction.PICKUP_ALL, true);
+    grindstone.setItem(0, null);
+    bench.player.inventory().setItem(20, FakeItem.tool("iron_sword", 250));
+    bench.player.setSneaking(false);
+    bench.advance(2);
+
+    assertThat(punch().hasEffect(SLOWNESS)).isTrue();
+  }
+
+  /** Sneak-takes the grindstone result as a vanilla grindstone does: inputs used up, the cursed result on the cursor. */
+  private ItemRef cleanse(ItemRef cursed) {
+    FakeInventory grindstone = open(cursed);
+    InventoryClickEvent click = take(cursed.copy(), InventoryAction.PICKUP_ALL, false);
+    if (!click.isCancelled()) {
+      grindstone.setItem(0, null);
+      grindstone.setItem(2, null);
+      bench.player.inventory().setCursor(click.currentItem());
+    }
+    bench.player.setSneaking(false);
+    bench.advance(2);
+    ItemRef held = bench.player.inventory().cursor();
+    bench.player.inventory().setCursor(FakeItem.empty());
+    return held;
+  }
+
+  private FakeInventory open(ItemRef cursed) {
+    FakeInventory grindstone = new FakeInventory();
+    grindstone.setItem(0, cursed);
+    grindstone.setItem(2, cursed.copy());
+    bench.player.openMenu(grindstone, bench.player.location());
     bench.player.setSneaking(true);
     bench.adapt.post(new PrepareResultEvent(bench.player, InventoryKind.GRINDSTONE, List.of(cursed, FakeItem.empty()),
-        FakeItem.empty()));
-    bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
-        SlotKind.RESULT, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, FakeItem.tool("iron_sword", 250), FakeItem.empty()));
-    bench.player.setSneaking(false);
+        cursed.copy()));
+    return grindstone;
+  }
+
+  private InventoryClickEvent take(ItemRef result, InventoryAction action, boolean cancelled) {
+    InventoryClickEvent click = new InventoryClickEvent(bench.player, InventoryKind.GRINDSTONE, InventoryKind.GRINDSTONE, 2, 2,
+        SlotKind.RESULT, ClickKind.LEFT, action, -1, result, FakeItem.empty());
+    click.setCancelled(cancelled);
+    return bench.adapt.post(click);
   }
 
   private TestMob punch() {

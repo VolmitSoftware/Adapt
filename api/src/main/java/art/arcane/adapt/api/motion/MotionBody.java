@@ -40,6 +40,11 @@ public interface MotionBody {
     return false;
   }
 
+  /** Whether the body is drawing a bow, which vanilla starts only with ammo to loose or in creative. */
+  default boolean drawingBow() {
+    return false;
+  }
+
   /** The nearest wall the bounding box touches or would touch within {@code reach} blocks. */
   Optional<WallContact> wallContact(double reach);
 

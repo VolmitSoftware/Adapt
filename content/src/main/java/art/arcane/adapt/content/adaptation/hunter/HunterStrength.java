@@ -92,7 +92,7 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.strength.lore1").resolve());
     statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (5 + level), 3);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));

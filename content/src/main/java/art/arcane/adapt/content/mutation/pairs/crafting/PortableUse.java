@@ -19,8 +19,12 @@ final class PortableUse {
         || action == InteractAction.LEFT_CLICK_BLOCK);
   }
 
-  static boolean opens(PlayerRef player) {
-    return PortableStations.station(player.inventory().mainHand().type()) != null
+  /**
+   * Whether the click opened a Portable Table. Read after the click is handled: a click Crafting Stations refuses
+   * (cooldown, hunger, preferences) leaves no window open.
+   */
+  static boolean opened(PlayerRef player) {
+    return player.hasOpenContainer() && PortableStations.station(player.inventory().mainHand().type()) != null
         && Parents.learned(player, CraftingStations.ID);
   }
 }

@@ -182,6 +182,38 @@ class GolemScaleTest {
     assertThat(modifiers).singleElement().satisfies(modifier -> assertThat(modifier.amount()).isCloseTo(-0.64D, offset(1e-9)));
   }
 
+  @Test
+  void steppingTowardAStatueKeepsTheSettledSizeSoClearingTheStepRestoresIt() {
+    List<AttributeMod> modifiers = new ArrayList<>();
+    GolemAttribute instance = trackedInstance(modifiers);
+    doAnswer(invocation -> modifiers.add(invocation.getArgument(0))).when(instance).addTransient(any(AttributeMod.class));
+    GolemScale.setModifier(instance, -0.64D);
+
+    GolemScale.stepToward(instance, GolemScale.STATUE_SCALE, 0.5D);
+    assertThat(amount(modifiers, GolemScale.MODIFIER_KEY)).isCloseTo(-0.64D, offset(1e-9));
+    assertThat(amount(modifiers, GolemScale.RITUAL_KEY)).isCloseTo(-0.055D, offset(1e-9));
+
+    GolemScale.stepToward(instance, GolemScale.STATUE_SCALE, 1D);
+    assertThat(amount(modifiers, GolemScale.RITUAL_KEY)).isCloseTo(-0.11D, offset(1e-9));
+
+    GolemScale.clearStepModifier(instance);
+    assertThat(modifiers).singleElement().satisfies(modifier -> assertThat(modifier.amount()).isCloseTo(-0.64D, offset(1e-9)));
+  }
+
+  @Test
+  void aGolemLeftAtStatueSizeHealsToItsBoundSizeAndOtherSizesAreKept() {
+    List<AttributeMod> modifiers = new ArrayList<>();
+    GolemAttribute instance = trackedInstance(modifiers);
+    GolemScale.setModifier(instance, GolemScale.modifierAmount(GolemScale.STATUE_SCALE));
+
+    GolemScale.healStatue(instance, 0.36D);
+    assertThat(amount(modifiers, GolemScale.MODIFIER_KEY)).isCloseTo(-0.64D, offset(1e-9));
+
+    GolemScale.setModifier(instance, 0D);
+    GolemScale.healStatue(instance, 0.36D);
+    assertThat(modifiers).isEmpty();
+  }
+
   private static Double amount(List<AttributeMod> modifiers, Id key) {
     return modifiers.stream().filter(modifier -> key.equals(modifier.key())).map(AttributeMod::amount).findFirst().orElse(null);
   }

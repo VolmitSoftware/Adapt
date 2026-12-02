@@ -67,6 +67,8 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
     ProjectileRef ball = launched == null ? null : launched.ball();
     if (ball != null && !flights.containsKey(ball.uuid()) && flights.size() < getConfig().maxTracked) {
       flights.put(ball.uuid(), getActiveLevel(player));
+      UUID id = ball.uuid();
+      AxesKit.whenGone(player, ball, () -> flights.remove(id));
       ball.setVelocity(ball.velocity().multiply(1D + speedBonus(player)));
     } else if (launched != null && ball == null) {
       Fx.attach(this, launched.entity(), new FxCue(AxesDeclarations.CUE_RANGER_STREAK, FxArgs.EMPTY), FxKind.AESTHETIC,
@@ -83,6 +85,7 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
   }
 
   private void impact(AxesKit.Impact impact) {
+    flights.remove(impact.axe());
     PlayerRef player = impact.thrower();
     if (getActiveLevel(player) <= 0) {
       return;
@@ -97,7 +100,6 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
     if (e == null || impact == null) {
       return Outcome.MISSED;
     }
-    flights.remove(e.axe());
     PlayerRef player = use.player();
     double damage = AxeThrow.meleeBaseDamage(e.axeType()) * getConfig().extraHitShare;
     LivingRef struck = use.target();

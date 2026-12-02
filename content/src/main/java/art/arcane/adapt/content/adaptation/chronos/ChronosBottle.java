@@ -626,7 +626,8 @@ public final class ChronosBottle {
 
     int totalCookTime = furnace.cookTimeTotal();
     int currentCookTime = furnace.cookTime();
-    int remainingCookTime = Math.max(0, totalCookTime - currentCookTime);
+    // Stops one tick short so the furnace finishes the item itself; Spigot only completes on an exact match.
+    int remainingCookTime = Math.max(0, totalCookTime - 1 - currentCookTime);
     if (remainingCookTime <= 0) {
       return TimeSpendResult.none();
     }
@@ -639,27 +640,28 @@ public final class ChronosBottle {
       return TimeSpendResult.none();
     }
 
-    furnace.setCookTime((short) Math.min(totalCookTime, currentCookTime + advanceTicks));
+    furnace.setCookTime((short) (currentCookTime + advanceTicks));
 
     double spentSeconds = (advanceTicks / cookTicksPerStoredSecond) * spendMultiplier;
     return new TimeSpendResult(spentSeconds, advanceTicks, advanceTicks * config.get().xpPerCookTick);
   }
 
   private TimeSpendResult accelerateBrewingStand(BrewingStandRef stand, double storedSeconds, int level) {
+    // A brew time of 0 reads as idle and starts a fresh brew on new fuel, so the stand keeps its last tick.
     int brewingTime = stand.brewingTime();
-    if (brewingTime <= 0) {
+    if (brewingTime <= 1) {
       return TimeSpendResult.none();
     }
 
     double brewTicksPerStoredSecond = getBrewingTicksPerStoredSecond(level);
     double spendMultiplier = getBrewingSpendMultiplier();
     int affordableTicks = (int) Math.floor((storedSeconds / spendMultiplier) * brewTicksPerStoredSecond);
-    int advanceTicks = Math.min(brewingTime, Math.min(affordableTicks, getMaxBrewingTicksPerUse(level)));
+    int advanceTicks = Math.min(brewingTime - 1, Math.min(affordableTicks, getMaxBrewingTicksPerUse(level)));
     if (advanceTicks <= 0) {
       return TimeSpendResult.none();
     }
 
-    stand.setBrewingTime(Math.max(0, brewingTime - advanceTicks));
+    stand.setBrewingTime(brewingTime - advanceTicks);
 
     double spentSeconds = (advanceTicks / brewTicksPerStoredSecond) * spendMultiplier;
     return new TimeSpendResult(spentSeconds, advanceTicks, advanceTicks * config.get().xpPerBrewTick);

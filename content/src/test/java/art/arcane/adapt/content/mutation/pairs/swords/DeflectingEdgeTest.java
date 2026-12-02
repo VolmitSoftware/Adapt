@@ -57,12 +57,23 @@ class DeflectingEdgeTest {
     swords.ability(1);
     FakeProjectile trident = shot("trident");
     swing();
-    assertThat(trident.shooter()).isSameAs(skeleton);
+    assertThat(trident.velocity().z()).isLessThan(0D);
 
     swords.ability(2);
     swing();
 
-    assertThat(trident.shooter()).isSameAs(swords.bench.player);
+    assertThat(trident.velocity().z()).isGreaterThan(0D);
+  }
+
+  @Test
+  void aDeflectedTridentKeepsItsThrower() {
+    swords.ability(2);
+    FakeProjectile trident = shot("trident");
+
+    swing();
+
+    assertThat(trident.velocity().z()).isGreaterThan(0D);
+    assertThat(trident.shooter()).isSameAs(skeleton);
   }
 
   @Test

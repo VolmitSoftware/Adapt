@@ -3390,8 +3390,7 @@ name = "Lehtilouhija"
 description = "Riko kokonaiset lehtirykelmät kerralla."
 lore1 = "Louhii yhtenäiset lehdet"
 lore2 = "Kantama lohkoina"
-lore3 = "Näin rikotut lehdet eivät pudota mitään"
-lore = ["Louhii yhtenäiset lehdet", "Kantama lohkoina", "Näin rikotut lehdet eivät pudota mitään"]
+lore = ["Louhii yhtenäiset lehdet", "Kantama lohkoina"]
 
 [adapt.axe.wood_miner]
 usage = "Hiivi ja riko tukki kirveellä"
@@ -8898,6 +8897,10 @@ description = ["Palvelimen sallimat asetuksen arvot.", "Vaikutus: Vain lueteltuj
 [adapt.config.fields.core.effects]
 label = "Efektit"
 description = ["Säätää asetusta efektit osiossa core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Efektitila"
+description = ["Miten taitojen ja mukautusten efektit piirretään: FULL, SIMPLE tai PER_PLAYER.", "Vaikutus: FULL piirtää jokaisen efektin suunnitellusti: mallit modatussa asiakkaassa ja näyttöentiteettirakennelmat muualla. SIMPLE korvaa mallit ja rakennelmat pienillä vanilla-partikkeleilla taidon värissä sekä efektin äänillä, ja ne näkyvät kaikille lähellä oleville. PER_PLAYER piirtää samat partikkelit ja soittaa äänet vain efektin aiheuttaneelle pelaajalle; efektejä ilman aiheuttajaa ei näe kukaan. Toiminnalliset efektit, kuten pingit, kantamamerkit ja ennakkovaroitukset, piirretään kaikissa tiloissa kuten FULL-tilassa. Uudelleenladattavissa lennosta."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Esteettiset partikkelit"
@@ -34507,6 +34510,7 @@ lore5 = "Yhteislaukauksen latausaika"
 name = "Viini"
 arrows = "Nuolet"
 spectral_arrows = "Spektrinuolet"
+stacked = "Pidä yhtä viiniä, ei pinoa"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Ansanuoli"
@@ -35063,6 +35067,7 @@ full = "Bandoliiri täynnä"
 nothing = "Ei ladattavaa juomaa"
 unreadable = "Bandoliirin juomia ei voi lukea"
 unstorable = "Tätä juomaa ei voi säilöä"
+stacked = "Pidä yhtä bandoliiria, ei pinoa"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Kaikkitietävyys"

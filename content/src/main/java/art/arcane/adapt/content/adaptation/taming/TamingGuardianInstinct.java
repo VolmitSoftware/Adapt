@@ -36,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -93,7 +94,7 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef owner) || !(e.damager() instanceof ProjectileRef)) {
+    if (!(e.entity() instanceof PlayerRef owner) || !(e.damager() instanceof ProjectileRef shot)) {
       return;
     }
 
@@ -123,7 +124,11 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
     interceptCd.mark(ownerId, getConfig().cooldownMillis);
     e.setCancelled(true);
     addStat(owner, "taming.guardian-instinct.intercepts", 1);
-    xp(owner, damage * getConfig().xpPerDamageIntercepted);
+    // Only a real attacker pays: never the owner's own arrows, a spawner skeleton or a bred mob.
+    if (shot.shooter() instanceof LivingRef shooter && !shooter.uuid().equals(ownerId)
+        && MobOrigin.paysKillReward(getSkill(), owner, shooter)) {
+      xp(owner, damage * getConfig().xpPerDamageIntercepted);
+    }
   }
 
   static void interceptFx(Adaptation<?> owner, PlayerRef p, Loc ownerChest) {

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -54,6 +55,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.upgraded.DeepFortune;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -68,6 +70,8 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.event.player.PlayerInput;
+import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -113,6 +117,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
   private final Map<UUID, Boolean> swimming = playerState();
   private final Map<UUID, Long> lastWaterMovementAt = playerState();
   private final Map<UUID, Double> swimDistance = playerState();
+  private final Map<UUID, Boolean> steering = playerState();
 
 
   public SkillSeaborne() {
@@ -245,6 +250,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     swimming.clear();
     lastWaterMovementAt.clear();
     swimDistance.clear();
+    steering.clear();
     super.unregister();
   }
 
@@ -303,12 +309,30 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     }
 
     PlayerRef player = e.player();
-    if (player.isInWater() && player.vehicle() == null && !player.isFlying()) {
+    if (player.isInWater() && player.vehicle() == null && !player.isFlying() && steered(player)) {
       lastWaterMovementAt.put(player.uuid(), System.currentTimeMillis());
       swimDistance.merge(player.uuid(), horizontal, Double::sum);
     }
   }
 
+
+  /**
+   * Whether the player holds a movement key, so a water current cannot carry an idle player to swim XP; always true
+   * where the server does not hear movement keys.
+   */
+  private boolean steered(PlayerRef player) {
+    return steering.containsKey(player.uuid()) || !AdaptApi.platform().host().supports(EngineFeature.PLAYER_INPUT);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInputEvent e) {
+    PlayerInput input = e.input();
+    if (input.forward() || input.backward() || input.left() || input.right() || input.jump()) {
+      steering.put(e.player().uuid(), true);
+    } else {
+      steering.remove(e.player().uuid());
+    }
+  }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerFishEvent e) {

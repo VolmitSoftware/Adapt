@@ -9,6 +9,8 @@ import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -95,6 +98,44 @@ class SaddlebagPetsTest {
 
     assertThat(PetSaddlebags.contents(wolf)).extracting(ItemRef::type)
         .containsExactlyInAnyOrder(Id.minecraft("bone"), Id.minecraft("cobblestone"));
+  }
+
+  @Test
+  void aBaggedPetDropsItsBagAndContentsWhenItDies() {
+    pets.learn(1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetSaddlebags.strap(wolf, 9);
+    PetSaddlebags.add(wolf, new FakeItem(Id.minecraft("iron_ingot"), 64), 9);
+
+    EntityDeathEvent death = pets.bench.adapt.post(new EntityDeathEvent(wolf, null, null, null, DamageCause.LAVA,
+        List.of(), 0));
+
+    assertThat(death.drops()).extracting(ItemRef::type)
+        .contains(Id.minecraft("iron_ingot"));
+    assertThat(death.drops()).anyMatch(BackpackItem.ITEM::is);
+    assertThat(PetSaddlebags.contents(wolf)).isEmpty();
+    assertThat(PetSaddlebags.slots(wolf)).isZero();
+  }
+
+  @Test
+  void aBiggerBagGivesTheSmallerOneBack() {
+    pets.learn(1);
+    pets.upgrade("crafting", FieldWorkshop.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    pets.player.holding(BackpackItem.ITEM.create(1));
+    click(wolf);
+    pets.bench.kit.learn("taming", "crafting", AbilitySlot.FIRST, 2);
+    pets.player.holding(BackpackItem.ITEM.create(1));
+    click(wolf);
+    assertThat(PetSaddlebags.slots(wolf)).isEqualTo(18);
+
+    EntityDeathEvent death = pets.bench.adapt.post(new EntityDeathEvent(wolf, null, null, null, DamageCause.LAVA,
+        List.of(), 0));
+
+    long dropped = death.drops().stream().filter(BackpackItem.ITEM::is).count();
+    long returned = pets.player.inventory().contents().stream().filter((ItemRef item) -> item != null && BackpackItem.ITEM.is(item))
+        .mapToLong(ItemRef::amount).sum();
+    assertThat(dropped + returned).isEqualTo(2);
   }
 
   @Test

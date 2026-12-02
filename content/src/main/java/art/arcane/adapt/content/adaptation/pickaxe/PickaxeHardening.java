@@ -3,15 +3,20 @@ package art.arcane.adapt.content.adaptation.pickaxe;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
 import java.util.UUID;
+
+import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 /** Mining stacks that expire unless renewed; every full set of stacks adds one tier of resistance. */
 public final class PickaxeHardening {
@@ -23,6 +28,14 @@ public final class PickaxeHardening {
   public PickaxeHardening(Adaptation<?> owner, Map<UUID, StackState> stacks) {
     this.owner = owner;
     this.stacks = stacks;
+  }
+
+  /**
+   * A break that neither hardens nor repairs: a placed block, or an extra block a vein or a bore broke. Only the swung,
+   * natural block counts.
+   */
+  public static boolean ignores(PlayerRef player, BlockRef block) {
+    return BonusBreaks.isActive(player) || VEIN_MINED.get(block) || Mutations.farmed(block);
   }
 
   /** Adds a stack and applies the resulting resistance tier; returns the stacks before and after. */

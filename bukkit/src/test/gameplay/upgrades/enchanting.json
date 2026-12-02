@@ -13,7 +13,7 @@
       "class": "FateWeaver",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/enchanting/upgraded/FateWeaver.java",
       "fuses": ["adapt:enchanting/offer_reroll", "adapt:enchanting/rune_sight", "adapt:enchanting/bookshelf_attunement"],
-      "triggers": ["PrepareItemEnchantEvent", "PlayerInteractEvent"]
+      "triggers": ["PrepareItemEnchantEvent", "PlayerInteractEvent", "EnchantItemEvent", "PlayerQuitEvent"]
     },
     {
       "name": "adapt:enchanting/upgrade/soulforged",

@@ -54,13 +54,24 @@ public final class ModBindingPort implements BindingPort {
         return () -> heard.remove(listener);
     }
 
+    /** Drops what a player who left still held, so a key down at the quit is not stuck at the next join. */
+    public void forget(UUID player) {
+        held.remove(player);
+        rebound.remove(player);
+    }
+
     private void key(UUID uuid, MotionFrame.KeyAct frame) {
         PlayerRef player = player(uuid);
         if (player == null) {
-            held.remove(uuid);
-            rebound.remove(uuid);
+            forget(uuid);
             return;
         }
+        key(player, frame);
+    }
+
+    /** A press for a key still down means its release never arrived: the old hold ends before the new one starts. */
+    void key(PlayerRef player, MotionFrame.KeyAct frame) {
+        UUID uuid = player.uuid();
         Set<Id> own = rebound.computeIfAbsent(uuid, (UUID added) -> ConcurrentHashMap.newKeySet());
         if (frame.following()) {
             own.remove(frame.binding());
@@ -68,15 +79,23 @@ public final class ModBindingPort implements BindingPort {
             own.add(frame.binding());
         }
         Set<Id> keys = held.computeIfAbsent(uuid, (UUID added) -> ConcurrentHashMap.newKeySet());
-        boolean changed = frame.press() ? keys.add(frame.binding()) : keys.remove(frame.binding());
-        if (!changed) {
+        if (!frame.press()) {
+            if (keys.remove(frame.binding())) {
+                heard(player, frame.binding(), KeyEdge.RELEASE);
+            }
             return;
         }
-        List<KeyListener> heard = listeners.get(frame.binding());
+        if (!keys.add(frame.binding())) {
+            heard(player, frame.binding(), KeyEdge.RELEASE);
+        }
+        heard(player, frame.binding(), KeyEdge.PRESS);
+    }
+
+    private void heard(PlayerRef player, Id binding, KeyEdge edge) {
+        List<KeyListener> heard = listeners.get(binding);
         if (heard == null) {
             return;
         }
-        KeyEdge edge = frame.press() ? KeyEdge.PRESS : KeyEdge.RELEASE;
         for (KeyListener listener : heard) {
             listener.key(player, edge);
         }

@@ -36,6 +36,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -248,10 +249,18 @@ public class PickaxeGlowMiner extends SimpleAdaptation<PickaxeGlowMiner.Config> 
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
+    touch(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPlaceEvent e) {
+    touch(e.block());
+  }
+
+  private void touch(BlockRef block) {
     if (viewers.isEmpty()) {
       return;
     }
-    BlockRef block = e.block();
     UUID world = block.world().uid();
     for (Viewer viewer : viewers.values()) {
       viewer.field().touch(world, block.x(), block.y(), block.z());

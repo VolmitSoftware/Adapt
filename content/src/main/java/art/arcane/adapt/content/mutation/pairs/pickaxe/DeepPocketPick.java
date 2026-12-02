@@ -111,7 +111,7 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     int moved = 0;
     for (Loc spot : vein.spots()) {
       for (EntityRef entity : spot.world().nearbyEntities(spot.position(), radius, radius, radius)) {
-        if (entity instanceof ItemEntityRef item && item.isValid() && stash(player, item)) {
+        if (entity instanceof ItemEntityRef item && canSnatchItem(player, item) && stash(player, item)) {
           moved++;
         }
       }

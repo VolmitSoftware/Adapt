@@ -96,13 +96,10 @@ public final class EfficientEraser extends PairAbility<EfficientEraser.Config> {
     }
     int taken = erased.size();
     Waves.run(player, erased, (BlockRef block) -> {
-      Id type = block.type();
-      if (type.isAir()) {
+      placed.forget(block);
+      if (!Erasing.erase(player, block)) {
         return;
       }
-      placed.forget(block);
-      block.setType(Id.minecraft("air"), true);
-      Erasing.giveBack(player, type, block);
       cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.GLYPH_STREAM), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.ENCHANT, 3, 0.3D));
     });
     return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;

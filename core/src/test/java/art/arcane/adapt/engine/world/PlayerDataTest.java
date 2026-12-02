@@ -7,7 +7,9 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
+import art.arcane.adapt.engine.addon.GolemData;
 import art.arcane.adapt.engine.xp.XP;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -22,6 +24,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 class PlayerDataTest extends AdaptTestBase {
+
+    @BeforeEach
+    void declareGolemData() {
+        GolemData.declare();
+    }
 
     @Test
     @DisplayName("addStat accumulates by sum")
@@ -154,6 +161,18 @@ class PlayerDataTest extends AdaptTestBase {
         assertThat(legacy.section(GolemRoster.section()).golemCount()).isZero();
         assertThat(explicitNull.section(GolemRoster.section())).isNotNull();
         assertThat(explicitNull.section(GolemRoster.section()).golemCount()).isZero();
+    }
+
+    @Test
+    void savedBlockStatesLoadAsOneDiscoveryPerBlockType() {
+        PlayerData data = new PlayerData();
+        data.getSeenBlocks().isNewDiscovery("minecraft:note_block[instrument=harp,note=3,powered=false]");
+        data.getSeenBlocks().isNewDiscovery("minecraft:note_block[instrument=harp,note=4,powered=false]");
+        data.getSeenBlocks().isNewDiscovery("minecraft:stone");
+
+        PlayerData back = PlayerData.fromJson(data.toJson(false));
+
+        assertThat(back.getSeenBlocks().getSeen()).containsExactly("minecraft:note_block", "minecraft:stone");
     }
 
     @Test

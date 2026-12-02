@@ -7,6 +7,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.addon.AdaptAddon;
 import art.arcane.adapt.api.addon.AddonHandle;
 import art.arcane.adapt.api.addon.ContentRegistrar;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.engine.bridge.HostKeys;
 import art.arcane.adapt.content.BuiltinAddon;
@@ -205,6 +206,14 @@ public final class TestAdapt implements AutoCloseable {
       if (Id.ADAPT.equals(namespace)) {
         BuiltinAddon.messages().forEach(registrar::messages);
         BuiltinPairs.register(registrar);
+      }
+    }
+
+    /** Declares what the built-in addon declares, so the once-per-namespace log is never left without its items. */
+    @Override
+    public void declare(Declarations declarations) {
+      if (Id.ADAPT.equals(namespace)) {
+        new BuiltinAddon().declare(declarations);
       }
     }
   }

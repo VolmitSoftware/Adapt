@@ -22,7 +22,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -40,7 +39,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -112,8 +110,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK) {
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR) {
       return;
     }
 
@@ -130,9 +127,6 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return;
     }
 
-    if (action == InteractAction.RIGHT_CLICK_BLOCK && slamTakesOver(e)) {
-      return;
-    }
     wave(p);
   }
 
@@ -190,16 +184,6 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       }
     }
     AdaptApi.scheduler().runEntity(p, batch::finishTimedOut, BATCH_TIMEOUT_TICKS);
-  }
-
-  /** Landshaper's dig slam answers a ready, payable sneak-right-click on top of a block in place of the wave. */
-  private boolean slamTakesOver(PlayerInteractEvent e) {
-    for (Adaptation<?> upgrade : getSkill().getUpgrades()) {
-      if (upgrade instanceof Landshaper landshaper && landshaper.slams(e)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private List<LivingRef> collectCandidates(PlayerRef player, Loc origin, double radius) {

@@ -39,6 +39,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -110,7 +111,9 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
   @Handle
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) return;
+    if (!hasActiveAdaptation(p) || e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
+      return;
+    }
     Optional<RecipeView> recipe = e.recipeKey() == null ? Optional.empty()
         : AdaptApi.platform().recipes().recipe(e.recipeKey());
     if (recipe.isEmpty()) {

@@ -35,6 +35,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -42,6 +43,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Chronos leading Ranged, first ability: sneak and right click air with a clock to freeze the enemy arrows, tridents
@@ -53,12 +56,28 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
 
   private static final long HOLD_TICKS = 2L;
   private static final double MIN_SPEED = 1.2D;
+  private final Set<Frozen> holds = ConcurrentHashMap.newKeySet();
 
   public ArrowStop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fletching_table"));
   }
 
   private record Frozen(ProjectileRef shot, @Nullable TemporalFreezeRegistry.Lease lease, EntityRef shooter, double speed) {
+  }
+
+  @Override
+  public void unregister() {
+    for (Frozen hold : holds) {
+      ProjectileRef shot = hold.shot();
+      // Disable cancels scheduled work before the final save, so owned shots resume here and now.
+      if (AdaptApi.scheduler().owns(shot)) {
+        TemporalFreezeRegistry.release(shot, hold.lease(), null);
+      } else {
+        AdaptApi.scheduler().runEntity(shot, () -> TemporalFreezeRegistry.release(shot, hold.lease(), null));
+      }
+    }
+    holds.clear();
+    super.unregister();
   }
 
   @Override
@@ -78,6 +97,11 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
         && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
   }
 
   @Override
@@ -104,6 +128,8 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
       }
       Frozen hold = new Frozen(shot, TemporalFreezeRegistry.acquire(shot), shot.shooter(), speed);
       freeze(shot);
+      TemporalFreezeRegistry.stamp(shot, hold.lease());
+      holds.add(hold);
       AdaptApi.scheduler().runEntity(shot, () -> keep(player, hold, ticks), HOLD_TICKS);
       frozen++;
     }
@@ -159,7 +185,11 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
 
   private void keep(PlayerRef player, Frozen hold, int ticksLeft) {
     ProjectileRef shot = hold.shot();
+    if (!holds.contains(hold)) {
+      return;
+    }
     if (!shot.isValid()) {
+      holds.remove(hold);
       TemporalFreezeRegistry.forget(shot.uuid());
       return;
     }
@@ -168,6 +198,7 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
       AdaptApi.scheduler().runEntity(shot, () -> keep(player, hold, (int) (ticksLeft - HOLD_TICKS)), HOLD_TICKS);
       return;
     }
+    holds.remove(hold);
     TemporalFreezeRegistry.release(shot, hold.lease(), returnVelocity(hold));
     if (player.isOnline()) {
       claim(player, shot);

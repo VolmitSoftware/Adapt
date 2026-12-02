@@ -92,6 +92,32 @@ class OreTaglockTest {
   }
 
   @Test
+  void aPearlWhoseOreWasMinedTurnsBackIntoAPlainPearl() {
+    bench.ability("rift", "pickaxe", AbilitySlot.SECOND, 3);
+    BlockRef ore = ore(6);
+    tag(ore);
+    ore.setType(Id.minecraft("stone"), false);
+
+    toss();
+
+    assertThat(RiftTaglockMarks.isPlainPearl(bench.player.inventory().mainHand())).isTrue();
+    assertThat(bench.count(PEARL)).isEqualTo(1);
+  }
+
+  @Test
+  void aMarkedPearlCanBeMarkedForAnotherOre() {
+    bench.ability("rift", "pickaxe", AbilitySlot.SECOND, 3);
+    tag(ore(6));
+    BlockRef second = ore(8);
+
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), second, BlockFace.NORTH, null, null, null));
+
+    assertThat(RiftTaglockMarks.target(bench.player.inventory().mainHand(), "ore")).isEqualTo(RiftTaglockMarks.block(second));
+  }
+
+  @Test
   void aPlayerWhoHasNotLearnedItCannotTagAnOre() {
     bench.kit.mutate("rift", "pickaxe");
     BlockRef ore = ore(6);

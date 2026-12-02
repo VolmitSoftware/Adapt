@@ -49,6 +49,18 @@ class EndStoneRushTest {
   }
 
   @Test
+  void theSpeedEndsWhenTheNextBlockIsNotFromTheEnd() {
+    bench.kit.learn("pickaxe", "rift", AbilitySlot.THIRD, 3);
+    double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+    hit("end_stone");
+    bench.adapt.awaitTicks(() -> bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+
+    hit("obsidian");
+
+    assertThat(bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
+  }
+
+  @Test
   void ordinaryStoneIsLeftAlone() {
     bench.kit.learn("pickaxe", "rift", AbilitySlot.THIRD, 3);
     double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);

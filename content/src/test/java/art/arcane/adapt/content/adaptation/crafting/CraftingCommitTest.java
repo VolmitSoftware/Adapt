@@ -63,7 +63,7 @@ class CraftingCommitTest {
     Map<UUID, CraftingProvisioner.PendingPortions> portions = new HashMap<>();
     portions.put(playerId, new CraftingProvisioner.PendingPortions(event, Id.minecraft("bread"), 3));
     Map<UUID, CraftingBulkArtisan.PendingBatch> batches = new HashMap<>();
-    batches.put(playerId, new CraftingBulkArtisan.PendingBatch(event, List.of(), Id.minecraft("emerald"), 1, 32, true));
+    batches.put(playerId, new CraftingBulkArtisan.PendingBatch(event, List.of(), FakeItem.of("emerald"), Id.minecraft("emerald"), 1, 32, true));
 
     assertThat(event.isCancelled()).isFalse();
     nativeCancelled[0] = true;
@@ -77,7 +77,7 @@ class CraftingCommitTest {
     UUID playerId = UUID.randomUUID();
     CraftItemEvent event = mock(CraftItemEvent.class);
     Map<UUID, CraftingBulkArtisan.PendingBatch> pending = new HashMap<>();
-    CraftingBulkArtisan.PendingBatch batch = new CraftingBulkArtisan.PendingBatch(event, List.of(), Id.minecraft("emerald"), 1, 32, true);
+    CraftingBulkArtisan.PendingBatch batch = new CraftingBulkArtisan.PendingBatch(event, List.of(), FakeItem.of("emerald"), Id.minecraft("emerald"), 1, 32, true);
     pending.put(playerId, batch);
     assertThat(CraftingBulkArtisan.committedBatch(pending, playerId, stack(Id.minecraft("emerald"), 1))).isSameAs(batch);
     assertThat(CraftingBulkArtisan.committedBatch(pending, playerId, stack(Id.minecraft("emerald"), 1))).isNull();
@@ -91,7 +91,7 @@ class CraftingCommitTest {
     UUID playerId = UUID.randomUUID();
     CraftItemEvent event = mock(CraftItemEvent.class);
     CraftingBulkArtisan.PendingBatch batch = new CraftingBulkArtisan.PendingBatch(
-        event, List.of(), Id.minecraft("iron_ingot"), 9, 32, false);
+        event, List.of(), new FakeItem(Id.minecraft("iron_ingot"), 9), Id.minecraft("iron_ingot"), 9, 32, false);
     Map<UUID, CraftingBulkArtisan.PendingBatch> pending = new HashMap<>();
     pending.put(playerId, batch);
     assertThat(CraftingBulkArtisan.committedBatch(pending, playerId, stack(Id.minecraft("iron_ingot"), 9))).isSameAs(batch);

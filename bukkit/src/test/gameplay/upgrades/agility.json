@@ -13,7 +13,7 @@
       "class": "Skyrunner",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/upgraded/Skyrunner.java",
       "fuses": ["adapt:agility/wall_jump", "adapt:agility/super_jump", "adapt:agility/air_dash"],
-      "triggers": ["PlayerMoveEvent", "PlayerToggleSneakEvent", "PlayerJumpEvent", "PlayerInteractEvent", "PlayerQuitEvent", "PlayerDeathEvent", "PlayerGameModeChangeEvent"]
+      "triggers": ["PlayerMoveEvent", "PlayerToggleSneakEvent", "PlayerJumpEvent", "PlayerInteractEvent", "PlayerQuitEvent", "PlayerDeathEvent", "PlayerGameModeChangeEvent", "PlayerTeleportEvent", "PlayerChangedWorldEvent"]
     },
     {
       "name": "adapt:agility/upgrade/untouchable",

@@ -41,9 +41,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
-import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,6 +63,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Config> {
   public static final Id ID = Id.adapt("blocking/shield_wall");
   private static final double COVER_HEIGHT = 2.5D;
+  private static final long WATCH_TICKS = 2L;
   private final Map<UUID, Field> covers = new ConcurrentHashMap<>();
 
   public BlockingShieldWall() {
@@ -105,7 +106,11 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
     if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
-        || !FieldPort.current().available() || covers.containsKey(p.uuid())) {
+        || !FieldPort.current().available()) {
+      return;
+    }
+    Field open = covers.get(p.uuid());
+    if (open != null && open.active()) {
       return;
     }
     int level = getActiveLevel(p);
@@ -115,14 +120,32 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     FxArgs args = FxArgs.builder().id("look", BlockingDeclarations.CUE_COVER).number("arc", getArcDegrees(level))
         .flag("allies", true).build();
     FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, getRange(level))
-        .shape(FieldSpec.Shape.DOME, COVER_HEIGHT).owner(p).stopsProjectiles().args(args)
-        .onTick((Field field, EntityRef inside) -> {
-          if (inside.uuid().equals(p.uuid()) && (!p.isOnline() || !p.isBlocking())) {
-            field.close();
-            covers.remove(p.uuid(), field);
-          }
-        }).build();
-    FieldPort.current().attach(p, spec).ifPresent((Field field) -> covers.put(p.uuid(), field));
+        .shape(FieldSpec.Shape.DOME, COVER_HEIGHT).owner(p).stopsProjectiles().args(args).build();
+    FieldPort.current().attach(p, spec).ifPresent((Field field) -> {
+      covers.put(p.uuid(), field);
+      watch(p, field);
+    });
+  }
+
+  /**
+   * Closes the cover once the shield is no longer raised, the owner died or left, or the field closed on its own. The
+   * field never holds its own host, so this runs on the owner rather than from the field's tick.
+   */
+  private void watch(PlayerRef p, Field field) {
+    TaskHandle[] task = new TaskHandle[1];
+    Runnable close = () -> {
+      field.close();
+      covers.remove(p.uuid(), field);
+      if (task[0] != null) {
+        task[0].cancel();
+      }
+    };
+    task[0] = AdaptApi.scheduler().repeatEntity(p, () -> {
+      if (!field.active() || !p.isOnline() || p.isDead() || !p.isHandRaised()
+          || !BlockingShields.isShield(p.activeItem())) {
+        close.run();
+      }
+    }, WATCH_TICKS, WATCH_TICKS, close);
   }
 
   @Override

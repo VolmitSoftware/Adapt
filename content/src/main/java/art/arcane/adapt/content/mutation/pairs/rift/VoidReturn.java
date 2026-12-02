@@ -24,14 +24,19 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Rift leading Crafting, third ability: a tool or piece of armor that breaks is salvaged as Deconstruction would,
  * into a share of the main material of its crafting recipe, and the parts go to your ender chest.
  */
 public final class VoidReturn extends PairAbility<VoidReturn.Config> {
+  private static final Set<PlayerItemBreakEvent> SALVAGED = Collections.newSetFromMap(new WeakHashMap<>());
+
   public VoidReturn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shears"));
   }
@@ -54,6 +59,13 @@ public final class VoidReturn extends PairAbility<VoidReturn.Config> {
       return;
     }
     fire(player, null, player.location(), false, e);
+  }
+
+  /** Whether Void Return already paid for the break {@code e}, so nothing else hands the item back too. */
+  public static boolean salvaged(PlayerItemBreakEvent e) {
+    synchronized (SALVAGED) {
+      return SALVAGED.contains(e);
+    }
   }
 
   @Override
@@ -85,6 +97,9 @@ public final class VoidReturn extends PairAbility<VoidReturn.Config> {
       player.world().dropItemNaturally(player.location().position(), spill);
     }
     RiftVoidMagnet.pullFx(this, player, amount);
+    synchronized (SALVAGED) {
+      SALVAGED.add(e);
+    }
     return Outcome.INSTANT;
   }
 

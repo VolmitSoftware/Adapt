@@ -141,9 +141,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     FoodPort port = FoodPort.current();
     if (level <= 0) {
       fed.remove(p.uuid());
-      for (Id flora : EDIBLE_FLORA) {
-        port.revoke(p, flora);
-      }
+      revokeFlora(p);
       return;
     }
     fed.put(p.uuid(), level);
@@ -166,9 +164,25 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     }
   }
 
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (player != null && FoodPort.current().available()) {
+      withPlayerThread(player, null, () -> feed(player));
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    fed.remove(e.player().uuid());
+    if (fed.remove(e.player().uuid()) != null) {
+      revokeFlora(e.player());
+    }
+  }
+
+  private static void revokeFlora(PlayerRef p) {
+    FoodPort port = FoodPort.current();
+    for (Id flora : EDIBLE_FLORA) {
+      port.revoke(p, flora);
+    }
   }
 
   @ReceiveCancelledEvents
@@ -199,6 +213,9 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
         if (!eatCooldowns.isReady(p.uuid(), getConfig().eatCooldownMillis)) {
           e.setCancelled(true);
         }
+        return;
+      }
+      if (e.clickedBlock() != null && !p.isSneaking()) {
         return;
       }
 
@@ -250,6 +267,10 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerItemConsumeEvent e) {
+    ItemRef meal = e.item();
+    if (meal == null || isEdibleFlora(meal.type()) || !AdaptApi.platform().host().items().isEdible(meal.type())) {
+      return;
+    }
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);

@@ -6,10 +6,12 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.engine.fx.ViewerDisplayPort;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -40,6 +43,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,6 +51,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 class PickaxeRuntimeTest {
   @TempDir
@@ -309,6 +316,34 @@ class PickaxeRuntimeTest {
   }
 
   @Test
+  void quarrySenseCooldownCoversEveryPickaxeAndOutlastsARelog() {
+    learn(PickaxeQuarrySense.class, 1);
+    player.setSneaking(true);
+    RecordingDisplays displays = new RecordingDisplays();
+    AdaptPorts.install(ViewerDisplayPort.class, displays);
+    world.set(3, 60, 0, "diamond_ore");
+    sense();
+    adapt.awaitTicks(() -> !displays.shown.isEmpty(), 5_000L);
+
+    player.holding(FakeItem.tool("diamond_pickaxe", 250));
+    assertThat(sense().isCancelled()).as("another pickaxe type").isFalse();
+
+    adapt.post(new PlayerQuitEvent(player));
+    platform.scheduler().advance(2);
+    player.setCooldown(Id.minecraft("iron_pickaxe"), 0);
+    player.holding(FakeItem.tool("iron_pickaxe", 250));
+    profile = adapt.join(player);
+    assertThat(sense().isCancelled()).as("after a relog").isFalse();
+    platform.scheduler().advance(5);
+    assertThat(stat("pickaxe.quarry-sense.scans")).isEqualTo(1D);
+  }
+
+  private PlayerInteractEvent sense() {
+    return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  @Test
   void deepCoreSpeedsUpDeepslateMining() {
     learn(PickaxeDeepCore.class, 1);
     BlockRef deepslate = world.set(0, 60, 0, "deepslate").blockAt(0, 60, 0);
@@ -318,6 +353,115 @@ class PickaxeRuntimeTest {
     adapt.awaitTicks(() -> player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
 
     assertThat(player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isGreaterThan(before);
+  }
+
+  @Test
+  void keptSilkSpawnerDropsNoVanillaXp() {
+    learn(PickaxeSilkSpawner.class, 2);
+    player.setSneaking(true);
+    BlockRef spawner = world.set(0, 60, 0, "spawner").blockAt(0, 60, 0);
+
+    BlockBreakEvent event = adapt.post(new BlockBreakEvent(player, spawner, true, 30));
+
+    assertThat(event.experience()).isZero();
+  }
+
+  @Test
+  void silkSpawnerLeavesXpOfASpawnerItDoesNotKeep() {
+    learn(PickaxeSilkSpawner.class, 2);
+    BlockRef spawner = world.set(0, 60, 0, "spawner").blockAt(0, 60, 0);
+
+    BlockBreakEvent event = adapt.post(new BlockBreakEvent(player, spawner, true, 30));
+
+    assertThat(event.experience()).isEqualTo(30);
+  }
+
+  @Test
+  void stoneSkinIgnoresPlacedStone() {
+    learn(PickaxeStoneSkin.class, 4);
+    BlockRef stone = world.set(0, 60, 0, "cobblestone").blockAt(0, 60, 0);
+
+    try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
+      provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(true);
+      for (int i = 0; i < 8; i++) {
+        breakBlock(stone);
+      }
+    }
+
+    assertThat(player.effect(Id.minecraft("resistance"))).isNull();
+    assertThat(stat("pickaxe.stone-skin.stacks-gained")).isZero();
+  }
+
+  @Test
+  void stoneSkinIgnoresBonusBreaks() {
+    learn(PickaxeStoneSkin.class, 4);
+    for (int i = 0; i < 8; i++) {
+      BonusBreaks.breakBlock(player, world.set(0, 60, i + 2, "stone").blockAt(0, 60, i + 2), 0);
+    }
+
+    assertThat(player.effect(Id.minecraft("resistance"))).isNull();
+  }
+
+  @Test
+  void repairRhythmDoesNotRepairOnPlacedBlocks() {
+    PickaxeRepairRhythm rhythm = learn(PickaxeRepairRhythm.class, 5);
+    rhythm.getConfig().chanceBase = 1D;
+    rhythm.getConfig().maxChance = 1D;
+    FakeItem pickaxe = FakeItem.tool("iron_pickaxe", 250).withDamage(100);
+    player.holding(pickaxe);
+    BlockRef stone = world.set(0, 60, 0, "cobblestone").blockAt(0, 60, 0);
+
+    try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
+      provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(true);
+      breakBlock(stone);
+    }
+    platform.scheduler().advance(2);
+
+    assertThat(player.inventory().mainHand().damage()).isEqualTo(100);
+  }
+
+  @Test
+  void repairRhythmRepairsOnNaturalBlocks() {
+    PickaxeRepairRhythm rhythm = learn(PickaxeRepairRhythm.class, 5);
+    rhythm.getConfig().chanceBase = 1D;
+    rhythm.getConfig().maxChance = 1D;
+    player.holding(FakeItem.tool("iron_pickaxe", 250).withDamage(100));
+
+    breakBlock(world.set(0, 60, 0, "stone").blockAt(0, 60, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(player.inventory().mainHand().damage()).isLessThan(100);
+  }
+
+  @Test
+  void deepCoreSpeedEndsWhenAnotherBlockIsDug() {
+    learn(PickaxeDeepCore.class, 1);
+    BlockRef deepslate = world.set(0, 60, 0, "deepslate").blockAt(0, 60, 0);
+    BlockRef debris = world.set(1, 60, 0, "ancient_debris").blockAt(1, 60, 0);
+    double before = player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+
+    adapt.post(new BlockDamageEvent(player, deepslate, player.inventory().mainHand(), false));
+    adapt.awaitTicks(() -> player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+    adapt.post(new BlockDamageEvent(player, debris, player.inventory().mainHand(), false));
+    platform.scheduler().advance(2);
+
+    assertThat(player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
+  }
+
+  @Test
+  void obsidianRushSpeedEndsWhenAnotherBlockIsDug() {
+    learn(PickaxeObsidianRush.class, 3);
+    player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    BlockRef obsidian = world.set(0, 60, 0, "obsidian").blockAt(0, 60, 0);
+    BlockRef stone = world.set(1, 60, 0, "stone").blockAt(1, 60, 0);
+    double before = player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+
+    adapt.post(new BlockDamageEvent(player, obsidian, player.inventory().mainHand(), false));
+    adapt.awaitTicks(() -> player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+    adapt.post(new BlockDamageEvent(player, stone, player.inventory().mainHand(), false));
+    platform.scheduler().advance(2);
+
+    assertThat(player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
   }
 
   @Test

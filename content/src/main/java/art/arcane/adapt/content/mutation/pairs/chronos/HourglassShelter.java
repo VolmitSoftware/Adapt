@@ -70,7 +70,7 @@ public final class HourglassShelter extends GuardSave<HourglassShelter.Config> {
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
     if (e.isCancelled() || !e.canBuild() || getActiveLevel(player) <= 0
-        || ArchitectDemolition.keepsContentsInItem(e.block().type())) {
+        || ArchitectDemolition.keepsContentsInItem(e.block().type()) || e.block().blockEntityData() != null) {
       return;
     }
     Deque<Placed> record = placed.computeIfAbsent(player.uuid(), (UUID unused) -> new ArrayDeque<>());
@@ -102,6 +102,7 @@ public final class HourglassShelter extends GuardSave<HourglassShelter.Config> {
         Placed entry = newest.next();
         BlockRef source = entry.block();
         if (entry.at() < oldest || !source.world().equals(world) || !entry.state().type().equals(source.type())
+            || source.blockEntityData() != null
             || source.location().distanceSquared(feet) > reachSquared || !canBlockBreak(player, source.location())) {
           continue;
         }

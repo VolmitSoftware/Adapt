@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,7 +32,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Brewing stands an adaptation keeps hot: it watches stands that were filled or clicked, and on every tick removes
- * brew time from each owned stand while the owner holds the adaptation.
+ * brew time from each owned stand while the owner holds the adaptation. An Adapt brew or mix running on the stand
+ * gets the time through {@link BrewBoost}, since it rewrites the stand timer from its own counter.
  */
 public final class BrewingHeat {
   private static final int MAX_CHECKS_BEFORE_REMOVE = 20;
@@ -191,10 +193,12 @@ public final class BrewingHeat {
       return;
     }
 
-    if (accelerate(b, standOwner, ticks, f, l)) {
-      return;
+    if (!BrewBoost.hasten(b.block(), ticks)) {
+      if (accelerate(b, standOwner, ticks, f, l)) {
+        return;
+      }
+      b.setBrewingTime(Math.max(1, b.brewingTime() - ticks));
     }
-    b.setBrewingTime(Math.max(1, b.brewingTime() - ticks));
 
     if (ThreadLocalRandom.current().nextDouble() < 1D / (333D / owner.getInterval())) {
       ambience.play(owner, AdaptApi.platform().host().player(standOwner), b.block().location().add(0.5D, 0.9D, 0.5D), f, l);

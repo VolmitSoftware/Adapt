@@ -1,8 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -22,8 +22,12 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
-/** Kinetics leading Chronos, second ability: while braced, Borrowed Time pushes more of each hit into later payments. */
+/**
+ * Kinetics leading Chronos, second ability: while braced, Borrowed Time pushes more of each hit into later payments.
+ * The extra share joins Borrowed Time's own debt, so it is kept over a relog and paid as real damage.
+ */
 public final class BracedDebt extends PairAbility<BracedDebt.Config> {
   private static final Id CUE_TICK = Id.adapt("kinetics/debt_tick");
   private static final Rgb DEBT = new Rgb(150, 110, 200);
@@ -44,36 +48,47 @@ public final class BracedDebt extends PairAbility<BracedDebt.Config> {
     }
   }
 
+  /** Turns the braced share of a hit that went through into debt; Borrowed Time finishes its own share. */
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void finish(EntityDamageEvent e) {
+    ChronosBorrowedTime borrowed = borrowed();
+    if (borrowed != null && e.entity() instanceof PlayerRef) {
+      borrowed.debt.finish(e);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageEvent e = context(EntityDamageEvent.class);
     PlayerRef p = use.player();
+    ChronosBorrowedTime borrowed = borrowed();
     double share = share(p);
-    if (e == null || share <= 0D) {
+    if (e == null || borrowed == null || share <= 0D) {
       return Outcome.MISSED;
     }
     double extraShare = Math.min(getConfig().maxShare, share * byLevel(getConfig().deferralByLevel, use.level())) - share;
-    double deferred = e.damage() * Math.max(0D, extraShare);
-    if (deferred <= 0D) {
+    if (extraShare <= 0D) {
       return Outcome.MISSED;
     }
-    e.setDamage(e.damage() - deferred);
-    double pulse = deferred / getConfig().pulses;
-    for (int i = 1; i <= getConfig().pulses; i++) {
-      AdaptApi.scheduler().runEntity(p, () -> {
-        if (p.isOnline() && !p.isDead()) {
-          p.setHealth(Math.max(0D, p.health() - pulse));
-          cue(p, KineticsKit.cue(CUE_TICK, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
-          ScreenPort.current().play(p, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.25F, 6).color(DEBT));
-        }
-      }, (long) i * getConfig().pulseTicks);
+    double before = e.damage();
+    borrowed.debt.defer(p, e, extraShare, 0D, getConfig().pulses);
+    if (e.damage() >= before) {
+      return Outcome.MISSED;
     }
+    cue(p, KineticsKit.cue(CUE_TICK, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+    ScreenPort.current().play(p, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.25F, 6).color(DEBT));
     return Outcome.INSTANT;
   }
 
-  private static double share(PlayerRef p) {
+  private static @Nullable ChronosBorrowedTime borrowed() {
     ChronosBorrowedTime borrowed = PairAbility.owned(ChronosBorrowedTime.ID, ChronosBorrowedTime.class);
-    return borrowed == null || !borrowed.isEnabled() ? 0D : borrowed.deferShare(p);
+    return borrowed == null || !borrowed.isEnabled() ? null : borrowed;
+  }
+
+  private static double share(PlayerRef p) {
+    ChronosBorrowedTime borrowed = borrowed();
+    return borrowed == null ? 0D : borrowed.deferShare(p);
   }
 
   @ConfigDescription("While Heavy Frame braces you, Borrowed Time pushes more of each hit into later payments.")
@@ -82,9 +97,7 @@ public final class BracedDebt extends PairAbility<BracedDebt.Config> {
     double[] deferralByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Most of a hit that can be deferred in all.", impact = "Higher values let a brace defer almost a whole hit.")
     double maxShare = 0.8D;
-    @ConfigDoc(value = "Payments the extra deferral is paid back in.", impact = "Higher values spread the debt thinner.")
+    @ConfigDoc(value = "Payments the extra deferral is paid back in, one each second.", impact = "Higher values spread the debt thinner.")
     int pulses = 3;
-    @ConfigDoc(value = "Ticks between payments.", impact = "Higher values pay the debt back slower.")
-    int pulseTicks = 20;
   }
 }

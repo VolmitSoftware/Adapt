@@ -31,13 +31,13 @@ public final class SwordsKernels {
   }
 
   /**
-   * A sprinting attack lunge: on a press of Attack while sprinting, adds {@code speed} along the horizontal look and
-   * {@code lift} upward to the body's velocity.
+   * A sprinting attack lunge: while the server keeps one charge armed (a sword in hand), a press of Attack while
+   * sprinting adds {@code speed} along the horizontal look and {@code lift} upward to the body's velocity.
    */
   public static MotionAbility lunge(double speed, double lift, int cooldownTicks, @Nullable Id cue) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      if (!input.pressed(VanillaAction.ATTACK) || !body.sprinting() || aged.cooldownTicks() > 0
+      if (!input.pressed(VanillaAction.ATTACK) || aged.charges() < 1 || !body.sprinting() || aged.cooldownTicks() > 0
           || (tuning.scalar(AIRBORNE, 0D) >= 1D && body.onGround())) {
         return MotionResult.pass(aged);
       }

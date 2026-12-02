@@ -38,6 +38,14 @@ public abstract class EntityDataMixin implements AdaptEntityData {
         }
     }
 
+    /** Vanilla writes riders through this without asking shouldBeSaved, so a transient rider would be saved with its vehicle. */
+    @Inject(method = "saveAsPassenger", at = @At("HEAD"), cancellable = true)
+    private void adapt$skipTransientPassenger(ValueOutput output, CallbackInfoReturnable<Boolean> callback) {
+        if (adapt$transient) {
+            callback.setReturnValue(Boolean.FALSE);
+        }
+    }
+
     @Override
     public CompoundTag adapt$data() {
         return adapt$data;

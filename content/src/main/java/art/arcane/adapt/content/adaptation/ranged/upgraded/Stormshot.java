@@ -38,6 +38,8 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -168,15 +170,34 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     returnCredit.put(player.uuid(), Math.min(credit, 1D));
   }
 
-  /** Gives a relaunched copy of a Stormshot arrow the original's level, hit count and pierce. */
+  /** Gives a relaunched copy of a Stormshot arrow the original's level, hit count, Quiver return and pierce. */
   public static void carryOver(ProjectileRef from, ProjectileRef to) {
-    Integer level = STORM_LEVEL.get(from);
-    if (level == null) {
+    Carry carry = Carry.of(from);
+    if (carry.equals(Carry.NONE)) {
       return;
     }
-    STORM_LEVEL.set(to, level);
-    STORM_HITS.set(to, STORM_HITS.getOrDefault(from, 0));
+    carry.apply(to);
     to.setPierceLevel(from.pierceLevel());
+  }
+
+  /** A Stormshot arrow's level, hit count and Quiver return, read off it to put on a copy that replaces it. */
+  public record Carry(int level, int hits, @Nullable Quiver.Kind returns) {
+    public static final Carry NONE = new Carry(0, 0, null);
+
+    public static Carry of(ProjectileRef from) {
+      return new Carry(STORM_LEVEL.getOrDefault(from, 0), STORM_HITS.getOrDefault(from, 0), RETURNS.get(from));
+    }
+
+    /** Set before the copy is added, so the launch handler sees a Stormshot arrow and does not speed it up again. */
+    public void apply(ProjectileRef to) {
+      if (level > 0) {
+        STORM_LEVEL.set(to, level);
+        STORM_HITS.set(to, hits);
+      }
+      if (returns != null) {
+        RETURNS.set(to, returns);
+      }
+    }
   }
 
   private void rewardHit(PlayerRef player, LivingRef target) {

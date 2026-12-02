@@ -2,6 +2,8 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -18,6 +20,7 @@ import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -86,6 +89,7 @@ public final class RiftCues {
   private static final Id PEARL = Id.minecraft("ender_pearl");
   private static final Id OBSIDIAN = Id.minecraft("obsidian");
   private static final Id DIRT = Id.minecraft("coarse_dirt");
+  private static final Rgb PACK_SHARD = Rgb.of(0xA45CF0);
   private static final Brightness LIT = new Brightness(15, 15);
   private static final Vec3 CENTRED = new Vec3(0.5D, 0.5D, 0.5D);
   private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
@@ -136,7 +140,7 @@ public final class RiftCues {
   public static void tearRig(ContentComponent owner, Loc center, Vec3 facing, @Nullable PlayerRef cause, double height,
                              double width, int ticks) {
     DisplayRig rig = center == null ? null
-        : DisplayRig.open(owner, center, REACH, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+        : DisplayRig.open(owner, center, REACH, ticks + 20, FxKind.AESTHETIC, cause, PackLook::plainViewer);
     if (rig == null) {
       return;
     }
@@ -144,6 +148,13 @@ public final class RiftCues {
     Vec3 forward = level.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : level.normalize();
     Vec3 across = new Vec3(forward.z(), 0D, -forward.x());
     Quat face = DisplayRig.basis(across, Vec3.UP, forward);
+    if (PackScene.viewerNear(center, REACH)) {
+      packTear(owner, center, face, cause, height, ticks);
+    }
+    if (!PackScene.plainViewerNear(center, REACH)) {
+      rig.close();
+      return;
+    }
     List<DisplayRef> parts = new ArrayList<>(TEAR_ROWS.length * 3);
     for (double[] row : TEAR_ROWS) {
       parts.add(rig.block(OBSIDIAN, tearPart(face, across, row, 0, height, width, GONE), LIT));
@@ -166,8 +177,15 @@ public final class RiftCues {
   public static void crackRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int count,
                               int ticks) {
     DisplayRig rig = at == null ? null
-        : DisplayRig.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+        : DisplayRig.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, cause, PackLook::plainViewer);
     if (rig == null) {
+      return;
+    }
+    if (PackScene.viewerNear(at, REACH)) {
+      packCrack(owner, at, cause, radius, ticks);
+    }
+    if (!PackScene.plainViewerNear(at, REACH)) {
+      rig.close();
       return;
     }
     int cracks = Math.max(3, Math.min(10, count));
@@ -182,6 +200,34 @@ public final class RiftCues {
     rig.later(2, () -> poseAll(rig, parts, (Integer index) -> crack(index, cracks, radius, 1D, 1D), run));
     rig.later(2 + run + hold, () -> poseAll(rig, parts, (Integer index) -> crack(index, cracks, radius, 1D, GONE), close));
     rig.later(3 + run + hold + close, rig::close);
+  }
+
+  /** The tear for pack viewers: one card of the rift tear that opens sideways, holds and fades shut. */
+  private static void packTear(ContentComponent owner, Loc center, Quat face, @Nullable PlayerRef cause, double height,
+                               int ticks) {
+    PackScene scene = PackScene.open(owner, center, REACH, ticks + 20, FxKind.AESTHETIC, cause, 1D);
+    if (scene == null) {
+      return;
+    }
+    int open = Math.max(2, ticks / 3);
+    int part = scene.part(PackLook.RIFT_TEAR, null, Vec3.ZERO, new Vec3(GONE, height * 0.6D, 1D), face, 0D);
+    scene.show();
+    scene.later(2, () -> scene.move(part, Vec3.ZERO, new Vec3(height, height, 1D), open));
+    scene.later(2 + Math.max(open, ticks - open), () -> scene.end(open, 1D));
+  }
+
+  /** The cracks for pack viewers: one flat decal of cracks that runs out to {@code radius} and fades. */
+  private static void packCrack(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
+    PackScene scene = PackScene.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, cause, 1D);
+    if (scene == null) {
+      return;
+    }
+    Vec3 ground = new Vec3(0D, 0.03D, 0D);
+    int part = scene.part(PackLook.CRACK, PACK_SHARD, ground, new Vec3(radius * 0.3D, 1D, radius * 0.3D), Quat.IDENTITY, 0D);
+    int close = Math.max(4, ticks / 2);
+    scene.show();
+    scene.later(2, () -> scene.move(part, ground, new Vec3(radius, 1D, radius), 3));
+    scene.later(Math.max(6, ticks - close), () -> scene.end(close, 1D));
   }
 
   private static void poseTear(DisplayRig rig, List<DisplayRef> parts, Quat face, Vec3 across, double height,

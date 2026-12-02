@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
@@ -118,7 +119,7 @@ public final class TragoulDrain {
 
     double healthBefore = target.health();
     Loc drainOrigin = target.location();
-    TragoulReactiveDamage.apply(() -> target.damage(damage, defender));
+    TragoulReactiveDamage.apply(() -> AbilityDamage.deal(target, damage, defender));
 
     double drained = Math.max(0D, healthBefore - target.health());
     if (drained > 0D) {

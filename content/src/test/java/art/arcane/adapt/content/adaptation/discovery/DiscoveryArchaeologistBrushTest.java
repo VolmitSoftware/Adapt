@@ -19,6 +19,7 @@ import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.testkit.XpPaid;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,63 @@ class DiscoveryArchaeologistBrushTest {
     adapt.post(new BlockBrushEvent(player, block, FakeBlockState.of("sand")));
 
     assertThat(archaeologist.hasTickDemand()).isFalse();
+  }
+
+  @Test
+  void aBlockBrokenInsteadOfBrushedPaysNothing() {
+    DiscoveryArchaeologist archaeologist = certain(learn());
+    clickWithBrush(player);
+
+    world.set(2, 60, 0, "air");
+    inspect(archaeologist);
+
+    assertThat(archaeologist.hasTickDemand()).isFalse();
+    assertThat(XpPaid.by(profile, archaeologist)).isZero();
+  }
+
+  @Test
+  void aBrushFinishedByAnotherPlayerDoesNotPayTheOneWhoClicked() {
+    DiscoveryArchaeologist archaeologist = certain(learn());
+    FakePlayer other = adapt.platform().player("Rival", 1.5D, 61D, 0.5D);
+    adapt.join(other);
+    BlockRef block = clickWithBrush(player);
+
+    adapt.post(new BlockBrushEvent(other, block, FakeBlockState.of("sand")));
+    world.set(2, 60, 0, "sand");
+    inspect(archaeologist);
+
+    assertThat(XpPaid.by(profile, archaeologist)).isZero();
+  }
+
+  @Test
+  void aBrushedBlockSeenByTheFallbackStillPays() {
+    DiscoveryArchaeologist archaeologist = certain(learn());
+    clickWithBrush(player);
+
+    world.set(2, 60, 0, "sand");
+    inspect(archaeologist);
+
+    assertThat(XpPaid.by(profile, archaeologist)).isPositive();
+  }
+
+  private BlockRef clickWithBrush(FakePlayer who) {
+    BlockRef block = world.set(2, 60, 0, "suspicious_sand").blockAt(2, 60, 0);
+    FakeItem brush = FakeItem.of("brush");
+    who.holding(brush);
+    adapt.post(new PlayerInteractEvent(who, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, brush, block, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+    return block;
+  }
+
+  private void inspect(DiscoveryArchaeologist archaeologist) {
+    archaeologist.onTick();
+    adapt.platform().scheduler().advance(2);
+  }
+
+  private static DiscoveryArchaeologist certain(DiscoveryArchaeologist archaeologist) {
+    archaeologist.getConfig().bonusRollChanceBase = 1D;
+    archaeologist.getConfig().maxBonusRollChance = 1D;
+    return archaeologist;
   }
 
   private DiscoveryArchaeologist learn() {

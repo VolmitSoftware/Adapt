@@ -39,7 +39,8 @@ import java.util.UUID;
  */
 public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
-  private final Map<UUID, Boolean> hidden = playerState();
+  /** Tick each player's invisibility from this ability runs out. */
+  private final Map<UUID, Long> hidden = playerState();
 
   public FalseCorpse(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rotten_flesh"));
@@ -82,7 +83,7 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
       player.addEffect(EffectInstance.of(INVISIBILITY, getConfig().invisibleCapTicks, 0).withAmbient(true)
           .withParticles(false));
     }
-    hidden.put(player.uuid(), true);
+    hidden.put(player.uuid(), AdaptApi.platform().host().currentTick() + getConfig().invisibleCapTicks);
     return Outcome.lasting(player, ticks);
   }
 
@@ -96,12 +97,18 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.damager() instanceof PlayerRef player && hidden.remove(player.uuid()) != null) {
+    if (!(e.damager() instanceof PlayerRef player)) {
+      return;
+    }
+    Long until = hidden.remove(player.uuid());
+    if (until == null || AdaptApi.platform().host().currentTick() >= until) {
+      return;
+    }
+    if (TragoulCues.registered()) {
+      player.removeEffect(TragOulDeclarations.SPIRIT.id());
+      TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_SPIRIT);
+    } else {
       player.removeEffect(INVISIBILITY);
-      if (TragoulCues.registered()) {
-        player.removeEffect(TragOulDeclarations.SPIRIT.id());
-        TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_SPIRIT);
-      }
     }
   }
 

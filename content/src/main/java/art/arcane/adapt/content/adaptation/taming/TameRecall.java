@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,7 +49,10 @@ public final class TameRecall {
                        int candidateLimit, int affectedLimit) {
   }
 
-  /** Starts a recall for a player at {@code level}; returns false when nothing started and the click should pass. */
+  /**
+   * Starts a recall for a player at {@code level}; returns false when none of the player's pets can be recalled and the
+   * click should pass.
+   */
   public boolean recall(PlayerRef p, int level, Tuning tuning) {
     int hungerCost = Math.max(0, tuning.hungerCost());
     if (!affords(owner, p, hungerCost)) {
@@ -61,7 +65,11 @@ public final class TameRecall {
 
     double radius = tuning.radius();
     Loc origin = p.location();
-    List<LivingRef> candidates = collectCandidates(origin, radius, tuning.candidateLimit());
+    Loc safe = findSafeRecallLocation(p);
+    if (safe == null || !owner.canPVE(p, safe)) {
+      return false;
+    }
+    List<LivingRef> candidates = collectCandidates(p, origin, radius, tuning);
     if (candidates.isEmpty()) {
       return false;
     }
@@ -115,44 +123,44 @@ public final class TameRecall {
     return failure == null && Boolean.TRUE.equals(success);
   }
 
-  private List<LivingRef> collectCandidates(Loc origin, double radius, int limit) {
-    List<LivingRef> candidates = new ArrayList<>(limit);
+  /** The player's own pets that a recall would bring back, nearest first, at most the tuning's candidate limit. */
+  private List<LivingRef> collectCandidates(PlayerRef p, Loc origin, double radius, Tuning tuning) {
+    List<LivingRef> candidates = new ArrayList<>();
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(origin, radius, radius)) {
       return candidates;
     }
+    UUID playerId = p.uuid();
+    TamingPreferences.Pets petTypes = owner.preference(p, TamingPreferences.PETS);
+    boolean includeSitting = owner.preferenceEnabled(p, TamingPreferences.SITTING);
+    double radiusSquared = radius * radius;
     for (EntityRef entity : origin.world().entitiesIn(Box.around(origin.position(), radius, radius, radius),
-        candidate -> candidate instanceof LivingRef && candidate.has(EntityTrait.TAMEABLE))) {
+        candidate -> candidate instanceof LivingRef living && candidate.has(EntityTrait.TAMEABLE)
+            && recallable(living, playerId, petTypes, includeSitting, origin, tuning.minDistanceSquared(), radiusSquared))) {
       candidates.add((LivingRef) entity);
-      if (candidates.size() >= limit) {
-        break;
-      }
     }
-    return candidates;
+    candidates.sort(Comparator.comparingDouble((LivingRef pet) -> pet.location().distanceSquared(origin)));
+    return candidates.size() > tuning.candidateLimit() ? candidates.subList(0, tuning.candidateLimit()) : candidates;
+  }
+
+  private static boolean recallable(LivingRef tameable, UUID playerId, TamingPreferences.Pets petTypes,
+                                    boolean includeSitting, Loc origin, double minDistanceSquared, double radiusSquared) {
+    if (!tameable.isValid() || tameable.isDead() || !AdaptApi.platform().host().animals().isTamed(tameable)
+        || !playerId.equals(tameable.tameOwner()) || !petTypes.accepts(tameable.type())
+        || (!includeSitting && AdaptApi.platform().host().animals().isSitting(tameable))) {
+      return false;
+    }
+    Loc location = tameable.location();
+    if (!location.sameWorld(origin)) {
+      return false;
+    }
+    double distanceSquared = location.distanceSquared(origin);
+    return distanceSquared > minDistanceSquared && distanceSquared <= radiusSquared;
   }
 
   private void inspectCandidateOwned(RecallScan scan, LivingRef tameable) {
-    if (!tameable.isValid() || tameable.isDead() || !AdaptApi.platform().host().animals().isTamed(tameable)
-        || !scan.petTypes.accepts(tameable.type())
-        || (!scan.includeSitting && AdaptApi.platform().host().animals().isSitting(tameable))) {
-      scan.complete();
-      return;
-    }
-
-    UUID tameOwner = tameable.tameOwner();
-    if (tameOwner == null || !scan.playerId.equals(tameOwner)) {
-      scan.complete();
-      return;
-    }
-
-    Loc location = tameable.location();
-    if (!location.sameWorld(scan.origin)) {
-      scan.complete();
-      return;
-    }
-
-    double distanceSquared = location.distanceSquared(scan.origin);
-    if (distanceSquared > scan.tuning.minDistanceSquared() && distanceSquared <= scan.radiusSquared) {
-      scan.consider(tameable, distanceSquared);
+    if (recallable(tameable, scan.playerId, scan.petTypes, scan.includeSitting, scan.origin,
+        scan.tuning.minDistanceSquared(), scan.radiusSquared)) {
+      scan.consider(tameable, tameable.location().distanceSquared(scan.origin));
     }
     scan.complete();
   }

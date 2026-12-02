@@ -141,6 +141,25 @@ class HunterDepthRuntimeTest {
   }
 
   @Test
+  void theAirUseAfterAnEntityClickInTheSameTickDoesNotCycleTheCompass() {
+    mutate();
+    ApexPredator apex = learn(ApexPredator.class, 2);
+    TrackersCompass compass = compass(apex);
+    player.holding(compass.create(new TrackersCompass.Data()));
+    player.setFoodLevel(20);
+    adapt.post(new PlayerInteractEntityEvent(player, animal("pig", 3D), Hand.MAIN_HAND, null));
+    platform.scheduler().advance(1);
+
+    adapt.post(new PlayerInteractEntityEvent(player, animal("cow", 4D), Hand.MAIN_HAND, null));
+    ItemRef held = player.inventory().mainHand();
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, held, null, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(TrackersCompass.trackedKind(player)).isEqualTo(Id.minecraft("cow"));
+    assertThat(player.foodLevel()).isEqualTo(18);
+  }
+
+  @Test
   void theCompassNeverTracksPlayers() {
     mutate();
     ApexPredator apex = learn(ApexPredator.class, 3);
@@ -327,6 +346,29 @@ class HunterDepthRuntimeTest {
     player.moveTo(new Loc(platform.world(), 40D, 61D, 0.5D));
     trail.onTick();
     platform.scheduler().advance(2);
+    assertThat(platform.host().animals().isLeashed(cow)).isFalse();
+    assertThat(trail.hasTickDemand()).isFalse();
+    assertThat(platform.world().items()).isEmpty();
+  }
+
+  @Test
+  void aLedCatchIsUntiedWhenTheAbilityStopsRunning() {
+    mutate();
+    StalkersTrail trail = learn(StalkersTrail.class, 1);
+    player.setSneaking(true);
+    placeSnare(trail);
+    FakeLiving cow = animal("cow", 2.5D);
+    player.moveTo(new Loc(platform.world(), 20D, 61D, 0.5D));
+    trail.onTick();
+    platform.scheduler().advance(2);
+    player.moveTo(new Loc(platform.world(), 6.5D, 61D, 0.5D));
+    trail.onTick();
+    platform.scheduler().advance(2);
+    assertThat(platform.host().animals().leashHolder(cow)).isEqualTo(player.uuid());
+
+    trail.unregister();
+    platform.scheduler().advance(2);
+
     assertThat(platform.host().animals().isLeashed(cow)).isFalse();
     assertThat(trail.hasTickDemand()).isFalse();
     assertThat(platform.world().items()).isEmpty();

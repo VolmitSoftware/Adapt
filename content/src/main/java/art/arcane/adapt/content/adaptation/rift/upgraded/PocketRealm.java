@@ -80,10 +80,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -159,6 +161,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       },
       this::fizzle);
   private final Map<UUID, Trip> trips = new ConcurrentHashMap<>();
+  private final Set<UUID> doorwayTrips = ConcurrentHashMap.newKeySet();
   private final Map<UUID, RiftVoidMagnet.Control> controls = playerState();
   private RiftAnchors anchors;
 
@@ -206,6 +209,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     openKey.cancel();
     magnet.clear();
     trips.clear();
+    doorwayTrips.clear();
     remote.shutdown();
     super.unregister();
   }
@@ -262,6 +266,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     if (trip != null) {
       trip.fx().cancel();
     }
+    doorwayTrips.remove(id);
     remote.playerLeft(id);
   }
 
@@ -603,7 +608,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   /** Starts the channel to {@code target}; it breaks on damage and costs its pearls only when the player leaves. */
   void travel(PlayerRef p, RiftAnchors.Anchor target) {
     int level = getActiveLevel(p);
-    if (level <= 0 || !reaches(p, target, level) || trips.containsKey(p.uuid())) {
+    if (level <= 0 || !reaches(p, target, level) || trips.containsKey(p.uuid()) || doorwayTrips.contains(p.uuid())) {
       return;
     }
     if (target.blockless() && !keepsWaystones(p)) {
@@ -636,7 +641,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
    */
   private void travelThroughDoorway(PlayerRef p, RiftAnchors.Anchor target, int ticks) {
     Loc anchorLoc = store().of(p.uuid()).contains(target) ? target.location() : null;
-    if (anchorLoc == null) {
+    if (anchorLoc == null || !doorwayTrips.add(p.uuid())) {
       blocked(p);
       return;
     }
@@ -646,6 +651,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
         Loc landing = target.blockless() ? waystoneLanding(p, anchorLoc) : anchorLanding(anchorLoc);
         AdaptApi.scheduler().runEntity(p, () -> openDoorway(p, landing, ticks));
       })) {
+        doorwayTrips.remove(p.uuid());
         AdaptApi.scheduler().runEntity(p, () -> blocked(p));
       }
     });
@@ -667,17 +673,26 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
         Math.max(1, ticks + Math.max(20, getConfig().doorwayOpenTicks)));
   }
 
+  /** The doorway's pearls are paid once, by whoever crosses first; a doorway nobody crosses costs nothing. */
   private void openDoorway(PlayerRef p, @Nullable Loc landing, int ticks) {
     if (landing == null || !p.isOnline()) {
+      doorwayTrips.remove(p.uuid());
       blocked(p);
       return;
     }
     Vec3 facing = p.location().direction().withY(0D);
     Loc near = facing.lengthSquared() > 1.0E-6D ? p.location().add(facing.normalize().multiply(1.5D)) : p.location();
+    AtomicBoolean paid = new AtomicBoolean();
     RiftDoorway doorway = RiftDoorway.open(p, near, landing, ticks, Math.max(20, getConfig().doorwayOpenTicks),
         (EntityRef follower) -> follower instanceof PlayerRef || isProtectedFriendlyOwned(p.uuid(), follower),
-        (PlayerRef caster) -> depart(caster, landing), () -> { });
+        (PlayerRef caster) -> {
+          doorwayTrips.remove(caster.uuid());
+          depart(caster, landing, paid);
+        },
+        () -> doorwayTrips.remove(p.uuid()),
+        () -> payTrip(p, paid));
     if (doorway == null) {
+      doorwayTrips.remove(p.uuid());
       blocked(p);
     }
   }
@@ -697,7 +712,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
         Loc landing = target.blockless() ? waystoneLanding(p, anchorLoc) : anchorLanding(anchorLoc);
         AdaptApi.scheduler().runEntity(p, () -> {
           if (landing != null) {
-            depart(p, landing);
+            depart(p, landing, new AtomicBoolean());
           } else {
             blocked(p);
           }
@@ -755,7 +770,21 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     return false;
   }
 
-  private void depart(PlayerRef p, Loc landing) {
+  /** Pays the trip's pearls unless {@code paid} says they were paid already; false when the player cannot pay. */
+  private boolean payTrip(PlayerRef p, AtomicBoolean paid) {
+    if (paid.get()) {
+      return true;
+    }
+    int pearls = Math.max(0, getConfig().pearlsPerTrip);
+    if (pearls > 0 && !RiftPearls.payPlainPearls(this, p, "trip", pearls)) {
+      say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.no_pearl"), "count", pearls);
+      return false;
+    }
+    paid.set(true);
+    return true;
+  }
+
+  private void depart(PlayerRef p, Loc landing, AtomicBoolean paid) {
     if (!p.isOnline()) {
       return;
     }
@@ -766,9 +795,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       fizzle(p);
       return;
     }
-    int pearls = Math.max(0, getConfig().pearlsPerTrip);
-    if (pearls > 0 && !RiftPearls.payPlainPearls(this, p, "trip", pearls)) {
-      say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.no_pearl"), "count", pearls);
+    if (!payTrip(p, paid)) {
       fizzle(p);
       return;
     }

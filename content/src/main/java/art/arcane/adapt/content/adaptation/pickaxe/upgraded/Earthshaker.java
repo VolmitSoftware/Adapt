@@ -48,6 +48,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
+
 
 /**
  * Tunnel Bore, Deep Core and Obsidian Rush fused: mining stone, deepslate or obsidian bores the 3 by 3 face around it,
@@ -108,12 +110,17 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     boolean hard = PickaxeDeepCore.DEEPSLATE_BLOCKS.contains(type)
         || (PickaxeObsidianRush.isRushTarget(type) && PickaxeObsidianRush.isRushPickaxe(tool));
     if (!speedSupported || !hard || !ItemKinds.isPickaxe(tool) || getConfig().boostDurationTicks <= 0) {
+      boost.end(player);
       return;
     }
 
     BlockActionContext context = resolveInteractContext(player, block.location());
     double bonus = context == null ? 0D : stoneSpeedBonus(block.hardness()) * getSpeedShare(context.level());
-    if (bonus > 0D && boost.surge(player, bonus, getConfig().boostDurationTicks)) {
+    if (bonus <= 0D) {
+      boost.end(player);
+      return;
+    }
+    if (boost.surge(player, bonus, getConfig().boostDurationTicks)) {
       cue(player, MutationCue.BOON);
       cue(player.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_QUARRY_SURGE, FxArgs.builder()
               .vector("direction", player.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
@@ -235,10 +242,13 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
         });
   }
 
-  /** Whether {@code player} breaking {@code origin} sets a bore off: the held pickaxe, the block and the break rules. */
+  /**
+   * Whether {@code player} breaking {@code origin} sets a bore off: the held pickaxe, the block and the break rules. The
+   * extra blocks of a bore or a vein never bore again, so one swing cannot chain.
+   */
   public boolean bores(PlayerRef player, BlockRef origin) {
     ItemRef tool = player.inventory().mainHand();
-    return !BonusBreaks.isActive(player) && ItemKinds.isPickaxe(tool) && boreable(origin.type(), tool)
+    return !BonusBreaks.isActive(player) && !VEIN_MINED.get(origin) && ItemKinds.isPickaxe(tool) && boreable(origin.type(), tool)
         && resolveBlockBreakContext(player, origin.location()) != null;
   }
 

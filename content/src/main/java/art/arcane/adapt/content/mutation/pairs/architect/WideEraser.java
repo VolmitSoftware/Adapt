@@ -91,13 +91,10 @@ public final class WideEraser extends PairAbility<WideEraser.Config> {
     }
     int taken = erased.size();
     Waves.run(player, erased, (BlockRef block) -> {
-      Id type = block.type();
-      if (type.isAir()) {
+      placed.forget(block);
+      if (!Erasing.erase(player, block)) {
         return;
       }
-      placed.forget(block);
-      block.setType(Id.minecraft("air"), true);
-      Erasing.giveBack(player, type, block);
       cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.ERASE_SCRAPE), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.SCRAPE, 3, 0.3D));
     });
     if (taken == 0) {

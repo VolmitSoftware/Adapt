@@ -381,7 +381,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData == null) {
       return;
     }
-    if (playerData.discover(DiscoveryKind.BLOCK, bd.asString(), new DiscoverySubject.Block(l))) {
+    if (playerData.discover(DiscoveryKind.BLOCK, bd.type().toString(), new DiscoverySubject.Block(l))) {
       double value = getValue(bd);
       discovered.award(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
       addStat(p, "discovery.blocks", 1);

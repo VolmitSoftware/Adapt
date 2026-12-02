@@ -62,6 +62,15 @@ class BenchCoverTest {
     assertThat(hitFrom(2.5D).isCancelled()).isFalse();
   }
 
+  @Test
+  void aRefusedTableGivesNoCover() {
+    craft.ability(AbilitySlot.THIRD, 3, BenchCover.class);
+    PortableBench.refused(craft);
+
+    assertThat(craft.bench.player.openStation()).isNull();
+    assertThat(hitFrom(2.5D).isCancelled()).isFalse();
+  }
+
   private EntityDamageByEntityEvent hitFrom(double z) {
     FakeLiving zombie = MutationKit.zombie(craft.bench.world, 0.5D, 61D, z);
     return craft.bench.adapt.post(new EntityDamageByEntityEvent(craft.bench.player, zombie, zombie, DamageCause.ENTITY_ATTACK,

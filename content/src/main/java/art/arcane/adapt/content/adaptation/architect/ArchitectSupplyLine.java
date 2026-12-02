@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -255,7 +256,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
       if (preferenceEnabled(p, BUNDLES)) {
         count += similarAmount(candidate.bundleContents().orElse(List.of()), template);
       }
-      if (preferenceEnabled(p, BACKPACKS) && BackpackItem.isBackpack(candidate)) {
+      if (preferenceEnabled(p, BACKPACKS) && BackpackItem.isBackpack(candidate) && !CraftingBackpacks.isOpen(candidate)) {
         try {
           count += similarAmount(List.of(BackpackItem.readContents(candidate)), template);
         } catch (IllegalStateException unreadable) {
@@ -285,7 +286,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
    * mode. An unreadable payload is left completely untouched.
    */
   private ItemRef pullFromBackpack(ItemRef container, ItemRef template) {
-    if (!BackpackItem.isBackpack(container)) {
+    if (!BackpackItem.isBackpack(container) || CraftingBackpacks.isOpen(container)) {
       return null;
     }
 

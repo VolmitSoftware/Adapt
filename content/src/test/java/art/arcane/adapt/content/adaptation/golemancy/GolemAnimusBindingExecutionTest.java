@@ -14,6 +14,8 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -382,6 +384,47 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       ritual.finish();
 
       ritual.assertReturnedOnce();
+    }
+  }
+
+  @Test
+  void anOwnerWhoDiesMidRitualGetsTheCoreDroppedAtTheRitualNotIntoTheDeadInventory() {
+    Ritual ritual = ritual(GolemCoreType.BLANK);
+    try (ritual) {
+      MobRef golem = ritual.golem("snow_golem");
+      when(ritual.adaptScheduler.runAt(any(Loc.class), any(Runnable.class))).thenAnswer(invocation -> {
+        invocation.<Runnable>getArgument(1).run();
+        return true;
+      });
+      ritual.click(golem);
+      ritual.pulse(2);
+      when(ritual.owner.isDead()).thenReturn(true);
+
+      ritual.finish();
+
+      verify(ritual.inventory, never()).addItem(any(ItemRef.class));
+      ritual.drops.verify(() -> OwnerBoundDrop.drop(eq(new Loc(ritual.world, 0D, 64D, 0D)), eq(ritual.escrow), eq(ritual.ownerId)));
+    }
+  }
+
+  @Test
+  void anAbortedRitualEndsTheBindingRibbonAtOnce() {
+    Ritual ritual = ritual(GolemCoreType.BLANK);
+    try (ritual) {
+      FxAttach ribbon = mock(FxAttach.class);
+      when(ribbon.active()).thenReturn(true);
+      ritual.effects.when(() -> Fx.attach(any(Adaptation.class), any(EntityRef.class), any(FxCue.class), any(FxKind.class), any()))
+          .thenReturn(ribbon);
+      MobRef golem = ritual.golem("snow_golem");
+      ritual.click(golem);
+      ritual.pulse(2);
+      verify(ribbon, never()).end();
+      when(ritual.owner.location()).thenReturn(new Loc(ritual.world, 0D, 64D, 12D));
+
+      ritual.pulse(1);
+
+      verify(ribbon).end();
+      assertThat(ritual.shown).containsExactly("The binding was interrupted");
     }
   }
 

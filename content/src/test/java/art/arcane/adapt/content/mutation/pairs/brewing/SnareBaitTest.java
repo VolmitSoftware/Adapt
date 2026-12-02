@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillHunter;
@@ -95,20 +97,62 @@ class SnareBaitTest {
     assertThat(zombie.effect(BrewTestKit.POISON)).isNull();
   }
 
+  @Test
+  void theBurstLeavesAPlayerWhereFightingIsOffUnharmed() {
+    bench.ability("brewing", "hunter", AbilitySlot.SECOND, 3);
+    SnareBait ability = bench.handler("brewing", "hunter", AbilitySlot.SECOND, SnareBait.class);
+    Loc snare = setSnare();
+    bait(snare);
+    FakeLiving zombie = MutationKit.zombie(bench.world, snare.x(), snare.y(), snare.z());
+    FakePlayer bystander = bench.platform.player("Bystander", snare.x() + 1D, snare.y(), snare.z());
+
+    BrewTestKit.withoutPvp(() -> {
+      ability.onTick();
+      bench.advance(1);
+    });
+
+    assertThat(bystander.effect(BrewTestKit.POISON)).isNull();
+    assertThat(zombie.effect(BrewTestKit.POISON)).isNotNull();
+  }
+
+  @Test
+  void aSnareClickThatSetsNoSnareTakesNoBait() {
+    bench.ability("brewing", "hunter", AbilitySlot.SECOND, 3);
+    SnareBait ability = bench.handler("brewing", "hunter", AbilitySlot.SECOND, SnareBait.class);
+    BlockRef ground = bench.world.set(5, SignatureBench.Y - 1, 5, "grass_block").blockAt(5, SignatureBench.Y - 1, 5);
+    ItemRef item = HunterSnares.buildSnareItem(1);
+    bench.player.holding(item);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, item,
+        ground, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    Loc snare = ground.relative(BlockFace.UP).center();
+    FakeEntity cloud = bait(snare);
+    FakeLiving zombie = MutationKit.zombie(bench.world, snare.x(), snare.y(), snare.z());
+
+    ability.onTick();
+    bench.advance(1);
+
+    assertThat(cloud.isValid()).isTrue();
+    assertThat(zombie.effect(BrewTestKit.POISON)).isNull();
+  }
+
   private Loc setSnare() {
+    bench.upgrade("hunter", StalkersTrail.class, 1);
+    bench.player.setSneaking(true);
     BlockRef ground = bench.world.set(5, SignatureBench.Y - 1, 5, "grass_block").blockAt(5, SignatureBench.Y - 1, 5);
     ItemRef snare = HunterSnares.buildSnareItem(1);
     bench.player.holding(snare);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, snare,
         ground, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    assertThat(bench.player.inventory().mainHand().isEmpty()).as("snare set").isTrue();
     return ground.relative(BlockFace.UP).center();
   }
 
-  private void bait(Loc snare) {
+  private FakeEntity bait(Loc snare) {
     ItemRef potion = BrewTestKit.brewed(bench.player, Potions.Type.LINGERING, "poison");
     FakeProjectile thrown = new FakeProjectile(potion.type(), snare);
     thrown.setShooter(bench.player);
     FakeEntity cloud = bench.world.add(new FakeEntity(Id.minecraft("area_effect_cloud"), snare));
     bench.adapt.post(new LingeringPotionSplashEvent(thrown, potion, cloud));
+    return cloud;
   }
 }

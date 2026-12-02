@@ -96,12 +96,18 @@ public final class RangedCues {
                 k.sound("minecraft:entity.skeleton.shoot", 0.6D, 1.3D);
             }
         });
-        cues.cue("trajectory_sight", 1, (CueKit k) -> {
-            double thrown = k.number("speed", -1.0D);
-            double arrow = FULL_DRAW_SPEED * k.number("heavy", 1.0D) * (1.0D + k.number("force", 0.0D));
-            AimArc.show(thrown < 0.0D ? arrow : thrown, k.number("drag", ARROW_DRAG),
-                    k.number("gravity", ARROW_GRAVITY), thrown < 0.0D, k.flag("impact"), k.args());
-        });
+        cues.cue("trajectory_sight", 1, RangedCues::trajectorySight);
+    }
+
+    /** Trajectory Sight: keeps the aim arc up from the archer's own eyes, for the archer alone. */
+    static void trajectorySight(CueKit k) {
+        if (!k.followsSelf()) {
+            return;
+        }
+        double thrown = k.number("speed", -1.0D);
+        double arrow = FULL_DRAW_SPEED * k.number("heavy", 1.0D) * (1.0D + k.number("force", 0.0D));
+        AimArc.show(thrown < 0.0D ? arrow : thrown, k.number("drag", ARROW_DRAG),
+                k.number("gravity", ARROW_GRAVITY), thrown < 0.0D, k.flag("impact"), k.args());
     }
 
     private static void impacts(CueSet cues) {

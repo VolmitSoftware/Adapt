@@ -21,22 +21,21 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Golemancy leading Enchanting, third ability: Gatherer golems pick up experience orbs too and hand the experience to
  * you when you come near.
  */
 public final class OrbCollector extends PairAbility<OrbCollector.Config> {
-  private final Map<UUID, Integer> stored = new ConcurrentHashMap<>();
+  /** Experience a Gatherer holds, kept on the golem so a restart or reload does not lose it. */
+  private static final DataKey<Integer> HELD = DataKey.adapt("golemancy_orb_collector_held", DataCodecs.INT);
 
   public OrbCollector(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
@@ -57,12 +56,6 @@ public final class OrbCollector extends PairAbility<OrbCollector.Config> {
   @Override
   protected boolean usesLearnerBoundTicking() {
     return true;
-  }
-
-  @Override
-  public void unregister() {
-    stored.clear();
-    super.unregister();
   }
 
   @Override
@@ -90,15 +83,19 @@ public final class OrbCollector extends PairAbility<OrbCollector.Config> {
     int given = 0;
     for (GolemHandle golem : Golems.near(owner, getConfig().reach, (GolemHandle h) -> Golems.runs(h, GolemCoreType.GATHERER))) {
       MobRef body = golem.entity();
-      int held = stored.getOrDefault(golem.id(), 0);
+      Integer saved = body.data().get(HELD);
+      int was = saved == null ? 0 : saved;
+      int held = was;
       for (EntityRef near : body.nearbyEntities(r, r, r)) {
         if (held >= capacity) {
           break;
         }
         if (near instanceof ExperienceOrbRef orb && orb.isValid()) {
-          int take = Math.min(capacity - held, orb.experience() * Math.max(1, orb.count()));
-          held += take;
-          orb.remove();
+          int value = orb.experience() * Math.max(1, orb.count());
+          if (value <= capacity - held) {
+            held += value;
+            orb.remove();
+          }
         }
       }
       if (held > 0 && body.location().sameWorld(owner.location()) && body.location().distanceSquared(owner.location()) <= hand * hand) {
@@ -107,10 +104,13 @@ public final class OrbCollector extends PairAbility<OrbCollector.Config> {
         held = 0;
         cue(owner.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_THREAD, FxArgs.builder().entity("from", body.uuid()).id("particle", AdaptParticles.XP_GLINT.type()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 6, 0.4D));
       }
+      if (held == was) {
+        continue;
+      }
       if (held > 0) {
-        stored.put(golem.id(), held);
+        body.data().set(HELD, held);
       } else {
-        stored.remove(golem.id());
+        body.data().remove(HELD);
       }
     }
     return given > 0 ? Outcome.INSTANT : Outcome.MISSED;

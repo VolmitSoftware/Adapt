@@ -167,7 +167,8 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
       return;
     }
 
-    int planted = plantNearby(p, origin, seedType, cropType, Math.max(1, (int) Math.floor(getRadius(level) * preference(p, RADIUS).multiplier())), getMaxCrops(level));
+    HerbalismSowing.Sown sown = plantNearby(p, origin, seedType, cropType, Math.max(1, (int) Math.floor(getRadius(level) * preference(p, RADIUS).multiplier())), getMaxCrops(level));
+    int planted = sown.planted();
     if (planted <= 0) {
       return;
     }
@@ -178,7 +179,9 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
     addStat(p, "harvest.planted", planted);
     addStat(p, "herbalism.seed-sower.seeds-planted", planted);
-    xp(p, planted * getConfig().xpPerCrop);
+    if (sown.paying() > 0) {
+      xp(p, sown.paying() * getConfig().xpPerCrop);
+    }
 
     double footprint = Math.max(1.0D, getRadius(level));
     Loc ground = origin.center().add(0, 0.5D, 0);
@@ -194,9 +197,9 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
         });
   }
 
-  private int plantNearby(PlayerRef p, BlockRef origin, Id seedType, Id cropType, int radius, int maxCrops) {
+  private HerbalismSowing.Sown plantNearby(PlayerRef p, BlockRef origin, Id seedType, Id cropType, int radius, int maxCrops) {
     if (!preference(p, MATERIALS).allows(cropType)) {
-      return 0;
+      return HerbalismSowing.Sown.NONE;
     }
     return sowing.plant(new HerbalismSowing.Request(p, origin, HerbalismSowing.mainHand(p), seedType, cropType, radius,
         maxCrops, preferenceEnabled(p, RESERVE) ? 8 : 0));

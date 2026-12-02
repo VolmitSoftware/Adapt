@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -88,7 +89,7 @@ public final class LivingShields extends PairAbility<LivingShields.Config> {
         Vec3 direction = aim.normalize();
         double speed = Math.max(0.5D, shot.velocity().length()) * byLevel(getConfig().speedShareByLevel, use.level());
         Loc from = pet.location().add(direction.x(), 1D, direction.z());
-        shot.setShooter(player);
+        RangedProjectiles.redirect(shot, player);
         Optional<Bolt> bolt = BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).build());
         if (bolt.isPresent()) {
           bolt.get().steer(direction.multiply(speed));

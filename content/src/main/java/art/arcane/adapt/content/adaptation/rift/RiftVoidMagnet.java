@@ -131,7 +131,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
 
       @Override
       public Destination destination(PlayerRef player) {
-        return getConfig().allowEnderChestOverflow ? preference(player, DESTINATION) : Destination.CHEST_ONLY;
+        return effectiveDestination(preference(player, DESTINATION), getConfig().allowEnderChestOverflow);
       }
 
       @Override
@@ -164,6 +164,18 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
       case ALL -> true;
       case BLOCKS -> AdaptApi.platform().host().items().isBlock(type);
       case FOOD -> AdaptApi.platform().host().items().isEdible(type);
+    };
+  }
+
+  /** The player's pickup destination; without {@code allowOverflow} a "then" choice keeps to its first container. */
+  static Destination effectiveDestination(Destination chosen, boolean allowOverflow) {
+    if (allowOverflow) {
+      return chosen;
+    }
+    return switch (chosen) {
+      case CHEST_FIRST -> Destination.CHEST_ONLY;
+      case INVENTORY_FIRST -> Destination.INVENTORY_ONLY;
+      case CHEST_ONLY, INVENTORY_ONLY -> chosen;
     };
   }
 
@@ -313,9 +325,9 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
         .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.45f, Math.min(1.9f, 1.4f + (moved * 0.02f))));
   }
 
-  @ConfigDescription("Sneak to periodically pull nearby dropped items into your ender chest first.")
+  @ConfigDescription("Sneak to periodically pull nearby dropped items into your ender chest or inventory.")
   protected static class Config extends AdaptationConfig {
-    @ConfigDoc(value = "Controls Allow Ender Chest Overflow for the Rift Void Magnet adaptation.", impact = "When true, leftovers that do not fit in ender chest can spill into player inventory.")
+    @ConfigDoc(value = "Controls Allow Ender Chest Overflow for the Rift Void Magnet adaptation.", impact = "When true, leftovers that do not fit in the first container a player picked spill into the other; false keeps each pickup to its first container.")
     boolean allowEnderChestOverflow = false;
     @ConfigDoc(value = "Controls Radius Base for the Rift Void Magnet adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double radiusBase = 5;

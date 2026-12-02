@@ -11,8 +11,10 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -20,10 +22,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * Blocks an ability raises for a short while and takes down again. While they stand they cannot be broken, pushed
  * or blown up, so they never drop. The owner forwards its block events here. Where declared blocks are registered the
  * wall is {@code adapt:rampart_earth} wearing the look of {@code type}, which is unbreakable, immovable and blast-proof
- * by itself and removes itself on its own scheduled tick when given a lifetime.
+ * by itself and removes itself on its own scheduled tick when given a lifetime. Elsewhere a block that falls stands
+ * as a look-alike that does not, so no piece can drop out of the guarded spot and stay behind.
  */
 final class TempWall {
   private static final int FORMING_TICKS = 5;
+  private static final Map<String, String> STAND_INS = Map.of("sand", "sandstone", "red_sand", "red_sandstone",
+      "suspicious_sand", "sandstone", "gravel", "coarse_dirt", "suspicious_gravel", "coarse_dirt");
+  private static final Set<String> FALLING = Set.of("anvil", "chipped_anvil", "damaged_anvil", "dragon_egg",
+      "pointed_dripstone", "scaffolding");
   private final Set<Spot> standing = ConcurrentHashMap.newKeySet();
   private final Set<Spot> registered = ConcurrentHashMap.newKeySet();
 
@@ -49,9 +56,29 @@ final class TempWall {
       }, FORMING_TICKS);
       return true;
     }
-    block.setType(type, false);
+    Id standIn = standIn(type);
+    if (standIn == null) {
+      return false;
+    }
+    block.setType(standIn, false);
     standing.add(spot);
     return true;
+  }
+
+  /** What stands in for {@code type} where blocks are not registered: itself unless it falls; null when nothing can. */
+  static @Nullable Id standIn(Id type) {
+    if (!Id.MINECRAFT.equals(type.namespace())) {
+      return type;
+    }
+    String path = type.path();
+    if (path.endsWith("_concrete_powder")) {
+      return Id.minecraft(path.substring(0, path.length() - "_powder".length()));
+    }
+    String look = STAND_INS.get(path);
+    if (look != null) {
+      return Id.minecraft(look);
+    }
+    return FALLING.contains(path) ? null : type;
   }
 
   /** Takes the block down; true when it still stood as {@code type}, or as a registered wall that may have gone itself. */
@@ -64,7 +91,7 @@ final class TempWall {
       BlockingDeclarations.RAMPART_EARTH.remove(block);
       return true;
     }
-    if (!type.equals(block.type())) {
+    if (!type.equals(block.type()) && !block.type().equals(standIn(type))) {
       return false;
     }
     block.setType(Id.minecraft("air"), false);

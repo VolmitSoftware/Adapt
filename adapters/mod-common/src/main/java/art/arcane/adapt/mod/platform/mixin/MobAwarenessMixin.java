@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.platform.mixin;
 
+import art.arcane.adapt.mod.fidelity.hold.ModHoldPort;
 import art.arcane.adapt.mod.platform.data.AdaptMobAwareness;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.ValueInput;
@@ -26,7 +27,7 @@ public abstract class MobAwarenessMixin implements AdaptMobAwareness {
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void adapt$saveAwareness(ValueOutput output, CallbackInfo callback) {
-        if (adapt$unaware) {
+        if (adapt$unaware && !ModHoldPort.stillsAi(((Mob) (Object) this).getUUID())) {
             output.putBoolean(adapt$UNAWARE, true);
         }
     }

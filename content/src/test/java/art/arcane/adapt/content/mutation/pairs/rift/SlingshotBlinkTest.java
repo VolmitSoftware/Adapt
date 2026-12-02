@@ -72,6 +72,14 @@ class SlingshotBlinkTest {
   }
 
   @Test
+  void theStretchNeverCarriesYouWhereYouMayNotBe() {
+    bench.ability("rift", "kinetics", AbilitySlot.SECOND, 3);
+    run(0.3D);
+
+    assertThat(NoEntry.past(11D, () -> blink(10.5D)).to().x()).isCloseTo(10.5D, within(1.0E-9D));
+  }
+
+  @Test
   void aStandingBlinkOrAPlayerWithoutItKeepsItsLength() {
     bench.ability("rift", "kinetics", AbilitySlot.SECOND, 3);
     assertThat(blink(10.5D).to().x()).as("standing").isCloseTo(10.5D, within(1.0E-9D));

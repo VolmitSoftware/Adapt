@@ -14,6 +14,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -103,6 +104,13 @@ public final class SeamSurvey extends PairAbility<SeamSurvey.Config> {
           shown++;
         }
       }
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    if (!e.protectionProbe()) {
+      PickaxeSignals.clearShown(this, e);
     }
   }
 

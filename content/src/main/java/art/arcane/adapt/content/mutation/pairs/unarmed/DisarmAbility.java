@@ -18,14 +18,19 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * An ability that works on a Disarm. A mutated player disarms through Unbroken Combo's finisher, so the item in the
  * mob's hand is noted before the finisher runs, and {@link #disarmed} is told once the finisher took it, with the item
- * on the ground when the mob dropped one.
+ * on the ground when the mob dropped one. Only an item entity that appeared during the finisher counts as that drop,
+ * so a farmed mob, which drops nothing, never lends the ability some other item lying nearby.
  *
  * @param <C> the ability's config
  */
@@ -49,7 +54,8 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
       held.remove(player.uuid());
       return;
     }
-    held.put(player.uuid(), new Held(e.dispatchId(), hand, victim.equipment(hand).copy()));
+    ItemRef item = victim.equipment(hand).copy();
+    held.put(player.uuid(), new Held(e.dispatchId(), hand, item, lying(victim.location(), item)));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -66,23 +72,43 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
     if (now != null && !now.type().isAir()) {
       return;
     }
-    disarmed(player, victim, before.item(), dropped(victim.location(), before.item()));
+    ItemEntityRef dropped = dropped(victim.location(), before.item(), before.lying());
+    disarmed(player, victim, before.item(), dropped != null && canSnatchItem(player, dropped) ? dropped : null);
   }
 
-  /** The item entity of {@code item} lying nearest {@code at}, else null. */
-  static @Nullable ItemEntityRef dropped(Loc at, ItemRef item) {
+  /** The item entities like {@code item} already lying near {@code at}. */
+  private static Set<UUID> lying(Loc at, ItemRef item) {
+    Set<UUID> lying = new HashSet<>();
+    for (ItemEntityRef drop : similar(at, item)) {
+      lying.add(drop.uuid());
+    }
+    return lying;
+  }
+
+  /** The item entity of {@code item} nearest {@code at} that was not lying there before, else null. */
+  private static @Nullable ItemEntityRef dropped(Loc at, ItemRef item, Set<UUID> lying) {
     ItemEntityRef best = null;
     double bestDistance = Double.MAX_VALUE;
-    for (EntityRef entity : at.world().entitiesIn(Box.around(at.position(), DROP_REACH, DROP_REACH, DROP_REACH),
-        (EntityRef candidate) -> candidate instanceof ItemEntityRef)) {
-      ItemEntityRef drop = (ItemEntityRef) entity;
+    for (ItemEntityRef drop : similar(at, item)) {
       double distance = drop.location().distanceSquared(at);
-      if (drop.isValid() && drop.item().isSimilar(item) && distance < bestDistance) {
+      if (!lying.contains(drop.uuid()) && distance < bestDistance) {
         best = drop;
         bestDistance = distance;
       }
     }
     return best;
+  }
+
+  private static List<ItemEntityRef> similar(Loc at, ItemRef item) {
+    List<ItemEntityRef> similar = new ArrayList<>();
+    for (EntityRef entity : at.world().entitiesIn(Box.around(at.position(), DROP_REACH, DROP_REACH, DROP_REACH),
+        (EntityRef candidate) -> candidate instanceof ItemEntityRef)) {
+      ItemEntityRef drop = (ItemEntityRef) entity;
+      if (drop.isValid() && drop.item().isSimilar(item)) {
+        similar.add(drop);
+      }
+    }
+    return similar;
   }
 
   /**
@@ -91,6 +117,6 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
    */
   protected abstract void disarmed(PlayerRef player, LivingRef victim, ItemRef item, @Nullable ItemEntityRef dropped);
 
-  private record Held(long dispatchId, EquipmentSlot hand, ItemRef item) {
+  private record Held(long dispatchId, EquipmentSlot hand, ItemRef item, Set<UUID> lying) {
   }
 }

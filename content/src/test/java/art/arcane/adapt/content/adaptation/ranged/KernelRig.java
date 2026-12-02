@@ -24,6 +24,7 @@ public final class KernelRig {
     public boolean onGround;
     public Fluid fluid = Fluid.NONE;
     public WallContact wall;
+    public boolean drawingBow = true;
 
     @Override
     public Vec3 position() {
@@ -73,6 +74,11 @@ public final class KernelRig {
     @Override
     public Optional<WallContact> wallContact(double reach) {
       return Optional.ofNullable(wall);
+    }
+
+    @Override
+    public boolean drawingBow() {
+      return drawingBow;
     }
 
     @Override

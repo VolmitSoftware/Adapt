@@ -3390,8 +3390,7 @@ name = "Bladerkapper"
 description = "Breek hele bladerclusters in één keer."
 lore1 = "Hakt verbonden bladeren"
 lore2 = "Bereik in blokken"
-lore3 = "Bladeren die zo breken laten niets vallen"
-lore = ["Hakt verbonden bladeren", "Bereik in blokken", "Bladeren die zo breken laten niets vallen"]
+lore = ["Hakt verbonden bladeren", "Bereik in blokken"]
 
 [adapt.axe.wood_miner]
 usage = "Sluip en breek een stam met een bijl"
@@ -8898,6 +8897,10 @@ description = ["Voorkeurswaarden die de server toestaat.", "Effect: Alleen verme
 [adapt.config.fields.core.effects]
 label = "Effecten"
 description = ["Regelt Effecten in de sectie core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Effectmodus"
+description = ["Hoe effecten van vaardigheden en aanpassingen worden getekend: FULL, SIMPLE of PER_PLAYER.", "Effect: FULL tekent elk effect zoals ontworpen: modellen op de gemodde client en display-entity-opstellingen elders. SIMPLE vervangt modellen en opstellingen door kleine vanilla-deeltjes in de kleur van de vaardigheid, met de geluiden van het effect, zichtbaar voor iedereen in de buurt. PER_PLAYER tekent dezelfde deeltjes en speelt de geluiden alleen af voor de speler die het effect veroorzaakte; effecten zonder veroorzakende speler ziet niemand. Functionele effecten zoals pings, bereikmarkeringen en waarschuwingssignalen worden in elke modus getekend zoals bij FULL. Live herlaadbaar."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Esthetische deeltjes"
@@ -34507,6 +34510,7 @@ lore5 = "Salvo-afkoeltijd"
 name = "Pijlkoker"
 arrows = "Pijlen"
 spectral_arrows = "Spectrale pijlen"
+stacked = "Houd één pijlkoker vast, geen stapel"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Strikpijl"
@@ -35063,6 +35067,7 @@ full = "Bandelier vol"
 nothing = "Geen drankje om te laden"
 unreadable = "Drankjes in de bandelier onleesbaar"
 unstorable = "Dit drankje kan niet worden opgeborgen"
+stacked = "Houd één bandelier vast, geen stapel"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Alwetendheid"

@@ -1,12 +1,10 @@
 package art.arcane.adapt.content.adaptation.architect;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -62,11 +60,10 @@ public final class ArchitectReach {
    */
   public static boolean placeHeld(Adaptation<?> owner, PlayerRef player, BlockRef spot) {
     ItemRef hand = player.inventory().mainHand();
-    ItemOps items = AdaptApi.platform().host().items();
-    if (hand == null || hand.isEmpty() || !items.isBlock(hand.type()) || !open(spot)) {
+    if (!open(spot)) {
       return false;
     }
-    BlockStateRef state = items.blockState(hand.type());
+    BlockStateRef state = ArchitectBuilds.placedState(hand);
     if (state == null || !owner.canBlockPlace(player, spot.location())
         || !ProtectionProbes.attemptBlockPlaceProbe(player, spot)) {
       return false;

@@ -3390,8 +3390,7 @@ name = "Mineiro de Folhas"
 description = "Parte grupos inteiros de folhas de uma vez."
 lore1 = "Parte folhas ligadas"
 lore2 = "Alcance em Blocos"
-lore3 = "As folhas partidas assim não largam nada"
-lore = ["Parte folhas ligadas", "Alcance em blocos", "As folhas partidas assim não largam nada"]
+lore = ["Parte folhas ligadas", "Alcance em blocos"]
 
 [adapt.axe.wood_miner]
 usage = "Agacha-te e parte um tronco com um machado"
@@ -8898,6 +8897,10 @@ description = ["Valores da preferência permitidos pelo servidor.", "Efeito: Só
 [adapt.config.fields.core.effects]
 label = "Efeitos"
 description = ["Controla os efeitos na secção core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Modo de Efeitos"
+description = ["Como são desenhados os efeitos das habilidades e adaptações: FULL, SIMPLE ou PER_PLAYER.", "Efeito: FULL desenha cada efeito tal como foi concebido: modelos no cliente com mods e montagens de entidades de exibição nos restantes. SIMPLE substitui modelos e montagens por pequenas partículas vanilla na cor da habilidade, com os sons do efeito, visíveis para todos os que estiverem perto. PER_PLAYER desenha as mesmas partículas e toca os sons apenas para o jogador que causou o efeito; os efeitos sem jogador causador não são vistos por ninguém. Os efeitos funcionais, como pings, marcadores de alcance e sinais de aviso, são desenhados como em FULL em todos os modos. Recarregável a quente."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Partículas Estéticas"
@@ -34507,6 +34510,7 @@ lore5 = "Recarga da Rajada"
 name = "Aljava"
 arrows = "Flechas"
 spectral_arrows = "Flechas Espectrais"
+stacked = "Segura uma aljava, não uma pilha"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Flecha de Armadilha"
@@ -35063,6 +35067,7 @@ full = "Bandoleira cheia"
 nothing = "Nenhuma poção para carregar"
 unreadable = "Poções da bandoleira ilegíveis"
 unstorable = "Esta poção não pode ser guardada"
+stacked = "Segura uma bandoleira, não uma pilha"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Omnisciência"

@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -128,28 +127,40 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
     return Outcome.INSTANT;
   }
 
-  /** Swaps whole sets of {@code input} for {@code output}, one per {@code per}; the outputs made. */
+  /** Swaps whole sets of unnamed {@code input} for {@code output}, one per {@code per}; the outputs made. */
   private static int press(InventoryRef inventory, Id input, int per, Id output) {
     int carried = 0;
-    for (ItemRef item : inventory.contents()) {
-      if (item != null && !item.isEmpty() && input.equals(item.type()) && !item.hasDisplayName()) {
-        carried += item.amount();
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      if (pressable(inventory.item(slot), input)) {
+        carried += inventory.item(slot).amount();
       }
     }
     int made = per <= 0 ? 0 : carried / per;
     if (made <= 0) {
       return 0;
     }
-    int removed = inventory.removeItem(input, made * per);
-    made = removed / per;
-    int left = removed - (made * per);
-    if (left > 0) {
-      inventory.addItem(AdaptApi.platform().host().items().create(input, left));
+    int left = made * per;
+    for (int slot = 0; slot < inventory.size() && left > 0; slot++) {
+      ItemRef item = inventory.item(slot);
+      if (!pressable(item, input)) {
+        continue;
+      }
+      int take = Math.min(left, item.amount());
+      left -= take;
+      if (take == item.amount()) {
+        inventory.clear(slot);
+      } else {
+        inventory.setItem(slot, item.copyWithAmount(item.amount() - take));
+      }
     }
     for (ItemRef stack : Salvage.stacks(output, made)) {
       inventory.addItem(stack);
     }
     return made;
+  }
+
+  private static boolean pressable(ItemRef item, Id input) {
+    return item != null && !item.isEmpty() && input.equals(item.type()) && !item.hasDisplayName();
   }
 
   private static void give(PlayerRef player, ItemRef item) {

@@ -3390,8 +3390,7 @@ name = "Yaprak Madencisi"
 description = "Bütün yaprak kümelerini tek seferde kır."
 lore1 = "Bağlı yaprakları kazar"
 lore2 = "Blok cinsinden menzil"
-lore3 = "Bu şekilde kırılan yapraklar hiçbir şey düşürmez"
-lore = ["Bağlı yaprakları kazar", "Blok cinsinden menzil", "Bu şekilde kırılan yapraklar hiçbir şey düşürmez"]
+lore = ["Bağlı yaprakları kazar", "Blok cinsinden menzil"]
 
 [adapt.axe.wood_miner]
 usage = "Eğil ve baltayla bir kütük kır"
@@ -8898,6 +8897,10 @@ description = ["Sunucunun izin verdiği tercih değerleri.", "Etki: Yalnızca li
 [adapt.config.fields.core.effects]
 label = "Etkiler"
 description = ["core.effects bölümündeki etkiler ayarını denetler."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Efekt Modu"
+description = ["Yeteneklerin ve adaptasyonların efektlerinin nasıl çizileceği: FULL, SIMPLE veya PER_PLAYER.", "Etki: FULL her efekti tasarlandığı gibi çizer: modlu istemcide modeller, diğerlerinde görüntü varlığı düzenekleri. SIMPLE modelleri ve düzenekleri yeteneğin renginde küçük vanilla parçacıklarla ve efektin sesleriyle değiştirir; yakındaki herkes görür. PER_PLAYER aynı parçacıkları çizer ve sesleri yalnızca efekte neden olan oyuncuya çalar; neden olan oyuncusu olmayan efektleri kimse görmez. Pingler, menzil işaretleri ve uyarı sinyalleri gibi işlevsel efektler her modda FULL'daki gibi çizilir. Anında yeniden yüklenebilir."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Estetik Parçacıklar"
@@ -34507,6 +34510,7 @@ lore5 = "Yaylım Bekleme Süresi"
 name = "Sadak"
 arrows = "Oklar"
 spectral_arrows = "Spektral Oklar"
+stacked = "Yığın değil, tek bir sadak tut"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Tuzak Oku"
@@ -35063,6 +35067,7 @@ full = "Fişeklik dolu"
 nothing = "Yüklenecek iksir yok"
 unreadable = "Fişeklikteki iksirler okunamıyor"
 unstorable = "Bu iksir saklanamaz"
+stacked = "Yığın değil, tek bir fişeklik tut"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Her Şeyi Bilen"

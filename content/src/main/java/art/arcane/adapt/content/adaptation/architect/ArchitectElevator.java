@@ -354,10 +354,12 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
       return;
     }
 
-    breakEvent.setDropItems(false);
     BlockRef block = breakEvent.block();
     WorldRef world = block.world();
-    world.dropItemNaturally(block.location().position(), getElevatorItem());
+    if (breakEvent.dropItems()) {
+      breakEvent.setDropItems(false);
+      world.dropItemNaturally(block.location().position(), getElevatorItem());
+    }
 
     DataHolder data = block.data();
     data.remove(ELEVATOR_KEY);

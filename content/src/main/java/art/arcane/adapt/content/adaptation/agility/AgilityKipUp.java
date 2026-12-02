@@ -112,10 +112,10 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
       return;
     }
     long window = getRecoveryWindowMillis(level);
-    kernel.charge(p, 1, 0);
+    kernel.charge(p, 1, kernel.state(p).cooldownTicks());
     AdaptApi.scheduler().runEntity(p, () -> {
       if (knockbackAt.remaining(p.uuid(), window) <= 0) {
-        kernel.charge(p, 0, 0);
+        kernel.charge(p, 0, kernel.state(p).cooldownTicks());
       }
     }, Math.max(1L, window / 50L) + 1L);
   }
@@ -125,8 +125,13 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     if (level <= 0) {
       return;
     }
+    long cooldownMillis = Math.max(0L, getConfig().cooldownMillis);
+    if (!kipCooldown.isReady(p.uuid(), cooldownMillis)) {
+      return;
+    }
+    kipCooldown.mark(p.uuid(), cooldownMillis);
     knockbackAt.clear(p.uuid());
-    HudStatus.cooldown(p, this, Math.max(0L, getConfig().cooldownMillis));
+    HudStatus.cooldown(p, this, cooldownMillis);
     int speedDurationTicks = getSpeedDurationTicks();
     if (speedDurationTicks > 0 && preferenceEnabled(p, SPEED_BURST)) {
       AgilityKip.speedBurst(this, p, getSpeedAmplifier(level), speedDurationTicks);

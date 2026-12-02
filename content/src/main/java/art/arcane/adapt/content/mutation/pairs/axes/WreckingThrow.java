@@ -16,11 +16,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -50,10 +53,30 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     statLore(v, byLevel(getConfig().extraBlocksByLevel, level), 1);
   }
 
+  /**
+   * Records a placement whose item a plain break would hand back whole: no block entity, no stored data, and the
+   * block is what the item places. Any placement at a spot clears what was recorded there.
+   */
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      Placements.record(e.player(), e.block());
+    BlockRef block = e.block();
+    Placements.forget(block);
+    ItemRef hand = e.itemInHand();
+    if (getActiveLevel(e.player()) > 0 && ArchitectBuilds.placedState(hand) != null
+        && hand.type().equals(block.state().placementItem()) && block.blockEntityData() == null) {
+      Placements.record(e.player(), block, hand.type());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    Placements.forget(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPistonEvent e) {
+    for (BlockRef moved : e.blocks()) {
+      Placements.forget(moved);
     }
   }
 
@@ -87,12 +110,13 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
       List<BlockRef> build = AxesKit.connected(origin, left, (BlockRef block) -> block.type().equals(type)
           && Placements.placedBy(player, block) && canBlockBreak(player, block.location()));
       if (AxeFidelity.wave(player, build, Math.max(4, build.size() * 2), (BlockRef block) -> {
-        if (!block.type().equals(type)) {
+        Id item = block.type().equals(type) ? Placements.placedItem(player, block) : null;
+        if (item == null) {
           return;
         }
-        AxeFidelity.flyIn(AdaptApi.platform().host().items().isItem(type)
-            ? AdaptApi.platform().host().items().create(type, 1) : null, block.center(), player);
-        giveBack(player, type);
+        AxeFidelity.flyIn(AdaptApi.platform().host().items().isItem(item)
+            ? AdaptApi.platform().host().items().create(item, 1) : null, block.center(), player);
+        giveBack(player, item);
         block.setType(AIR, true);
         Placements.forget(block);
       }, null)) {
@@ -106,10 +130,11 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     int broken = 0;
     while (!open.isEmpty() && broken < left) {
       BlockRef block = open.poll();
-      if (!block.type().equals(type) || !Placements.placedBy(player, block) || !canBlockBreak(player, block.location())) {
+      Id item = block.type().equals(type) ? Placements.placedItem(player, block) : null;
+      if (item == null || !canBlockBreak(player, block.location())) {
         continue;
       }
-      giveBack(player, type);
+      giveBack(player, item);
       block.setType(AIR, true);
       Placements.forget(block);
       broken++;

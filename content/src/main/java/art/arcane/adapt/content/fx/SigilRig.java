@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -12,12 +13,16 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -31,6 +36,8 @@ public final class SigilRig {
   private static final Vec3 CENTRED = new Vec3(0.5D, 0.5D, 0.5D);
   private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
   private static final Vec3 FOOT = new Vec3(0.5D, 0D, 0.5D);
+  private static final Vec3 GROUND = new Vec3(0D, 0.06D, 0D);
+  private static final Map<Id, Rgb> TINTS = tints();
 
   private SigilRig() {
   }
@@ -52,7 +59,16 @@ public final class SigilRig {
 
   private static void ring(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, Id block, int count,
                            double from, double to, int ticks, boolean spokes) {
-    DisplayRig rig = open(owner, at, kind, cause, ticks);
+    DisplayRig rig = route(owner, at, kind, cause, ticks, block, (PackScene scene, Rgb tint) -> {
+      PackLook look = spokes ? PackLook.TIME_DIAL : ringLook(block);
+      double start = Math.max(0.2D, from);
+      int part = scene.part(look, tint, GROUND, new Vec3(start, 1D, start), Quat.IDENTITY, 0D);
+      scene.show();
+      scene.later(2, () -> {
+        scene.move(part, GROUND, new Vec3(to, 1D, to), ticks);
+        scene.end(ticks, 1D);
+      });
+    });
     if (rig == null) {
       return;
     }
@@ -79,7 +95,13 @@ public final class SigilRig {
    */
   public static void dome(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, Id panel,
                           double radius, int ticks, boolean closing) {
-    DisplayRig rig = open(owner, at, kind, cause, ticks);
+    int swell = closing ? 1 : Math.max(2, ticks / 3);
+    DisplayRig rig = route(owner, at, kind, cause, ticks, panel, (PackScene scene, Rgb tint) -> {
+      PackLook veil = PackLook.sized(PackLook.VEIL_SMALL, PackLook.VEIL, PackLook.VEIL_LARGE, radius);
+      scene.part(veil, tint, Vec3.ZERO, new Vec3(radius, radius, radius), Quat.IDENTITY, Math.toRadians(20D));
+      scene.start(swell, 10);
+      scene.later(2 + swell, () -> scene.end(Math.max(2, ticks - swell), 0.05D));
+    }, closing ? 1D : 0.05D);
     if (rig == null) {
       return;
     }
@@ -99,14 +121,26 @@ public final class SigilRig {
     }
     Vec3 span = new Vec3(to.x() - from.x(), to.y() - from.y(), to.z() - from.z());
     double length = span.length();
-    DisplayRig rig = length < 0.2D ? null : open(owner, from, kind, cause, ticks);
-    if (rig == null) {
+    if (length < 0.2D) {
       return;
     }
     Vec3 x = span.normalize();
     Vec3 level = new Vec3(-x.z(), 0D, x.x());
     Vec3 z = level.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : level.normalize();
     Quat aim = DisplayRig.basis(x, z.cross(x), z);
+    DisplayRig rig = route(owner, from, kind, cause, ticks, block, (PackScene scene, Rgb tint) -> {
+      double width = Math.max(1D, thickness * 10D);
+      Quat along = DisplayRig.basis(z, x, z.cross(x));
+      int part = scene.part(PackLook.BEAM, tint, span.multiply(0.5D), new Vec3(GONE, length, GONE), along, 0D);
+      scene.show();
+      scene.later(2, () -> {
+        scene.move(part, span.multiply(0.5D), new Vec3(width, length, width), 2);
+        scene.later(2, () -> scene.end(Math.max(2, ticks - 2), 1D));
+      });
+    });
+    if (rig == null) {
+      return;
+    }
     DisplayRef bar = rig.block(block, DisplayRig.pinned(Vec3.ZERO, aim, new Vec3(length, GONE, GONE), NEAR_END), LIT);
     if (bar == null) {
       rig.close();
@@ -122,7 +156,14 @@ public final class SigilRig {
   /** A rod of {@code block} standing on {@code at} that shoots up to {@code height} and thins away over {@code ticks}. */
   public static void rod(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, Id block, double height,
                          double width, int ticks) {
-    DisplayRig rig = open(owner, at, kind, cause, ticks);
+    int climb = Math.max(2, ticks / 3);
+    DisplayRig rig = route(owner, at, kind, cause, ticks, block, (PackScene scene, Rgb tint) -> {
+      double reach = Math.max(0.3D, width * 0.6D);
+      int part = scene.part(PackLook.LIGHT_RISE, tint, new Vec3(0D, 0.05D, 0D), new Vec3(reach, 0.1D, reach), Quat.IDENTITY, 0D);
+      scene.show();
+      scene.later(2, () -> scene.move(part, new Vec3(0D, height / 2D, 0D), new Vec3(reach, height, reach), climb));
+      scene.later(2 + climb, () -> scene.end(Math.max(2, ticks - climb), 1D));
+    });
     if (rig == null) {
       return;
     }
@@ -168,6 +209,66 @@ public final class SigilRig {
           (Integer index) -> wound(index, items, radius, height * progress, progress * Math.PI, size), 2));
     }
     rig.later((steps * 2) + 3, rig::close);
+  }
+
+  private static @Nullable DisplayRig route(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause,
+                                            int ticks, Id block, BiConsumer<PackScene, Rgb> packed) {
+    return route(owner, at, kind, cause, ticks, block, packed, 1D);
+  }
+
+  /**
+   * Opens the block rig at {@code at}, and for pack viewers near it draws {@code packed} in the colour of
+   * {@code block} on a scene starting at {@code startSize}; null when no block rig is wanted. A block with no
+   * colour here keeps the block rig for everyone.
+   */
+  private static @Nullable DisplayRig route(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause,
+                                            int ticks, Id block, BiConsumer<PackScene, Rgb> packed, double startSize) {
+    Rgb tint = at == null ? null : TINTS.get(block);
+    if (tint == null) {
+      return open(owner, at, kind, cause, ticks);
+    }
+    DisplayRig rig = DisplayRig.open(owner, at, REACH, ticks + 20, kind, cause, PackLook::plainViewer);
+    if (rig == null) {
+      return null;
+    }
+    if (PackScene.viewerNear(at, REACH)) {
+      PackScene scene = PackScene.open(owner, at, REACH, ticks + 20, kind, cause, startSize);
+      if (scene != null) {
+        packed.accept(scene, tint);
+      }
+    }
+    if (!PackScene.plainViewerNear(at, REACH)) {
+      rig.close();
+      return null;
+    }
+    return rig;
+  }
+
+  /** The ring a block's flourish becomes: dust for loose ground, a ripple for glass, a hard rim for crystal. */
+  private static PackLook ringLook(Id block) {
+    String name = block.path();
+    if (name.endsWith("_glass")) {
+      return PackLook.WAVE_RING;
+    }
+    return name.contains("sand") || name.contains("dirt") ? PackLook.SHOCK_RING : PackLook.EDGE_RING;
+  }
+
+  private static Map<Id, Rgb> tints() {
+    Map<Id, Rgb> tints = new HashMap<>();
+    tints.put(Id.minecraft("sand"), Rgb.of(0xE9DCA6));
+    tints.put(Id.minecraft("coarse_dirt"), Rgb.of(0x9A7350));
+    tints.put(Id.minecraft("smooth_stone"), Rgb.of(0xB4B4B4));
+    tints.put(Id.minecraft("gold_block"), Rgb.of(0xF6D04D));
+    tints.put(Id.minecraft("lightning_rod"), Rgb.of(0xF2B36B));
+    tints.put(Id.minecraft("amethyst_block"), Rgb.of(0xB58CF2));
+    tints.put(Id.minecraft("crying_obsidian"), Rgb.of(0x8A3FE0));
+    tints.put(Id.minecraft("yellow_stained_glass"), Rgb.of(0xF0D060));
+    tints.put(Id.minecraft("orange_stained_glass"), Rgb.of(0xF09A3C));
+    tints.put(Id.minecraft("light_blue_stained_glass"), Rgb.of(0x7CC4F2));
+    tints.put(Id.minecraft("purple_stained_glass"), Rgb.of(0x9A55E8));
+    tints.put(Id.minecraft("magenta_stained_glass"), Rgb.of(0xD860D8));
+    tints.put(Id.minecraft("red_stained_glass"), Rgb.of(0xD23A3A));
+    return Map.copyOf(tints);
   }
 
   private static @Nullable DisplayRig open(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause,

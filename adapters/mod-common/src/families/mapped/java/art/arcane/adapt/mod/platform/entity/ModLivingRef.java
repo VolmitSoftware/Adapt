@@ -9,6 +9,7 @@ import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.mixin.AttributeMapAccess;
 import art.arcane.adapt.mod.platform.mixin.LivingEntityAccess;
+import art.arcane.adapt.mod.platform.mixin.MobAccess;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -315,11 +316,8 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         }
         MobEffectInstance instance = new MobEffectInstance(type, effect.durationTicks(), effect.amplifier(), effect.ambient(), effect.particles(),
             effect.icon());
-        CombatHooks.withEffectCause(EntityPotionEffectEvent.Cause.PLUGIN, () -> {
-            living().forceAddEffect(instance, null);
-            return null;
-        });
-        return living().getEffect(type) == instance;
+        return Boolean.TRUE.equals(CombatHooks.withEffectCause(EntityPotionEffectEvent.Cause.PLUGIN,
+            () -> living().addEffect(instance, null)));
     }
 
     @Override
@@ -418,6 +416,15 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         if (vanilla != null && living() instanceof Mob mob) {
             mob.setDropChance(vanilla, chance);
         }
+    }
+
+    @Override
+    public float equipmentDropChance(EquipmentSlot slot) {
+        net.minecraft.world.entity.EquipmentSlot vanilla = ModConversions.slot(slot);
+        if (vanilla == null || !(living() instanceof Mob mob)) {
+            return 1F;
+        }
+        return ((MobAccess) mob).adapt$getEquipmentDropChance(vanilla);
     }
 
     @Override

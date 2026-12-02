@@ -105,7 +105,7 @@ lore1 = "Remaining time multiplier"
 
 [mutated.signature.ranged.chronos.second]
 name = "Unspent Quiver"
-description = "A Rewind, Instant Recall or Second Chance returns to your quiver the arrows you shot in the seconds it took you back through."
+description = "A Second Chance rewind returns to your quiver the arrows you shot and lost in the seconds it took you back through."
 lore1 = "Share of recent arrows returned"
 
 [mutated.signature.ranged.chronos.third]

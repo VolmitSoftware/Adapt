@@ -7,6 +7,8 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -46,6 +48,9 @@ public final class KickShot extends PairAbility<KickShot.Config> {
   private final Map<UUID, Integer> kicks = playerState();
   /** Each player's last wall shot tick: a crossbow's multishot looses every arrow on one tick and kicks once. */
   private final Map<UUID, Long> kickTicks = playerState();
+  /** Players whose client kernel may hold fewer kicks than an airtime allows; their next landing refills it. */
+  private final Map<UUID, Boolean> refills = playerState();
+  private Subscription kicked = Subscription.NONE;
 
   public KickShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
@@ -54,6 +59,18 @@ public final class KickShot extends PairAbility<KickShot.Config> {
         self.predict(player, self.getActiveLevel(player));
       }
     }));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    kicked = MotionLedger.port().onAct(RangedFidelity.KERNEL_KICK_SHOT,
+        (PlayerRef player, MotionResult result) -> refills.put(player.uuid(), Boolean.TRUE));
+  }
+
+  @Override
+  public void unregister() {
+    kicked.cancel();
+    super.unregister();
   }
 
   @Override
@@ -87,13 +104,20 @@ public final class KickShot extends PairAbility<KickShot.Config> {
     RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
   }
 
-  /** Hands the kick to the player's client, which applies it on the release tick off the wall it touches. */
+  /**
+   * Hands the kick to the player's client, which applies it on the release tick off the wall it touches while
+   * sneaking, spending one of the airtime's kick charges.
+   */
   private boolean predict(PlayerRef player, int level) {
     double speed = getConfig().lungePush * byLevel(getConfig().kickByLevel, Math.max(1, level));
-    return RangedFidelity.syncKernel(player, RangedFidelity.KERNEL_KICK_SHOT, level, Map.of(
+    boolean predicted = RangedFidelity.syncKernel(player, RangedFidelity.KERNEL_KICK_SHOT, level, Map.of(
         "speed", speed,
         "lift", getConfig().lift,
         "maxSpeed", speed + getConfig().lift + MAX_SPEED_SLACK));
+    if (predicted) {
+      refills.put(player.uuid(), Boolean.TRUE);
+    }
+    return predicted;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -112,8 +136,15 @@ public final class KickShot extends PairAbility<KickShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    if (!kicks.isEmpty() && e.player().isOnGround()) {
-      kicks.remove(e.player().uuid());
+    if ((kicks.isEmpty() && refills.isEmpty()) || !e.player().isOnGround()) {
+      return;
+    }
+    PlayerRef player = e.player();
+    kicks.remove(player.uuid());
+    if (refills.remove(player.uuid()) != null) {
+      int level = getActiveLevel(player);
+      MotionLedger.port().charge(player, RangedFidelity.KERNEL_KICK_SHOT,
+          level <= 0 ? 0 : byLevel(getConfig().kicksPerAirtimeByLevel, level), 0);
     }
   }
 

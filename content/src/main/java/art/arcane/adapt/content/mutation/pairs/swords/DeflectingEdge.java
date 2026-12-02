@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -107,7 +108,7 @@ public final class DeflectingEdge extends PairAbility<DeflectingEdge.Config> {
       return Outcome.MISSED;
     }
     double speed = Math.max(getConfig().minimumSpeed, projectile.velocity().length() * getConfig().speedFactor);
-    projectile.setShooter(player);
+    RangedProjectiles.redirect(projectile, player);
     projectile.setVelocity(aim.normalize().multiply(speed));
     projectile.data().set(DEFLECTED, (byte) 1);
     FidelityKit.bolt(projectile, AdaptIds.EntityStyles.BOLT, Id.adapt("steel_spark"));

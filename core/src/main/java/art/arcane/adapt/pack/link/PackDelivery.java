@@ -4,6 +4,8 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptLog;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.PackLookViewers;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.client.server.ClientUiService;
@@ -36,6 +38,13 @@ public final class PackDelivery {
   static final String UNHOSTED = "pack.serve is false and pack.externalUrl is blank, so the Adapt pack is not offered to "
       + "players. Set one of them, or set pack.merged when players get the pack inside another pack.";
   private static volatile PackDelivery current;
+  /** Players who draw the pack's effect models: those who see book menus. */
+  private static final PackLookViewers LOOK_VIEWERS = new PackLookViewers() {
+    @Override
+    public boolean loaded(PlayerRef viewer) {
+      return PackAudience.DELIVERED.book(viewer);
+    }
+  };
 
   private final AdaptCore core;
   private final AdaptConfig.Pack config;
@@ -78,6 +87,7 @@ public final class PackDelivery {
     PackDelivery delivery = new PackDelivery(core, config, PackSource.installed(), PackLink.installed(),
         Objects.requireNonNull(bedrockLoaders, "bedrockLoaders"), release);
     current = delivery;
+    AdaptPorts.install(PackLookViewers.class, LOOK_VIEWERS);
     GuiFrame.setMenusOffer(PackInvite::element);
     if (config.isMerged()) {
       AdaptLog.info("pack.merged is on: the Adapt pack is not offered; players get book menus once their client loads a server pack.");
@@ -96,6 +106,7 @@ public final class PackDelivery {
   public static synchronized void stop() {
     PackDelivery running = current;
     current = null;
+    AdaptPorts.uninstall(PackLookViewers.class);
     GuiFrame.setMenusOffer(null);
     if (running != null) {
       running.close();

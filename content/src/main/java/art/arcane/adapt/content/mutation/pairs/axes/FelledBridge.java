@@ -139,7 +139,7 @@ public final class FelledBridge extends PairAbility<FelledBridge.Config> {
         break;
       }
       spot.setType(felled.log(), true);
-      Placements.record(player, spot);
+      Placements.record(player, spot, felled.log());
       laid++;
     }
     if (laid > 0) {

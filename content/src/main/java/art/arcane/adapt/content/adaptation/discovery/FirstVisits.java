@@ -36,7 +36,7 @@ public final class FirstVisits {
     }
 
     for (GeneratedStructure structure : structuresAround(loc)) {
-      String structureKey = "discovery.trailblazer.structure." + structure.type();
+      String structureKey = "discovery.trailblazer.structure." + structure.structure();
       if (data.stat(structureKey) > 0) {
         continue;
       }

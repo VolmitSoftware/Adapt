@@ -108,11 +108,17 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
       }
 
       applyBaseJump(p, level);
-      if (MotionGrant.live() || preference(p, HOP) == Hop.NEVER || (preference(p, HOP) == Hop.SNEAK && !p.isSneaking()) || !canUse(p)) {
+      if (preference(p, HOP) == Hop.NEVER || (preference(p, HOP) == Hop.SNEAK && !p.isSneaking()) || !canUse(p)) {
         return;
       }
 
-      boost.hop(p, new KineticsJumpBoost.Hop(getJumpBonus(level), getGravityReduction(level), getFloatWindowTicks(level)));
+      KineticsJumpBoost.Hop hop = new KineticsJumpBoost.Hop(getJumpBonus(level), getGravityReduction(level),
+          getFloatWindowTicks(level));
+      double baseHeight = standingJumpHeight(p, level);
+      boost.cushionHop(p, hopFlight(baseHeight, hop), baseHeight);
+      if (!MotionGrant.live()) {
+        boost.hop(p, hop);
+      }
     });
   }
 
@@ -144,6 +150,16 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
     return KineticsJumpPhysics.VANILLA_JUMP_HEIGHT + (Math.max(0, level) * BASE_JUMP_HEIGHT_PER_LEVEL);
   }
 
+  /** The flight of a hop taken from a standing jump of {@code baseHeight} blocks. */
+  static KineticsJumpPhysics.Flight hopFlight(double baseHeight, KineticsJumpBoost.Hop hop) {
+    return KineticsJumpPhysics.flight(KineticsJumpPhysics.strengthForHeight(baseHeight) + hop.jumpBonus(),
+        1D - hop.gravityReduction(), hop.floatWindowTicks());
+  }
+
+  private double standingJumpHeight(PlayerRef p, int level) {
+    return preferenceEnabled(p, BASE_JUMP) ? baseJumpHeight(level) : KineticsJumpPhysics.VANILLA_JUMP_HEIGHT;
+  }
+
   public static double baseJumpStrengthBonus(int level) {
     return KineticsJumpPhysics.bonusForHeight(baseJumpHeight(level));
   }
@@ -164,6 +180,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
       return;
     }
     boost.applyBase(p, baseJumpStrengthBonus(level));
+    boost.cushionBase(p, baseJumpHeight(level));
   }
 
   private void removeBaseJump(PlayerRef p) {

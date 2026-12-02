@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
@@ -81,7 +82,9 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
     long left = expiresAt == ServantPack.NEVER_EXPIRES || expiresAt <= 0L ? getConfig().fallbackLifetimeTicks
         : (expiresAt - System.currentTimeMillis()) / 50L;
     Loc at = spot != null ? spot : servant.location();
-    fire(owner, null, at, false, new Fallen(at, (int) Math.max(getConfig().minimumLifetimeTicks, Math.min(Integer.MAX_VALUE, left))));
+    int packSize = pack == null ? 1 : standing(pack, owner, servant.uuid()) + 1;
+    fire(owner, null, at, false, new Fallen(at, (int) Math.max(getConfig().minimumLifetimeTicks, Math.min(Integer.MAX_VALUE, left)),
+        packSize));
   }
 
   @Override
@@ -104,6 +107,9 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
       return;
     }
     AdaptApi.scheduler().runEntity(owner, () -> {
+      if (standing(pack, owner, null) >= fallen.packSize()) {
+        return;
+      }
       MobRef again = pack.raise(owner, fallen.at(), ServantRaises.servantLevel(owner), fallen.lifetimeTicks(), true);
       if (again == null) {
         return;
@@ -120,12 +126,26 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
     });
   }
 
+  /**
+   * Living servants of the owner that this ability did not raise, leaving out {@code except}. A replacement summoned
+   * after the fall takes the fallen servant's place, so the pack never grows past the size it had when it fell.
+   */
+  private int standing(TragoulSkeletalServant pack, PlayerRef owner, @Nullable UUID except) {
+    int count = 0;
+    for (MobRef servant : pack.servants(owner.uuid())) {
+      if (servant.isValid() && !servant.isDead() && !servant.uuid().equals(except) && !risen.contains(servant.uuid())) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   private static PlayerRef owner(MobRef servant) {
     UUID ownerId = TragoulSkeletalServant.getServantOwnerId(servant);
     return ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
   }
 
-  private record Fallen(Loc at, int lifetimeTicks) {
+  private record Fallen(Loc at, int lifetimeTicks, int packSize) {
   }
 
   @ConfigDescription("A fallen servant rises again once where it stood before the killing blow, at part of its health.")

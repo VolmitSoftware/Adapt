@@ -339,7 +339,7 @@ public final class BindingKeys {
 
     private static void tick() {
         if (PhysicalKeys.away()) {
-            edges.hold();
+            edges.hold(onShift);
             paused = true;
             return;
         }

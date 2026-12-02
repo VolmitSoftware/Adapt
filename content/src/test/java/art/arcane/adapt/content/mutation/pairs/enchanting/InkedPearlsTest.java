@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -68,6 +69,21 @@ class InkedPearlsTest {
     InventoryClickEvent click = ink(8, "feather_falling");
 
     assertThat(click.cursor().isEmpty()).isFalse();
+  }
+
+  @Test
+  void punchInkedPearlsLeaveMobsYouMayNotHurtAlone() {
+    bench.ability("enchanting", "rift", AbilitySlot.THIRD, 3);
+    ItemRef pearls = ink(16, "punch").currentItem();
+    TestMob zombie = TestMob.spawn(bench.platform, "zombie", 7D, 0D);
+    TestMob dog = TestMob.spawn(bench.platform, "wolf", 5D, 0D);
+    dog.trait(EntityTrait.TAMEABLE);
+    dog.setTameOwner(bench.player.uuid());
+
+    land(pearls);
+
+    assertThat(zombie.velocity().length()).isGreaterThan(0.5D);
+    assertThat(dog.velocity().length()).isZero();
   }
 
   private InventoryClickEvent ink(int pearls, String enchant) {

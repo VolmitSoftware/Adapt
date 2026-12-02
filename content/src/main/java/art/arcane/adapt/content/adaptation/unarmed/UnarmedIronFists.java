@@ -114,7 +114,9 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
 
     if (!preferenceEnabled(p, UnarmedPreferences.COMBAT)) { return; }
     e.setDamage(e.damage() + getDamageBonus(attack.level()));
-    xp(p, getConfig().xpPerHit);
+    if (UnarmedXp.pays(this, p, e.entity())) {
+      xp(p, getConfig().xpPerHit);
+    }
     addStat(p, "unarmed.iron-fists.iron-hits", 1);
     double levelPercent = getLevelPercent(attack.level());
     if (levelPercent >= 0.4) {

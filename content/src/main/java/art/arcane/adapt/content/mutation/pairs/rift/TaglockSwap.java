@@ -72,7 +72,7 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef golem) || !player.isSneaking()
-        || !RiftTaglockMarks.isPlainPearl(player.inventory().mainHand()) || getActiveLevel(player) <= 0
+        || !RiftTaglockMarks.isTaggable(player.inventory().mainHand(), KIND) || getActiveLevel(player) <= 0
         || owned(player, golem) == null) {
       return;
     }
@@ -108,6 +108,9 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
     }
     if (entity instanceof LivingRef golem && owned(player, golem) != null) {
       fire(player, golem, golem.location(), false, new Toss(e.hand(), pearl));
+    } else if (entity != null && gone(player, entity)) {
+      RiftTaglockMarks.clear(player, e.hand(), pearl);
+      RiftFidelity.clearMark(player, "swap-tether");
     }
   }
 
@@ -181,6 +184,15 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
         player.teleport(player.location(), TeleportCause.PLUGIN);
       }
     });
+  }
+
+  /** True when {@code entity} can no longer be the player's golem: dead, retired or someone else's. */
+  private static boolean gone(PlayerRef player, EntityRef entity) {
+    if (!(entity instanceof LivingRef golem) || !golem.isValid() || golem.isDead()) {
+      return true;
+    }
+    GolemHandle handle = GolemancyRuntime.handle(golem).orElse(null);
+    return handle == null || handle.isRetired() || !player.uuid().equals(handle.owner());
   }
 
   /** The golem's handle when it is the player's own awake golem. */

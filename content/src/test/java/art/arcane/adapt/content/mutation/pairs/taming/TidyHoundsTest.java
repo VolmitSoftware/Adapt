@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -59,6 +60,40 @@ class TidyHoundsTest {
     pets.upgrade("architect", Skyhook.class, 1);
     PetMob wolf = pets.wolf(2.5D, 0.5D);
     pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 4.5D, 61D, 0.5D), FakeItem.of("scaffolding")));
+
+    pets.handler(TidyHounds.class).onTick();
+    pets.bench.advance(1);
+
+    assertThat(wolf.pathedTo()).isNull();
+  }
+
+  @Test
+  void aStackAnotherPlayerThrowsIsNotClaimed() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("architect", Skyhook.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    Loc spot = new Loc(pets.bench.world, 4.5D, 61D, 0.5D);
+    FakeItemEntity thrown = pets.bench.world.add(new FakeItemEntity(spot, FakeItem.of("diamond_block")));
+    thrown.setThrower(UUID.randomUUID());
+    pets.bench.adapt.post(new ItemSpawnEvent(thrown, spot));
+
+    pets.handler(TidyHounds.class).onTick();
+    pets.bench.advance(1);
+
+    assertThat(wolf.pathedTo()).isNull();
+  }
+
+  @Test
+  void aStackOwnedBySomeoneElseIsNotClaimed() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("architect", Skyhook.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    Loc spot = new Loc(pets.bench.world, 4.5D, 61D, 0.5D);
+    FakeItemEntity dropped = pets.bench.world.add(new FakeItemEntity(spot, FakeItem.of("diamond_block")));
+    pets.bench.adapt.post(new ItemSpawnEvent(dropped, spot));
+    dropped.setOwner(UUID.randomUUID());
 
     pets.handler(TidyHounds.class).onTick();
     pets.bench.advance(1);

@@ -87,8 +87,10 @@ final class SkillRuntimeGuards {
         continue;
       }
 
-      if (player.getAdvancementHandler().grant(tracker.getAdvancement())) {
-        skill.xp(runtimePlayer, tracker.getReward(), "milestone:" + tracker.getAdvancement());
+      if (player.getAdvancementHandler().grant(tracker.getAdvancement()) && isValidXp(tracker.getReward())) {
+        // A one-time reward: anti-farm scaling would cut it for good, since the advancement is already granted.
+        XP.award(player, skill, XpAward.consumable(tracker.getReward(),
+            XP.source(skill, "milestone:" + tracker.getAdvancement())));
       }
     }
   }

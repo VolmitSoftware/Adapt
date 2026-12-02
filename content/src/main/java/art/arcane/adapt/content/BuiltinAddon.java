@@ -14,6 +14,7 @@ import art.arcane.adapt.content.golem.item.GolemItemGuard;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.node.NodeCodec;
 import art.arcane.adapt.content.golem.plinth.PlinthSlotCodec;
+import art.arcane.adapt.content.item.MergedItems;
 import art.arcane.adapt.content.mutation.signature.BuiltinPairs;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
@@ -167,6 +168,8 @@ public final class BuiltinAddon implements AdaptAddon {
     GolemRoster.declare(registrar);
     NodeCodec.declare(registrar);
     PlinthSlotCodec.declare(registrar);
+    registrar.item(MergedItems.OMNI_TOOL);
+    registrar.item(MergedItems.MULTI_ARMOR);
     registrar.listener(new GolemancyLifecycle());
     registrar.listener(new GolemItemGuard(GolemItems.recipeBook()));
     registrar.listener(GolemItems.craftCounter());

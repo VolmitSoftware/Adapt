@@ -2,10 +2,12 @@ package art.arcane.adapt.engine.fx;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.TestCores;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.FxPresets;
+import art.arcane.adapt.api.internal.PackLookViewers;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
@@ -18,6 +20,7 @@ import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.adapt.util.config.TomlCodec;
@@ -36,6 +39,7 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -43,7 +47,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** The level-up cue's fallback: a ring of item displays, no particles or sound, off with its switch or the player's preference. */
+/**
+ * The level-up cue's fallback: a rune ring and rising band of glass block displays with no item displays, particles or
+ * sound, off with its switch or the player's preference; outside FULL a small dust stand-in instead of any display.
+ * A viewer whose client loaded the pack gets the pack's models in place of the glass.
+ */
 class ProgressionFxTest {
   private FxHost fx;
   private WorldRef world;
@@ -59,6 +67,7 @@ class ProgressionFxTest {
     when(icon.copyWithAmount(anyInt())).thenReturn(icon);
     ItemOps items = mock(ItemOps.class);
     when(items.create(any(Id.class), anyInt())).thenReturn(icon);
+    when(items.blockState(any(Id.class))).thenReturn(mock(BlockStateRef.class));
     when(core.getPlatform().host().items()).thenReturn(items);
     world = mock(WorldRef.class);
     when(world.uid()).thenReturn(UUID.randomUUID());
@@ -67,7 +76,7 @@ class ProgressionFxTest {
     when(player.location()).thenReturn(new Loc(world, 0D, 64D, 0D));
     when(player.world()).thenReturn(world);
     when(world.isLoaded()).thenReturn(true);
-    when(world.players()).thenReturn(List.of());
+    when(world.players()).thenReturn(List.of(player));
     data = new PlayerData();
     AdaptPlayer runtime = mock(AdaptPlayer.class);
     when(runtime.getData()).thenReturn(data);
@@ -89,16 +98,49 @@ class ProgressionFxTest {
   void clear() {
     FxViewers.reset();
     FxBudget.resetTick();
+    AdaptPorts.uninstall(PackLookViewers.class);
     TestCores.clear();
   }
 
   @Test
-  void aLevelUpRaisesARingOfIconsWithNoParticlesOrSound() throws Exception {
+  void aLevelUpDrawsARuneRingAndBandOfGlassWithNoItemsParticlesOrSound() throws Exception {
     burst("");
 
-    verify(world, times(7)).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(world, times(28)).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
+    verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
     verifyNoParticles();
     verify(player, never()).playSound(any(Loc.class), any(Id.class), any(SoundCategory.class), anyFloat(), anyFloat());
+  }
+
+  @Test
+  void aPackViewerGetsThePackModelsAndNoGlass() throws Exception {
+    packLoaded(true);
+
+    burst("");
+
+    verify(world, times(4)).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(world, never()).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
+    verifyNoParticles();
+  }
+
+  @Test
+  void aPackViewerOutsideFullGetsOnlyTheDust() throws Exception {
+    packLoaded(true);
+
+    burst("[effects]\nmode = \"SIMPLE\"\n");
+
+    verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(world, never()).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
+  }
+
+  @Test
+  void outsideFullALevelUpDrawsDustInsteadOfDisplays() throws Exception {
+    burst("[effects]\nmode = \"SIMPLE\"\n");
+
+    verify(world, never()).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
+    verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(fx, atLeastOnce()).particle(eq(player), any(ParticleSpec.class), anyDouble(), anyDouble(), anyDouble(),
+        any(Integer.class), anyDouble(), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
   }
 
   @Test
@@ -131,9 +173,19 @@ class ProgressionFxTest {
     }
   }
 
+  private static void packLoaded(boolean loaded) {
+    AdaptPorts.install(PackLookViewers.class, new PackLookViewers() {
+      @Override
+      public boolean loaded(PlayerRef viewer) {
+        return loaded;
+      }
+    });
+  }
+
   private void verifyNothingDrawn() {
     verifyNoParticles();
     verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verify(world, never()).spawnBlockDisplay(any(Loc.class), any(BlockStateRef.class), any());
   }
 
   private void verifyNoParticles() {

@@ -141,7 +141,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
 
     Optional<RecipeView> recipe = e.recipeKey() == null ? Optional.empty()
         : AdaptApi.platform().recipes().recipe(e.recipeKey());
-    if (recipe.isEmpty()) {
+    if (recipe.isEmpty() || !CraftingIngredients.fixedResult(recipe.get())) {
       return;
     }
 
@@ -151,7 +151,8 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     }
 
     List<RecipeChoice> perCraft = CraftingIngredients.perCraftChoices(recipe.get());
-    if (perCraft.isEmpty()) {
+    ItemRef template = recipe.get().result();
+    if (perCraft.isEmpty() || template == null || template.isEmpty() || !template.type().equals(result.type())) {
       return;
     }
 
@@ -161,7 +162,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     throttle.mark(p.uuid());
 
     int cap = (int) Math.floor(getBatchCap(level) * preference(p, BATCH).multiplier());
-    PendingBatch pending = new PendingBatch(e, perCraft, result.type(), result.amount(), cap,
+    PendingBatch pending = new PendingBatch(e, perCraft, template.copyWithAmount(result.amount()), result.type(), result.amount(), cap,
         !CraftingXpTransaction.isResourceConversion(e.matrix(), result.type()));
     pendingBatches.put(playerId, pending);
     AdaptApi.scheduler().runEntity(p, () -> pendingBatches.remove(playerId, pending), 1);
@@ -172,9 +173,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     PlayerRef player = e.player();
     PendingBatch pending = committedBatch(pendingBatches, player.uuid(), e.crafted());
     if (pending != null) {
-      ItemRef template = e.crafted().copy();
-      template.setAmount(pending.resultAmount());
-      AdaptApi.scheduler().runEntity(player, () -> augmentBatch(player, pending, template), 1);
+      AdaptApi.scheduler().runEntity(player, () -> augmentBatch(player, pending, pending.template().copy()), 1);
     }
   }
 
@@ -278,7 +277,8 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     return storage;
   }
 
-  record PendingBatch(CraftItemEvent event, List<RecipeChoice> choices, Id result,
+  /** {@code template} is the recipe's own output, so a stamp on the first crafted item (Masterwork) is not cloned. */
+  record PendingBatch(CraftItemEvent event, List<RecipeChoice> choices, ItemRef template, Id result,
                       int resultAmount, int cap, boolean rewardEligible) {
   }
 

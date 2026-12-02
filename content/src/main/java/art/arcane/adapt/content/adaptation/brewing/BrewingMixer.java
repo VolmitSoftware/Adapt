@@ -4,6 +4,7 @@ import art.arcane.adapt.api.item.MixingRecipe;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 
@@ -166,6 +168,7 @@ public final class BrewingMixer {
     stand.setBrewingTime(VANILLA_BREW_TICKS);
     if (!AdaptApi.scheduler().runAt(block.location(), mix::tick, 1)) {
       active.remove(block, mix);
+      BrewBoost.end(block, mix.boost);
     }
   }
 
@@ -242,6 +245,7 @@ public final class BrewingMixer {
     private final List<ItemRef> bottles;
     private final ItemRef ingredient;
     private final int totalTicks;
+    private final AtomicInteger boost;
     private int remaining;
 
     private Mix(PlayerRef brewer, BlockRef block, BrewingStandRef stand, List<ItemRef> bottles, ItemRef ingredient,
@@ -253,6 +257,7 @@ public final class BrewingMixer {
       this.ingredient = ingredient;
       this.totalTicks = Math.max(1, totalTicks);
       this.remaining = this.totalTicks;
+      this.boost = BrewBoost.begin(block);
     }
 
     private void tick() {
@@ -263,7 +268,7 @@ public final class BrewingMixer {
         stop();
         return;
       }
-      remaining--;
+      remaining -= 1 + boost.getAndSet(0);
       if (remaining <= 0) {
         pour();
         return;
@@ -278,6 +283,7 @@ public final class BrewingMixer {
       if (!active.remove(block, this)) {
         return;
       }
+      BrewBoost.end(block, boost);
       int level = owner.getActiveLevel(brewer);
       ItemRef result = level > 0 && unchanged() ? mix(bottles(stand), rules.apply(level)) : null;
       stand.setBrewingTime(0);
@@ -298,6 +304,7 @@ public final class BrewingMixer {
 
     private void stop() {
       if (active.remove(block, this)) {
+        BrewBoost.end(block, boost);
         stand.setBrewingTime(0);
       }
     }

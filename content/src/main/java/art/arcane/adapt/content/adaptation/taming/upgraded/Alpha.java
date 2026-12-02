@@ -42,6 +42,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -217,6 +218,26 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     sweep.pass(owners, now, getConfig().maxPetsPerPass, this::refresh);
   }
 
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      releaseOwner(player.uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent event) {
+    if (event.phase() != ChunkEntitiesEvent.Phase.UNLOAD) {
+      return;
+    }
+    for (EntityRef entity : event.entities()) {
+      if (entity instanceof LivingRef pet && entity.has(EntityTrait.TAMEABLE)) {
+        // The boost is not saved, so take it off here and keep the health it held for when the pet loads again.
+        health.remove(pet);
+      }
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof LivingRef pet) || !pet.has(EntityTrait.TAMEABLE) || e.finalDamage() <= 0D
@@ -251,10 +272,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
   private void lead(PlayerRef owner, long now) {
     int level = getActiveLevel(owner);
     if (level <= 0) {
-      leaders.remove(owner.uuid());
-      lastRidden.remove(owner.uuid());
-      PetFx.closeRing(rings, owner.uuid());
-      beam.release(owner.uuid());
+      releaseOwner(owner.uuid());
       return;
     }
     PetFx.ring(rings, owner, getAuraRadius(level), TamingDeclarations.CUE_AURA);
@@ -262,6 +280,13 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     ride(owner, level);
     leaders.put(owner.uuid(), new Leader(level, owner.location(), now,
         preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN)));
+  }
+
+  private void releaseOwner(UUID ownerId) {
+    leaders.remove(ownerId);
+    lastRidden.remove(ownerId);
+    PetFx.closeRing(rings, ownerId);
+    beam.release(ownerId);
   }
 
   private void refresh(LivingRef pet, UUID ownerId) {

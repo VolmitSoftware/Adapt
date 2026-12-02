@@ -34,8 +34,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -100,6 +102,7 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
     implements Adaptation<T> {
   private final AdaptationRuntime runtime;
   private final List<RecipeSpec> recipes = new ArrayList<>();
+  private final Set<Id> crafterRecipes = new HashSet<>();
   private final List<BrewingRecipe> brewingRecipes = new ArrayList<>();
   private final List<Supplier<List<StationRecipe>>> stationRecipes = new ArrayList<>();
   private final List<CustomItem.Definition<?>> items = new ArrayList<>();
@@ -211,6 +214,17 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   /** Registers a recipe only players who learned this adaptation can craft. */
   public final void registerRecipe(RecipeSpec recipe) {
     recipes.add(Objects.requireNonNull(recipe, "recipe"));
+  }
+
+  /** Registers a recipe of this adaptation that crafter blocks may also craft. */
+  public final void registerCrafterRecipe(RecipeSpec recipe) {
+    registerRecipe(recipe);
+    crafterRecipes.add(recipe.key());
+  }
+
+  @Override
+  public final boolean craftableByCrafters(Id recipe) {
+    return crafterRecipes.contains(recipe);
   }
 
   @Override

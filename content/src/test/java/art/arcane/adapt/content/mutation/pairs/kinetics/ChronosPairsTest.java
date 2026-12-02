@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.entity.Hand;
@@ -9,7 +12,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -62,6 +67,40 @@ class ChronosPairsTest {
   }
 
   @Test
+  void aPinOverAnotherFreezeLeavesTheMobAwakeOnceBothEnd() {
+    k.learn(AbilitySlot.FIRST, 1, PinnedInTime.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    FakeLiving zombie = k.zombie(0.5D, 4.5D);
+    TemporalFreezeRegistry.Lease field = TemporalFreezeRegistry.acquire(zombie);
+    zombie.setAi(false);
+
+    k.bench.kit.hit(k.bench.player, zombie, 4D, false);
+    TemporalFreezeRegistry.release(zombie, field, null);
+    k.bench.advance(12);
+
+    assertThat(zombie.hasAi()).isTrue();
+  }
+
+  @Test
+  void aFreezeThatOutlastsThePinRestoresTheMobsOwnAi() {
+    k.learn(AbilitySlot.FIRST, 1, PinnedInTime.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    FakeLiving zombie = k.zombie(0.5D, 4.5D);
+
+    k.bench.kit.hit(k.bench.player, zombie, 4D, false);
+    TemporalFreezeRegistry.Lease field = TemporalFreezeRegistry.acquire(zombie);
+    zombie.setAi(false);
+    k.bench.advance(12);
+    boolean heldByField = !zombie.hasAi();
+    TemporalFreezeRegistry.release(zombie, field, null);
+
+    assertThat(heldByField).isTrue();
+    assertThat(zombie.hasAi()).isTrue();
+  }
+
+  @Test
   void bracedDebtDefersMoreOfAHit() {
     k.learn(AbilitySlot.SECOND, 3, BracedDebt.class);
     double open = hit().damage();
@@ -70,6 +109,19 @@ class ChronosPairsTest {
     double braced = hit().damage();
 
     assertThat(braced).isLessThan(open);
+  }
+
+  @Test
+  void theBracedShareJoinsBorrowedTimesDebtAndOutlastsARelog() {
+    k.learn(AbilitySlot.SECOND, 3, BracedDebt.class);
+    k.brace();
+    ChronosBorrowedTime borrowed = PairAbility.owned(ChronosBorrowedTime.ID, ChronosBorrowedTime.class);
+
+    double deferred = 10D - hit().damage();
+    k.bench.adapt.post(new PlayerQuitEvent(k.bench.player));
+    k.bench.adapt.post(new PlayerJoinEvent(k.bench.player));
+
+    assertThat(borrowed.debt.owed(k.bench.player.uuid())).isCloseTo(deferred, within(1.0E-6D));
   }
 
   @Test

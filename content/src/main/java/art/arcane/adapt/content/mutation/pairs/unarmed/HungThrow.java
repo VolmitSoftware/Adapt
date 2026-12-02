@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -19,9 +20,13 @@ import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -67,14 +72,31 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
     if (UnarmedFx.timeScale(target, 0D, ticks)) {
       return Outcome.lasting(target, ticks);
     }
-    boolean gravity = target.hasGravity();
+    if (target instanceof PlayerRef) {
+      hang(target, ticks, null);
+      return Outcome.lasting(target, ticks);
+    }
+    TemporalFreezeRegistry.Lease lease = TemporalFreezeRegistry.acquire(target);
+    TemporalFreezeRegistry.stamp(target, lease);
     target.setGravity(false);
+    hang(target, ticks, lease);
+    return Outcome.lasting(target, ticks);
+  }
+
+  /**
+   * Holds the creature still for {@code ticks}. A player is only held by its velocity: gravity a player loses is saved
+   * with them if they leave mid-hang. A mob's gravity comes back through its lease, or from the stamp when it was
+   * saved mid-hang and loads again.
+   */
+  private static void hang(LivingRef target, int ticks, @Nullable TemporalFreezeRegistry.Lease lease) {
     target.setVelocity(Vec3.ZERO);
     AtomicInteger left = new AtomicInteger(ticks);
     AtomicReference<TaskHandle> handle = new AtomicReference<>();
     handle.set(AdaptApi.scheduler().repeatEntity(target, () -> {
       if (!target.isValid() || target.isDead() || left.decrementAndGet() <= 0) {
-        target.setGravity(gravity);
+        if (lease != null) {
+          TemporalFreezeRegistry.release(target, lease, Vec3.ZERO);
+        }
         TaskHandle running = handle.get();
         if (running != null) {
           running.cancel();
@@ -82,8 +104,16 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
         return;
       }
       target.setVelocity(Vec3.ZERO);
-    }, 1L, 1L, () -> target.setGravity(gravity)));
-    return Outcome.lasting(target, ticks);
+    }, 1L, 1L, () -> {
+      if (lease != null) {
+        TemporalFreezeRegistry.forget(target.uuid());
+      }
+    }));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
   }
 
   @ConfigDescription("A creature thrown with Grapple hangs in stasis at the top of its arc, then drops.")

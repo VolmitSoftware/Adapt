@@ -48,6 +48,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.input.BindingPort;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import java.util.Map;
@@ -109,7 +110,7 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
     double originalDamage = e.damage();
     e.setDamage(scaledDamage(originalDamage, multiplier));
     double bonusDamage = e.damage() - originalDamage;
-    xp(p, e.damage() * getConfig().xpPerDamage);
+    xp(p, CombatXp.effectiveDamage(e.damage(), combat.target().health()) * getConfig().xpPerDamage);
     addStat(p, "swords.dual-wield.bonus-damage", bonusDamage);
 
     if (fxThrottle.isReady(p.uuid(), 250L)) {

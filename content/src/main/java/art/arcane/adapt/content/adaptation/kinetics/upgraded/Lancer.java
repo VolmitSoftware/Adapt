@@ -27,6 +27,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -89,6 +92,28 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
   public void on(PlayerItemHeldEvent e) {
     PlayerRef p = e.player();
     reconcile(p, p.inventory().item(e.newSlot()));
+  }
+
+  // Swaps, drops and clicks change the main hand without a held-slot event; reconcile once the hand has settled.
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    reconcileNextTick(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDropItemEvent e) {
+    reconcileNextTick(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    if (e.slot() == e.player().inventory().heldSlot()) {
+      reconcileNextTick(e.player());
+    }
+  }
+
+  private void reconcileNextTick(PlayerRef p) {
+    AdaptApi.scheduler().runEntity(p, () -> reconcile(p, p.inventory().mainHand()), 1L);
   }
 
   @Handle(priority = EventPriority.MONITOR)

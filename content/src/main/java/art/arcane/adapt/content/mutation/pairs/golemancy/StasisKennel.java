@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,12 +28,14 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -49,6 +52,7 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
   private final Map<UUID, Field> shells = new ConcurrentHashMap<>();
   private static final DataKey<UUID> HELD = DataKey.adapt("pet_stasis", DataCodecs.UUID_STRING);
   private final Map<UUID, Set<UUID>> held = new ConcurrentHashMap<>();
+  private final Map<UUID, Object> timed = new ConcurrentHashMap<>();
 
   public StasisKennel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
@@ -62,7 +66,21 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
   @Override
   public void unregister() {
     held.clear();
+    timed.clear();
     super.unregister();
+  }
+
+  /**
+   * A freeze held by time scaling lives in memory only, so a pet still marked but with its AI on was frozen that way
+   * and its freeze is gone or about to go with the chunk: it is released rather than left invulnerable.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    for (EntityRef entity : e.entities()) {
+      if (entity instanceof LivingRef pet && pet.data().get(HELD) != null && pet.hasAi()) {
+        release(pet);
+      }
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -104,6 +122,13 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
       FieldPort.current().attach(pet, FieldSpec.builder(AdaptIds.EntityStyles.STASIS, Math.max(0.6D, pet.height() * 0.7D))
           .lifetimeTicks(FROZEN_TICKS).owner(owner)
           .args(FxArgs.builder().id("look", AdaptIds.Cues.GOLEMANCY_KENNEL_SHELL).build()).build()).ifPresent((Field shell) -> shells.put(pet.uuid(), shell));
+      Object freeze = new Object();
+      timed.put(pet.uuid(), freeze);
+      AdaptApi.scheduler().runEntity(pet, () -> {
+        if (timed.remove(pet.uuid(), freeze)) {
+          release(pet);
+        }
+      }, FROZEN_TICKS);
     } else {
       pet.setAi(false);
     }
@@ -117,7 +142,17 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
   }
 
   private void wake(PlayerRef owner, LivingRef pet) {
+    release(pet);
+    cue(pet.location().add(0D, 0.6D, 0D), new FxCue(GolemancyDeclarations.CUE_KENNEL_WAKE, FxArgs.builder()
+            .number("height", pet.height()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .burst(Particles.END_ROD, 8, 0.5D)
+            .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.6F));
+  }
+
+  private void release(LivingRef pet) {
+    UUID owner = pet.data().get(HELD);
     pet.data().remove(HELD);
+    timed.remove(pet.uuid());
     TimePort.current().clear(pet);
     Field shell = shells.remove(pet.uuid());
     if (shell != null) {
@@ -125,14 +160,10 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
     }
     pet.setAi(true);
     pet.setInvulnerable(false);
-    Set<UUID> pets = held.get(owner.uuid());
+    Set<UUID> pets = owner == null ? null : held.get(owner);
     if (pets != null) {
       pets.remove(pet.uuid());
     }
-    cue(pet.location().add(0D, 0.6D, 0D), new FxCue(GolemancyDeclarations.CUE_KENNEL_WAKE, FxArgs.builder()
-            .number("height", pet.height()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
-            .burst(Particles.END_ROD, 8, 0.5D)
-            .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.6F));
   }
 
   @ConfigDescription("Your pets can be held in stasis with the Crook, a few at a time.")

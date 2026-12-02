@@ -213,6 +213,19 @@ class NetherUpgradesRuntimeTest {
   }
 
   @Test
+  void brimstoneDoesNotFeedOnALavaBurnHellwalkerCancels() {
+    mutate();
+    learn(Brimstone.class, 1);
+    learn(Hellwalker.class, 3);
+    player.setFoodLevel(10);
+
+    EntityDamageEvent lava = adapt.post(damage(DamageCause.LAVA, "lava", 4D));
+
+    assertThat(lava.isCancelled()).isTrue();
+    assertThat(player.effect(REGENERATION)).isNull();
+  }
+
+  @Test
   void hellwalkerSwimsThroughLavaAtAShareOfWaterSpeedAndSeesClearly() {
     mutate();
     Hellwalker hellwalker = learn(Hellwalker.class, 1);

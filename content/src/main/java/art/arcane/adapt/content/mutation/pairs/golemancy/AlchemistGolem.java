@@ -87,7 +87,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
       if (chest == null) {
         continue;
       }
-      for (BrewingStandRef stand : stands(golem.entity().location(), byLevel(getConfig().standsByLevel, use.level()))) {
+      for (BrewingStandRef stand : stands(use.player(), golem.entity().location(), byLevel(getConfig().standsByLevel, use.level()))) {
         List<ItemRef> fed = new ArrayList<>();
         List<ItemRef> home = new ArrayList<>();
         if (tend(stand, chest, fed, home)) {
@@ -186,7 +186,8 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
     return null;
   }
 
-  private List<BrewingStandRef> stands(Loc at, int limit) {
+  /** Brewing stands in reach of {@code at} that {@code owner} may open. */
+  private List<BrewingStandRef> stands(PlayerRef owner, Loc at, int limit) {
     List<BrewingStandRef> stands = new ArrayList<>();
     WorldRef world = at.world();
     int r = getConfig().standReach;
@@ -197,7 +198,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
             return stands;
           }
           BlockRef block = world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz);
-          if (STAND.equals(block.type())) {
+          if (STAND.equals(block.type()) && canAccessChest(owner, block.location())) {
             block.brewingStand().ifPresent(stands::add);
           }
         }

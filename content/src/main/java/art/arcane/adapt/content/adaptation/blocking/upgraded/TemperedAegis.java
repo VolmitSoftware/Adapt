@@ -15,7 +15,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationCue;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingAxeBlows;
@@ -55,7 +54,6 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
 
   /** Two ticks so a longer disable that axe adaptations apply one tick after the blow is cleared as well. */
   private static final int RESTORE_DELAY_TICKS = 2;
-  private static final long NATURAL_HIT_WINDOW_MILLIS = 1_000L;
   private static final double BASH_REACH = 2.0D;
   private static final double BASH_FACING = 0.5D;
   private final Map<UUID, Long> naturalHits = playerState();
@@ -84,8 +82,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
 
     PlayerRef p = e.player();
     int level = getActiveLevel(p);
-    Long naturalHit = naturalHits.remove(p.uuid());
-    if (level <= 0 || naturalHit == null || System.currentTimeMillis() - naturalHit >= NATURAL_HIT_WINDOW_MILLIS) {
+    if (!BlockingTemper.spendBlockedHit(naturalHits, p) || level <= 0) {
       return;
     }
 
@@ -95,15 +92,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.entity() instanceof PlayerRef defender) {
-      EntityRef attacker = attacker(e.damager());
-      if (!e.isCancelled() && defender.isBlocking() && attacker instanceof LivingRef
-          && !Mutations.farmed(defender, attacker)) {
-        naturalHits.put(defender.uuid(), System.currentTimeMillis());
-      } else {
-        naturalHits.remove(defender.uuid());
-      }
-    }
+    BlockingTemper.noteBlockedHit(naturalHits, e);
     PlayerRef p = BlockingAxeBlows.defender(this, e);
     if (p == null || getActiveLevel(p) <= 0) {
       return;
@@ -116,9 +105,6 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSprintEvent e) {
     sprints.mark(e.player().uuid());
-    if (e.isSprinting()) {
-      GuardFx.grant(e.player(), BlockingDeclarations.KERNEL_BASH, getActiveLevel(e.player()));
-    }
   }
 
   @Handle
@@ -178,6 +164,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
   private void bash(PlayerRef p, LivingRef target, int level) {
     bashes.mark(p.uuid(), getBashCooldownMillis(level));
     BlockingShields.wear(this, p, getConfig().bashDurability);
+    GuardFx.fire(p, BlockingDeclarations.KERNEL_BASH, level);
     Loc origin = p.location();
     BlockingBash.impact(target, origin, origin.direction().withY(0), getConfig().bashKnockback,
         getConfig().bashUpwardKnockback, getConfig().bashStaggerTicks, getConfig().bashStaggerAmplifier);
@@ -190,10 +177,6 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
         GuardFx.toward(origin.direction().withY(0)), FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter
             .burst(Particles.CRIT, 6, 0.3D)
             .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.8F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.3F));
-  }
-
-  private static EntityRef attacker(EntityRef damager) {
-    return damager instanceof ProjectileRef projectile && projectile.shooter() != null ? projectile.shooter() : damager;
   }
 
   private void repair(PlayerRef p, int wear, int level) {

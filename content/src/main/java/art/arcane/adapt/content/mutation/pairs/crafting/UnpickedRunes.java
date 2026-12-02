@@ -67,8 +67,11 @@ public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
       return false;
     }
     ItemEntityRef drop = Salvage.lookedAt(player);
-    return drop != null && !drop.item().enchantments().isEmpty() && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop);
+    if (drop == null || drop.item().enchantments().isEmpty() || !canSnatchItem(player, drop)) {
+      return false;
+    }
+    return Salvage.attempt(player, drop, () -> confirm(player, "salvage:" + drop.uuid(), drop.item()),
+        () -> fire(player, null, drop.location(), false, drop));
   }
 
   @Override

@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -155,7 +156,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     }
 
     BlockActionContext context = resolveBlockBreakContext(p, e.block().location());
-    if (context == null) {
+    if (context == null || Mutations.farmed(e.block())) {
       return;
     }
 

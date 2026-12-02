@@ -132,7 +132,7 @@ public final class HunterSnares {
 
     BlockRef clicked = e.clickedBlock();
     Loc snareLocation = clicked.location().add(0.5D, 1.0D, 0.5D);
-    if (!owner.canInteract(p, snareLocation)) {
+    if (!owner.canInteract(p, snareLocation) || !owner.canBlockPlace(p, snareLocation)) {
       return false;
     }
 
@@ -167,7 +167,20 @@ public final class HunterSnares {
   }
 
   public void forget(UUID playerId) {
-    snares.removeIf((Snare snare) -> snare.owner.equals(playerId));
+    for (Snare snare : snares) {
+      if (snare.owner.equals(playerId) && snares.remove(snare)) {
+        emitSnareBreak(snare);
+      }
+    }
+  }
+
+  /** Ends every snare and takes its block down, for when the ability stops running. */
+  public void clear() {
+    for (Snare snare : snares) {
+      if (snares.remove(snare)) {
+        emitSnareBreak(snare);
+      }
+    }
   }
 
   public void tick(Settings settings) {
@@ -219,6 +232,14 @@ public final class HunterSnares {
   private void scanSnare(Snare snare, long scheduledAt, Settings settings) {
     WorldRef world = snare.location.world();
     if (world == null || !snares.contains(snare) || snare.charges.get() <= 0) {
+      return;
+    }
+
+    if (snare.block && !HunterFidelity.SNARE.is(world.blockAt(snare.location))) {
+      if (snares.remove(snare)) {
+        emitSnareBreak(snare);
+        publishSnares(snare.owner, settings);
+      }
       return;
     }
 

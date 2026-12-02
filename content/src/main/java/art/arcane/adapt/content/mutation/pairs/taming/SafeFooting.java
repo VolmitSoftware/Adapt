@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
+import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -22,6 +23,14 @@ import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -37,8 +46,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Foundation's own block, forming, holding, flickering and fading before it removes itself.
  */
 public final class SafeFooting extends PairAbility<SafeFooting.Config> {
-  private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
   private final Map<UUID, Long> caughtAt = new ConcurrentHashMap<>();
+  private final ArchitectTemporaryBlocks footing = new ArchitectTemporaryBlocks(this, "taming-safe-footing",
+      (BlockRef block) -> {
+      });
 
   public SafeFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
@@ -57,9 +68,40 @@ public final class SafeFooting extends PairAbility<SafeFooting.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    footing.recoverLoadedChunks();
+  }
+
+  @Override
   public void unregister() {
     caughtAt.clear();
+    footing.clear();
     super.unregister();
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockPistonEvent e) {
+    footing.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockBreakEvent e) {
+    footing.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockExplodeEvent e) {
+    footing.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityExplodeEvent e) {
+    footing.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    footing.on(e);
   }
 
   @Override
@@ -99,17 +141,19 @@ public final class SafeFooting extends PairAbility<SafeFooting.Config> {
     if (floor == null || (!floor.isAir() && !floor.isLiquid()) || !canBlockPlace(use.player(), floor.location())) {
       return Outcome.MISSED;
     }
+    int ticks = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, getConfig().holdTicks));
+    if (!foundation(floor, ticks)) {
+      // The temporary glass only fills air, so a lava catch stands on the air just above the lava.
+      floor = lava ? floor.relative(BlockFace.UP) : floor;
+      if (!floor.isAir() || !footing.raise(use.player(), floor, ticks)) {
+        return Outcome.MISSED;
+      }
+    }
+    Loc spot = floor.location();
     long now = System.currentTimeMillis();
     caughtAt.put(pet.uuid(), now);
     if (caughtAt.size() > 512) {
       caughtAt.values().removeIf((Long at) -> now - at > 600_000L);
-    }
-    Loc spot = floor.location();
-    int ticks = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, getConfig().holdTicks));
-    if (!foundation(floor, ticks)) {
-      Id was = floor.type();
-      floor.setType(TINTED_GLASS, false);
-      AdaptApi.scheduler().runAt(spot, () -> restore(spot, was), getConfig().holdTicks);
     }
     pet.setFallDistance(0F);
     if (lava) {
@@ -150,13 +194,6 @@ public final class SafeFooting extends PairAbility<SafeFooting.Config> {
     double drop = Math.max(1D, -pet.velocity().y());
     BlockRef below = pet.world().blockAt(at.add(0, -drop, 0));
     return below.isAir() ? below : null;
-  }
-
-  private static void restore(Loc spot, Id was) {
-    BlockRef block = spot.world().blockAt(spot);
-    if (TINTED_GLASS.equals(block.type())) {
-      block.setType(was, false);
-    }
   }
 
   @ConfigDescription("A tinted glass block catches your pet when it would fall far or walk into lava.")

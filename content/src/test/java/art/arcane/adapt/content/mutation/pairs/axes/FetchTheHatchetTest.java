@@ -49,6 +49,19 @@ class FetchTheHatchetTest {
   }
 
   @Test
+  void theFallbackMarkIsAGlowingEffectThatExpiresByItself() {
+    axes.bench.ability("axes", "taming", AbilitySlot.FIRST, 1);
+    AxesMob.pet(axes.bench.platform, axes.bench.player, 2.5D, 0.5D);
+    AxesMob.pet(axes.bench.platform, axes.bench.player, -4.5D, 0.5D);
+    FakeLiving zombie = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 8.5D);
+
+    axes.land(axes.stamped(8D), zombie);
+
+    assertThat(zombie.isGlowing()).isFalse();
+    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(80);
+  }
+
+  @Test
   void aWolfBeyondTheFirstLevelRangeStaysPut() {
     axes.bench.ability("axes", "taming", AbilitySlot.FIRST, 1);
     AxesMob wolf = AxesMob.pet(axes.bench.platform, axes.bench.player, 14.5D, 0.5D);

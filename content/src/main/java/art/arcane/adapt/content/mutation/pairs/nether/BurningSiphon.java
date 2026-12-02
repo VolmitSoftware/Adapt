@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -54,8 +55,8 @@ public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(NetherKit.source(e.damager()) instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)
-        || victim.uuid().equals(player.uuid()) || e.finalDamage() <= 0D || !NetherKit.burning(player)
-        || getActiveLevel(player) <= 0 || siphon() == null) {
+        || victim.uuid().equals(player.uuid()) || victim.has(EntityTrait.ARMOR_STAND) || e.finalDamage() <= 0D
+        || !NetherKit.burning(player) || getActiveLevel(player) <= 0 || siphon() == null || !canDamageTarget(player, victim)) {
       return;
     }
     fire(player, victim, victim.location(), Mutations.farmed(player, victim), e);

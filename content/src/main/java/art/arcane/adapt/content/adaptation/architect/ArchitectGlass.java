@@ -94,6 +94,9 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
+    if (!e.dropItems()) {
+      return;
+    }
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {
       BlockRef block = e.block();

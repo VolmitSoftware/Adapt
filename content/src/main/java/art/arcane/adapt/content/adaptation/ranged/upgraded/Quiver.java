@@ -30,7 +30,7 @@ import java.util.Map;
 public class Quiver extends MutationTool<Quiver.Data> {
   public static final Id ID = Id.adapt("ranged/tool/quiver");
   public static final CustomItem.Definition<Data> ITEM =
-      ToolItems.builder(ID, Id.minecraft("rabbit_hide"), Data.class, new Data()).build();
+      ToolItems.builder(ID, Id.minecraft("rabbit_hide"), Data.class, new Data()).maxStackSize(1).build();
   private static final int STACK = 64;
 
   private final Stormshot owner;
@@ -134,6 +134,10 @@ public class Quiver extends MutationTool<Quiver.Data> {
       return;
     }
     PlayerRef player = use.player();
+    if (use.item().amount() > 1) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.ranged.quiver.stacked").resolve());
+      return;
+    }
     Data data = read(use.item()).orElse(null);
     if (data == null) {
       return;
@@ -177,7 +181,7 @@ public class Quiver extends MutationTool<Quiver.Data> {
     int capacity = capacity(level);
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef stack = inventory.item(slot);
-      Data data = read(stack).orElse(null);
+      Data data = single(stack);
       if (data != null && data.stored() + amount <= capacity) {
         data.add(kind, amount);
         write(stack, data);
@@ -197,7 +201,7 @@ public class Quiver extends MutationTool<Quiver.Data> {
     }
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef stack = inventory.item(slot);
-      Data data = read(stack).orElse(null);
+      Data data = single(stack);
       int take = data == null ? 0 : Math.min(STACK, data.count(kind));
       if (take > 0) {
         data.add(kind, -take);
@@ -208,6 +212,11 @@ public class Quiver extends MutationTool<Quiver.Data> {
         return;
       }
     }
+  }
+
+  /** A lone Quiver's data; a stack made before Quivers stopped stacking would copy its arrows to every one in it. */
+  private @Nullable Data single(@Nullable ItemRef stack) {
+    return stack == null || stack.amount() > 1 ? null : read(stack).orElse(null);
   }
 
   private void depositAll(PlayerRef player, Data data, int capacity) {

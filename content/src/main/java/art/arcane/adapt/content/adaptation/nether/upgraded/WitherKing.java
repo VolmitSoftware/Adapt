@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -76,6 +77,11 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
     if (NetherSkullToss.spares(this, e, getConfig().ignorePassiveMobs)) {
       e.setCancelled(true);
     }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityExplodeEvent e) {
+    NetherSkullToss.protectBlocks(this, e);
   }
 
   @Handle(priority = EventPriority.MONITOR)

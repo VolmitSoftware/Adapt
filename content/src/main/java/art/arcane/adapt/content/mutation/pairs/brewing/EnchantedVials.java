@@ -41,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
+  private static final int INGREDIENT_SLOT = 3;
   private static final List<String> BASES = List.of("swiftness", "strength", "regeneration", "fire_resistance",
       "night_vision", "water_breathing", "leaping", "invisibility", "slow_falling", "healing", "poison", "weakness");
   private static final Map<Id, Id> GIFTS = Map.of(
@@ -67,32 +68,52 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  /**
+   * A stand takes no book by itself, so a book gets in only as the ingredient clicked into an empty slot: that book
+   * is the one that brews, and one with nothing to give is refused there.
+   */
+  @Handle(priority = EventPriority.HIGH)
   public void on(InventoryClickEvent e) {
-    if (e.isCancelled() || e.viewKind() != InventoryKind.BREWING) {
+    ItemRef book = e.cursor();
+    if (e.viewKind() != InventoryKind.BREWING || e.clickedKind() != InventoryKind.BREWING || e.rawSlot() != INGREDIENT_SLOT
+        || book == null || !BOOK.equals(book.type())) {
       return;
     }
-    ItemRef book = BOOK.equals(e.cursor().type()) ? e.cursor() : BOOK.equals(e.currentItem().type()) ? e.currentItem() : null;
-    if (book != null) {
-      e.player().openContainerBlock().ifPresent((BlockRef stand) -> books.put(stand, book.copyWithAmount(1)));
+    Optional<BlockRef> stand = e.player().openContainerBlock();
+    if (stand.isEmpty() || !stand.get().brewingStand().map((BrewingStandRef inside) -> inside.ingredient().isEmpty()).orElse(false)) {
+      return;
     }
+    if (gift(book) == null && getActiveLevel(e.player()) > 0) {
+      e.setCancelled(true);
+      return;
+    }
+    books.put(stand.get(), book.copyWithAmount(1));
   }
 
+  /** The stand used the book up before anyone could take its gift, so a brew that gave nothing hands the book back. */
   @Handle(priority = EventPriority.HIGH)
   public void on(AdaptBrewCompleteEvent e) {
-    PlayerRef brewer = StandBrews.recipe(this, e) == null ? null : StandBrews.brewer(e);
-    if (brewer != null && getActiveLevel(brewer) > 0) {
-      fire(brewer, null, e.block().center(), false, e);
+    if (StandBrews.recipe(this, e) == null) {
+      return;
+    }
+    ItemRef book = books.remove(e.block());
+    if (book == null) {
+      return;
+    }
+    PlayerRef brewer = StandBrews.brewer(e);
+    boolean given = brewer != null && getActiveLevel(brewer) > 0
+        && fire(brewer, null, e.block().center(), false, new Vial(e, book));
+    if (!given) {
+      StandBrews.stand(e).ifPresent((BrewingStandRef stand) -> giveBack(e.block(), stand, book));
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    AdaptBrewCompleteEvent e = context(AdaptBrewCompleteEvent.class);
-    BrewingRecipe recipe = e == null ? null : StandBrews.recipe(this, e);
-    Optional<BrewingStandRef> stand = e == null ? Optional.empty() : StandBrews.stand(e);
-    ItemRef book = e == null ? null : books.remove(e.block());
-    Id gift = book == null ? null : gift(book);
+    Vial vial = context(Vial.class);
+    BrewingRecipe recipe = vial == null ? null : StandBrews.recipe(this, vial.event());
+    Optional<BrewingStandRef> stand = vial == null ? Optional.empty() : StandBrews.stand(vial.event());
+    Id gift = vial == null ? null : gift(vial.book());
     if (recipe == null || stand.isEmpty() || gift == null) {
       return Outcome.MISSED;
     }
@@ -114,6 +135,17 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
         (FxEmitter fallback) -> fallback
         .particle(Particles.ENCHANT, 16, 0.3D, 0.4D, 0.3D, 0.3D, 0D));
     return Outcome.INSTANT;
+  }
+
+  private static void giveBack(BlockRef block, BrewingStandRef stand, ItemRef book) {
+    if (stand.ingredient().isEmpty()) {
+      stand.setIngredient(book);
+    } else {
+      block.world().dropItemNaturally(block.center().position(), book);
+    }
+  }
+
+  private record Vial(AdaptBrewCompleteEvent event, ItemRef book) {
   }
 
   /** The effect the book's highest enchantment with a match gives, or null. */

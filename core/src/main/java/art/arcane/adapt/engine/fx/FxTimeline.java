@@ -33,6 +33,8 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
   private final Predicate<PlayerRef> skipped = WorldEmitter.fallbackSkip();
   private Id skill;
   private Id partner;
+  private boolean simple;
+  private PlayerRef only;
   private final AtomicBoolean advancePending = new AtomicBoolean();
   private final AtomicBoolean failureReported = new AtomicBoolean();
   private WorldRef world;
@@ -72,7 +74,7 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
       return dead();
     }
     boolean shown = !cancelled(owner, location, null, kind, cause);
-    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null).owned(owner);
+    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null).owned(owner).moded(kind, cause);
   }
 
   /** As {@link #at}, following {@code entity}. */
@@ -81,7 +83,7 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
       return dead();
     }
     boolean shown = !cancelled(owner, null, entity, kind, cause);
-    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity).owned(owner);
+    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity).owned(owner).moded(kind, cause);
   }
 
   private static boolean cancelled(ContentComponent owner, Loc location, EntityRef entity, FxKind kind, PlayerRef cause) {
@@ -92,6 +94,13 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
   private FxTimeline owned(ContentComponent owner) {
     skill = FxBridge.skill(owner);
     partner = FxBridge.partner(owner);
+    return this;
+  }
+
+  /** Applies the effects mode: simple particles, and only the causing player under PER_PLAYER. */
+  private FxTimeline moded(FxKind kind, PlayerRef cause) {
+    simple = FxModes.degraded(kind);
+    only = simple ? FxModes.audience(kind, cause) : null;
     return this;
   }
 
@@ -242,8 +251,12 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     }
 
     double progress = durationTicks <= 1 ? 1.0D : (double) tick / (durationTicks - 1);
-    FxEmitter emitter = WorldEmitter.owned(WorldEmitter.create(world, anchorX, anchorY, anchorZ, priority, cullRadius, particlesOn,
-        soundsOn, color, this::fail, skipped), skill, partner);
+    WorldEmitter created = WorldEmitter.create(world, anchorX, anchorY, anchorZ, priority, cullRadius, particlesOn,
+        soundsOn, color, this::fail, skipped);
+    if (simple) {
+      created.simplify();
+    }
+    FxEmitter emitter = WorldEmitter.owned(only == null ? created : created.only(only), skill, partner);
     frame.render(emitter, tick, progress);
     if (cancelled) {
       return false;

@@ -49,7 +49,12 @@ public final class BukkitProjectileRef extends BukkitEntityRef implements Projec
   @Override
   public void setShooter(EntityRef shooter) {
     Entity entity = shooter == null ? null : BukkitRefs.entity(shooter);
-    projectile().setShooter(entity instanceof ProjectileSource source ? source : null);
+    ProjectileSource source = entity instanceof ProjectileSource owner ? owner : null;
+    if (projectile() instanceof AbstractArrow arrow) {
+      PaperCompat.setArrowShooter(arrow, source);
+    } else {
+      projectile().setShooter(source);
+    }
   }
 
   @Override

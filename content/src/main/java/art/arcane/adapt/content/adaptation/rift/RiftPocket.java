@@ -69,7 +69,10 @@ public final class RiftPocket {
     }, 1);
   }
 
-  /** Moves up to {@code amount} of {@code type} from the ender chest into the inventory; returns the count moved. */
+  /**
+   * Moves up to {@code amount} of {@code type} from the ender chest into the inventory; returns the count moved. Only
+   * stacks identical to the first one taken (or to the held stack when filling the hand) move, so variants never merge.
+   */
   public int pull(PlayerRef p, Id type, int amount, boolean preferMainHand) {
     if (!owner.hasActiveAdaptation(p) || !accepts.test(p, type)) {
       return 0;
@@ -81,9 +84,14 @@ public final class RiftPocket {
     int moved = 0;
     InventoryRef chest = p.enderChest();
     int size = chest.size();
+    ItemRef hand = p.inventory().mainHand();
+    ItemRef template = preferMainHand && hand.type().equals(type) ? hand.copy() : null;
     for (int slot = 0; slot < size && moved < amount; slot++) {
       ItemRef stack = chest.item(slot);
       if (!ItemKinds.isItem(stack) || !stack.type().equals(type)) {
+        continue;
+      }
+      if (template != null && !template.isSimilar(stack)) {
         continue;
       }
 
@@ -96,6 +104,9 @@ public final class RiftPocket {
       }
 
       moved += inserted;
+      if (template == null) {
+        template = stack.copy();
+      }
       if (stack.amount() <= inserted) {
         chest.clear(slot);
       } else {
@@ -118,7 +129,7 @@ public final class RiftPocket {
       return requested;
     }
 
-    if (preferMainHand && hand.type().equals(transfer.type()) && hand.amount() < hand.maxStackSize()) {
+    if (preferMainHand && hand.isSimilar(transfer) && hand.amount() < hand.maxStackSize()) {
       int room = hand.maxStackSize() - hand.amount();
       int moved = Math.min(room, transfer.amount());
       hand.setAmount(hand.amount() + moved);

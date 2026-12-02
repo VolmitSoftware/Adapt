@@ -513,6 +513,7 @@ public final class AxeThrow {
       ThrownAxe thrown = entry.getValue();
       ProjectileReplacements.unregister(projectileId);
       removeProjectile(projectileId);
+      retireModded(projectileId);
       endFling(projectileId, null, false, null);
       recoverRetiredAxe(thrown);
     }
@@ -982,6 +983,15 @@ public final class AxeThrow {
     }, MODDED_RETURN_TICKS)) {
       forgetModded(id);
       flying.remove();
+    }
+  }
+
+  /** Drops the modded bookkeeping of a throw retired before it resolved; its later hit finds no throw to clear it. */
+  private void retireModded(UUID id) {
+    Thrown flying = moddedInFlight.remove(id);
+    forgetModded(id);
+    if (flying != null) {
+      MODDED_LAUNCHES.values().removeIf((Launch launch) -> launch.flying() == flying);
     }
   }
 
@@ -1493,6 +1503,7 @@ public final class AxeThrow {
     blockBreakSwingGuard.clear(playerId);
     gateMillis.remove(playerId);
     LAST_GATE.remove(playerId, this);
+    MODDED_LAUNCHES.remove(playerId);
     for (AxeReplacementTicket replacement : new ArrayList<>(pendingReplacements)) {
       if (replacement.ownerId().equals(playerId)) {
         replacement.cancel();
@@ -1510,6 +1521,7 @@ public final class AxeThrow {
       }
       ProjectileReplacements.unregister(entry.getKey());
       removeProjectile(entry.getKey());
+      retireModded(entry.getKey());
       endFling(entry.getKey(), null, false, null);
       if (thrown.recoverable()) {
         recoverStampedAxe(player, thrown.recoveryKey());

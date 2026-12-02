@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -23,17 +24,20 @@ public final class BlockingParry {
     this.raiseAt = raiseAt;
   }
 
-  /** Records a right click with a shield by a player who holds the owner adaptation. */
+  /**
+   * Records a right click that raises a shield, by a player who holds the owner adaptation. The click must use the
+   * shield itself (an off-hand shield is used only when the main hand has nothing to use) and the shield must not be
+   * disabled.
+   */
   public void raise(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK) {
       return;
     }
 
-    raise(e.player());
-  }
-
-  private void raise(PlayerRef p) {
-    if (owner.getActiveLevel(p) <= 0 || !BlockingShields.held(owner, p)) {
+    PlayerRef p = e.player();
+    ItemRef shield = e.item();
+    if (owner.getActiveLevel(p) <= 0 || !BlockingShields.isShield(shield) || p.hasCooldown(BlockingShields.SHIELD)
+        || p.hasCooldown(shield.type())) {
       return;
     }
     raiseAt.put(p.uuid(), System.currentTimeMillis());

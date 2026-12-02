@@ -45,7 +45,7 @@ import java.util.function.Predicate;
 public final class FakeWorld implements WorldRef {
   private static final BlockStateRef AIR = FakeBlockState.of("air");
   private static final Set<Id> THROWN = Set.of(Id.minecraft("ender_pearl"), Id.minecraft("snowball"), Id.minecraft("egg"),
-      Id.minecraft("arrow"), Id.minecraft("spectral_arrow"));
+      Id.minecraft("arrow"), Id.minecraft("spectral_arrow"), Id.minecraft("wither_skull"));
   private static final Set<String> BLOCK_ENTITY_TYPES = Set.of("chest", "trapped_chest", "ender_chest", "barrel", "spawner",
       "trial_spawner", "vault", "hopper", "dispenser", "dropper", "furnace", "blast_furnace", "smoker", "brewing_stand",
       "campfire", "soul_campfire", "beacon", "lectern", "jukebox", "beehive", "bee_nest", "chiseled_bookshelf",
@@ -56,6 +56,7 @@ public final class FakeWorld implements WorldRef {
   private final Map<BlockPos, BlockStateRef> blocks = new HashMap<>();
   private final List<Vec3> lightningStrikes = new ArrayList<>();
   private final List<DisplayRequest> blockDisplays = new ArrayList<>();
+  private final Map<UUID, ArmorStandStyle> armorStandStyles = new HashMap<>();
   private final Map<BlockPos, MemoryData> blockData = new HashMap<>();
   private final Map<BlockPos, MemoryData> blockEntityData = new HashMap<>();
   private final Map<BlockPos, InventoryRef> blockInventories = new HashMap<>();
@@ -544,10 +545,16 @@ public final class FakeWorld implements WorldRef {
   @Override
   public EntityRef spawnArmorStand(Loc location, ArmorStandStyle style, Consumer<EntityRef> prepare) {
     FakeLiving entity = new FakeLiving(Id.minecraft("armor_stand"), location);
+    armorStandStyles.put(entity.uuid(), style);
     if (prepare != null) {
       prepare.accept(entity);
     }
     return add(entity);
+  }
+
+  /** The style an armor stand spawned here was given, or null. */
+  public ArmorStandStyle armorStandStyle(EntityRef stand) {
+    return armorStandStyles.get(stand.uuid());
   }
 
   @Override

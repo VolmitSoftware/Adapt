@@ -4,6 +4,7 @@ import art.arcane.adapt.testkit.TestContent;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.projectile.ProjectileReplacements;
+import art.arcane.adapt.api.projectile.Thrown;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -351,6 +352,43 @@ class AxeThrowingAxeRecoveryTest extends AdaptTestBase {
     assertThat(data.get(stamp)).containsExactly(stamped);
     assertThat(journal.keys(ownerId)).containsExactly(recoveryKey.path());
     assertThat(journal.read(ownerId, recoveryKey.path())).containsExactly(journaled);
+  }
+
+  @Test
+  void aModdedThrowRetiredByQuitLeavesNoModdedBookkeeping() throws Exception {
+    AxeThrowingAxe adaptation = TestContent.adaptation(Id.adapt("axes"), AxeThrowingAxe::new);
+    AxeThrow throwing = throwing(adaptation);
+    UUID ownerId = UUID.randomUUID();
+    UUID axeId = UUID.randomUUID();
+    PlayerRef owner = mock(PlayerRef.class);
+    EntityRef entity = mock(EntityRef.class);
+    Thrown flying = mock(Thrown.class);
+    ItemRef axe = mock(ItemRef.class);
+    Id type = Id.minecraft("iron_axe");
+    when(owner.uuid()).thenReturn(ownerId);
+    when(entity.uuid()).thenReturn(axeId);
+    when(flying.entity()).thenReturn(entity);
+    when(flying.active()).thenReturn(true);
+    inFlight(adaptation).put(axeId, new AxeThrow.ThrownAxe(ownerId, axe, 9D, false, false, false,
+        Id.adapt("throwing_axe_recovery_" + axeId.toString().replace("-", "")), AxeThrow.flightDeadline(System.nanoTime(), 80L)));
+    moddedField(throwing, "moddedInFlight").put(axeId, flying);
+    moddedField(null, "MODDED_AXES").put(axeId, ownerId);
+    moddedField(null, "MODDED_TYPES").put(axeId, type);
+    moddedField(null, "MODDED_LAUNCHES").put(ownerId, new AxeThrow.Launch(flying, type, axe, System.nanoTime()));
+
+    throwing.quit(owner);
+
+    assertThat(AxeThrow.moddedThrower(entity)).isNull();
+    assertThat(AxeThrow.moddedAxeType(entity)).isNull();
+    assertThat(moddedField(null, "MODDED_LAUNCHES")).doesNotContainKey(ownerId);
+    assertThat(moddedField(throwing, "moddedInFlight")).isEmpty();
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<Object, Object> moddedField(AxeThrow throwing, String name) throws Exception {
+    Field field = AxeThrow.class.getDeclaredField(name);
+    field.setAccessible(true);
+    return (Map<Object, Object>) field.get(throwing);
   }
 
   private static AxeThrow throwing(AxeThrowingAxe adaptation) throws Exception {

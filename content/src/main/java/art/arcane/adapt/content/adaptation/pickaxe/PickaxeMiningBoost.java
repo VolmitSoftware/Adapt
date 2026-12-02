@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.pickaxe;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -10,7 +11,10 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 
-/** A timed mining speed bonus on {@code attribute} that its owner renews while the player keeps mining. */
+/**
+ * A timed mining speed bonus on {@code attribute} that its owner renews while the player keeps mining its blocks. The
+ * attribute speeds every block, so the owner ends the bonus as soon as the player starts digging any other block.
+ */
 public final class PickaxeMiningBoost {
   private static final long MILLIS_PER_TICK = 50L;
 
@@ -35,5 +39,15 @@ public final class PickaxeMiningBoost {
         bonus, AttributeOperation.ADD_MULTIPLIED_TOTAL, durationTicks);
     HudStatus.duration(player.uuid(), owner, now, durationMillis);
     return previous == null || previous <= now;
+  }
+
+  /** Ends a running bonus early, when the player starts digging a block it is not meant for. */
+  public void end(PlayerRef player) {
+    Long until = expiresAt.remove(player.uuid());
+    if (until == null || until <= System.currentTimeMillis()) {
+      return;
+    }
+    AdaptAttributeService.get().remove(player, owner.getId().toString(), slot, attribute);
+    HudStatus.clear(player.uuid(), owner, HudGlyph.DURATION);
   }
 }

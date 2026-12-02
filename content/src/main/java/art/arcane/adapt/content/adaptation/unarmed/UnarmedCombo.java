@@ -23,10 +23,12 @@ public final class UnarmedCombo {
     State state = combos.computeIfAbsent(p.uuid(), (UUID id) -> new State());
     if (now - state.lastHitMillis > windowMillis) {
       state.stacks = 0;
+      state.hits = 0;
     }
 
     state.lastHitMillis = now;
     state.stacks = Math.min(maxStacks, state.stacks + 1);
+    state.hits++;
     HudStatus.duration(p.uuid(), owner, now, windowMillis, state.stacks, maxStacks);
     return state.stacks;
   }
@@ -35,6 +37,12 @@ public final class UnarmedCombo {
   public int stacks(PlayerRef p, long windowMillis, long now) {
     State state = combos.get(p.uuid());
     return state == null || now - state.lastHitMillis > windowMillis ? 0 : state.stacks;
+  }
+
+  /** Hits landed in the current combo, past its stack cap too; 0 when there is none. */
+  public int hits(PlayerRef p) {
+    State state = combos.get(p.uuid());
+    return state == null ? 0 : state.hits;
   }
 
   /** Restarts the window of a live combo without adding a stack. */
@@ -76,6 +84,7 @@ public final class UnarmedCombo {
 
   public static final class State {
     private int stacks;
+    private int hits;
     private long lastHitMillis;
   }
 }

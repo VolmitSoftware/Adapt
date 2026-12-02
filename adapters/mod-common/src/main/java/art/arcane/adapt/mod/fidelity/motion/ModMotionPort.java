@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -117,7 +118,6 @@ public final class ModMotionPort implements MotionPort {
         grant.state = grant.at(now).enter(phase, memory);
         grant.stamp = now;
         send(player.uuid(), new MotionFrame.MotionSeed(kernel, phase, memory));
-        MoveTolerance.open(player.uuid());
         return true;
     }
 
@@ -128,7 +128,7 @@ public final class ModMotionPort implements MotionPort {
             return false;
         }
         FidelityChannels.send(player.uuid(), new MotionFrame.MotionImpulse(velocity));
-        MoveTolerance.open(player.uuid());
+        tolerate(player, velocity.length() * MotionValidation.SLACK + MotionValidation.MARGIN);
         return true;
     }
 
@@ -141,11 +141,7 @@ public final class ModMotionPort implements MotionPort {
         if (player.vehicle() != null) {
             player.vehicle().eject();
         }
-        if (!mount.addPassenger(player)) {
-            return false;
-        }
-        MoveTolerance.open(player.uuid());
-        return true;
+        return mount.addPassenger(player);
     }
 
     @Override
@@ -187,7 +183,9 @@ public final class ModMotionPort implements MotionPort {
         }
         grant.state = verdict.state();
         grant.stamp = now;
-        MoveTolerance.open(uuid);
+        if (!kernel.mounted()) {
+            tolerate(player, verdict.reach());
+        }
         if (verdict.result().displacement() != null) {
             Vec3 arrival = frame.position();
             ModRefs.player(player).setPos(arrival.x(), arrival.y(), arrival.z());
@@ -196,7 +194,7 @@ public final class ModMotionPort implements MotionPort {
             PhaseTable.SERVER.open(uuid, verdict.result().noCollideTicks(),
                 PhaseTable.sinkFloor(frame.position().y(), verdict.result()));
         }
-        if (kernel.mounted() && verdict.result().velocity() != null) {
+        if (kernel.mounted() && verdict.replayed() && verdict.result().velocity() != null) {
             driveUnsteered(player, frame.velocity());
         }
         List<MotionListener> heard = listeners.get(frame.ability());
@@ -222,6 +220,13 @@ public final class ModMotionPort implements MotionPort {
             return;
         }
         vehicle.setVelocity(velocity);
+    }
+
+    /** Lets the player's next moves cover {@code reach} blocks per packet for a few ticks without "moved too quickly". */
+    private static void tolerate(PlayerRef player, double reach) {
+        ServerPlayer body = ModRefs.player(player);
+        MoveTolerance.open(player.uuid(), System.identityHashCode(body), System.identityHashCode(body.level()),
+            body.tickCount, reach);
     }
 
     /** Plays an accepted act's cue on the actor for every other viewer nearby; the actor played it when predicting. */

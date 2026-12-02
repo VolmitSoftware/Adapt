@@ -63,8 +63,9 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
         || getActiveLevel(player) <= 0) {
       return;
     }
-    e.setCancelled(true);
-    fire(player, e.entity(), e.entity().location(), false);
+    if (fire(player, e.entity(), e.entity().location(), false)) {
+      e.setCancelled(true);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

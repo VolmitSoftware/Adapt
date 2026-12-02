@@ -24,9 +24,38 @@ TaskProvider<Task> assetIndex = tasks.register('generateAssetIndex') {
 }
 
 boolean artPackaged = sourceSets.main.resources.srcDirs.any { File directory -> directory.canonicalFile == artRoot }
+if (artPackaged) {
+    tasks.named('processResources', ProcessResources).configure {
+        from(assetIndex)
+    }
+    return
+}
+
+// The Bukkit jar carries the GUI and item textures as one file of raw pixels (AssetPixels.BUILTIN), which its payload
+// compresses far smaller; BuiltinAssets serves them as PNGs again. Mod jars and the baked pack keep the PNGs.
+apply from: new File(buildscript.sourceFile.parentFile, 'pixel-file.gradle')
+List<String> pixelFolders = ['assets/adapt/textures/gui/**/*.png', 'assets/adapt/textures/item/**/*.png']
+FileTree pixelArt = fileTree(artRoot) { include(pixelFolders) }
+TaskProvider<Task> assetPixels = tasks.register('generateAssetPixels') {
+    Provider<Directory> out = layout.buildDirectory.dir('generated/resources/adapt-pixels')
+    inputs.files(pixelArt).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(out)
+    doLast {
+        Map<String, File> images = new TreeMap<>()
+        pixelArt.visit { FileVisitDetails file ->
+            if (!file.directory) {
+                images.put(file.relativePath.pathString.substring('assets/adapt/'.length()), file.file)
+            }
+        }
+        writePixelFile(out.get().file('assets/adapt/pixels.bin').asFile, images)
+    }
+}
+
 tasks.named('processResources', ProcessResources).configure {
     from(assetIndex)
-    if (!artPackaged) {
-        from(artRoot) { include(artFolders) }
+    from(assetPixels)
+    from(artRoot) {
+        include(artFolders)
+        exclude(pixelFolders)
     }
 }

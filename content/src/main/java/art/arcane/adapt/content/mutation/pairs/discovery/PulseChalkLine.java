@@ -148,11 +148,12 @@ public final class PulseChalkLine extends PairAbility<PulseChalkLine.Config> {
     for (int index = from; index < guide.points().size() && laid < getConfig().roadBlocks; index++) {
       BlockPos point = guide.points().get(index);
       BlockRef surface = world.blockAt(point.x(), point.y(), point.z());
-      if (!player.inventory().containsAtLeast(unit, 1) || !surface.isSolid() || surface.blockInventory() != null
-          || surface.type().equals(type) || !canBlockPlace(player, surface.location())) {
+      BlockRef road = surface.relative(0, 1, 0);
+      if (!player.inventory().containsAtLeast(unit, 1) || !surface.isSolid()
+          || !(road.isAir() || road.isReplaceable()) || road.isLiquid() || !canBlockPlace(player, road.location())) {
         continue;
       }
-      surface.setType(type, true);
+      road.setType(type, true);
       player.inventory().removeSimilar(unit, 1);
       laid++;
     }

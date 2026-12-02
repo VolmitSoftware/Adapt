@@ -121,7 +121,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
       store(player, item, first);
       displays().showBlock(landshaper.getId().toString(), "stake", player, block.location(), block.state(), OUTLINE,
           STAKE_MARKER_TICKS);
-      plantStake(block, STAKE_MARKER_TICKS);
+      plantStake(player, block, STAKE_MARKER_TICKS);
       return;
     }
 
@@ -149,7 +149,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
       displays().showCuboid(landshaper.getId().toString(), "plane", player, new Loc(block.world(), minX, data.y + 1, minZ),
           new Vec3(maxX - minX + 1, 0.1D, maxZ - minZ + 1), ghost, OUTLINE, false, preview);
     }
-    plantStake(block, preview);
+    plantStake(player, block, preview);
     ExcavationFidelity.line(landshaper.getId().toString(), "string", player,
         new Loc(block.world(), data.x + 0.5D, data.y + 1.6D, data.z + 0.5D),
         new Loc(block.world(), block.x() + 0.5D, block.y() + 1.6D, block.z() + 0.5D), STRING_COLOR, preview);
@@ -158,10 +158,13 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
     }
   }
 
-  /** Sets a registered stake on top of {@code ground} for {@code ticks}; nothing where blocks are not registered. */
-  private static void plantStake(BlockRef ground, int ticks) {
+  /**
+   * Sets a registered stake on top of {@code ground} for {@code ticks} where {@code player} may build; nothing where
+   * blocks are not registered.
+   */
+  private void plantStake(PlayerRef player, BlockRef ground, int ticks) {
     BlockRef above = ground.relative(0, 1, 0);
-    if (above.isAir()) {
+    if (above.isAir() && landshaper.canBlockPlace(player, above.location())) {
       ExcavationDeclarations.STAKE.place(above, ticks);
     }
   }

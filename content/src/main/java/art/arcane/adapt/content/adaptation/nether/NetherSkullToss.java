@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -282,6 +283,18 @@ public final class NetherSkullToss {
         && (owner.isProtectedFriendly(thrower, e.entity())
         || (e.cause() == DamageCause.ENTITY_EXPLOSION
         && !AdaptationDamageTargets.allows(e.entity(), ignorePassiveMobs)));
+  }
+
+  /** Keeps every block a skull {@code owner} threw may not break: those its thrower may not break, or all of them. */
+  public static void protectBlocks(Adaptation<?> owner, EntityExplodeEvent e) {
+    if (!thrownBy(e.entity(), owner)) {
+      return;
+    }
+    if (!(e.entity() instanceof ProjectileRef skull) || !(skull.shooter() instanceof PlayerRef thrower)) {
+      e.blocks().clear();
+      return;
+    }
+    e.blocks().removeIf((BlockRef block) -> !owner.canBlockBreak(thrower, block.location()));
   }
 
   public static void forget(EntityRemoveEvent e) {

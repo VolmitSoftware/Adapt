@@ -42,6 +42,16 @@ class AgilityWallJumpLatchStateTest extends AdaptTestBase {
   }
 
   @Test
+  void aZeroOrNegativeBonusDivisorStillBoundsTheJumps() {
+    AgilityWallJump adaptation = TestContent.adaptation(Id.adapt("agility"), AgilityWallJump::new);
+
+    adaptation.getConfig().maxJumpsLevelBonusDivisor = 0D;
+    assertThat(adaptation.getMaxJumps(1)).isBetween(1, 2);
+    adaptation.getConfig().maxJumpsLevelBonusDivisor = -2D;
+    assertThat(adaptation.getMaxJumps(2)).isBetween(2, 4);
+  }
+
+  @Test
   void latchStateDrivesJumpReleaseDecision() {
     assertThat(AgilityWallJump.shouldReleaseJump(false, true)).isTrue();
     assertThat(AgilityWallJump.shouldReleaseJump(true, true)).isFalse();

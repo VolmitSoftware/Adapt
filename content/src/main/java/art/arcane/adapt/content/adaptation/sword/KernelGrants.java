@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionListener;
 import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Keeps one movement kernel granted to each online player its tuning function accepts, and hears the ticks the
@@ -32,6 +34,7 @@ public final class KernelGrants {
   private final Map<UUID, MotionTuning> granted = new ConcurrentHashMap<>();
   private final Map<UUID, PlayerRef> players = new ConcurrentHashMap<>();
   private @Nullable MotionListener listener;
+  private @Nullable Predicate<PlayerRef> armedWhile;
   private Subscription subscription = Subscription.NONE;
   private boolean subscribed;
 
@@ -58,6 +61,29 @@ public final class KernelGrants {
   public KernelGrants onAct(MotionListener heard) {
     this.listener = Objects.requireNonNull(heard, "heard");
     return this;
+  }
+
+  /**
+   * Keeps one charge on the kernel while {@code armed} accepts the player and none otherwise, for kernels that act
+   * only with a charge; refreshed on every sync and by {@link #arm(PlayerRef)}.
+   */
+  public KernelGrants armedWhile(Predicate<PlayerRef> armed) {
+    this.armedWhile = Objects.requireNonNull(armed, "armed");
+    return this;
+  }
+
+  /** Re-arms or disarms the player's kernel now, keeping its cooldown. */
+  public void arm(PlayerRef player) {
+    MotionPort port = MotionLedger.port();
+    Predicate<PlayerRef> armed = armedWhile;
+    if (armed == null || !port.available() || !granted.containsKey(player.uuid())) {
+      return;
+    }
+    int wanted = armed.test(player) ? 1 : 0;
+    MotionState state = port.state(player, kernel);
+    if (state.charges() != wanted) {
+      port.charge(player, kernel, wanted, state.cooldownTicks());
+    }
   }
 
   /** Whether the player holds the kernel now. */
@@ -178,5 +204,6 @@ public final class KernelGrants {
       granted.put(id, wanted);
       players.put(id, player);
     }
+    arm(player);
   }
 }

@@ -3,15 +3,20 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
-import art.arcane.adapt.testkit.StandInBolts;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.StandInBolts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -103,6 +108,23 @@ class SpotterShotTest {
       assertThat(event.entity()).isSameAs(arrow);
       assertThat(event.owner()).isSameAs(spotter);
     });
+  }
+
+  @Test
+  void anArrowTrueflightFliesIsNotAlsoSteeredAtTheGolemsMob() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 1);
+    SpotterShot spotter = bench.handler("ranged", "golemancy", AbilitySlot.FIRST, SpotterShot.class);
+    bench.upgrade("ranged", Trueflight.class, 1);
+    golems.golem(4.5D, 4.5D).setTarget(zombie);
+    MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    FakeProjectile arrow = archery.loose();
+    spotter.onTick();
+    bench.advance(1);
+
+    assertThat(arrow.velocity().x()).isZero();
   }
 
   @Test

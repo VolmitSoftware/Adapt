@@ -53,6 +53,27 @@ class BuiltinArtTest {
     assertThat(catalog.themes()).hasSize(24).allMatch((Id skill) -> !catalog.theme(skill).orElseThrow().generated());
   }
 
+  @Test
+  void packedTexturesReadAsTheSourcePixelsInTheBytesTheStockPackBakes() throws IOException {
+    ClassLoader loader = BuiltinArtTest.class.getClassLoader();
+    assertThat(loader.getResource(AssetPixels.BUILTIN)).isNotNull();
+    assertThat(loader.getResource("assets/adapt/textures/gui/kit/tooltip.png")).isNull();
+    AssetBundle bundle = BuiltinAssets.bundle(loader);
+    int textures = 0;
+    for (AssetEntry entry : bundle.entries()) {
+      byte[] source = Files.readAllBytes(ART.resolve(entry.path()));
+      byte[] read = bundle.read(entry);
+      if (entry.path().endsWith(".png")) {
+        assertThat(PngImages.decode(read)).as(entry.path()).isEqualTo(PngImages.decode(source));
+        assertThat(read).as(entry.path()).isEqualTo(AssetPixels.canonical(source));
+        textures++;
+      } else {
+        assertThat(read).as(entry.path()).isEqualTo(source);
+      }
+    }
+    assertThat(textures).isGreaterThan(1000);
+  }
+
   private static List<String> files() throws IOException {
     List<String> files = new ArrayList<>();
     for (String folder : List.of("textures/gui", "textures/item", "themes")) {

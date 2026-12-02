@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -110,7 +111,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     }
 
     BlockActionContext context = resolveBlockBreakContext(p, e.block().location());
-    if (context == null) {
+    if (context == null || Mutations.farmed(e.block())) {
       return;
     }
 

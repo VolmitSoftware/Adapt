@@ -64,10 +64,16 @@ public final class BenchGolem extends PairAbility<BenchGolem.Config> {
     int compacted = 0;
     Map.Entry<Id, Id> shown = null;
     for (Map.Entry<Id, Id> compact : COMPACTS.entrySet()) {
-      while (compacted < left && chest.contains(compact.getKey(), 64)) {
+      ItemRef plain = AdaptApi.platform().host().items().create(compact.getKey());
+      ItemRef blocks = AdaptApi.platform().host().items().create(compact.getValue(), 7);
+      while (compacted < left && chest.containsAtLeast(plain, 64) && chest.remainingAfterAdd(blocks) == 0) {
+        int removed = chest.removeSimilar(plain, 63);
+        if (removed < 63) {
+          giveBack(chest, golem, plain.copyWithAmount(removed));
+          break;
+        }
+        giveBack(chest, golem, blocks.copy());
         shown = shown == null ? compact : shown;
-        chest.removeItem(compact.getKey(), 63);
-        chest.addItem(AdaptApi.platform().host().items().create(compact.getValue(), 7));
         compacted++;
       }
     }
@@ -75,6 +81,17 @@ public final class BenchGolem extends PairAbility<BenchGolem.Config> {
       carry(golem.entity(), table.center(), shown);
     }
     return compacted > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Puts {@code stack} in the chest; what does not fit drops at the golem. */
+  private static void giveBack(InventoryRef chest, GolemHandle golem, ItemRef stack) {
+    if (stack.isEmpty()) {
+      return;
+    }
+    Loc at = golem.entity().location();
+    for (ItemRef rest : chest.addItem(stack)) {
+      at.world().dropItem(at.position(), rest);
+    }
   }
 
   /** The stack goes over to the table in the golem's hands and the block comes back in them, where clients draw layers. */

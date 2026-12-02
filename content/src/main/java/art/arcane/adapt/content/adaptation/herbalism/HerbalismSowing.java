@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -78,8 +79,13 @@ public final class HerbalismSowing {
     return defaultConsumed || (defaultCostSuppressed && settled);
   }
 
-  /** Plants and returns the count, or 0 when nothing was planted or the cost failed. */
-  public int plant(Request request) {
+  /** What one planting run sowed: {@code paying} of the {@code planted} spots were not sown or broken there lately. */
+  public record Sown(int planted, int paying) {
+    static final Sown NONE = new Sown(0, 0);
+  }
+
+  /** Plants and returns the counts, or {@link Sown#NONE} when nothing was planted or the cost failed. */
+  public Sown plant(Request request) {
     PlayerRef p = request.player();
     int available = p.gameMode() == GameMode.CREATIVE
         ? request.maxCrops()
@@ -87,13 +93,21 @@ public final class HerbalismSowing {
     List<BlockRef> targets = findPlantingTargets(p, request.origin(), request.seedType(), request.radius(),
         Math.min(request.maxCrops(), available));
     if (targets.isEmpty()) {
-      return 0;
+      return Sown.NONE;
+    }
+    int paying = 0;
+    for (BlockRef crop : targets) {
+      if (XpProvenance.breakXpMultiplier(owner.getSkill(), crop) > 0D) {
+        paying++;
+      }
     }
 
     if (p.gameMode() == GameMode.CREATIVE) {
       int planted = plantTargets(p, targets, request.cropType());
-      emitPlantingFx(p, targets.subList(0, planted));
-      return planted;
+      List<BlockRef> sown = targets.subList(0, planted);
+      recordPlacements(sown);
+      emitPlantingFx(p, sown);
+      return new Sown(planted, Math.min(planted, paying));
     }
 
     int requested = targets.size();
@@ -105,14 +119,14 @@ public final class HerbalismSowing {
         () -> hasSeeds(request.seeds(), request.seedType(), requested)
     );
     if (!charge.allowed()) {
-      return 0;
+      return Sown.NONE;
     }
 
     int planted = plantTargets(p, targets, request.cropType());
     if (planted != requested) {
       rollbackPlanting(targets, planted, request.cropType());
       owner.refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
-      return 0;
+      return Sown.NONE;
     }
 
     boolean defaultConsumed = !charge.defaultCostSuppressed()
@@ -120,20 +134,28 @@ public final class HerbalismSowing {
     if (!charge.defaultCostSuppressed() && !defaultConsumed) {
       rollbackPlanting(targets, planted, request.cropType());
       owner.refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
-      return 0;
+      return Sown.NONE;
     }
 
     boolean settled = owner.settleCost(charge.activationId());
     if (!acceptsPlantingSettlement(defaultConsumed, charge.defaultCostSuppressed(), settled)) {
       rollbackPlanting(targets, planted, request.cropType());
       owner.refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
-      return 0;
+      return Sown.NONE;
     }
 
     if (!scatter(p, targets, request.seedType(), request.cropType())) {
+      recordPlacements(targets);
       emitPlantingFx(p, targets);
     }
-    return planted;
+    return new Sown(planted, paying);
+  }
+
+  /** Sown crops count as placed, as hand-planted ones do, so seedlings washed or punched away cannot pay again. */
+  private static void recordPlacements(List<BlockRef> crops) {
+    for (BlockRef crop : crops) {
+      XpProvenance.recordPlacement(crop);
+    }
   }
 
   /**
@@ -165,6 +187,7 @@ public final class HerbalismSowing {
   private void land(PlayerRef p, BlockRef crop, ItemRef seed, Id cropType) {
     if (crop.isAir()) {
       crop.setType(cropType, true);
+      XpProvenance.recordPlacement(crop);
       HerbalismSeedSower.plantFx(owner, p, crop);
     } else {
       crop.world().dropItemNaturally(crop.center().position(), seed.copy());

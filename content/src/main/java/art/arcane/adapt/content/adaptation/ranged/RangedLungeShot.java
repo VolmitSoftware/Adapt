@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -50,9 +51,11 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
   public static final Id ID = Id.adapt("ranged/lunge_shot");
+  private final Map<UUID, Long> kickedAt = playerState();
   public RangedLungeShot() {
     super(ID);
     MotionLedger.onReset(this, (RangedLungeShot self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
@@ -128,7 +131,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
-    if (RangedHeartseeker.isSeekingProjectile(projectile)) {
+    if (RangedHeartseeker.isSeekingProjectile(projectile) || RangedProjectiles.isCopy(projectile)) {
       return;
     }
     if (projectile.shooter() instanceof PlayerRef p) {
@@ -136,10 +139,10 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
         return;
       }
       if (ShotFilter.projectile(getConfig().projectiles, projectile)) {
-        if (hasActiveAdaptation(p)) {
-          if (!p.isOnGround() && predict(p)) {
+        if (hasActiveAdaptation(p) && !p.isOnGround() && firstThisTick(p)) {
+          if (predict(p)) {
             addStat(p, "ranged.lunge-shot.lunges", 1);
-          } else if (!p.isOnGround()) {
+          } else {
             Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(p)));
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);
@@ -156,6 +159,13 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
     }
   }
 
+
+  /** One kick per shot: a Multishot volley launches all its arrows in the same tick. */
+  private boolean firstThisTick(PlayerRef p) {
+    long tick = AdaptApi.clock().tick();
+    Long last = kickedAt.put(p.uuid(), tick);
+    return last == null || last != tick;
+  }
 
   @ConfigDescription("While airborne, firing arrows kicks you backward away from your aim.")
   protected static class Config extends AdaptationConfig {

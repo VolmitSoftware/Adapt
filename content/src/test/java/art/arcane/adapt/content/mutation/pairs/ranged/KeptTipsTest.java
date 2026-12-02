@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -70,6 +72,28 @@ class KeptTipsTest {
     assertThat(bench.count(TIPPED)).isZero();
     tippedHit();
     assertThat(bench.count(TIPPED)).isEqualTo(1);
+  }
+
+  @Test
+  void aKeptTipIsTheOnlyArrowThatHitReturns() throws ReflectiveOperationException {
+    KeptTips kept = bench.handler("ranged", "crafting", AbilitySlot.SECOND, KeptTips.class);
+    bench.ability("ranged", "crafting", AbilitySlot.SECOND, 3);
+    kept.getConfig().keepEveryByLevel = new int[]{1, 1, 1};
+    RangedArrowRecovery recovery = archery.learn("ranged", RangedArrowRecovery.ID, RangedArrowRecovery.class, 1);
+    Object config = recovery.getConfig();
+    Field chance = config.getClass().getDeclaredField("hitChance");
+    chance.setAccessible(true);
+    chance.set(config, new double[]{100D});
+
+    FakeProjectile arrow = archery.loose();
+    FakeItem carried = new FakeItem(TIPPED, 1);
+    carried.setPotionContents(POISON);
+    arrow.setItem(carried);
+    arrow.setArrowPotion(POISON);
+    archery.hit(arrow, zombie, 3D);
+    bench.advance(2);
+
+    assertThat(bench.count(TIPPED) + bench.count(Archery.ARROW)).isEqualTo(1);
   }
 
   @Test

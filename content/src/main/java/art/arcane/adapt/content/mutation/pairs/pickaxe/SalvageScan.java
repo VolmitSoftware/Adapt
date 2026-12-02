@@ -11,6 +11,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -47,6 +48,13 @@ public final class SalvageScan extends PairAbility<SalvageScan.Config> {
     PickaxeSignals.reveal(this, player, getConfig().radius, byLevel(getConfig().containersByLevel, use.level()),
         CONTAINERS::contains, getConfig().glowTicks, (Id type) -> GOLD);
     return Outcome.INSTANT;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    if (!e.protectionProbe()) {
+      PickaxeSignals.clearShown(this, e);
+    }
   }
 
   @ConfigDescription("A Quarry Sense scan under water also outlines sunken chests and barrels.")

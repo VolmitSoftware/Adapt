@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
@@ -65,6 +66,11 @@ public final class TidyHounds extends PairAbility<TidyHounds.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    errands.on(e);
+  }
+
   @Handle
   public void on(PlayerQuitEvent e) {
     errands.abort(e.player().uuid());
@@ -76,8 +82,10 @@ public final class TidyHounds extends PairAbility<TidyHounds.Config> {
       return;
     }
     double near = getConfig().spawnNear;
+    UUID thrower = e.item().thrower();
     for (EntityRef entity : e.item().nearbyEntities(near, near, near)) {
-      if (entity instanceof PlayerRef player && getActiveLevel(player) > 0 && builds(player)) {
+      if (entity instanceof PlayerRef player && (thrower == null || thrower.equals(player.uuid()))
+          && getActiveLevel(player) > 0 && builds(player)) {
         refunds.put(e.item().uuid(), player.uuid());
         if (refunds.size() > 1024) {
           refunds.clear();
@@ -99,7 +107,8 @@ public final class TidyHounds extends PairAbility<TidyHounds.Config> {
       if (errands.running(player.uuid()) >= getConfig().maxTrips) {
         break;
       }
-      if (!(entity instanceof ItemEntityRef item) || !player.uuid().equals(refunds.get(item.uuid())) || errands.claimed(item.uuid())) {
+      if (!(entity instanceof ItemEntityRef item) || !player.uuid().equals(refunds.get(item.uuid())) || errands.claimed(item.uuid())
+          || !canSnatchItem(player, item)) {
         continue;
       }
       MobRef wolf = errands.idleWolf(player, reach, item.location(), (MobRef candidate) -> true);

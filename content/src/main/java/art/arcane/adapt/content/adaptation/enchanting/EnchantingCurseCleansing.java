@@ -136,7 +136,7 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
 
   private void performCleanse(PlayerRef p, CleansePlan plan, InventoryClickEvent e, InventoryRef top) {
     e.setCancelled(true);
-    if (!consumeOne(p, top, plan.sourceSlot())) {
+    if (!consumeOne(top, plan.sourceSlot())) {
       return;
     }
 
@@ -235,20 +235,20 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
     }
   }
 
-  private boolean consumeOne(PlayerRef p, InventoryRef inventory, int slot) {
+  /** The cursed source is the item being transformed, not a cost, so it always leaves the slot directly. */
+  private static boolean consumeOne(InventoryRef inventory, int slot) {
     ItemRef source = inventory.item(slot);
-    return payItemCost(p, "catalyst",
-        source == null || source.isEmpty() ? null : AdaptApi.platform().host().items().create(source.type()), 1, () -> {
-          if (!ItemKinds.isItem(source) || source.amount() <= 1) {
-            inventory.setItem(slot, null);
-            return true;
-          }
-
-          ItemRef remainder = source.copy();
-          remainder.setAmount(source.amount() - 1);
-          inventory.setItem(slot, remainder);
-          return true;
-        });
+    if (!ItemKinds.isItem(source)) {
+      return false;
+    }
+    if (source.amount() <= 1) {
+      inventory.setItem(slot, null);
+      return true;
+    }
+    ItemRef remainder = source.copy();
+    remainder.setAmount(source.amount() - 1);
+    inventory.setItem(slot, remainder);
+    return true;
   }
 
   private void cleanseFx(PlayerRef p) {

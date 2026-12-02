@@ -1,6 +1,26 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
+import art.arcane.adapt.api.world.FoodPort;
+import art.arcane.adapt.api.world.FoodSpec;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.engine.data.WorldDataPort;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.testkit.XpPaid;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -67,6 +87,11 @@ class NetherRuntimeTest {
 
   @AfterEach
   void stop() {
+    if (claims != null) {
+      AdaptApi.protection().unregister(claims);
+    }
+    AdaptPorts.uninstall(FoodPort.class);
+    AdaptPorts.uninstall(WorldDataPort.class);
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -112,6 +137,17 @@ class NetherRuntimeTest {
 
     assertThat(profile.getData().getStat("nether.kills")).isEqualTo(1D);
     assertThat(profile.getData().getStat("nether.skeleton.kills")).isEqualTo(1D);
+  }
+
+  @Test
+  void anEggWitherSkeletonKillPaysNoNetherXp() {
+    FakeLiving skeleton = world.add(new FakeLiving(Id.minecraft("wither_skeleton"), new Loc(world, 3D, 61D, 0D)));
+    MobOrigin.record(skeleton, CreatureSpawnEvent.Reason.SPAWNER_EGG);
+
+    adapt.post(new EntityDeathEvent(skeleton, player, player, player, DamageCause.ENTITY_ATTACK, new ArrayList<>(), 5));
+
+    assertThat(profile.getData().getStat("nether.skeleton.kills")).isEqualTo(1D);
+    assertThat(profile.getData().getXpEarnings().snapshot()).isEmpty();
   }
 
   @Test
@@ -166,5 +202,358 @@ class NetherRuntimeTest {
 
     assertThat(hit.isCancelled()).isFalse();
     assertThat(hit.damage()).isCloseTo(2D, within(1.0E-9D));
+  }
+
+  @Test
+  void netherrackMasonPaysNothingForABlockThePlayerPlaced() {
+    NetherNetherrackMason mason = learn(NetherNetherrackMason.class, 4);
+    mason.getConfig().maxBonusDropChance = 1D;
+    mason.getConfig().bonusDropChanceBase = 1D;
+    player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    AdaptPorts.install(WorldDataPort.class, new Placements());
+    world.set(3, 61, 0, "blackstone");
+    BlockRef placed = world.blockAt(3, 61, 0);
+    XpProvenance.recordPlacement(placed);
+
+    adapt.post(new BlockBreakEvent(player, placed, true, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(droppedItems()).isZero();
+    assertThat(XpPaid.by(profile, mason)).isZero();
+  }
+
+  @Test
+  void netherrackMasonNeedsAPickaxe() {
+    NetherNetherrackMason mason = learn(NetherNetherrackMason.class, 4);
+    mason.getConfig().maxBonusDropChance = 1D;
+    mason.getConfig().bonusDropChanceBase = 1D;
+    world.set(3, 61, 0, "blackstone");
+
+    adapt.post(new BlockBreakEvent(player, world.blockAt(3, 61, 0), true, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(droppedItems()).isZero();
+    assertThat(XpPaid.by(profile, mason)).isZero();
+  }
+
+  @Test
+  void netherrackMasonStillRewardsMiningNaturalBlackstone() {
+    NetherNetherrackMason mason = learn(NetherNetherrackMason.class, 4);
+    mason.getConfig().maxBonusDropChance = 1D;
+    mason.getConfig().bonusDropChanceBase = 1D;
+    player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    world.set(3, 61, 0, "blackstone");
+
+    adapt.post(new BlockBreakEvent(player, world.blockAt(3, 61, 0), true, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(droppedItems()).isEqualTo(1L);
+    assertThat(XpPaid.by(profile, mason)).isPositive();
+  }
+
+  @Test
+  void crimsonFeastGivesNothingForAWaterBottle() {
+    NetherCrimsonFeast feast = learn(NetherCrimsonFeast.class, 4);
+
+    adapt.post(new PlayerItemConsumeEvent(player, FakeItem.of("potion"), Hand.MAIN_HAND, null));
+
+    assertThat(player.effect(FIRE_RESISTANCE)).isNull();
+    assertThat(XpPaid.by(profile, feast)).isZero();
+  }
+
+  @Test
+  void crimsonFeastWardsFireAfterARealMeal() {
+    platform.items().edible("bread");
+    learn(NetherCrimsonFeast.class, 4);
+
+    adapt.post(new PlayerItemConsumeEvent(player, FakeItem.of("bread"), Hand.MAIN_HAND, null));
+
+    assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
+  }
+
+  @Test
+  void crimsonFeastLetsAChestOpenAndFungusPlant() {
+    learn(NetherCrimsonFeast.class, 4);
+    player.setGameMode(GameMode.SURVIVAL);
+    player.setFoodLevel(15);
+    FakeItem fungus = FakeItem.of("crimson_fungus");
+    fungus.setAmount(4);
+    player.holding(fungus);
+    world.set(2, 61, 0, "chest");
+    world.set(3, 60, 0, "crimson_nylium");
+
+    PlayerInteractEvent chest = adapt.post(clickBlock(fungus, world.blockAt(2, 61, 0)));
+    PlayerInteractEvent nylium = adapt.post(clickBlock(fungus, world.blockAt(3, 60, 0)));
+
+    assertThat(chest.isCancelled()).isFalse();
+    assertThat(nylium.isCancelled()).isFalse();
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(4);
+    assertThat(player.foodLevel()).isEqualTo(15);
+  }
+
+  @Test
+  void crimsonFeastEatsFromABlockClickWhileSneaking() {
+    learn(NetherCrimsonFeast.class, 4);
+    player.setGameMode(GameMode.SURVIVAL);
+    player.setFoodLevel(15);
+    player.setSneaking(true);
+    FakeItem fungus = FakeItem.of("crimson_fungus");
+    fungus.setAmount(4);
+    player.holding(fungus);
+    world.set(3, 60, 0, "crimson_nylium");
+
+    PlayerInteractEvent nylium = adapt.post(clickBlock(fungus, world.blockAt(3, 60, 0)));
+
+    assertThat(nylium.isCancelled()).isTrue();
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(3);
+  }
+
+  @Test
+  void crimsonFeastTakesBackItsFoodGrantsWhenUnlearned() {
+    Foods foods = new Foods();
+    AdaptPorts.install(FoodPort.class, foods);
+    NetherCrimsonFeast feast = learn(NetherCrimsonFeast.class, 4);
+    feast.onTick();
+    platform.scheduler().advance(1);
+    assertThat(FoodPort.current().of(player, Id.minecraft("crimson_roots"))).isPresent();
+
+    profile.getData().getSkillLine("nether").setAdaptation(feast, 0);
+    platform.scheduler().advance(1);
+    feast.onTick();
+    platform.scheduler().advance(1);
+
+    assertThat(FoodPort.current().of(player, Id.minecraft("crimson_roots"))).isEmpty();
+  }
+
+  @Test
+  void crimsonFeastPaysOnceForAModdedFloraBite() {
+    Foods foods = new Foods();
+    AdaptPorts.install(FoodPort.class, foods);
+    NetherCrimsonFeast feast = learn(NetherCrimsonFeast.class, 4);
+    feast.onTick();
+    platform.scheduler().advance(1);
+    FoodSpec roots = FoodPort.current().of(player, Id.minecraft("crimson_roots")).orElseThrow();
+
+    adapt.post(new PlayerItemConsumeEvent(player, FakeItem.of("crimson_roots"), Hand.MAIN_HAND, null));
+    assertThat(XpPaid.by(profile, feast)).isZero();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNull();
+
+    roots.onEaten().accept(player);
+
+    assertThat(XpPaid.by(profile, feast)).isPositive();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
+  }
+
+  @Test
+  void blazeLeechDoesNotFeedOnAMagmaBurnAshwalkerCancels() {
+    NetherBlazeLeech leech = learn(NetherBlazeLeech.class, 5);
+    leech.getConfig().triggerChanceBase = 1D;
+    leech.getConfig().maxTriggerChance = 1D;
+    learn(NetherAshwalker.class, 3);
+    player.setFoodLevel(10);
+
+    EntityDamageEvent burn = adapt.post(new EntityDamageEvent(player, DamageCause.CONTACT, Id.minecraft("hot_floor"), 1D,
+        FinalDamage.IDENTITY));
+
+    assertThat(burn.isCancelled()).isTrue();
+    assertThat(player.foodLevel()).isEqualTo(10);
+  }
+
+  @Test
+  void blazeLeechFeedsOnABurnThatLands() {
+    NetherBlazeLeech leech = learn(NetherBlazeLeech.class, 5);
+    leech.getConfig().triggerChanceBase = 1D;
+    leech.getConfig().maxTriggerChance = 1D;
+    player.setFoodLevel(10);
+
+    adapt.post(new EntityDamageEvent(player, DamageCause.CONTACT, Id.minecraft("hot_floor"), 1D, FinalDamage.IDENTITY));
+
+    assertThat(player.foodLevel()).isGreaterThan(10);
+  }
+
+  @Test
+  void skullBlastKeepsBlocksTheThrowerMayNotBreak() {
+    EntityRef skull = throwSkull();
+    world.set(5, 61, 0, "glass");
+    deny(ProtectionCheck.BLOCK_BREAK, 5);
+
+    EntityExplodeEvent blast = adapt.post(new EntityExplodeEvent(skull, new Loc(world, 5D, 61D, 0D),
+        List.of(world.blockAt(5, 61, 0)), 1F));
+
+    assertThat(blast.blocks()).isEmpty();
+  }
+
+  @Test
+  void skullBlastBreaksBlocksTheThrowerMayBreak() {
+    EntityRef skull = throwSkull();
+    world.set(5, 61, 0, "glass");
+
+    EntityExplodeEvent blast = adapt.post(new EntityExplodeEvent(skull, new Loc(world, 5D, 61D, 0D),
+        List.of(world.blockAt(5, 61, 0)), 1F));
+
+    assertThat(blast.blocks()).hasSize(1);
+  }
+
+  @Test
+  void striderRescueNeverLandsBehindAWall() {
+    learn(NetherStriderBond.class, 4);
+    player.setGameMode(GameMode.SURVIVAL);
+    world.set(0, 60, 0, "lava");
+    world.set(2, 60, 0, "stone");
+    for (int y = 61; y <= 63; y++) {
+      for (int z = -1; z <= 1; z++) {
+        world.set(1, y, z, "stone");
+      }
+    }
+    Loc start = player.location();
+
+    dismountStrider();
+
+    assertThat(player.location().blockX()).isEqualTo(start.blockX());
+    assertThat(player.location().blockZ()).isEqualTo(start.blockZ());
+  }
+
+  @Test
+  void striderRescueNeverLandsWhereThePlayerMayNotGo() {
+    learn(NetherStriderBond.class, 4);
+    player.setGameMode(GameMode.SURVIVAL);
+    world.set(0, 60, 0, "lava");
+    world.set(2, 60, 0, "stone");
+    deny(ProtectionCheck.REGION, 2);
+    Loc start = player.location();
+
+    dismountStrider();
+
+    assertThat(player.location().blockX()).isEqualTo(start.blockX());
+  }
+
+  @Test
+  void striderRescueLandsOnOpenGround() {
+    learn(NetherStriderBond.class, 4);
+    player.setGameMode(GameMode.SURVIVAL);
+    world.set(0, 60, 0, "lava");
+    world.set(2, 60, 0, "stone");
+
+    dismountStrider();
+
+    assertThat(player.location().blockX()).isEqualTo(2);
+    assertThat(player.location().blockY()).isEqualTo(61);
+  }
+
+  private Protector claims;
+
+  /** Registers a claim that refuses {@code refused} in the column at block x {@code x}. */
+  private void deny(ProtectionCheck refused, int x) {
+    claims = new Protector() {
+      @Override
+      public String name() {
+        return "claims";
+      }
+
+      @Override
+      public boolean enabledByDefault() {
+        return true;
+      }
+
+      @Override
+      public boolean allows(ProtectionCheck check, PlayerRef actor, Loc location, EntityRef victim, Id adaptation) {
+        return check != refused || location == null || location.blockX() != x;
+      }
+    };
+    AdaptApi.protection().register(claims);
+  }
+
+  private void dismountStrider() {
+    FakeLiving strider = world.add(new FakeLiving(Id.minecraft("strider"), new Loc(world, 0.5D, 60D, 0.5D)));
+    adapt.post(new EntityDismountEvent(player, strider, true));
+    platform.scheduler().advance(4);
+  }
+
+  private EntityRef throwSkull() {
+    learn(NetherSkullYeet.class, 1);
+    player.setGameMode(GameMode.SURVIVAL);
+    FakeItem skulls = FakeItem.of("wither_skeleton_skull");
+    skulls.setAmount(3);
+    player.holding(skulls);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, skulls, null, null, null,
+        UseResult.DENY, UseResult.DEFAULT));
+    return world.entities().stream().filter(entity -> entity.type().equals(Id.minecraft("wither_skull"))).findFirst()
+        .orElseThrow();
+  }
+
+  private PlayerInteractEvent clickBlock(FakeItem item, BlockRef block) {
+    return new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, item, block, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT);
+  }
+
+  private long droppedItems() {
+    return world.entities().stream().filter(entity -> entity.type().equals(Id.minecraft("item"))).count();
+  }
+
+  private static final class Placements implements WorldDataPort {
+    private final Map<BlockPos, Placement> placements = new ConcurrentHashMap<>();
+
+    @Override
+    public double reportEarnings(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public double getEarningsMultiplier(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public Placement placement(BlockRef block) {
+      return placements.get(block.pos());
+    }
+
+    @Override
+    public void setPlacement(BlockRef block, Placement placement) {
+      placements.put(block.pos(), placement);
+    }
+
+    @Override
+    public void clearPlacement(BlockRef block) {
+      placements.remove(block.pos());
+    }
+
+    @Override
+    public UUID blockOwner(BlockRef block) {
+      return null;
+    }
+
+    @Override
+    public void setBlockOwner(BlockRef block, UUID owner) {
+    }
+  }
+
+  private static final class Foods implements FoodPort {
+    private final Map<UUID, Map<Id, FoodSpec>> granted = new ConcurrentHashMap<>();
+
+    @Override
+    public boolean available() {
+      return true;
+    }
+
+    @Override
+    public boolean grant(PlayerRef player, Id item, FoodSpec spec) {
+      granted.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>()).put(item, spec);
+      return true;
+    }
+
+    @Override
+    public void revoke(PlayerRef player, Id item) {
+      Map<Id, FoodSpec> held = granted.get(player.uuid());
+      if (held != null) {
+        held.remove(item);
+      }
+    }
+
+    @Override
+    public Optional<FoodSpec> of(PlayerRef player, Id item) {
+      Map<Id, FoodSpec> held = granted.get(player.uuid());
+      return Optional.ofNullable(held == null ? null : held.get(item));
+    }
   }
 }

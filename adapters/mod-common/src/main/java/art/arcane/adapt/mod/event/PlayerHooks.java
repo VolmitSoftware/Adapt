@@ -1,5 +1,7 @@
 package art.arcane.adapt.mod.event;
 
+import art.arcane.adapt.api.input.BindingPort;
+import art.arcane.adapt.mod.fidelity.input.ModBindingPort;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -65,6 +67,9 @@ public final class PlayerHooks {
     }
 
     public static void quitting(ServerPlayer player) {
+        if (BindingPort.current() instanceof ModBindingPort bindings) {
+            bindings.forget(player.getUUID());
+        }
         if (ModEvents.listening(PlayerQuitEvent.class)) {
             ModEvents.post(new PlayerQuitEvent(ModRefs.player(player)));
         }

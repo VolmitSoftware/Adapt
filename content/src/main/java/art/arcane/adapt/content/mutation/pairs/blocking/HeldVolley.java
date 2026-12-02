@@ -18,6 +18,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +27,8 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -55,7 +59,13 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
   public void unregister() {
     for (List<Held> shots : held.values()) {
       for (Held shot : shots) {
-        AdaptApi.scheduler().runEntity(shot.shot(), () -> shot.shot().setGravity(true));
+        ProjectileRef projectile = shot.shot();
+        // Disable cancels scheduled work before the final save, so owned shots are let go here and now.
+        if (AdaptApi.scheduler().owns(projectile)) {
+          drop(projectile);
+        } else {
+          AdaptApi.scheduler().runEntity(projectile, () -> drop(projectile));
+        }
       }
     }
     held.clear();
@@ -80,6 +90,19 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    List<Held> shots = held.get(e.player().uuid());
+    if (shots != null) {
+      release(e.player(), shots);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     ProjectileRef shot = context(ProjectileRef.class);
@@ -94,6 +117,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
       return Outcome.INSTANT;
     }
     shot.setGravity(false);
+    TemporalFreezeRegistry.stamp(shot, true);
     // The game discards an arrow left at rest by a cancelled hit, so it stops a tick later, after its bounce.
     AdaptApi.scheduler().runEntity(shot, () -> {
       if (shot.isValid() && held.getOrDefault(p.uuid(), List.of()).stream().anyMatch((Held h) -> h.shot() == shot)) {
@@ -111,7 +135,12 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
     for (Map.Entry<UUID, List<Held>> entry : held.entrySet()) {
       PlayerRef p = AdaptApi.platform().host().player(entry.getKey());
       if (p == null || !p.isOnline()) {
-        held.remove(entry.getKey());
+        List<Held> shots = held.remove(entry.getKey());
+        if (shots != null) {
+          for (Held shot : shots) {
+            AdaptApi.scheduler().runEntity(shot.shot(), () -> drop(shot.shot()));
+          }
+        }
         continue;
       }
       AdaptApi.scheduler().runEntity(p, () -> {
@@ -130,14 +159,23 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
       ProjectileRef projectile = shot.shot();
       AdaptApi.scheduler().runEntity(projectile, () -> {
         if (projectile.isValid()) {
-          TimePort.current().clear(projectile);
-          projectile.setGravity(true);
-          projectile.setShooter(p);
+          drop(projectile);
+          RangedProjectiles.redirect(projectile, p);
           projectile.setVelocity(shot.incoming().multiply(-speed));
         }
       });
     }
     fx(p.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 1.6F);
+  }
+
+  /** Lets a held shot go where it hangs: time and gravity back, nothing else changed. */
+  private static void drop(ProjectileRef projectile) {
+    if (!projectile.isValid()) {
+      return;
+    }
+    TimePort.current().clear(projectile);
+    projectile.setGravity(true);
+    TemporalFreezeRegistry.unstamp(projectile);
   }
 
   private record Held(ProjectileRef shot, Vec3 incoming, long at) {

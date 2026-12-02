@@ -122,8 +122,10 @@ public final class BlinkJab extends PairAbility<BlinkJab.Config> {
       return Outcome.MISSED;
     }
     Vec3 face = mob.location().position().subtract(behind.position());
-    RiftBlinkShifts.redirect(e, behind);
-    e.setTo(behind.withRotation(yaw(face), player.location().pitch()));
+    if (!RiftBlinkShifts.redirect(this, e, behind)) {
+      return Outcome.MISSED;
+    }
+    e.setTo(e.to().withRotation(yaw(face), player.location().pitch()));
     jabReady.put(player.uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().punchWindowMillis));
     RiftFidelity.outline(player, "blink_jab", mob, RiftFidelity.RIFT,
         (int) Math.max(1L, getConfig().punchWindowMillis / 50L), false);

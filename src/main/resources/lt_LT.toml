@@ -3390,8 +3390,7 @@ name = "Lapų kirtėjas"
 description = "Sudaužykite visas lapų sankaupas iš karto."
 lore1 = "Iškerta sujungtus lapus"
 lore2 = "Nuotolis blokais"
-lore3 = "Taip sudaužyti lapai nieko nenumeta"
-lore = ["Iškerta sujungtus lapus", "Nuotolis blokais", "Taip sudaužyti lapai nieko nenumeta"]
+lore = ["Iškerta sujungtus lapus", "Nuotolis blokais"]
 
 [adapt.axe.wood_miner]
 usage = "Sėlinkite ir sudaužykite rąstą kirviu"
@@ -8898,6 +8897,10 @@ description = ["Serverio leidžiamos nuostatos reikšmės.", "Poveikis: galima p
 [adapt.config.fields.core.effects]
 label = "Efektai"
 description = ["Valdo nustatymą „Efektai“ skyriuje core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Efektų režimas"
+description = ["Kaip piešiami įgūdžių ir adaptacijų efektai: FULL, SIMPLE arba PER_PLAYER.", "Poveikis: FULL piešia kiekvieną efektą taip, kaip sumanyta: modeliai modifikuotame kliente, kitur – rodymo esybių konstrukcijos. SIMPLE pakeičia modelius ir konstrukcijas mažomis vanilinėmis dalelėmis įgūdžio spalva kartu su efekto garsais, matomais visiems netoliese. PER_PLAYER piešia tas pačias daleles ir groja garsus tik efektą sukėlusiam žaidėjui; efektų be sukėlusio žaidėjo nemato niekas. Funkciniai efektai, pavyzdžiui, signalai, veikimo zonos žymės ir įspėjamieji ženklai, visuose režimuose piešiami kaip FULL režime. Palaiko karštąjį perkrovimą."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Estetinės dalelės"
@@ -34507,6 +34510,7 @@ lore5 = "Salvės atsikūrimas"
 name = "Strėlinė"
 arrows = "Strėlės"
 spectral_arrows = "Spektrinės strėlės"
+stacked = "Laikyk vieną strėlinę, ne krūvą"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Spąstų strėlė"
@@ -35063,6 +35067,7 @@ full = "Bandolieras pilnas"
 nothing = "Nėra eliksyro įdėti"
 unreadable = "Bandoliero eliksyrų neįmanoma nuskaityti"
 unstorable = "Šio eliksyro negalima įdėti"
+stacked = "Laikyk vieną bandolierą, ne krūvą"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Visažinystė"

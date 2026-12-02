@@ -35,6 +35,7 @@ public final class FakeItems implements ItemOps {
   private final Map<Id, Float> friction = new HashMap<>();
   private final Map<Id, Set<Id>> unsupportedEnchants = new HashMap<>();
   private final Map<Id, Set<Id>> conflicts = new HashMap<>();
+  private final Set<Id> edible = new HashSet<>();
   private final Map<String, List<ItemRef>> storedItems = new ConcurrentHashMap<>();
   private final Set<Id> interactable = new HashSet<>(Set.of(Id.minecraft("chest"), Id.minecraft("oak_door"),
       Id.minecraft("lever"), Id.minecraft("crafting_table")));
@@ -91,9 +92,15 @@ public final class FakeItems implements ItemOps {
     return !durability.containsKey(type);
   }
 
+  /** Makes the vanilla item {@code vanillaPath} food. */
+  public FakeItems edible(String vanillaPath) {
+    edible.add(Id.minecraft(vanillaPath));
+    return this;
+  }
+
   @Override
   public boolean isEdible(Id type) {
-    return false;
+    return edible.contains(type);
   }
 
   @Override

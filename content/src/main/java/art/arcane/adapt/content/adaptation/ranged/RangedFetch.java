@@ -36,6 +36,7 @@ public final class RangedFetch {
   public interface Listener {
     void delivered(PlayerRef player, Loc from);
 
+    /** {@code fetched} counts only stacks the player did not throw: their own drops come back but pay nothing. */
     void finished(PlayerRef player, int fetched);
   }
 
@@ -89,12 +90,15 @@ public final class RangedFetch {
     }
 
     ItemRef stack = item.item().copy();
-    if (!AdaptApi.scheduler().runEntity(batch.player, () -> prepareTransferOwned(batch, item, itemLocation, stack))) {
+    boolean pays = !batch.playerId.equals(item.thrower());
+    if (!AdaptApi.scheduler().runEntity(batch.player,
+        () -> prepareTransferOwned(batch, item, itemLocation, stack, pays))) {
       batch.complete(false);
     }
   }
 
-  private void prepareTransferOwned(Batch batch, ItemEntityRef item, Loc itemLocation, ItemRef stack) {
+  private void prepareTransferOwned(Batch batch, ItemEntityRef item, Loc itemLocation, ItemRef stack,
+                                    boolean pays) {
     if (batch.isFinalized() || !batch.player.isOnline() || owner.getActiveLevel(batch.player) <= 0
         || !batch.pull.accepts().test(stack)) {
       batch.complete(false);
@@ -117,13 +121,14 @@ public final class RangedFetch {
     }
 
     ItemRef transfer = stack.copyWithAmount(transferAmount);
-    if (!AdaptApi.scheduler().runEntity(item, () -> consumeItemOwned(batch, item, itemLocation, stack, transfer))) {
+    if (!AdaptApi.scheduler().runEntity(item,
+        () -> consumeItemOwned(batch, item, itemLocation, stack, transfer, pays))) {
       batch.complete(false);
     }
   }
 
   private void consumeItemOwned(Batch batch, ItemEntityRef item, Loc itemLocation, ItemRef snapshot,
-                                ItemRef transfer) {
+                                ItemRef transfer, boolean pays) {
     if (batch.isFinalized() || validItemLocation(batch, item) == null) {
       batch.complete(false);
       return;
@@ -144,7 +149,8 @@ public final class RangedFetch {
     }
 
     TransferState transferState = new TransferState();
-    if (!AdaptApi.scheduler().runEntity(batch.player, () -> deliverItemOwned(batch, itemLocation, transfer, transferState))) {
+    if (!AdaptApi.scheduler().runEntity(batch.player,
+        () -> deliverItemOwned(batch, itemLocation, transfer, transferState, pays))) {
       if (itemRemoved) {
         dropRestoredItem(itemLocation, transfer);
       } else {
@@ -187,7 +193,8 @@ public final class RangedFetch {
     return location;
   }
 
-  private void deliverItemOwned(Batch batch, Loc itemLocation, ItemRef stack, TransferState transferState) {
+  private void deliverItemOwned(Batch batch, Loc itemLocation, ItemRef stack, TransferState transferState,
+                                boolean pays) {
     if (!transferState.resolve()) {
       return;
     }
@@ -223,7 +230,7 @@ public final class RangedFetch {
     if (batch.claimDeliveredFx() && itemLocation.world().equals(batch.player.world())) {
       listener.delivered(batch.player, itemLocation);
     }
-    batch.complete(true);
+    batch.complete(pays);
   }
 
   private void expireTransferOwned(Loc itemLocation, ItemRef stack, TransferState transferState) {

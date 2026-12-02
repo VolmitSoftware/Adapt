@@ -113,13 +113,13 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     double bonus = stacks * getDamagePerStack(level);
     e.setDamage(e.damage() + bonus);
     feedback(this, p, e.entity().location(), stacks, maxStacks);
-    xp(p, bonus * getConfig().xpPerBonusDamage);
+    xp(p, UnarmedXp.credited(this, p, e.entity(), bonus) * getConfig().xpPerBonusDamage);
     addStat(p, "unarmed.combo-chain.total-combo-hits", 1);
 
     if (stacks >= 10) {
       grantOnce(p, "challenge_unarmed_combo_10");
     }
-    if (stacks >= 25) {
+    if (combo.hits(p) >= 25) {
       grantOnce(p, "challenge_unarmed_combo_25");
     }
   }

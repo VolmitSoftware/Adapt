@@ -96,7 +96,7 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     }
     Loc floor = new Loc(e.to().world(), bottom.x() + 0.5D, bottom.y(), bottom.z() + 0.5D, e.to().yaw(), e.to().pitch());
     if (RiftBlinkPath.isSafeDestination(floor, player.height())) {
-      RiftBlinkShifts.redirect(e, floor);
+      RiftBlinkShifts.redirect(this, e, floor);
     }
     cue(ground.location().add(0.5D, 1D, 0.5D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter cueFx) -> {

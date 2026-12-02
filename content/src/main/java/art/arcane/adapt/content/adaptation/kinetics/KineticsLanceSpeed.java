@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.motion.MotionResult;
@@ -26,6 +27,7 @@ public final class KineticsLanceSpeed {
   private static final MotionGrant KERNEL = MotionGrant.of(KineticsMotionIds.KERNEL_CHARGE_REPORT);
 
   static {
+    MotionLedger.onReset(REPORTS, (Map<UUID, Report> reports, PlayerRef player) -> reports.remove(player.uuid()));
     KERNEL.onAct(LISTENER, (PlayerRef player, MotionResult result) -> {
       if (result.velocity() != null) {
         REPORTS.put(player.uuid(), new Report(KineticsChargeLance.horizontalSpeed(result.velocity().x(),

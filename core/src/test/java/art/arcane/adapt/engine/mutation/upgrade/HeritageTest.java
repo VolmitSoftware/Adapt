@@ -188,7 +188,7 @@ class HeritageTest {
     assertThat(failures).isEmpty();
   }
 
-  /** A player who mutated the signature's pair and learned it at its top level. */
+  /** A player who mutated the signature's pair, learned it at its top level and carries the coal Grid Smelter burns. */
   private static FakePlayer holder(Signature<?> signature) {
     MutationSlot slot = signature.getSlot();
     FakePlayer player = platform.player("S" + signature.getId().toString().hashCode(), 0.5D, 61D, 0.5D);
@@ -197,6 +197,9 @@ class HeritageTest {
     String partner = slot.pair().partner().path();
     kit.mutate(lead, partner);
     kit.learn(lead, partner, slot.ability(), signature.getMaxLevel());
+    FakeItem coal = FakeItem.of("coal");
+    coal.setAmount(64);
+    player.inventory().addItem(coal);
     return player;
   }
 

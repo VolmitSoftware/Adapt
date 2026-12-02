@@ -225,7 +225,8 @@ public final class EnchantingSoulVault {
 
   private void returnSaved(PlayerRef p, ItemRef saved, String encoded) {
     try {
-      if (!p.isOnline() || !encoded.equals(owner.getStorageString(p, PENDING_STORAGE_KEY, null))) {
+      // A player who rejoins on the death screen is still dead; delivering now would lose the item on respawn.
+      if (!p.isOnline() || p.isDead() || !encoded.equals(owner.getStorageString(p, PENDING_STORAGE_KEY, null))) {
         return;
       }
 

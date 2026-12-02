@@ -54,11 +54,20 @@ public final class DistilledLevels extends PairAbility<DistilledLevels.Config> {
     return true;
   }
 
+  /** The brew fills the bottles before anyone pays, so a brew nobody paid for turns back into glass bottles. */
   @Handle(priority = EventPriority.HIGH)
   public void on(AdaptBrewCompleteEvent e) {
-    PlayerRef brewer = StandBrews.recipe(this, e) == null ? null : StandBrews.brewer(e);
-    if (brewer != null && getActiveLevel(brewer) > 0) {
-      fire(brewer, null, e.block().center(), false, e);
+    if (StandBrews.recipe(this, e) == null) {
+      return;
+    }
+    PlayerRef brewer = StandBrews.brewer(e);
+    boolean paid = brewer != null && getActiveLevel(brewer) > 0 && fire(brewer, null, e.block().center(), false, e);
+    if (!paid) {
+      StandBrews.stand(e).ifPresent((BrewingStandRef stand) -> {
+        for (int slot : StandBrews.filled(stand, recipe)) {
+          stand.setBottle(slot, AdaptApi.platform().host().items().create(GLASS_BOTTLE, 1));
+        }
+      });
     }
   }
 

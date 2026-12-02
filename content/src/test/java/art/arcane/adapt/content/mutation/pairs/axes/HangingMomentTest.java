@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -18,6 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Axes leading Chronos, first ability: Hanging Moment freezes what a Ground Smash launches. */
 class HangingMomentTest {
+  private static final DataKey<Byte> HELD = DataKey.adapt("chronos_held_projectile", DataCodecs.BYTE);
+
   @TempDir
   Path data;
 
@@ -46,6 +50,30 @@ class HangingMomentTest {
     axes.bench.advance(20);
 
     assertThat(zombie.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aHangingMobIsMarkedSoAnUnloadMidHangGivesItsGravityBack() {
+    axes.bench.ability("axes", "chronos", AbilitySlot.FIRST, 1);
+
+    axes.smash();
+    axes.bench.advance(6);
+
+    assertThat(zombie.hasGravity()).isFalse();
+    assertThat(zombie.data().has(HELD)).isTrue();
+    axes.bench.advance(20);
+    assertThat(zombie.data().has(HELD)).isFalse();
+  }
+
+  @Test
+  void aMobThatFloatedBeforeKeepsFloatingAfter() {
+    axes.bench.ability("axes", "chronos", AbilitySlot.FIRST, 1);
+    zombie.setGravity(false);
+
+    axes.smash();
+    axes.bench.advance(6 + 20);
+
+    assertThat(zombie.hasGravity()).isFalse();
   }
 
   @Test

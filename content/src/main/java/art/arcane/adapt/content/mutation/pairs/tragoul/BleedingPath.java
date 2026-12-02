@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -139,7 +140,7 @@ public final class BleedingPath extends PairAbility<BleedingPath.Config> {
     for (LivingRef mob : mobs) {
       AdaptApi.scheduler().runEntity(mob, () -> {
         if (mob.isValid() && !mob.isDead() && canDamageTarget(player, mob)) {
-          mob.damage(damage, player);
+          AbilityDamage.deal(mob, damage, player);
           TragoulCues.play(this, mob.location(), TragOulDeclarations.CUE_BLEED_DRIPS,
               FxArgs.builder().number("h", mob.height() * 0.6D).build(), FxPriority.TRAIL, player,
               (FxEmitter fx) -> fx.dustBurst(BLOOD, 4, 0.3D, 1F));

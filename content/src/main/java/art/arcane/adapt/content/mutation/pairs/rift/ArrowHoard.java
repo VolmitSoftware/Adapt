@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Rift leading Blocking, third ability: arrows and, from the top level, tridents your raised shield stops are pulled
@@ -53,7 +54,7 @@ public final class ArrowHoard extends PairAbility<ArrowHoard.Config> {
       return;
     }
     int level = getActiveLevel(player);
-    if (level <= 0 || !takes(projectile.type(), level)) {
+    if (level <= 0 || !takes(projectile.type(), level) || !ownedBy(projectile, player)) {
       return;
     }
     AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false, projectile),
@@ -65,7 +66,7 @@ public final class ArrowHoard extends PairAbility<ArrowHoard.Config> {
     ProjectileRef projectile = context(ProjectileRef.class);
     PlayerRef player = use.player();
     if (projectile == null || !projectile.isValid() || projectile.isDead()
-        || !AdaptApi.scheduler().owns(projectile) || !takes(projectile.type(), use.level())) {
+        || !AdaptApi.scheduler().owns(projectile) || !takes(projectile.type(), use.level()) || !ownedBy(projectile, player)) {
       return Outcome.MISSED;
     }
     Loc at = projectile.location();
@@ -85,6 +86,15 @@ public final class ArrowHoard extends PairAbility<ArrowHoard.Config> {
       RiftVoidMagnet.pullFx(this, player, 1);
     }
     return Outcome.INSTANT;
+  }
+
+  /** A trident someone else threw is theirs to pick up or call back with Loyalty; arrows are taken from anyone. */
+  private static boolean ownedBy(ProjectileRef projectile, PlayerRef blocker) {
+    if (!TRIDENT.equals(projectile.type())) {
+      return true;
+    }
+    UUID shooter = projectile.shooterId();
+    return shooter == null || shooter.equals(blocker.uuid());
   }
 
   private boolean takes(Id type, int level) {

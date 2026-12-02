@@ -114,7 +114,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   static final String CRAFT_RECIPE_KEY = "crafting-backpacks";
   static final String CYCLE_RECIPE_KEY = "crafting-backpacks-mode";
   private static final Id CRAFT_RECIPE = Id.adapt(CRAFT_RECIPE_KEY);
-  private static final Id CYCLE_RECIPE = Id.adapt(CYCLE_RECIPE_KEY);
+  static final Id CYCLE_RECIPE = Id.adapt(CYCLE_RECIPE_KEY);
   private static final Id BUNDLE = Id.minecraft("bundle");
   private static final Id GRAY_PANE = Id.minecraft("gray_stained_glass_pane");
   private static final Id ARROW = Id.minecraft("arrow");
@@ -129,6 +129,8 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private final ConcurrentMap<UUID, BackpackView> views = new ConcurrentHashMap<>();
   private final ConcurrentMap<UUID, String> menus = new ConcurrentHashMap<>();
   private final ConcurrentMap<StorageView, BackpackView> windows = new ConcurrentHashMap<>();
+  /** The drops of a player dying with a backpack open, for the write-back to find the dropped backing stack. */
+  private final ConcurrentMap<UUID, List<ItemRef>> dying = new ConcurrentHashMap<>();
   private final Cooldowns declineCd = cooldowns();
   private final Cooldowns openCd = cooldowns();
 
@@ -227,6 +229,28 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     if (!hasActiveAdaptation(player.player())) {
       closeAndPersist(player.player());
     }
+  }
+
+  /**
+   * Whether {@code backpack}'s window is open. Its stored data is then stale until the window closes and overwrites it,
+   * so nothing else may take from or write to it meanwhile.
+   */
+  public static boolean isOpen(@Nullable ItemRef backpack) {
+    String id = BackpackItem.identityOf(backpack);
+    return id != null && AdaptApi.content().adaptation(ID).orElse(null) instanceof CraftingBackpacks backpacks
+        && backpacks.opened(id);
+  }
+
+  private boolean opened(String id) {
+    if (menus.containsValue(id)) {
+      return true;
+    }
+    for (BackpackView view : views.values()) {
+      if (id.equals(view.backpackId)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private BackpackItem.Mode defaultMode() {
@@ -390,18 +414,15 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     List<ItemRef> evicted = new ArrayList<>();
     contents = trimToCeiling(contents, getConfig().maxStoredBytes, evicted);
     int used = BackpackItem.countStored(contents);
-    int slot = BackpackItem.identitySlot(contents(p.inventory()), id);
-    if (slot < 0) {
+    ItemRef backing = backing(p, id);
+    if (backing == null) {
       AdaptApi.log().warn("Backpack " + id + " left " + p.uuid() + " while open; returning its contents.");
       for (ItemRef stack : contents) {
         deliver(p, stack);
       }
     } else {
-      ItemRef backing = p.inventory().item(slot);
-      if (backing != null && !backing.isEmpty()) {
-        BackpackItem.write(backing, BackpackItem.Data.of(id, BackpackItem.Mode.SLOTS, capacity, used), contents);
-        look(backing, BackpackItem.Mode.SLOTS, used, capacity, false);
-      }
+      BackpackItem.write(backing, BackpackItem.Data.of(id, BackpackItem.Mode.SLOTS, capacity, used), contents);
+      look(backing, BackpackItem.Mode.SLOTS, used, capacity, false);
     }
     for (ItemRef stack : evicted) {
       deliver(p, stack);
@@ -703,6 +724,10 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private void handleBundleClick(PlayerRef p, BackpackView view, InventoryClickEvent e) {
     if (!clickedView(e, view)) {
       if (e.action() != InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+        // The window only shows copies of the heap, so anything that could reach into it from below is refused.
+        if (!staysInOwnRows(e.action())) {
+          e.setCancelled(true);
+        }
         return;
       }
       e.setCancelled(true);
@@ -738,6 +763,15 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     withdraw(p, view, BackpackItem.pageStart(view.page, display) + slot, isRightClick(e.click()));
+  }
+
+  /** Click actions in the player's own rows that only touch the clicked slot and the cursor. */
+  static boolean staysInOwnRows(InventoryAction action) {
+    return switch (action) {
+      case NOTHING, PICKUP_ALL, PICKUP_SOME, PICKUP_HALF, PICKUP_ONE, PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR,
+           DROP_ALL_CURSOR, DROP_ONE_CURSOR, DROP_ALL_SLOT, DROP_ONE_SLOT, HOTBAR_SWAP -> true;
+      default -> false;
+    };
   }
 
   private void depositCursor(PlayerRef p, BackpackView view, ItemRef cursor, int amount) {
@@ -877,7 +911,12 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       return false;
     }
 
-    if (BackpackItem.exceedsCeiling(view.storedBytes, measure(incoming), getConfig().maxStoredBytes)) {
+    // A slot window is measured live: several deposits can land in one tick before the deferred persist refreshes
+    // storedBytes.
+    int current = view.mode == BackpackItem.Mode.BUNDLE || view.inventory == null
+        ? view.storedBytes
+        : BackpackItem.serializedSize(slotContents(view.inventory));
+    if (BackpackItem.exceedsCeiling(current, measure(incoming), getConfig().maxStoredBytes)) {
       decline(p, Text.key("adapt.crafting.backpacks.deny_full"));
       return false;
     }
@@ -934,13 +973,30 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     List<ItemRef> evicted = new ArrayList<>();
+    ItemRef[] read = contents;
     contents = trimToCeiling(contents, getConfig().maxStoredBytes, evicted);
+    if (!evicted.isEmpty()) {
+      // The next persist reads the window or heap again; what is handed back must leave it now or it is handed back
+      // again on every click and on close.
+      if (view.mode == BackpackItem.Mode.BUNDLE) {
+        view.heap = BackpackItem.readHeap(contents);
+        if (views.get(p.uuid()) == view) {
+          render(view);
+        }
+      } else {
+        for (int index = 0; index < read.length; index++) {
+          if (read[index] != null && contents[index] == null) {
+            view.inventory.clear(index);
+          }
+        }
+      }
+    }
     if (view.mode != BackpackItem.Mode.BUNDLE) {
       used = BackpackItem.countStored(contents);
     }
 
-    int slot = BackpackItem.identitySlot(contents(p.inventory()), view.backpackId);
-    if (slot < 0) {
+    ItemRef backing = backing(p, view.backpackId);
+    if (backing == null) {
       AdaptApi.log().warn("Backpack " + view.backpackId + " left " + p.uuid()
           + " while open; returning its contents.");
       for (ItemRef stack : contents) {
@@ -958,11 +1014,6 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
       if (views.remove(p.uuid(), view) && p.isOnline()) {
         AdaptApi.scheduler().runEntity(p, p::closeInventory);
       }
-      return;
-    }
-
-    ItemRef backing = p.inventory().item(slot);
-    if (backing == null || backing.isEmpty()) {
       return;
     }
 
@@ -1024,11 +1075,35 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     return kept;
   }
 
+  /**
+   * The stack carrying backpack {@code id}: among the drops of a death, which hold the inventory by then, or else in
+   * the inventory. Null when it is in neither.
+   */
+  private @Nullable ItemRef backing(PlayerRef p, String id) {
+    List<ItemRef> drops = dying.get(p.uuid());
+    if (drops != null) {
+      for (ItemRef drop : drops) {
+        if (isBacking(drop, id) && !isEmpty(drop)) {
+          return drop;
+        }
+      }
+    }
+    int slot = BackpackItem.identitySlot(contents(p.inventory()), id);
+    ItemRef backing = slot < 0 ? null : p.inventory().item(slot);
+    return isEmpty(backing) ? null : backing;
+  }
+
   private void deliver(PlayerRef p, ItemRef stack) {
     if (isEmpty(stack)) {
       return;
     }
 
+    // A dying player's inventory is already dropped or about to be wiped.
+    List<ItemRef> drops = dying.get(p.uuid());
+    if (drops != null) {
+      drops.add(stack);
+      return;
+    }
     for (ItemRef leftover : p.inventory().addItem(stack)) {
       p.world().dropItemNaturally(p.location().position(), leftover);
     }
@@ -1051,7 +1126,17 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
   @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerDeathEvent e) {
-    closeAndPersist(e.player());
+    PlayerRef p = e.player();
+    if (e.keepInventory()) {
+      closeAndPersist(p);
+      return;
+    }
+    dying.put(p.uuid(), e.drops());
+    try {
+      closeAndPersist(p);
+    } finally {
+      dying.remove(p.uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -1259,7 +1344,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     if (recipe == null || CYCLE_RECIPE.equals(recipe) || !CRAFT_RECIPE.equals(recipe)) {
       return;
     }
-    if (!hasActiveAdaptation(p)) {
+    if (!hasActiveAdaptation(p) || e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
       return;
     }
 

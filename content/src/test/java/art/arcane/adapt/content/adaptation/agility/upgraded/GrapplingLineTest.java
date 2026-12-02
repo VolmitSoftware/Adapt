@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
 import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -12,10 +13,12 @@ import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -214,6 +217,26 @@ class GrapplingLineTest {
   }
 
   @Test
+  void aTeleportEndsTheReel() {
+    mutate(1);
+    platform.world().set(0, 65, 10, "stone");
+    hold();
+    use();
+    platform.scheduler().advance(1);
+    assertThat(line.reeling(player.uuid())).isTrue();
+
+    Loc from = player.location();
+    Loc to = new Loc(platform.world(), 200.5D, 64D, 200.5D);
+    player.moveTo(to);
+    player.setVelocity(Vec3.ZERO);
+    adapt.post(new PlayerTeleportEvent(player, from, to, TeleportCause.COMMAND));
+    platform.scheduler().advance(2);
+
+    assertThat(line.reeling(player.uuid())).isFalse();
+    assertThat(player.velocity().lengthSquared()).isZero();
+  }
+
+  @Test
   void grapplingPaysNoSkillXp() {
     mutate(1);
     platform.world().set(0, 65, 10, "stone");
@@ -234,6 +257,13 @@ class GrapplingLineTest {
     player.holding(rod);
     player.setEquipment(EquipmentSlot.MAIN_HAND, rod);
     return rod.copy();
+  }
+
+  @Test
+  void theClickToReelLineIsShownForTheServerReel() {
+    String usage = Text.key("adapt.tool.agility.grappling_line.usage").resolve();
+
+    assertThat(String.join("\n", line.create(CustomItem.Plain.INSTANCE).lore())).contains(usage);
   }
 
   private int wear() {

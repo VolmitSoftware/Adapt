@@ -80,7 +80,7 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isPickaxe(hand)) {
+    if (!ItemKinds.isPickaxe(hand) || PickaxeHardening.ignores(p, e.block())) {
       return;
     }
 

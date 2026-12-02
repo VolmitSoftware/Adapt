@@ -19,6 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,6 +65,27 @@ class DeepPocketPickTest {
     dig();
 
     assertThat(bench.player.enderChest().contains(RAW_IRON, 1)).isFalse();
+  }
+
+  @Test
+  void theVeinPullLeavesDropsThePlayerMayNotTake() {
+    bench.kit.learn("pickaxe", "rift", AbilitySlot.FIRST, 3);
+    BlockRef ore = bench.world.set(3, 60, 3, "iron_ore").blockAt(3, 60, 3);
+    ItemEntityRef owned = bench.world.dropItem(ore.center().position(), FakeItem.of("diamond"));
+    owned.setOwner(UUID.randomUUID());
+    ItemEntityRef locked = bench.world.dropItem(ore.center().position(), FakeItem.of("emerald"));
+    locked.setPickupDelay(Short.MAX_VALUE);
+    ItemEntityRef loose = bench.world.dropItem(ore.center().position(), FakeItem.of("raw_iron"));
+
+    PickaxeKit.veinBreak(bench, ore, 0);
+    bench.advance(3);
+
+    assertThat(owned.isValid()).isTrue();
+    assertThat(locked.isValid()).isTrue();
+    assertThat(bench.player.enderChest().contains(Id.minecraft("diamond"), 1)).isFalse();
+    assertThat(bench.player.enderChest().contains(Id.minecraft("emerald"), 1)).isFalse();
+    assertThat(loose.isValid()).isFalse();
+    assertThat(bench.player.enderChest().contains(RAW_IRON, 1)).isTrue();
   }
 
   private BlockDropItemEvent dig() {

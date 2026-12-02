@@ -33,9 +33,11 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.xp.CraftingXpTransaction;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -58,6 +60,8 @@ import java.util.function.Predicate;
 
 public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Config> {
   public static final Id ID = Id.adapt("crafting/provisioner");
+  /** Result slot of a furnace, smoker or blast furnace inventory on every platform. */
+  private static final int FURNACE_OUTPUT_SLOT = 2;
   private final Map<UUID, PendingPortions> pendingPortions = playerState();
 
   public CraftingProvisioner() {
@@ -123,7 +127,8 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     }
 
     ItemRef result = recipe.get().result();
-    if (result == null || result.isEmpty() || !items().isEdible(result.type())) {
+    if (result == null || result.isEmpty() || !items().isEdible(result.type())
+        || CraftingXpTransaction.isResourceConversion(e.matrix(), result.type())) {
       return;
     }
 
@@ -173,8 +178,11 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     }
 
     int portions = getBonusPortions(level);
+    InventoryRef slots = e.block().blockInventory();
+    ItemRef output = slots == null ? null : slots.item(FURNACE_OUTPUT_SLOT);
+    int stored = output == null || output.isEmpty() ? 0 : output.amount();
     ItemRef boosted = result.copy();
-    boosted.setAmount(Math.min(boosted.maxStackSize(), boosted.amount() + portions));
+    boosted.setAmount(Math.min(boosted.maxStackSize() - stored, boosted.amount() + portions));
     int granted = boosted.amount() - result.amount();
     if (granted <= 0) {
       return;

@@ -75,7 +75,7 @@ public final class OffcutRefund extends PairAbility<OffcutRefund.Config> {
     }
     e.setDropItems(false);
     e.setExperience(0);
-    Erasing.giveBack(use.player(), e.block().type(), e.block());
+    Erasing.giveBack(use.player(), e.block().type(), e.block(), Erasing.held(e.block().state()));
     cue(e.block().center(), FxCue.of(ArchitectDeclarations.Cues.CRUMBLE), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fallback) -> fallback.burst(Particles.SCRAPE, 6, 0.4D));
     return Outcome.INSTANT;

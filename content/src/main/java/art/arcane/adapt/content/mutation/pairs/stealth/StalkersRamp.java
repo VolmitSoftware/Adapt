@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -13,10 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.GlowLayer;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,6 +28,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.viewer.GlowColor;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * same target keep climbing the ramp until it lapses.
  */
 public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
-  private static final Id GLOWING = Id.minecraft("glowing");
+  private static final GlowLayer TRAIL_LAYER = new GlowLayer(Id.adapt("glow/stealth_stalkers_ramp"), 75);
   private static final Rgb BLOOD_TRAIL = new Rgb(168, 24, 24);
 
   private final Map<UUID, Ramp> ramps = new ConcurrentHashMap<>();
@@ -86,13 +89,23 @@ public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
     int stacks = Math.max(1, (int) Math.round(getConfig().rampCap * byLevel(getConfig().startShareByLevel, use.level())));
     ramps.put(use.player().uuid(), new Ramp(target.uuid(), stacks, System.currentTimeMillis() + getConfig().decayMillis));
     e.setDamage(e.damage() * multiplier(stacks));
-    if (!UnarmedFx.outline("stealth/stalkers_ramp", use.player(), target, BLOOD_TRAIL, getConfig().trailTicks)) {
-      target.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0).withParticles(false));
+    if (!(target instanceof PlayerRef)) {
+      trail(use.player(), target);
     }
     cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pilfer")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fx) -> fx
         .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D));
     return Outcome.lasting(target, getConfig().trailTicks);
+  }
+
+  /** Marks the target for the attacker alone: a client outline, else a private glow lifted when the trail ends. */
+  private void trail(PlayerRef player, LivingRef target) {
+    int ticks = getConfig().trailTicks;
+    if (UnarmedFx.outline("stealth/stalkers_ramp", player, target, BLOOD_TRAIL, ticks)
+        || !ViewerGlowPort.current().set(TRAIL_LAYER, target, player, GlowColor.RED)) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> ViewerGlowPort.current().unset(TRAIL_LAYER, target, player), ticks);
   }
 
   private double multiplier(int stacks) {

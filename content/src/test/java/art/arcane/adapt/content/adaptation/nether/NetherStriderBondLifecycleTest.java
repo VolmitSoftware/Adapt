@@ -57,9 +57,9 @@ class NetherStriderBondLifecycleTest extends EngineTestBase {
         when(scheduler.isRegionized()).thenReturn(true);
         when(scheduler.owns(any(Loc.class))).thenReturn(owned);
 
-        Method method = NetherStriderBond.class.getDeclaredMethod("findSafeLanding", Loc.class, int.class);
+        Method method = NetherStriderBond.class.getDeclaredMethod("findSafeLanding", PlayerRef.class, Loc.class, int.class);
         method.setAccessible(true);
-        method.invoke(bond, new Loc(world, 0, 100, 0), 1);
+        method.invoke(bond, mock(PlayerRef.class), new Loc(world, 0, 100, 0), 1);
 
         if (owned) verify(world, atLeastOnce()).blockAt(anyInt(), anyInt(), anyInt());
         else verify(world, never()).blockAt(anyInt(), anyInt(), anyInt());

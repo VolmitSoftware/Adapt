@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,9 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 
 /**
- * Sends a projectile back the way it came: it is moved in front of the defender, handed to the defender as shooter,
- * marked so no mirror reflects it again, and carries a damage factor that this mirror applies when it hits. Each
- * defender has at most one reflection in flight.
+ * Sends a projectile back the way it came: it is moved in front of the defender, handed to the defender as shooter
+ * (a trident keeps its thrower), marked so no mirror reflects it again, and carries a damage factor that this mirror
+ * applies when it hits. Each defender has at most one reflection in flight.
  */
 public final class BlockingMirror {
   private static final DataKey<Byte> REFLECTED_KEY = DataKey.adapt("mirror-reflected", DataCodecs.BYTE);
@@ -161,7 +162,7 @@ public final class BlockingMirror {
         return;
       }
 
-      projectile.setShooter(defender);
+      RangedProjectiles.redirect(projectile, defender);
       projectile.setVelocity(reflection.velocity());
       projectile.data().set(REFLECTED_KEY, (byte) 1);
       projectile.data().set(damageFactorKey, reflection.damageFactor());

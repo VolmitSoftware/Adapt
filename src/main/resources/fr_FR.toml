@@ -3386,8 +3386,7 @@ name = "Élagage de Feuillage"
 description = "Cassez des amas entiers de feuilles d'un coup."
 lore1 = "Mine les feuilles connectées"
 lore2 = "Portée en blocs"
-lore3 = "Les feuilles cassées ainsi ne lâchent rien"
-lore = ["Mine les feuilles connectées", "Portée en blocs", "Les feuilles cassées ainsi ne lâchent rien"]
+lore = ["Mine les feuilles connectées", "Portée en blocs"]
 
 [adapt.axe.wood_miner]
 usage = "Accroupissez-vous et cassez une bûche avec une hache"
@@ -8894,6 +8893,10 @@ description = ["Valeurs de préférence autorisées par le serveur.", "Effet : s
 [adapt.config.fields.core.effects]
 label = "Effets"
 description = ["Contrôle le paramètre « Effets » dans la section core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Mode des effets"
+description = ["Manière de dessiner les effets des compétences et des adaptations : FULL, SIMPLE ou PER_PLAYER.", "Effet : FULL dessine chaque effet tel qu'il a été conçu : modèles sur le client moddé et montages d'entités d'affichage ailleurs. SIMPLE remplace modèles et montages par de petites particules vanilla à la couleur de la compétence, avec les sons de l'effet, visibles par tous les joueurs proches. PER_PLAYER dessine les mêmes particules et joue les sons pour le seul joueur à l'origine de l'effet ; les effets sans joueur à l'origine ne sont vus par personne. Les effets fonctionnels comme les pings, les marqueurs de portée et les signaux d'avertissement sont dessinés comme en FULL dans tous les modes. Rechargeable à chaud."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Particules esthétiques"
@@ -34503,6 +34506,7 @@ lore5 = "Recharge de salve"
 name = "Carquois"
 arrows = "Flèches"
 spectral_arrows = "Flèches spectrales"
+stacked = "Tiens un seul carquois, pas une pile"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Flèche de piège"
@@ -35059,6 +35063,7 @@ full = "Bandoulière pleine"
 nothing = "Aucune potion à charger"
 unreadable = "Potions de la bandoulière illisibles"
 unstorable = "Cette potion ne peut pas être rangée"
+stacked = "Tiens une seule bandoulière, pas une pile"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Omniscience"

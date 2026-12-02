@@ -116,10 +116,19 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   @Handle
   public void on(PlayerInteractEvent event) {
     PlayerRef player = event.player();
-    if (event.hand() == Hand.MAIN_HAND && event.action() == InteractAction.RIGHT_CLICK_AIR
+    InteractAction action = event.action();
+    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) && armingHand(player, event.hand())
         && player.isSneaking() && BindingRoute.vanilla(player, UnarmedDeclarations.BATTERING_ARM)) {
       arm(player);
     }
+  }
+
+  /**
+   * A vanilla client sends no use with empty hands in the air, only on a block, and sends an off-hand use when the main
+   * hand is empty; either hand counts while the main hand holds nothing.
+   */
+  private static boolean armingHand(PlayerRef player, Hand hand) {
+    return hand == Hand.MAIN_HAND || !ItemKinds.isItem(player.inventory().mainHand());
   }
 
   @Override
@@ -206,7 +215,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
     UnarmedFx.shock(target.location(), 2.0D + getKnockback(level), getKnockback(level), p);
     ScreenPort.current().play(p, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 2, 1, 4, null));
     primedState.put(p.uuid(), false);
-    xp(p, e.damage() * getConfig().xpPerDamage);
+    xp(p, UnarmedXp.credited(this, p, target, e.damage()) * getConfig().xpPerDamage);
     addStat(p, "unarmed.battering-charge.charges", 1);
     if (armedUntil.remove(p.uuid()) != null) {
       HudStatus.clear(p.uuid(), this, HudGlyph.DURATION);

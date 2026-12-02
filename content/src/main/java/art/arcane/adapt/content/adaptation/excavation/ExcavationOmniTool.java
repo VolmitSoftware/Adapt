@@ -53,6 +53,8 @@ import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -225,10 +227,12 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  /** Splits only a drop nothing else cancelled or took, such as Rift's pocket store on the same gesture. */
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p) || !p.isSneaking() || !BindingRoute.vanilla(p, ExcavationDeclarations.OMNI_SPLIT)) {
+    if (!e.itemDrop().isValid() || !hasActiveAdaptation(p) || !p.isSneaking()
+        || !BindingRoute.vanilla(p, ExcavationDeclarations.OMNI_SPLIT)) {
       return;
     }
     ItemRef dropped = e.itemDrop().item();
@@ -312,36 +316,43 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   }
 
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level <= 0) {
+    if (level <= 0 || !storageSlot(e) || e.click() != ClickKind.SHIFT_LEFT
+        || e.action() != InventoryAction.MOVE_TO_OTHER_INVENTORY || e.cursor() == null || e.currentItem() == null) {
       return;
     }
-    if (e.clickedKind() != null && e.click() == ClickKind.SHIFT_LEFT && e.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
-      ItemRef cursor = e.cursor().copy();
-      ItemRef clicked = e.currentItem().copy();
-
-      int cursorComponents = omniTool.explode(cursor).size();
-      int clickedComponents = omniTool.explode(clicked).size();
-      if (!fitsCapacity(cursorComponents, clickedComponents, getSlots(level))) {
-        e.setCancelled(true);
-        fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1f, 0.77f);
-        return;
-      }
-      if (OmniToolBlocks.isTool(cursor.type()) && OmniToolBlocks.isTool(clicked.type())) {
-        if (!cursor.type().isAir() && !clicked.type().isAir() && omniTool.supportsItem(cursor) && omniTool.supportsItem(clicked)) {
-          e.setCancelled(true);
-          e.setCursor(AdaptApi.platform().host().items().empty());
-          ItemRef merged = omniTool.build(cursor, clicked);
-          OmniTool.slots(merged, cursorComponents + clickedComponents, getSlots(level), 0);
-          e.setCurrentItem(merged);
-          mergeFx(player);
-        }
-      }
+    ItemRef cursor = e.cursor().copy();
+    ItemRef clicked = e.currentItem().copy();
+    if (cursor.type().isAir() || clicked.type().isAir() || !OmniToolBlocks.isTool(cursor.type())
+        || !OmniToolBlocks.isTool(clicked.type()) || !omniTool.supportsItem(cursor) || !omniTool.supportsItem(clicked)) {
+      return;
     }
 
+    e.setCancelled(true);
+    int cursorComponents = omniTool.explode(cursor).size();
+    int clickedComponents = omniTool.explode(clicked).size();
+    if (!fitsCapacity(cursorComponents, clickedComponents, getSlots(level))) {
+      fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1f, 0.77f);
+      return;
+    }
+    e.setCursor(AdaptApi.platform().host().items().empty());
+    ItemRef merged = omniTool.build(cursor, clicked);
+    OmniTool.slots(merged, cursorComponents + clickedComponents, getSlots(level), 0);
+    e.setCurrentItem(merged);
+    mergeFx(player);
+  }
+
+  /** A real storage slot of the player or a container; never a station's result, input or a menu's own kind. */
+  private static boolean storageSlot(InventoryClickEvent e) {
+    if (e.slotKind() != SlotKind.CONTAINER && e.slotKind() != SlotKind.QUICKBAR) {
+      return false;
+    }
+    InventoryKind kind = e.clickedKind();
+    return kind == InventoryKind.PLAYER || kind == InventoryKind.CHEST || kind == InventoryKind.ENDER_CHEST
+        || kind == InventoryKind.BARREL || kind == InventoryKind.SHULKER_BOX;
   }
 
   private void itemDelegate(BlockDamageEvent e, ItemRef hand) {

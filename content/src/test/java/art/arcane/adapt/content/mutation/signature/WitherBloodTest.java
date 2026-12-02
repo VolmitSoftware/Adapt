@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -139,6 +140,23 @@ class WitherBloodTest {
     kill(skeleton());
 
     assertThat(tide.blood(player)).isCloseTo(8D, within(0.001D));
+  }
+
+  @Test
+  void theCooldownOutlastsARelog() {
+    kit.mutate("tragoul", "nether");
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
+    FakeLiving first = MutationKit.zombie(platform.world(), 4D, 61D, 4D);
+    kill(MutationKit.zombie(platform.world(), 3D, 61D, 3D));
+    assertThat(first.hasEffect(WITHER)).isTrue();
+
+    adapt.post(new PlayerQuitEvent(player));
+    platform.scheduler().advance(2);
+    profile = adapt.join(player);
+    FakeLiving near = MutationKit.zombie(platform.world(), 4D, 61D, 4D);
+    kill(MutationKit.zombie(platform.world(), 3D, 61D, 3D));
+
+    assertThat(near.hasEffect(WITHER)).isFalse();
   }
 
   @Test

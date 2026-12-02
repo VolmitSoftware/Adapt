@@ -1,9 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.declare.ItemComponent;
+import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.content.skill.SkillHerbalism;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -14,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,6 +80,33 @@ class HeirloomCropsTest {
     sweep(3);
 
     assertThat(bench.count(WHEAT)).isEqualTo(2);
+  }
+
+  @Test
+  void sweptProduceCarriesNoBankStampSoItStillStacks() {
+    HeirloomCrops heirloom = learn(3);
+    heirloom.getConfig().perBank = 1;
+    List<ItemComponent.Definition<?>> stamped = new ArrayList<>();
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+
+      @Override
+      public <D> boolean writeComponent(ItemComponent.Definition<D> definition, ItemRef item, D data) {
+        stamped.add(definition);
+        return true;
+      }
+    });
+    try {
+      sweep(2);
+      sweep(3);
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
+
+    assertThat(stamped).doesNotContain(HerbalismDeclarations.HEIRLOOM_BANK);
   }
 
   private HeirloomCrops learn(int level) {

@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillBrewing;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.DeclaredContent;
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -66,6 +70,34 @@ class SapBottlingTest {
     chop(8);
 
     assertThat(axes.bench.count(POTION)).isZero();
+  }
+
+  @Test
+  void onTheRegisteredPathASapBottleFillsUpAndOnlyOneOfAStackMoves() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    try {
+      axes.bench.ability("axes", "brewing", AbilitySlot.SECOND, 3);
+      axes.bench.player.inventory().setOffHand(new FakeItem(BOTTLE, 1));
+
+      chop(2);
+      ItemRef sap = axes.bench.player.inventory().offHand();
+      assertThat(AxesDeclarations.SAP_BOTTLE.read(sap)).contains(2);
+
+      sap.setAmount(2);
+      axes.bench.player.inventory().setOffHand(sap);
+      chop(1);
+
+      assertThat(AxesDeclarations.SAP_BOTTLE.read(axes.bench.player.inventory().offHand())).contains(3);
+      assertThat(axes.bench.player.inventory().contents()).anyMatch((ItemRef item) -> item != null
+          && AxesDeclarations.SAP_BOTTLE.is(item) && AxesDeclarations.SAP_BOTTLE.read(item).orElse(0) == 2);
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
   }
 
   private void chop(int logs) {

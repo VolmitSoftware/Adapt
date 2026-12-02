@@ -19,6 +19,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBlockMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataHolder;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -28,9 +31,14 @@ import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 
@@ -43,6 +51,9 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   private static final int SURFACE_TICKS = 40;
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id BASALT = Id.minecraft("smooth_basalt");
+  /** Basalt standing in each chunk, so basalt a crash leaves behind melts when its chunk next loads. */
+  private static final DataKey<int[]> JOURNAL = DataKey.adapt("architect-lava-footing", DataCodecs.INT_ARRAY);
+  private static final int MAX_JOURNALED = 4096;
   private final ArchitectBlockMarks basalt = new ArchitectBlockMarks();
   private final Map<UUID, Integer> laid = playerState();
 
@@ -56,13 +67,30 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    for (WorldRef world : AdaptApi.platform().host().worlds()) {
+      for (ChunkPos chunk : world.loadedChunks()) {
+        recoverLater(world, chunk);
+      }
+    }
+  }
+
+  @Override
   public void unregister() {
     for (BlockRef block : basalt.clear()) {
+      unjournal(block);
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);
       }
     }
     super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    if (e.phase() == ChunkEvent.Phase.LOAD) {
+      recoverLater(e.world(), e.chunk());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -83,7 +111,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
       player.setFireTicks(0);
       return;
     }
-    if (ArchitectFoundation.holding(player) && LAVA.equals(under.type()) && Footing.using(player)) {
+    if (ArchitectFoundation.holding(player) && source(under) && Footing.using(player)) {
       fire(player, null, under.center(), false, under);
     }
   }
@@ -120,7 +148,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
     BlockRef lava = context(BlockRef.class);
     PlayerRef player = use.player();
     int used = laid.getOrDefault(player.uuid(), 0);
-    if (lava == null || !LAVA.equals(lava.type()) || used >= byLevel(getConfig().blocksByLevel, use.level())
+    if (lava == null || !source(lava) || used >= byLevel(getConfig().blocksByLevel, use.level())
         || !canBlockPlace(player, lava.location())) {
       return Outcome.MISSED;
     }
@@ -131,6 +159,9 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
       cue(lava.center(), FxCue.of(ArchitectDeclarations.Cues.BASALT_CRUST), FxPriority.TRAIL, FxKind.AESTHETIC, player,
           (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_BASALT_BREAK, 0.6F, 1.2F));
       return Outcome.INSTANT;
+    }
+    if (!journal(lava)) {
+      return Outcome.MISSED;
     }
     lava.setType(BASALT, false);
     basalt.add(lava);
@@ -154,10 +185,85 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
         return;
       }
       basalt.remove(block);
+      unjournal(block);
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);
       }
     }, (int) (getConfig().meltMillis / 50L));
+  }
+
+  /** Still lava only: basalt melts back as a source, so laying it on flowing lava would make new sources. */
+  private static boolean source(BlockRef block) {
+    String level = block.state().property("level");
+    return LAVA.equals(block.type()) && (level == null || "0".equals(level));
+  }
+
+  private static int encode(BlockRef block) {
+    return ((block.y() - block.world().minHeight()) << 8) | ((block.z() & 15) << 4) | (block.x() & 15);
+  }
+
+  private static boolean journal(BlockRef block) {
+    DataHolder data = block.world().chunkData(block.x() >> 4, block.z() >> 4);
+    int encoded = encode(block);
+    int[] journal = data.get(JOURNAL);
+    if (journal == null) {
+      data.set(JOURNAL, new int[]{encoded});
+      return true;
+    }
+    for (int existing : journal) {
+      if (existing == encoded) {
+        return true;
+      }
+    }
+    if (journal.length >= MAX_JOURNALED) {
+      return false;
+    }
+    int[] grown = Arrays.copyOf(journal, journal.length + 1);
+    grown[journal.length] = encoded;
+    data.set(JOURNAL, grown);
+    return true;
+  }
+
+  private static void unjournal(BlockRef block) {
+    DataHolder data = block.world().chunkData(block.x() >> 4, block.z() >> 4);
+    int[] journal = data.get(JOURNAL);
+    if (journal == null) {
+      return;
+    }
+    int encoded = encode(block);
+    int[] kept = Arrays.stream(journal).filter((int entry) -> entry != encoded).toArray();
+    if (kept.length == 0) {
+      data.remove(JOURNAL);
+    } else if (kept.length != journal.length) {
+      data.set(JOURNAL, kept);
+    }
+  }
+
+  private void recoverLater(WorldRef world, ChunkPos chunk) {
+    Loc anchor = new Loc(world, (chunk.x() << 4) + 8, world.minHeight(), (chunk.z() << 4) + 8);
+    AdaptApi.scheduler().runAt(anchor, () -> recover(world, chunk), 1);
+  }
+
+  /** Melts journaled basalt no running footing holds, as a restart or crash leaves it. */
+  private void recover(WorldRef world, ChunkPos chunk) {
+    if (!world.isChunkLoaded(chunk.x(), chunk.z())) {
+      return;
+    }
+    int[] journal = world.chunkData(chunk.x(), chunk.z()).get(JOURNAL);
+    if (journal == null) {
+      return;
+    }
+    for (int encoded : journal) {
+      BlockRef block = world.blockAt((chunk.x() << 4) + (encoded & 15), world.minHeight() + (encoded >>> 8),
+          (chunk.z() << 4) + ((encoded >>> 4) & 15));
+      if (basalt.contains(block)) {
+        continue;
+      }
+      unjournal(block);
+      if (BASALT.equals(block.type())) {
+        block.setType(LAVA, true);
+      }
+    }
   }
 
   @ConfigDescription("Magic Foundation over lava lays smooth basalt that melts back after you step off.")

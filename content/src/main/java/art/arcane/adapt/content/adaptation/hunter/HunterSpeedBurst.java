@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.motion.MotionState;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.VelocityBurst;
 import art.arcane.adapt.api.content.Adaptation;
@@ -27,6 +29,9 @@ public final class HunterSpeedBurst {
   }
 
   public boolean grant(PlayerRef p, int amplifier, int durationTicks, boolean overlap, VelocityBurst.Profile profile) {
+    if (!overlap && predictedBurstPending(p)) {
+      return false;
+    }
     if (HunterFidelity.arm(p, HunterFidelity.KERNEL_SPEED_BURST, Math.max(1, amplifier), Map.of(
         "base", profile.baseHorizontalSpeed(),
         "max", profile.maxHorizontalSpeed(),
@@ -56,6 +61,15 @@ public final class HunterSpeedBurst {
       HudStatus.duration(id, owner, now, endsAt - now);
     }
     return result.accepted();
+  }
+
+  /** The player's client is bursting or holds a charge for the next burst. */
+  private static boolean predictedBurstPending(PlayerRef p) {
+    if (!HunterFidelity.predicts(p)) {
+      return false;
+    }
+    MotionState state = MotionLedger.port().state(p, HunterFidelity.KERNEL_SPEED_BURST);
+    return state.phase() == HunterKernels.BURSTING || state.charges() > 0;
   }
 
   public void stop(PlayerRef p) {

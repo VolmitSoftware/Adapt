@@ -75,8 +75,11 @@ public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
       return false;
     }
     ItemEntityRef drop = Salvage.lookedAt(player);
-    return drop != null && Forging.craftedBy(drop.item(), player) && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop);
+    if (drop == null || !Forging.craftedBy(drop.item(), player) || !canSnatchItem(player, drop)) {
+      return false;
+    }
+    return Salvage.attempt(player, drop, () -> confirm(player, "salvage:" + drop.uuid(), drop.item()),
+        () -> fire(player, null, drop.location(), false, drop));
   }
 
   @Override

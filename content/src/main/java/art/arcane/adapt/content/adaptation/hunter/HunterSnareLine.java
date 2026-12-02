@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -68,7 +69,9 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
   private static final Rgb SNARE_GREEN = new Rgb(120, 180, 90);
   private final HunterSnares snares = new HunterSnares(this, (PlayerRef owner, LivingRef snared) -> {
     addStat(owner, "hunter.snare-line.mobs-snared", 1);
-    xp(owner, getConfig().xpPerSnare);
+    if (MobOrigin.paysKillReward(getSkill(), owner, snared)) {
+      xp(owner, getConfig().xpPerSnare);
+    }
   });
 
   public HunterSnareLine() {
@@ -104,6 +107,12 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
       snares.forget(player.player().uuid());
       HudStatus.clear(player.player().uuid(), this, HudGlyph.CHARGES);
     }
+  }
+
+  @Override
+  public void unregister() {
+    snares.clear();
+    super.unregister();
   }
 
   @Override

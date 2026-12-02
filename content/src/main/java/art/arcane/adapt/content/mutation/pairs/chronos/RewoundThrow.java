@@ -186,6 +186,7 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
         .drag(0D)
         .lifetimeTicks(RECALL_TICKS)
         .onReturn((Thrown thrown) -> AdaptApi.scheduler().runEntity(player, () -> give(player, axe)))
+        .keeps(axe)
         .build();
     return ThrownPort.current().recallItem(dropped, player, spec).isPresent();
   }

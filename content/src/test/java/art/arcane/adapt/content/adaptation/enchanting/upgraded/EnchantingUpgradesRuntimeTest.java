@@ -22,6 +22,7 @@ import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.EnchantOffer;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
@@ -206,6 +207,21 @@ class EnchantingUpgradesRuntimeTest {
   }
 
   @Test
+  void fateWeaverGrantsTheRaisedOfferItShowedWhereOffersAreOnlyHints() {
+    mutate();
+    learn(FateWeaver.class, 5);
+    List<EnchantOffer> offers = new ArrayList<>(List.of(
+        new EnchantOffer(SHARPNESS, 1, 5), new EnchantOffer(UNBREAKING, 1, 10), new EnchantOffer(SHARPNESS, 2, 15)));
+    adapt.post(new PrepareItemEnchantEvent(player, table(), FakeItem.of("diamond_sword"), 0, offers));
+    EnchantOffer shown = offers.get(0);
+
+    EnchantItemEvent taken = adapt.post(new EnchantItemEvent(player, table(), FakeItem.of("diamond_sword"), 0,
+        Map.of(UNBREAKING, 2), shown.cost()));
+
+    assertThat(taken.enchantsToAdd()).containsEntry(SHARPNESS, shown.level());
+  }
+
+  @Test
   void fateWeaverRerollsTheOffersAtTheTable() {
     mutate();
     FateWeaver weaver = learn(FateWeaver.class, 1);
@@ -382,6 +398,26 @@ class EnchantingUpgradesRuntimeTest {
     player.inventory().setMainHand(traded.copy());
     soulforged.settleInventory(player);
     assertThat(player.inventory().mainHand().enchantmentLevel(SHARPNESS)).isEqualTo(6);
+  }
+
+  @Test
+  void ascendedGearFallsAsleepWhileSoulforgedIsDisabled() {
+    mutate();
+    Soulforged soulforged = learn(Soulforged.class, 1);
+    ItemRef sword = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5);
+    EnchantingAscension.ascend(sword, SHARPNESS);
+    player.inventory().setMainHand(sword);
+    soulforged.settleInventory(player);
+    assertThat(player.inventory().mainHand().enchantmentLevel(SHARPNESS)).isEqualTo(6);
+
+    soulforged.getConfig().enabled = false;
+    try {
+      adapt.awaitTicks(() -> player.inventory().mainHand().enchantmentLevel(SHARPNESS) == 5, 5_000L);
+    } finally {
+      soulforged.getConfig().enabled = true;
+    }
+
+    assertThat(player.inventory().mainHand().enchantmentLevel(SHARPNESS)).isEqualTo(5);
   }
 
   @Test

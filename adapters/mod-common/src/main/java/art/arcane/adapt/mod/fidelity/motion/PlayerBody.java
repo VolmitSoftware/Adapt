@@ -7,6 +7,7 @@ import art.arcane.adapt.api.motion.WallContact;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.Pose;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -21,6 +22,7 @@ import java.util.Optional;
  * rides.
  */
 final class PlayerBody implements MotionBody {
+    private static final Id BOW = Id.minecraft("bow");
     private static final double LEDGE_STEP = 0.0625D;
     private static final double[][] SIDES = {{1.0D, 0.0D}, {-1.0D, 0.0D}, {0.0D, 1.0D}, {0.0D, -1.0D}};
 
@@ -66,6 +68,15 @@ final class PlayerBody implements MotionBody {
     @Override
     public boolean sprinting() {
         return subject == player && player.isSprinting();
+    }
+
+    @Override
+    public boolean drawingBow() {
+        if (subject != player || !player.isHandRaised()) {
+            return false;
+        }
+        ItemRef active = player.activeItem();
+        return active != null && BOW.equals(active.type());
     }
 
     @Override

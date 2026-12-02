@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -22,6 +23,7 @@ import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
@@ -55,7 +57,9 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 
 class PickaxeUpgradesRuntimeTest {
   private static final Id AIR = Id.minecraft("air");
@@ -516,6 +520,39 @@ class PickaxeUpgradesRuntimeTest {
 
     assertThat(world.blockAt(1, 60, 0).type()).isEqualTo(Id.minecraft("iron_ore"));
     assertThat(stat("pickaxe.motherlode.ores-mined")).isZero();
+  }
+
+  @Test
+  void motherlodeVeinSiblingsDoNotSetOffEarthshakerBores() {
+    mutate();
+    learn(Motherlode.class, 1);
+    learn(Earthshaker.class, 3);
+    world.set(0, 60, 2, "deepslate_iron_ore").set(0, 60, 3, "deepslate_iron_ore").set(1, 60, 3, "deepslate");
+    BlockRef origin = world.blockAt(0, 60, 2);
+
+    breakBlock(origin);
+    origin.setType(AIR, false);
+    platform.scheduler().advance(40);
+
+    assertThat(world.blockAt(0, 60, 3).isAir()).as("the vein sibling").isTrue();
+    assertThat(world.blockAt(1, 60, 3).type()).as("the sibling's face").isEqualTo(Id.minecraft("deepslate"));
+  }
+
+  @Test
+  void earthshakerSpeedEndsWhenAnotherBlockIsDug() {
+    mutate();
+    learn(Earthshaker.class, 3);
+    BlockRef obsidian = spy(world.set(0, 60, 0, "obsidian").blockAt(0, 60, 0));
+    doReturn(50F).when(obsidian).hardness();
+    BlockRef debris = world.set(1, 60, 0, "ancient_debris").blockAt(1, 60, 0);
+    double before = player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+
+    adapt.post(new BlockDamageEvent(player, obsidian, player.inventory().mainHand(), false));
+    adapt.awaitTicks(() -> player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+    adapt.post(new BlockDamageEvent(player, debris, player.inventory().mainHand(), false));
+    platform.scheduler().advance(2);
+
+    assertThat(player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
   }
 
   private void mutate() {

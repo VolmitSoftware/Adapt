@@ -120,6 +120,7 @@ public final class PearlTrident extends PairAbility<PearlTrident.Config> {
           hit.thrown().remove();
           AdaptApi.scheduler().runEntity(player, () -> land(player, carried, hit.at(), from));
         })
+        .keeps(carried)
         .build();
     Optional<Thrown> thrown = ThrownPort.current().throwItem(player, carried.copy(), trident.location(),
         trident.velocity(), spec);

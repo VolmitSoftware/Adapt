@@ -6,14 +6,29 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.content.item.multiItems.OmniTool;
+import art.arcane.adapt.content.adaptation.rift.RiftInflatedPocketDimension;
 import art.arcane.adapt.content.skill.SkillExcavation;
+import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.SlotKind;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
@@ -26,12 +41,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 class ExcavationRuntimeTest {
   @TempDir
@@ -45,10 +64,11 @@ class ExcavationRuntimeTest {
   @BeforeEach
   void start() {
     TestPlatform platform = TestPlatform.builder(data).build();
+    platform.items().durability("iron_shovel", 250);
     world = platform.world();
     player = platform.player("Digger", 0.5D, 61D, 0.5D);
     player.holding(FakeItem.tool("iron_shovel", 250));
-    adapt = TestAdapt.start(platform, List.of(SkillExcavation.class));
+    adapt = TestAdapt.start(platform, List.of(SkillExcavation.class, SkillRift.class));
     profile = adapt.join(player);
   }
 
@@ -59,11 +79,25 @@ class ExcavationRuntimeTest {
   }
 
   private void learn(Class<? extends Adaptation<?>> type, int level) {
+    learn("excavation", type, level);
+  }
+
+  private void learn(String skillName, Class<? extends Adaptation<?>> type, int level) {
+    Skill<?> skill = AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill(skillName);
+    for (Adaptation<?> adaptation : skill.getAdaptations()) {
+      if (type.isInstance(adaptation)) {
+        profile.getData().getSkillLine(skillName).setAdaptation(adaptation, level);
+        return;
+      }
+    }
+    throw new AssertionError("No adaptation " + type.getSimpleName());
+  }
+
+  private <T extends Adaptation<?>> T adaptation(Class<T> type) {
     Skill<?> skill = AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("excavation");
     for (Adaptation<?> adaptation : skill.getAdaptations()) {
       if (type.isInstance(adaptation)) {
-        profile.getData().getSkillLine("excavation").setAdaptation(adaptation, level);
-        return;
+        return type.cast(adaptation);
       }
     }
     throw new AssertionError("No adaptation " + type.getSimpleName());
@@ -125,5 +159,204 @@ class ExcavationRuntimeTest {
 
     assertThat(event.damage()).isLessThan(10D);
     assertThat(stat("excavation.soft-fall.damage-prevented")).isPositive();
+  }
+
+  private static ItemRef omniTool(String... parts) {
+    ItemRef[] items = new ItemRef[parts.length];
+    for (int i = 0; i < parts.length; i++) {
+      items[i] = FakeItem.tool(parts[i], 250);
+    }
+    return new OmniTool().build(items);
+  }
+
+  private PlayerDropItemEvent sneakDrop(ItemEntityRef entity) {
+    player.setSneaking(true);
+    return new PlayerDropItemEvent(player, entity);
+  }
+
+  @Test
+  void omniToolDoesNotSplitADropThePocketDimensionRefused() {
+    learn(ExcavationOmniTool.class, 3);
+    learn("rift", RiftInflatedPocketDimension.class, 1);
+    for (int slot = 0; slot < player.enderChest().size(); slot++) {
+      player.enderChest().setItem(slot, FakeItem.of("stone"));
+    }
+    PlayerDropItemEvent drop = sneakDrop(world.dropItem(player.location().position(),
+        omniTool("iron_pickaxe", "iron_shovel")));
+
+    adapt.post(drop);
+
+    assertThat(drop.isCancelled()).isTrue();
+    assertThat(world.items()).hasSize(1);
+  }
+
+  @Test
+  void omniToolDoesNotSplitADropThePocketDimensionStored() {
+    learn(ExcavationOmniTool.class, 3);
+    learn("rift", RiftInflatedPocketDimension.class, 1);
+    PlayerDropItemEvent drop = sneakDrop(world.dropItem(player.location().position(),
+        omniTool("iron_pickaxe", "iron_shovel")));
+
+    adapt.post(drop);
+
+    assertThat(world.items()).isEmpty();
+  }
+
+  @Test
+  void omniToolDoesNotSplitADropAnotherHandlerTook() {
+    learn(ExcavationOmniTool.class, 3);
+    ItemEntityRef entity = world.dropItem(player.location().position(), omniTool("iron_pickaxe", "iron_shovel"));
+    PlayerDropItemEvent drop = sneakDrop(entity);
+    entity.remove();
+
+    adapt.post(drop);
+
+    assertThat(world.items()).isEmpty();
+  }
+
+  @Test
+  void omniToolSplitsAPlainSneakDrop() {
+    learn(ExcavationOmniTool.class, 3);
+    PlayerDropItemEvent drop = sneakDrop(world.createItemEntity(player.location().position(),
+        omniTool("iron_pickaxe", "iron_shovel")));
+
+    adapt.post(drop);
+
+    assertThat(world.items()).hasSize(2);
+  }
+
+  private InventoryClickEvent shiftClick(InventoryKind clicked, SlotKind slotKind, ItemRef current, ItemRef cursor) {
+    return new InventoryClickEvent(player, InventoryKind.CHEST, clicked, 0, 0, slotKind, ClickKind.SHIFT_LEFT,
+        InventoryAction.MOVE_TO_OTHER_INVENTORY, -1, current, cursor);
+  }
+
+  @Test
+  void aFullOmniToolCanBeShiftClicked() {
+    learn(ExcavationOmniTool.class, 1);
+    InventoryClickEvent click = adapt.post(shiftClick(InventoryKind.PLAYER, SlotKind.CONTAINER,
+        omniTool("iron_pickaxe", "iron_shovel"), FakeItem.empty()));
+
+    assertThat(click.isCancelled()).isFalse();
+  }
+
+  @Test
+  void omniToolDoesNotMergeIntoACancelledClick() {
+    learn(ExcavationOmniTool.class, 3);
+    ItemRef cursor = FakeItem.tool("iron_pickaxe", 250);
+    ItemRef icon = FakeItem.tool("iron_shovel", 250);
+    InventoryClickEvent click = shiftClick(InventoryKind.CHEST, SlotKind.CONTAINER, icon, cursor);
+    click.setCancelled(true);
+
+    adapt.post(click);
+
+    assertThat(click.cursor()).isSameAs(cursor);
+    assertThat(click.currentItem()).isSameAs(icon);
+  }
+
+  @Test
+  void omniToolDoesNotMergeIntoAStationSlot() {
+    learn(ExcavationOmniTool.class, 3);
+    ItemRef cursor = FakeItem.tool("iron_pickaxe", 250);
+    ItemRef result = FakeItem.tool("iron_shovel", 250);
+
+    InventoryClickEvent click = adapt.post(shiftClick(InventoryKind.SMITHING, SlotKind.RESULT, result, cursor));
+
+    assertThat(click.cursor()).isSameAs(cursor);
+    assertThat(click.currentItem()).isSameAs(result);
+  }
+
+  @Test
+  void omniToolMergesTwoToolsInThePlayerInventory() {
+    learn(ExcavationOmniTool.class, 3);
+    InventoryClickEvent click = adapt.post(shiftClick(InventoryKind.PLAYER, SlotKind.CONTAINER,
+        FakeItem.tool("iron_shovel", 250), FakeItem.tool("iron_pickaxe", 250)));
+
+    assertThat(click.isCancelled()).isTrue();
+    assertThat(new OmniTool().isMultiItem(click.currentItem())).isTrue();
+  }
+
+  private double digWithFinds(String block, boolean placed, String statKey) {
+    ExcavationMudlark mudlark = adaptation(ExcavationMudlark.class);
+    mudlark.getConfig().bonusChanceBase = 1D;
+    mudlark.getConfig().maxBonusChance = 1D;
+    ExcavationTreasureHunter treasure = adaptation(ExcavationTreasureHunter.class);
+    treasure.getConfig().treasureChanceBase = 1D;
+    treasure.getConfig().maxTreasureChance = 1D;
+    ExcavationGraveDigger grave = adaptation(ExcavationGraveDigger.class);
+    grave.getConfig().lootChanceBase = 1D;
+    grave.getConfig().maxLootChance = 1D;
+    grave.getConfig().maxGraveChance = 0D;
+    learn(ExcavationMudlark.class, 5);
+    learn(ExcavationTreasureHunter.class, 5);
+    learn(ExcavationGraveDigger.class, 5);
+    BlockRef dug = world.set(0, 60, 0, block).blockAt(0, 60, 0);
+
+    try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
+      provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(placed);
+      adapt.post(new BlockBreakEvent(player, dug, true, 0));
+    }
+
+    return stat(statKey);
+  }
+
+  @Test
+  void mudlarkGivesNoBonusForAPlacedBlock() {
+    assertThat(digWithFinds("soul_sand", true, "excavation.mudlark.bonus-drops")).isZero();
+  }
+
+  @Test
+  void mudlarkGivesABonusForNaturalGround() {
+    assertThat(digWithFinds("soul_sand", false, "excavation.mudlark.bonus-drops")).isEqualTo(1D);
+  }
+
+  @Test
+  void treasureHunterFindsNothingInAPlacedBlock() {
+    assertThat(digWithFinds("sand", true, "excavation.treasure-hunter.treasures-found")).isZero();
+  }
+
+  @Test
+  void graveDiggerFindsNothingInAPlacedBlock() {
+    assertThat(digWithFinds("dirt", true, "excavation.grave-digger.bones-unearthed")).isZero();
+  }
+
+  @Test
+  void graveDiggerFindsBonesInNaturalGround() {
+    assertThat(digWithFinds("dirt", false, "excavation.grave-digger.bones-unearthed")).isEqualTo(1D);
+  }
+
+  private void sneakRightClick(InteractAction action, BlockRef block) {
+    player.setSneaking(true);
+    player.setFoodLevel(20);
+    adapt.post(new PlayerInteractEvent(player, action, Hand.MAIN_HAND, player.inventory().mainHand(), block,
+        block == null ? null : BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  @Test
+  void sneakRightClickOnGroundBurrowsWithoutAnEarthWave() {
+    learn(ExcavationEarthMover.class, 1);
+    learn(ExcavationBurrow.class, 1);
+    world.set(0, 59, 0, "dirt");
+    world.set(0, 58, 0, "dirt");
+    world.set(0, 57, 0, "stone");
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_BLOCK, world.set(0, 60, 0, "dirt").blockAt(0, 60, 0));
+
+    assertThat(stat("excavation.burrow.burrows-dug")).isEqualTo(1D);
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isZero();
+  }
+
+  @Test
+  void sneakRightClickInTheAirWavesWithoutBurrowing() {
+    learn(ExcavationEarthMover.class, 1);
+    learn(ExcavationBurrow.class, 1);
+    world.set(0, 60, 0, "dirt");
+    world.set(0, 59, 0, "dirt");
+    world.set(0, 58, 0, "dirt");
+    world.set(0, 57, 0, "stone");
+
+    sneakRightClick(InteractAction.RIGHT_CLICK_AIR, null);
+
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isEqualTo(1D);
+    assertThat(stat("excavation.burrow.burrows-dug")).isZero();
   }
 }

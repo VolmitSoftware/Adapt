@@ -20,10 +20,12 @@ package art.arcane.adapt.engine.xp;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.data.WorldDataPort.Placement;
 import art.arcane.adapt.engine.telemetry.AdaptRuntimeTelemetry;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.volmlib.util.math.M;
@@ -31,9 +33,19 @@ import art.arcane.volmlib.util.math.M;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class XpProvenance {
   private static final Id SHROOMLIGHT = Id.minecraft("shroomlight");
+  /**
+   * The stamp a block had before {@link #recordBreak} wrote over it, read by the placed queries until the tick after
+   * the break: the mark lands at MONITOR, so later MONITOR handlers, the drop event and next-tick work would otherwise
+   * see a player-placed block as natural.
+   */
+  private static final Map<Spot, Breaking> BREAKING = new ConcurrentHashMap<>();
+  private static volatile long sweptTick = Long.MIN_VALUE;
 
   private XpProvenance() {
   }
@@ -44,6 +56,7 @@ public final class XpProvenance {
     }
 
     AdaptRuntimeTelemetry.recordProvenanceOp(System.currentTimeMillis());
+    settle(block);
     WorldDataPort data = data();
     Placement stamp = data.placement(block);
     int brokenAt = stamp == null ? 0 : stamp.brokenAt();
@@ -58,7 +71,7 @@ public final class XpProvenance {
     }
 
     AdaptRuntimeTelemetry.recordProvenanceOp(System.currentTimeMillis());
-    Placement stamp = data().placement(block);
+    Placement stamp = beforeBreak(block);
     return stamp != null && withinTtl(stamp.placedAt(), config.getPlacedBlockTtlMillis());
   }
 
@@ -66,10 +79,11 @@ public final class XpProvenance {
     if (block == null) {
       return false;
     }
-    return hasPlacement(data().placement(block));
+    return hasPlacement(beforeBreak(block));
   }
 
   public static boolean forgetPlacement(BlockRef block) {
+    settle(block);
     WorldDataPort data = data();
     Placement grown = grown(data.placement(block));
     if (grown == null) {
@@ -84,7 +98,7 @@ public final class XpProvenance {
     if (block == null) {
       return false;
     }
-    return hasPermanentPlacementRecord(data().placement(block));
+    return hasPermanentPlacementRecord(beforeBreak(block));
   }
 
   public static boolean hasPermanentPlacementRecord(Placement stamp) {
@@ -95,6 +109,8 @@ public final class XpProvenance {
     if (source == null || destination == null) {
       return;
     }
+    settle(source);
+    settle(destination);
     WorldDataPort data = data();
     Placement stamp = data.placement(source);
     data.clearPlacement(source);
@@ -116,6 +132,7 @@ public final class XpProvenance {
     if (block == null) {
       return;
     }
+    settle(block);
     data().clearPlacement(block);
   }
 
@@ -134,6 +151,8 @@ public final class XpProvenance {
       movements.add(new PlacementMovement(source, source.relative(direction), data.placement(source)));
     }
     for (PlacementMovement movement : movements) {
+      settle(movement.source());
+      settle(movement.destination());
       data.clearPlacement(movement.source());
     }
     for (PlacementMovement movement : movements) {
@@ -157,6 +176,7 @@ public final class XpProvenance {
     if (!hasPlacement(stamp)) {
       return;
     }
+    holdThroughBreak(data, block, stamp);
     int brokenAt = withinTtl(stamp.placedAt(), config.getPlacedBlockTtlMillis()) ? nowSeconds() : stamp.brokenAt();
     data.setPlacement(block, new Placement(0, brokenAt, stamp.bonemealedAt()));
   }
@@ -220,6 +240,41 @@ public final class XpProvenance {
         ? AdaptConfig.get().getXpIntegrity().getBonemealHarvestMultiplier() : 1.0;
   }
 
+  /** The stored stamp, or the one the block had before a break in this or the previous tick. */
+  private static Placement beforeBreak(BlockRef block) {
+    if (block == null) {
+      return null;
+    }
+    WorldDataPort data = data();
+    if (!BREAKING.isEmpty()) {
+      Breaking breaking = BREAKING.get(Spot.of(block));
+      if (breaking != null && breaking.data() == data && Engine.clock().tick() <= breaking.tick() + 1L) {
+        return breaking.before();
+      }
+    }
+    return data.placement(block);
+  }
+
+  /** Keeps the pre-break stamp readable for the rest of the break; without a running core no tick would end it. */
+  private static void holdThroughBreak(WorldDataPort data, BlockRef block, Placement before) {
+    if (!Engine.isRunning()) {
+      return;
+    }
+    long tick = Engine.clock().tick();
+    if (tick != sweptTick) {
+      sweptTick = tick;
+      BREAKING.values().removeIf((Breaking breaking) -> tick > breaking.tick() + 1L || breaking.data() != data);
+    }
+    BREAKING.put(Spot.of(block), new Breaking(before, tick, data));
+  }
+
+  /** The block changed again after its break, so the stored stamp is the truth from now on. */
+  private static void settle(BlockRef block) {
+    if (block != null && !BREAKING.isEmpty()) {
+      BREAKING.remove(Spot.of(block));
+    }
+  }
+
   private static WorldDataPort data() {
     return AdaptPorts.get(WorldDataPort.class, WorldDataPort.NONE);
   }
@@ -253,5 +308,15 @@ public final class XpProvenance {
   }
 
   private record PlacementMovement(BlockRef source, BlockRef destination, Placement stamp) {
+  }
+
+  private record Spot(UUID world, BlockPos pos) {
+    static Spot of(BlockRef block) {
+      return new Spot(block.world() == null ? null : block.world().uid(), block.pos());
+    }
+  }
+
+  /** {@code data} is the store the stamp came from; a reinstalled store (a restarted core) ends the hold. */
+  private record Breaking(Placement before, long tick, WorldDataPort data) {
   }
 }

@@ -21,10 +21,12 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -45,6 +47,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class GraveBrawler extends PairAbility<GraveBrawler.Config> {
   private static final FlyInSpec BURST = new FlyInSpec(1, 10, 1.4D, null);
   private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
+  private final DeathLoot loot = new DeathLoot();
+
   public GraveBrawler(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
   }
@@ -69,26 +73,44 @@ public final class GraveBrawler extends PairAbility<GraveBrawler.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    graveReady.remove(e.player().uuid());
+    long now = System.currentTimeMillis();
+    graveReady.values().removeIf((Long until) -> until <= now);
+  }
+
+  @Override
+  public void unregister() {
+    loot.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent e) {
+    if (e.entity() instanceof LivingRef victim && CombatXp.isGraveMob(victim)) {
+      loot.lethal(e);
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
+    if (!CombatXp.isGraveMob(e.entity())) {
+      return;
+    }
+    List<ItemRef> copyable = loot.copyable(e);
     PlayerRef player = e.entity() instanceof PlayerRef ? null : UnarmedSecondWind.directPlayerKiller(e);
-    if (player != null && CombatXp.isGraveMob(e.entity()) && UnarmedKit.bareHanded(player) && getActiveLevel(player) > 0
-        && !e.drops().isEmpty()) {
-      fire(player, null, e.entity().location(), false, e);
+    if (player != null && UnarmedKit.bareHanded(player) && getActiveLevel(player) > 0 && !copyable.isEmpty()) {
+      fire(player, null, e.entity().location(), Mutations.farmed(player, e.entity()), new Copyable(e, copyable));
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    EntityDeathEvent e = context(EntityDeathEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    Copyable death = context(Copyable.class);
+    if (death == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
+    EntityDeathEvent e = death.event();
     List<ItemRef> again = new ArrayList<>();
-    for (ItemRef drop : e.drops()) {
+    for (ItemRef drop : death.drops()) {
       again.add(drop.copy());
     }
     burst(e, again);
@@ -115,6 +137,10 @@ public final class GraveBrawler extends PairAbility<GraveBrawler.Config> {
         e.drops().add(drop);
       }
     }
+  }
+
+  /** A grave mob's death and the drops it may roll again. */
+  private record Copyable(EntityDeathEvent event, List<ItemRef> drops) {
   }
 
   @ConfigDescription("Earthen digs open graves; a bare-hand kill on a grave mob can roll its loot again.")

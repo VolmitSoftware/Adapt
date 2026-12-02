@@ -2,7 +2,11 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillExcavation;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeBlockState;
@@ -14,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,6 +49,20 @@ class PackMuleTest {
 
     assertThat(spill.isCancelled()).isTrue();
     assertThat(PetSaddlebags.contents(mule)).hasSize(1);
+  }
+
+  @Test
+  void aMuleDropsWhatItCarriesWhenItDies() {
+    pets.learn(1);
+    PetMob mule = pets.pet("mule", 3.5D, 0.5D);
+    dig();
+    spill();
+
+    EntityDeathEvent death = pets.bench.adapt.post(new EntityDeathEvent(mule, null, null, null, DamageCause.LAVA,
+        List.of(), 0));
+
+    assertThat(death.drops()).extracting(ItemRef::type).containsExactly(Id.minecraft("dirt"));
+    assertThat(PetSaddlebags.contents(mule)).isEmpty();
   }
 
   @Test

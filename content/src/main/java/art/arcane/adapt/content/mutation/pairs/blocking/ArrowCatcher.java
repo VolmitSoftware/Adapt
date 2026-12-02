@@ -41,7 +41,7 @@ public final class ArrowCatcher extends ShieldAbility<ArrowCatcher.Config> {
 
   @Override
   protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
-    if (hit.damager() instanceof ProjectileRef shot && ARROWS.contains(shot.type())
+    if (hit.damager() instanceof ProjectileRef shot && ARROWS.contains(shot.type()) && CaughtArrows.catchable(shot)
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().keepChanceByLevel, getActiveLevel(defender))) {
       fire(defender, attacker, null, Mutations.farmed(defender, attacker), shot);
     }

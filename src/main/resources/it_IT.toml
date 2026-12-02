@@ -3390,8 +3390,7 @@ name = "Minatore di foglie"
 description = "Rompi interi gruppi di foglie in una volta."
 lore1 = "Rompe le foglie collegate"
 lore2 = "Portata in blocchi"
-lore3 = "Le foglie rotte così non lasciano nulla"
-lore = ["Rompe le foglie collegate", "Portata in blocchi", "Le foglie rotte così non lasciano nulla"]
+lore = ["Rompe le foglie collegate", "Portata in blocchi"]
 
 [adapt.axe.wood_miner]
 usage = "Accovacciati e rompi un tronco con un'ascia"
@@ -8898,6 +8897,10 @@ description = ["Valori della preferenza consentiti dal server.", "Effetto: si po
 [adapt.config.fields.core.effects]
 label = "Effetti"
 description = ["Controlla Effetti nella sezione core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Modalità effetti"
+description = ["Come vengono disegnati gli effetti di abilità e adattamenti: FULL, SIMPLE o PER_PLAYER.", "Effetto: FULL disegna ogni effetto come progettato: modelli sul client moddato e strutture di entità display altrove. SIMPLE sostituisce modelli e strutture con piccole particelle vanilla del colore dell'abilità, insieme ai suoni dell'effetto, visibili a tutti i giocatori vicini. PER_PLAYER disegna le stesse particelle e riproduce i suoni solo per il giocatore che ha causato l'effetto; gli effetti senza un giocatore che li causa non li vede nessuno. Gli effetti funzionali come ping, indicatori di raggio e segnali di preavviso vengono disegnati come in FULL in ogni modalità. Ricaricabile a caldo."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Particelle estetiche"
@@ -34507,6 +34510,7 @@ lore5 = "Ricarica della raffica"
 name = "Faretra"
 arrows = "Frecce"
 spectral_arrows = "Frecce spettrali"
+stacked = "Tieni una sola faretra, non una pila"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Freccia trappola"
@@ -35063,6 +35067,7 @@ full = "Bandoliera piena"
 nothing = "Nessuna pozione da caricare"
 unreadable = "Pozioni della bandoliera illeggibili"
 unstorable = "Questa pozione non può essere riposta"
+stacked = "Tieni una sola bandoliera, non una pila"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Onniscienza"

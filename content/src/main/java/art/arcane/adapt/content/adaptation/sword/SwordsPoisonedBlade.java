@@ -48,7 +48,6 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -106,7 +105,7 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, "", 1);
-    statLore(v, TextFormat.YELLOW, "* ", Format.duration(getDurationOfEffect(level), 1), 2);
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration(poisonTicks(level) * 50D, 1), 2);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldown(level), 1), 3);
   }
 
@@ -118,21 +117,21 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
     return getConfig().effectDuration * level;
   }
 
+  /** How long the applied poison lasts, in ticks. */
+  public static int poisonTicks(int level) {
+    return Math.max(1, 50 * level);
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.cause() != DamageCause.ENTITY_ATTACK
-        && e.cause() != DamageCause.ENTITY_SWEEP_ATTACK) {
-      return;
-    }
-    if (e.damager() instanceof PlayerRef p && hasActiveAdaptation(p) && ItemKinds.isSword(p.inventory().mainHand())) {
+    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    if (combat != null && preference(combat.attacker(), SwordPreferences.TARGETS).accepts(combat.target())) {
+      PlayerRef p = combat.attacker();
+      LivingRef victim = combat.target();
+      int level = combat.level();
       UUID id = p.uuid();
-      long cooldownMillis = getCooldown(getLevel(p));
+      long cooldownMillis = getCooldown(level);
       if (!cooldowns.isReady(id, cooldownMillis)) {
-        return;
-      }
-      EntityRef victim = e.entity();
-      if (!(victim instanceof LivingRef eligible) || !preference(p, SwordPreferences.TARGETS).accepts(eligible)
-          || !canDamageTarget(p, victim)) {
         return;
       }
       cooldowns.mark(id, cooldownMillis);
@@ -140,19 +139,19 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
       FidelityKit.layer(p, SwordsDeclarations.LAYER_BLADE_COAT, VENOM, coatTicks, coatTicks);
       if (victim instanceof PlayerRef pvic) {
         startBleedVisual(pvic, p);
-        addPotionStacks(pvic, POISON, 2, 50 * getLevel(p), true);
+        addPotionStacks(pvic, POISON, 2, poisonTicks(level), true);
       } else {
-        if (isPoisonImmune(eligible)) {
-          DamagingBleedEffect.DamageContext context = new DamagingBleedEffect.DamageContext(1D, eligible, p);
+        if (isPoisonImmune(victim)) {
+          DamagingBleedEffect.DamageContext context = new DamagingBleedEffect.DamageContext(1D, victim, p);
           new DamagingBleedEffect(context).start(this, BLEED_MATERIAL, bleedIterations(p), 5);
         } else {
-          startBleedVisual(eligible, p);
-          eligible.addEffect(EffectInstance.of(POISON, Math.max(1, 50 * getLevel(p)), 2));
+          startBleedVisual(victim, p);
+          victim.addEffect(EffectInstance.of(POISON, poisonTicks(level), 2));
         }
       }
       long now = System.currentTimeMillis();
       pruneExpired(now);
-      poisonSource.put(victim.uuid(), new PoisonMark(id, now + getDurationOfEffect(getLevel(p)) + KILL_CREDIT_GRACE_MS));
+      poisonSource.put(victim.uuid(), new PoisonMark(id, now + (poisonTicks(level) * 50L) + KILL_CREDIT_GRACE_MS));
       addStat(p, "swords.poisoned-blade.poison-applied", 1);
       cue(victim.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_POISON, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT,
           FxKind.AESTHETIC, p, (FxEmitter fx) -> {

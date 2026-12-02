@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.Data> {
   public static final Id ID = Id.adapt("brewing/tool/bandolier");
   public static final CustomItem.Definition<Data> ITEM =
-      ToolItems.builder(ID, Id.minecraft("leather"), Data.class, new Data()).build();
+      ToolItems.builder(ID, Id.minecraft("leather"), Data.class, new Data()).maxStackSize(1).build();
   private static final int INVENTORY_SLOTS = 36;
   private static final int OFF_HAND = -1;
   private static final int RADIAL_TICKS = 30;
@@ -84,6 +84,10 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
       return;
     }
     PlayerRef player = use.player();
+    if (use.item().amount() > 1) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.brewing.bandolier.stacked").resolve());
+      return;
+    }
     int slot = player.inventory().heldSlot();
     if (use.sneaking()) {
       unload(player, slot);
@@ -97,7 +101,8 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
     PlayerInventoryRef inventory = player.inventory();
     for (int slot = 0; slot < INVENTORY_SLOTS; slot++) {
       ItemRef item = inventory.item(slot);
-      if (!(Mutations.tool(item).orElse(null) instanceof AlchemistsBandolier bandolier) || bandolier.level(player) <= 0) {
+      if (!(Mutations.tool(item).orElse(null) instanceof AlchemistsBandolier bandolier) || bandolier.level(player) <= 0
+          || item.amount() > 1) {
         continue;
       }
       Data data = bandolier.read(item).orElse(null);
@@ -151,7 +156,7 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
   /** Moves the active potion of the Bandolier held in {@code slot} by {@code step}. */
   public void cycle(PlayerRef player, int slot, int step) {
     ItemRef stack = player.inventory().item(slot);
-    Data data = read(stack).orElse(null);
+    Data data = stack == null || stack.amount() > 1 ? null : read(stack).orElse(null);
     if (data == null) {
       return;
     }

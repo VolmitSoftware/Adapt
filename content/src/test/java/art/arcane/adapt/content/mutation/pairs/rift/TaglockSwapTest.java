@@ -113,6 +113,31 @@ class TaglockSwapTest {
   }
 
   @Test
+  void aPearlWhoseGolemIsNoLongerYoursTurnsBackIntoAPlainPearl() {
+    bench.ability("rift", "golemancy", AbilitySlot.SECOND, 3);
+    FakeLiving golem = golem(bench.player.uuid(), 3.5D);
+    tag(golem);
+    runtime.when(() -> GolemancyRuntime.handle(golem)).thenReturn(Optional.empty());
+
+    toss();
+
+    assertThat(RiftTaglockMarks.isPlainPearl(bench.player.inventory().mainHand())).isTrue();
+    assertThat(bench.count(PEARL)).isEqualTo(1);
+  }
+
+  @Test
+  void aMarkedPearlCanBeMarkedForAnotherGolem() {
+    bench.ability("rift", "golemancy", AbilitySlot.SECOND, 3);
+    tag(golem(bench.player.uuid(), 3.5D));
+    FakeLiving second = golem(bench.player.uuid(), 2.5D);
+
+    bench.player.setSneaking(true);
+    bench.kit.hit(bench.player, second, 1D, false);
+
+    assertThat(RiftTaglockMarks.target(bench.player.inventory().mainHand(), "golem")).isEqualTo(second.uuid().toString());
+  }
+
+  @Test
   void someoneElsesGolemCannotBeTagged() {
     bench.ability("rift", "golemancy", AbilitySlot.SECOND, 3);
     FakeLiving golem = golem(UUID.randomUUID(), 3.5D);

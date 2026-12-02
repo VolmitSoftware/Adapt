@@ -6,6 +6,7 @@ import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -28,7 +29,6 @@ import java.util.function.Predicate;
  * age 0, and drops or pockets the rest.
  */
 public final class HerbalismHarvest {
-  private static final Id KELP = Id.minecraft("kelp");
   private final Adaptation<?> owner;
   private final PlayerPreference<HerbalismPreferences.Materials> materials;
   private final Predicate<BlockRef> paysXp;
@@ -65,13 +65,14 @@ public final class HerbalismHarvest {
     return null;
   }
 
-  /** A crop at its last growth stage; a kelp head never counts, since its age only limits how tall it grows. */
+  /** A crop at its last growth stage; see {@link HerbalismGrowables#ageIsRipeness(Id)} for blocks that never count. */
   public static boolean isMature(BlockRef block) {
-    if (KELP.equals(block.type())) {
-      return false;
-    }
-    BlockStateRef state = block.state();
-    return state.age() >= 0 && state.age() == state.maxAge();
+    return isMature(block.type(), block.state());
+  }
+
+  /** {@link #isMature(BlockRef)} for a block of {@code type} in {@code state}. */
+  public static boolean isMature(Id type, BlockStateRef state) {
+    return HerbalismGrowables.ageIsRipeness(type) && state.age() >= 0 && state.age() == state.maxAge();
   }
 
   /** Harvests {@code b} when it is a mature crop the player may break; true when it did. */
@@ -115,11 +116,13 @@ public final class HerbalismHarvest {
       return false;
     }
 
-    if (paid) {
+    double share = paid ? XpProvenance.harvestXpMultiplier(owner.getSkill(), b)
+        * XpProvenance.fieldCycleMultiplier(owner.getSkill(), p, b) : 0D;
+    if (share > 0D) {
       SkillHerbalism.Config skill = (SkillHerbalism.Config) owner.getSkill().getConfig();
-      owner.xp(p, b.center(), skill.harvestPerAgeXP * commitData.age());
+      owner.xp(p, b.center(), skill.harvestPerAgeXP * commitData.age() * share);
       if (seedConsumed) {
-        owner.xp(p, b.center(), skill.plantCropSeedsXP);
+        owner.xp(p, b.center(), skill.plantCropSeedsXP * share);
       }
     }
     stampGrower(p, items);

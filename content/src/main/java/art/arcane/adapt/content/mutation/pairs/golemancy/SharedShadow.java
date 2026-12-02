@@ -16,11 +16,13 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -89,6 +91,22 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
     reveal(e.player().uuid(), Map.of());
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    for (EntityRef entity : e.entities()) {
+      if (!(entity instanceof MobRef)) {
+        continue;
+      }
+      if (e.phase() == ChunkEntitiesEvent.Phase.UNLOAD) {
+        if (shaded.remove(entity.uuid())) {
+          HiddenGolems.show(entity, HiddenGolems.INVISIBLE);
+        }
+      } else {
+        HiddenGolems.restore(entity);
+      }
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityTargetEvent e) {
     if (!e.isCancelled() && e.target() != null && shaded.contains(e.target().uuid())) {
@@ -109,7 +127,7 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
       now.put(body.uuid(), body);
       shaded.add(body.uuid());
       AdaptApi.scheduler().runEntity(body, () -> {
-        body.setInvisible(true);
+        HiddenGolems.hide(body, HiddenGolems.INVISIBLE);
         LayerPort.current().show(body, LayerSpec.of(GolemancyDeclarations.LAYER_GHOSTED).onlyFor(owner));
       });
     }
@@ -138,7 +156,7 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
         MobRef body = entry.getValue();
         shaded.remove(entry.getKey());
         AdaptApi.scheduler().runEntity(body, () -> {
-          body.setInvisible(false);
+          HiddenGolems.show(body, HiddenGolems.INVISIBLE);
           LayerPort.current().hide(body, GolemancyDeclarations.LAYER_GHOSTED);
         });
       }

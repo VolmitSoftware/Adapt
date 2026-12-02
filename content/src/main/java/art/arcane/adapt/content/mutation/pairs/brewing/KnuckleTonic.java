@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -69,7 +70,9 @@ public final class KnuckleTonic extends PairAbility<KnuckleTonic.Config> {
       Brews.give(combat.target(), effect);
     }
     if (coating.blocks() <= 1) {
-      fists.remove(combat.attacker().uuid(), coating);
+      if (fists.remove(combat.attacker().uuid(), coating)) {
+        LayerPort.current().hide(combat.attacker(), FISTS);
+      }
     } else {
       fists.put(combat.attacker().uuid(), new CoatedRim.Coating(coating.effects(), coating.blocks() - 1));
     }
@@ -80,7 +83,25 @@ public final class KnuckleTonic extends PairAbility<KnuckleTonic.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    fists.remove(e.player().uuid());
+    wipe(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    wipe(e.player());
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      wipe(player);
+    }
+  }
+
+  private void wipe(PlayerRef player) {
+    if (fists.remove(player.uuid()) != null) {
+      LayerPort.current().hide(player, FISTS);
+    }
   }
 
   @Override

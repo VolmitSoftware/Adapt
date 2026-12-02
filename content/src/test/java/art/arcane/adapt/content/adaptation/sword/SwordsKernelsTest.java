@@ -23,12 +23,13 @@ import static org.assertj.core.api.Assertions.within;
 class SwordsKernelsTest {
   private static final Id TRIGGER = Id.adapt("swords/test");
   private static final Id CUE = Id.adapt("swords/test_cue");
+  private static final MotionState ARMED = MotionState.IDLE.withCharges(1);
 
   @Test
   void lungeAddsHorizontalSurgeAndLiftOnSprintingPress() {
     MotionAbility lunge = SwordsKernels.lunge(0.8D, 0.2D, 7, CUE);
     MotionResult result = lunge.step(new Body(true, true, new Vec3(0.1D, 0D, 0D)), new Input(true, new Vec3(0D, -0.6D, 0.8D)),
-        MotionState.IDLE, MotionTuning.ofLevel(1));
+        ARMED, MotionTuning.ofLevel(1));
 
     assertThat(result.acted()).isTrue();
     assertThat(result.velocity().x()).isCloseTo(0.1D, within(1.0E-9D));
@@ -36,6 +37,14 @@ class SwordsKernelsTest {
     assertThat(result.velocity().z()).isCloseTo(0.8D, within(1.0E-9D));
     assertThat(result.state().cooldownTicks()).isEqualTo(7);
     assertThat(result.cue().id()).isEqualTo(CUE);
+  }
+
+  @Test
+  void lungeNeedsTheChargeTheServerArmsForASword() {
+    MotionAbility lunge = SwordsKernels.lunge(0.8D, 0.2D, 7, null);
+
+    assertThat(lunge.step(new Body(true, true, Vec3.ZERO), new Input(true, new Vec3(0D, 0D, 1D)), MotionState.IDLE,
+        MotionTuning.ofLevel(1)).acted()).isFalse();
   }
 
   @Test
@@ -47,7 +56,7 @@ class SwordsKernelsTest {
     assertThat(lunge.step(new Body(true, true, Vec3.ZERO), new Input(false, new Vec3(0D, 0D, 1D)), MotionState.IDLE,
         MotionTuning.ofLevel(1)).acted()).isFalse();
     assertThat(lunge.step(new Body(true, true, Vec3.ZERO), new Input(true, new Vec3(0D, 0D, 1D)),
-        MotionState.IDLE.withCooldown(3), MotionTuning.ofLevel(1)).acted()).isFalse();
+        ARMED.withCooldown(3), MotionTuning.ofLevel(1)).acted()).isFalse();
   }
 
   @Test
@@ -58,7 +67,7 @@ class SwordsKernelsTest {
     assertThat(lunge.step(new Body(true, true, Vec3.ZERO), new Input(true, new Vec3(1D, 0D, 0D)), MotionState.IDLE,
         airborne).acted()).isFalse();
     MotionResult inAir = lunge.step(new Body(true, false, Vec3.ZERO), new Input(true, new Vec3(1D, 0D, 0D)),
-        MotionState.IDLE, airborne);
+        ARMED, airborne);
     assertThat(inAir.velocity().x()).isCloseTo(0.5D, within(1.0E-9D));
   }
 

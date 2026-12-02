@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -83,11 +84,12 @@ public final class PhaseDash extends PairAbility<PhaseDash.Config> {
     if (direction.lengthSquared() <= 1.0E-4D) {
       return Outcome.MISSED;
     }
-    Loc far = farSide(player, direction.normalize(), byLevel(getConfig().thicknessByLevel, use.level()));
+    Loc from = player.location();
+    Loc side = farSide(player, direction.normalize(), byLevel(getConfig().thicknessByLevel, use.level()));
+    Loc far = side == null ? null : RiftBlink.admitPredicted(this, player, from, side);
     if (far == null) {
       return Outcome.MISSED;
     }
-    Loc from = player.location();
     phased.put(player.uuid(), true);
     double speed = Math.max(0.4D, direction.length());
     int ticks = (int) Math.ceil(from.distance(far) / speed) + 2;

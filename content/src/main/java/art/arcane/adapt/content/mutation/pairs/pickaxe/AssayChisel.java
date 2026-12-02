@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -104,6 +105,13 @@ public final class AssayChisel extends PairAbility<AssayChisel.Config> {
       }
     }
     return found;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    if (!e.protectionProbe()) {
+      PickaxeSignals.clearShown(this, e);
+    }
   }
 
   @ConfigDescription("An Ore Chisel chip lights up the rest of the vein and counts its blocks.")

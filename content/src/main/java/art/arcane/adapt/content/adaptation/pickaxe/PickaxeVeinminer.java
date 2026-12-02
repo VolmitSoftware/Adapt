@@ -255,7 +255,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
         && location.blockX() == block.x() && location.blockY() == block.y() && location.blockZ() == block.z();
   }
 
-  @ConfigDescription("Break connected ore veins at once while sneaking.")
+  @ConfigDescription("Break connected ore veins, or connected obsidian, at once while sneaking.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Base Range for the Pickaxe Veinminer adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int baseRange = 2;

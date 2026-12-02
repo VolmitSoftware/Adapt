@@ -19,6 +19,9 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityCharge;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -457,22 +460,41 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     int boneCost = getBoneCost(level);
-    if (p.gameMode() != GameMode.CREATIVE) {
-      if (!p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
-        refuse(p, 0.6F);
-        return;
-      }
-      if (!payItemCost(p, "summon", bone(1), boneCost, () -> {
-        p.inventory().removeSimilar(bone(1), boneCost);
-        return true;
-      })) {
-        refuse(p, 0.6F);
-        return;
-      }
+    boolean creative = p.gameMode() == GameMode.CREATIVE;
+    if (!creative && !p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
+      refuse(p, 0.6F);
+      return;
+    }
+    AtomicBoolean bonesTaken = new AtomicBoolean();
+    AbilityCharge charge = creative ? null : payItemCostDeferred(p, "summon", bone(1), boneCost, () -> {
+      p.inventory().removeSimilar(bone(1), boneCost);
+      bonesTaken.set(true);
+      return true;
+    });
+    if (charge != null && !charge.allowed()) {
+      refuse(p, 0.6F);
+      return;
     }
 
-    while (list.size() >= room) {
-      MobRef oldest = list.remove(0);
+    List<MobRef> evicted = new ArrayList<>(list.subList(0, Math.max(0, Math.min(list.size(), list.size() - room + 1))));
+    packCaps.put(id, cap);
+    Loc at = ServantRise.available() ? SummonSpot.flank(p) : p.location();
+    if (raise(p, at, level, lifetime(level, getDurationTicks(level, golemancyLevel)), false, evicted) == null) {
+      if (charge != null) {
+        refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
+        if (bonesTaken.get()) {
+          p.inventory().addItem(bone(boneCost));
+        }
+      }
+      refuse(p, 0.6F);
+      return;
+    }
+    if (charge != null) {
+      settleCost(charge.activationId());
+    }
+
+    for (MobRef oldest : evicted) {
+      list.remove(oldest);
       UUID oldestId = servantIdsByEntity.get(oldest);
       if (oldestId == null) {
         if (!AdaptApi.scheduler().runEntity(oldest, () -> removeServantOwned(id, oldest, true))) {
@@ -489,11 +511,6 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     cooldowns.mark(id, getCooldownMillis(level));
-    packCaps.put(id, cap);
-    Loc at = ServantRise.available() ? SummonSpot.flank(p) : p.location();
-    if (raise(p, at, level, lifetime(level, getDurationTicks(level, golemancyLevel)), false) == null) {
-      return;
-    }
     addStat(p, "tragoul.skeletal-servant.servants-summoned", 1);
     xp(p, getConfig().xpPerSummon);
   }
@@ -538,13 +555,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   /** As {@link #raise(PlayerRef, Loc, int, int)}; a {@code reassembled} servant gathers its bones on the spot. */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks, boolean reassembled) {
     return raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
-        getConfig().damageBonusPerExtraTenSeconds), reassembled);
+        getConfig().damageBonusPerExtraTenSeconds), reassembled, List.of());
   }
 
-  private @Nullable MobRef raise(PlayerRef owner, Loc at, int level, ServantLifetime lifetime, boolean reassembled) {
+  /** Raises one servant; the {@code leaving} servants give up their loadout slots to it. */
+  private @Nullable MobRef raise(PlayerRef owner, Loc at, int level, ServantLifetime lifetime, boolean reassembled,
+                                 List<MobRef> leaving) {
     UUID id = owner.uuid();
     stances.put(id, preference(owner, TragoulPreferences.STANCE));
-    int slot = ServantRoles.freeSlot(occupiedSlots(id));
+    int slot = ServantRoles.freeSlot(occupiedSlots(id, leaving));
     ServantRole role = preference(owner, TragoulPreferences.slot(slot));
     ThreadLocalRandom random = ThreadLocalRandom.current();
     Loc spot = SummonSpot.beside(owner, at);
@@ -555,10 +574,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       if (created instanceof MobRef s) {
         s.setRemoveWhenFarAway(false);
         s.setBurnsInDaylight(false);
+        s.setCanPickupItems(false);
         equipServant(s, level, role, random);
       }
     });
-    if (!(spawned instanceof MobRef servant)) {
+    if (!(spawned instanceof MobRef servant) || !servant.isValid()) {
       return null;
     }
     long now = System.currentTimeMillis();
@@ -612,13 +632,16 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
   }
 
-  private List<Integer> occupiedSlots(UUID ownerId) {
+  private List<Integer> occupiedSlots(UUID ownerId, List<MobRef> leaving) {
     CopyOnWriteArrayList<MobRef> pack = servants.get(ownerId);
     if (pack == null) {
       return List.of();
     }
     List<Integer> slots = new ArrayList<>(pack.size());
     for (MobRef servant : pack) {
+      if (leaving.contains(servant)) {
+        continue;
+      }
       ServantRecord record = records.get(servant.uuid());
       if (record != null) {
         slots.add(record.slot());
@@ -1170,7 +1193,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     TragoulThorns thorns = perks().thorns();
     if (effect.thornsApplied() && thorns != null
         && AdaptationDamageTargets.allows(target, thorns.getConfig().ignorePassiveMobs)) {
-      TragoulReactiveDamage.apply(() -> target.damage(effect.reflectedDamage(), effect.owner()));
+      TragoulReactiveDamage.apply(() -> AbilityDamage.deal(target, effect.reflectedDamage(), effect.owner()));
     }
     if (effect.frailtyApplied()) {
       target.addEffect(EffectInstance.of(WEAKNESS, effect.frailtyDuration(), effect.weaknessAmplifier()).withAmbient(true));

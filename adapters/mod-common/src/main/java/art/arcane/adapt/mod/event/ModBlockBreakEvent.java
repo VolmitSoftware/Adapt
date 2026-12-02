@@ -5,14 +5,19 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.world.BlockRef;
 
 /**
- * Block break whose experience is only known once vanilla rolls it. The posted experience is 0;
- * a handler that sets it replaces whatever vanilla would have dropped.
+ * Block break carrying the experience rolled ahead of vanilla for ores, 0 for blocks whose experience is not known
+ * before vanilla drops it. A non-zero experience, or any a handler sets, replaces whatever vanilla would have dropped.
  */
 final class ModBlockBreakEvent extends BlockBreakEvent {
     private boolean experienceSet;
 
     ModBlockBreakEvent(PlayerRef player, BlockRef block) {
-        super(player, block, true, 0);
+        this(player, block, 0);
+    }
+
+    ModBlockBreakEvent(PlayerRef player, BlockRef block, int experience) {
+        super(player, block, true, experience);
+        experienceSet = experience > 0;
     }
 
     @Override

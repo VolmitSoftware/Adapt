@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Vec3;
@@ -61,6 +62,18 @@ class ArrowPitonsTest {
 
     assertThat(arrow.isValid()).isFalse();
     assertThat(bench.count(Id.minecraft("arrow"))).isEqualTo(1);
+  }
+
+  @Test
+  void anArrowThatCannotBePickedUpIsNotReturned() {
+    learn(2);
+    FakeProjectile arrow = stuckArrow();
+    arrow.setPickupRule(ArrowPickup.CREATIVE_ONLY);
+    bench.player.setOnGround(false);
+
+    sneak(true);
+
+    assertThat(bench.count(Id.minecraft("arrow"))).isZero();
   }
 
   private FakeProjectile stuckArrow() {

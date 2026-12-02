@@ -59,17 +59,21 @@ public final class Fx {
     if (owner == null || location == null || location.world() == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
-    return emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    FxEmitter emitter = emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    return FxModes.apply(emitter, kind, cause);
   }
 
   /**
    * Whether an effect of {@code kind} that {@code owner} makes for {@code cause} may draw particles: always for a
    * functional one; for an aesthetic one while the server's switches, the owner's settings and the causing player's
-   * aesthetic effects preference all allow it.
+   * aesthetic effects preference all allow it, and the effects mode has someone to show it to.
    */
   public static boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
     if (kind == FxKind.FUNCTIONAL) {
       return true;
+    }
+    if (FxModes.quiet() || FxModes.ownerless(kind, cause)) {
+      return false;
     }
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
     return (effects == null || effects.isAestheticParticles()) && owner.areParticlesEnabled()
@@ -80,6 +84,9 @@ public final class Fx {
   public static boolean soundsAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
     if (kind == FxKind.FUNCTIONAL) {
       return true;
+    }
+    if (FxModes.ownerless(kind, cause)) {
+      return false;
     }
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
     return (effects == null || effects.isAestheticSounds()) && owner.areSoundsEnabled()

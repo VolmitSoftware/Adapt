@@ -59,7 +59,8 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     ItemRef off = player.inventory().offHand();
-    if (e.protectionProbe() || off == null || !BOTTLE.equals(off.type()) || !ItemKinds.isAxe(player.inventory().mainHand())
+    if (e.protectionProbe() || off == null || !(BOTTLE.equals(off.type()) || AxesDeclarations.SAP_BOTTLE.is(off))
+        || !ItemKinds.isAxe(player.inventory().mainHand())
         || !ItemKinds.isLog(e.block().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -111,8 +112,8 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
     int need = byLevel(getConfig().logsPerBottleByLevel, level);
     int stage = (sapping ? AxesDeclarations.SAP_BOTTLE.read(off).orElse(0) : 0) + 1;
     ItemRef next = stage >= need ? Potions.vanilla(Potions.Type.REGULAR, AdaptIds.Potions.ABSORPTION)
-        : AxesDeclarations.SAP_BOTTLE.create(stage);
-    if (!sapping && off.amount() > 1) {
+        : AxesDeclarations.SAP_BOTTLE.create(Integer.valueOf(stage));
+    if (off.amount() > 1) {
       off.setAmount(off.amount() - 1);
       for (ItemRef left : player.inventory().addItem(off)) {
         player.world().dropItem(player.location().position(), left);

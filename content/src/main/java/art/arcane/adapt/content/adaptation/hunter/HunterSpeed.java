@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.ability.AbilityCharge;
+import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.VelocityBurst;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -49,6 +51,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
   public static final Id ID = Id.adapt("hunter/speed");
@@ -92,7 +95,7 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.speed.lore1").resolve());
     statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (5 + level), 3);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));
@@ -122,10 +125,7 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         Id mat = HunterConsumables.resolve(getConfig().consumable);
         if (mat != null) {
           if (p.inventory().contains(mat, 1)) {
-            if (payItemCost(p, "consumable", AdaptApi.platform().host().items().create(mat), 1, () -> {
-              p.inventory().removeItem(mat, 1);
-              return true;
-            }) && grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+            if (activateWithConsumable(p, mat, level)) {
               addStat(p, "hunter.speed.activations", 1);
             }
           } else {
@@ -136,6 +136,32 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         }
       }
     }
+  }
+
+  private boolean activateWithConsumable(PlayerRef p, Id material, int level) {
+    AtomicBoolean defaultApplied = new AtomicBoolean();
+    AbilityCharge charge = payItemCostDeferred(p, "consumable", AdaptApi.platform().host().items().create(material), 1, () -> {
+      if (!p.inventory().contains(material, 1)
+          || !grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+        return false;
+      }
+      p.inventory().removeItem(material, 1);
+      defaultApplied.set(true);
+      return true;
+    });
+    if (!charge.allowed()) {
+      return false;
+    }
+    if (defaultApplied.get()) {
+      settleCost(charge.activationId());
+      return true;
+    }
+    if (!grantSpeedBurst(p, level, getConfig().baseEffectbyLevel * level, getConfig().stackBuff)) {
+      refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
+      return false;
+    }
+    settleCost(charge.activationId());
+    return true;
   }
 
   private boolean grantSpeedBurst(PlayerRef p, int amplifier, int durationTicks, boolean overlap) {

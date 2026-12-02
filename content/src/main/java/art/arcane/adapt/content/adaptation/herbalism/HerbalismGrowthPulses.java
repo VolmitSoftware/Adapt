@@ -316,7 +316,8 @@ public final class HerbalismGrowthPulses {
       return;
     }
     BlockStateRef ageable = block.state();
-    if (ageable.age() < 0 || ageable.age() >= ageable.maxAge() || !mayGrow(owner, p, block)) {
+    if (ageable.age() < 0 || ageable.age() >= ageable.maxAge() || !HerbalismGrowables.ageIsRipeness(block.type())
+        || !mayGrow(owner, p, block)) {
       completeGrowthSample(mutation.pulse, 0);
       return;
     }

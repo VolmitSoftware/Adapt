@@ -196,18 +196,23 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
     Vec3 throwing = p.eyeLocation().direction().multiply(getConfig().throwSpeed).add(0, getConfig().throwLift, 0);
     AdaptApi.scheduler().runEntity(mob, () -> {
       mob.setVelocity(throwing);
-      watchFlight(p, mob, throwing.withY(0).length(), grab, 0);
+      Vec3 along = throwing.withY(0);
+      watchFlight(p, mob, along, along.length(), grab, 0);
     });
     fx(mob.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1F, 0.8F);
   }
 
-  private void watchFlight(PlayerRef p, LivingRef mob, double speed, Grab grab, int tick) {
+  /**
+   * Watches the thrown mob for a wall: its speed along the ground falls by more than half in one tick, below the stop
+   * share of the throw, with a solid block ahead. Drag and ground friction alone never count.
+   */
+  private void watchFlight(PlayerRef p, LivingRef mob, Vec3 along, double last, Grab grab, int tick) {
     if (tick >= getConfig().flightTicks || !mob.isValid() || mob.isDead()) {
       return;
     }
     AdaptApi.scheduler().runEntity(mob, () -> {
       double now = mob.velocity().withY(0).length();
-      if (now < speed * getConfig().wallStop) {
+      if (now < along.length() * getConfig().wallStop && now < last * 0.5D && wallAhead(mob, along)) {
         // A counter on the grabbing parry already spent the stacks held then; the wall hit counts them again.
         int countered = Guard.countered(p, grab.parried());
         int struck = countered > 0 ? Math.min(grab.stacks(), countered) : Guard.spend(p, grab.stacks());
@@ -217,8 +222,22 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
         }
         return;
       }
-      watchFlight(p, mob, speed, grab, tick + 1);
+      watchFlight(p, mob, along, now, grab, tick + 1);
     }, 1L);
+  }
+
+  private static boolean wallAhead(LivingRef mob, Vec3 along) {
+    if (along.lengthSquared() < 1.0E-6D) {
+      return false;
+    }
+    Vec3 step = along.normalize().multiply((mob.width() / 2D) + 0.6D);
+    Loc at = mob.location();
+    for (int height = 0; height <= 1; height++) {
+      if (at.world().blockAt(at.add(step.x(), height + 0.1D, step.z())).isSolid()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** A held mob, the most stacks its wall hit spends, and the parry that grabbed it. */

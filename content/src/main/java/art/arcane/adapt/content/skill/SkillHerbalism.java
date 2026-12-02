@@ -34,6 +34,7 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCraftableCobweb;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCraftableMushroomBlocks;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismDropToInventory;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
@@ -77,6 +78,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
   private static final Id COMPOSTER = Id.minecraft("composter");
   private static final Set<Id> POTION_ITEMS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
       Id.minecraft("lingering_potion"), Id.minecraft("tipped_arrow"));
+  /** Plants a player places already at a late growth stage, so breaking a placed one is no harvest. */
+  private static final Set<Id> PLACED_GROWN = Set.of(Id.minecraft("bamboo"), Id.minecraft("mangrove_propagule"));
   private final Cooldowns cooldown = cooldowns();
 
 
@@ -236,12 +239,12 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerHarvestBlockEvent e) {
-    shouldReturnForPlayer(e.player(), e, () -> handleEvent(e.player(), e.harvestedBlock(), "harvest.blocks"));
+    shouldReturnForPlayer(e.player(), e, () -> handleHarvest(e.player(), e.harvestedBlock()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    shouldReturnForPlayer(e.player(), e, () -> handleEvent(e.player(), e.block(), "harvest.planted"));
+    shouldReturnForPlayer(e.player(), e, () -> handlePlanting(e.player(), e.block()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -263,7 +266,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    shouldReturnForPlayer(e.player(), e, () -> handleEvent(e.player(), e.block(), "harvest.blocks"));
+    shouldReturnForPlayer(e.player(), e, () -> handleHarvest(e.player(), e.block()));
   }
 
   private void handleHerbCooldown(PlayerRef p, Runnable action) {
@@ -275,15 +278,25 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     action.run();
   }
 
-  private void handleEvent(PlayerRef p, BlockRef block, String stat) {
+  /** Counts the planting; a placed block's age is never a harvest, since kelp and vines place at a random age. */
+  private void handlePlanting(PlayerRef p, BlockRef block) {
+    if (block.state().age() >= 0
+        && XpProvenance.harvestXpMultiplier(this, block) * XpProvenance.fieldCycleMultiplier(this, p, block) > 0D) {
+      addStat(p, "harvest.planted", 1);
+    }
+  }
+
+  private void handleHarvest(PlayerRef p, BlockRef block) {
     BlockStateRef state = block.state();
-    if (state.age() >= 0) {
-      double integrity = XpProvenance.harvestXpMultiplier(this, block) * XpProvenance.fieldCycleMultiplier(this, p, block);
+    if (state.age() >= 0 && HerbalismGrowables.ageIsRipeness(block.type())) {
+      double placed = PLACED_GROWN.contains(block.type()) ? XpProvenance.breakXpMultiplier(this, block) : 1D;
+      double integrity = placed * XpProvenance.harvestXpMultiplier(this, block)
+          * XpProvenance.fieldCycleMultiplier(this, p, block);
       if (integrity <= 0D) {
         return;
       }
       harvest.award(p, block.center(), getConfig().harvestPerAgeXP * state.age() * integrity);
-      addStat(p, stat, 1);
+      addStat(p, "harvest.blocks", 1);
     }
   }
 

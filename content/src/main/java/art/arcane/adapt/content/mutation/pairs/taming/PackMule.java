@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -66,6 +67,11 @@ public final class PackMule extends PairAbility<PackMule.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     digs.remove(e.player().uuid());
+  }
+
+  @Handle
+  public void on(EntityDeathEvent e) {
+    PetSaddlebags.spill(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -22,6 +22,7 @@ import art.arcane.adapt.content.golem.GolemTeleport;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -45,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Then one appears behind it, and its first hit lands with part of your Assassinate.
  */
 public final class SilentSentry extends PairAbility<SilentSentry.Config> {
+  private static final byte BOTH = HiddenGolems.INVISIBLE | HiddenGolems.SILENT;
   private final Map<UUID, Hidden> hidden = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> ambushes = new ConcurrentHashMap<>();
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
@@ -107,10 +110,7 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
         show(body);
       } else if (!hidden.containsKey(body.uuid()) && golems.ready(golem.id(), now)) {
         hidden.put(body.uuid(), new Hidden(player.uuid(), body));
-        AdaptApi.scheduler().runEntity(body, () -> {
-          body.setInvisible(true);
-          body.setSilent(true);
-        });
+        AdaptApi.scheduler().runEntity(body, () -> HiddenGolems.hide(body, BOTH));
       }
     }
   }
@@ -121,6 +121,23 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     for (Hidden golem : List.copyOf(hidden.values())) {
       if (golem.owner().equals(owner)) {
         show(golem.body());
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    for (EntityRef entity : e.entities()) {
+      if (!(entity instanceof MobRef)) {
+        continue;
+      }
+      if (e.phase() == ChunkEntitiesEvent.Phase.UNLOAD) {
+        if (hidden.remove(entity.uuid()) != null) {
+          HiddenGolems.show(entity, BOTH);
+        }
+      } else {
+        hidden.remove(entity.uuid());
+        HiddenGolems.restore(entity);
       }
     }
   }
@@ -189,10 +206,7 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     if (hidden.remove(body.uuid()) == null) {
       return;
     }
-    AdaptApi.scheduler().runEntity(body, () -> {
-      body.setInvisible(false);
-      body.setSilent(false);
-    });
+    AdaptApi.scheduler().runEntity(body, () -> HiddenGolems.show(body, BOTH));
   }
 
   private record Hidden(UUID owner, MobRef body) {

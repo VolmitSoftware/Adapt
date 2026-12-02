@@ -17,15 +17,18 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.adaptation.enchanting.OfferPicks;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.EnchantOffer;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -42,6 +45,7 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
   public static final Id ID = Id.adapt("enchanting/upgrade/fate_weaver");
 
   private final Cooldowns revealThrottle = cooldowns();
+  private final OfferPicks picks = new OfferPicks();
 
   public FateWeaver() {
     super(ID);
@@ -54,6 +58,26 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     statLore(v, getShelfPower(level), 1);
     statLore(v, TextFormat.YELLOW, "* ", getLapisCost(level), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
+  }
+
+  /** Where offers are only hints, the raised offers as finally shown are what the taken button grants. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void remember(PrepareItemEnchantEvent e) {
+    PlayerRef p = e.player();
+    picks.clear(p);
+    if (getActiveLevel(p) > 0 && e.offers() != null) {
+      picks.remember(p, e.offers());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void grant(EnchantItemEvent e) {
+    picks.apply(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    picks.forget(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.HIGHEST)

@@ -72,16 +72,20 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }, travel);
   }
 
-  /** The modded tether: a stuck axe arms the tether kernel, which pulls at once; the anchor clears after a timeout. */
+  /** The modded tether goes through the same cooldown and Air Dash charge as the Bukkit pull. */
   private void anchored(PlayerRef player, ThrownHit hit) {
-    int level = getActiveLevel(player);
-    if (hit.block() == null || hit.entity() != null || level <= 0
+    if (hit.block() == null || hit.entity() != null || getActiveLevel(player) <= 0
         || !player.world().uid().equals(hit.at().world().uid())) {
       return;
     }
+    fire(player, null, hit.at(), false, hit);
+  }
+
+  /** A stuck axe arms the tether kernel, which pulls at once; the anchor clears after a timeout. */
+  private Outcome arm(PlayerRef player, ThrownHit hit, int level) {
     double range = byLevel(getConfig().rangeByLevel, level);
-    if (hit.at().distanceSquared(player.location()) > range * range) {
-      return;
+    if (hit.at().distanceSquared(player.location()) > range * range || !hasDash(player)) {
+      return Outcome.MISSED;
     }
     Loc at = hit.at();
     UUID axe = hit.thrown().entity().uuid();
@@ -93,16 +97,21 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }
     MotionTuning tuning = new MotionTuning(level, Map.of("active", 1D, "tx", at.x(), "ty", at.y(), "tz", at.z(),
         "speed", getConfig().maxSpeed, "cooldown", 10D));
-    if (AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, tuning)) {
-      AdaptApi.scheduler().runEntity(player, () -> {
-        AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, MotionTuning.ofLevel(level));
-        Anchor left = anchors.get(player.uuid());
-        if (left != null && left.axe().equals(axe)) {
-          anchors.remove(player.uuid());
-          left.rope().end();
-        }
-      }, ANCHOR_TICKS);
+    if (!AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, tuning)) {
+      anchors.remove(player.uuid());
+      rope.end();
+      return Outcome.MISSED;
     }
+    spendDash(player);
+    AdaptApi.scheduler().runEntity(player, () -> {
+      AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, MotionTuning.ofLevel(level));
+      Anchor left = anchors.get(player.uuid());
+      if (left != null && left.axe().equals(axe)) {
+        anchors.remove(player.uuid());
+        left.rope().end();
+      }
+    }, ANCHOR_TICKS);
+    return Outcome.INSTANT;
   }
 
   @Override
@@ -123,6 +132,10 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    ThrownHit stuck = context(ThrownHit.class);
+    if (stuck != null) {
+      return arm(use.player(), stuck, use.level());
+    }
     ProjectileHitEvent e = context(ProjectileHitEvent.class);
     Loc impact = use.at();
     PlayerRef player = use.player();
@@ -148,7 +161,18 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     return Outcome.INSTANT;
   }
 
+  /** Whether a pull may go: on the ground, without Air Dash, or with an Air Dash charge left. */
+  private static boolean hasDash(PlayerRef player) {
+    AgilityAirDash dash = owned(AgilityAirDash.ID, AgilityAirDash.class);
+    int level = AxesKit.level(player, dash);
+    return level <= 0 || player.isOnGround()
+        || dash.chargesUsed.getOrDefault(player.uuid(), 0) < dash.getMaxCharges(level);
+  }
+
   private static boolean spendDash(PlayerRef player) {
+    if (!hasDash(player)) {
+      return false;
+    }
     AgilityAirDash dash = owned(AgilityAirDash.ID, AgilityAirDash.class);
     int level = AxesKit.level(player, dash);
     if (level <= 0 || player.isOnGround()) {
@@ -156,9 +180,6 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }
     int used = dash.chargesUsed.getOrDefault(player.uuid(), 0);
     int max = dash.getMaxCharges(level);
-    if (used >= max) {
-      return false;
-    }
     dash.chargesUsed.put(player.uuid(), used + 1);
     HudStatus.charges(player.uuid(), dash, Math.max(0, max - used - 1), max);
     return true;

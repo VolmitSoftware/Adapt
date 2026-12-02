@@ -80,9 +80,7 @@ public final class EchoSplash extends PairAbility<EchoSplash.Config> {
     AdaptApi.scheduler().runAt(at, () -> {
       for (EntityRef entity : at.world().nearbyEntities(at.position(), RADIUS, 2D, RADIUS)) {
         if (entity instanceof LivingRef living && living.location().distance(at) <= RADIUS) {
-          for (EffectInstance effect : echo) {
-            Brews.give(living, effect);
-          }
+          Brews.dose(this, player, living, echo);
         }
       }
       if (ghost.isPresent()) {

@@ -5,6 +5,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -74,6 +75,18 @@ class PackedSpoilTest {
 
     assertThat(found("sandstone")).isEqualTo(1);
     assertThat(found("sand")).isZero();
+  }
+
+  @Test
+  void aPartialBatchComesBackWhenYouLeave() {
+    learn(1);
+    for (int x = 0; x < 3; x++) {
+      Ground.dig(bench, x, 60, 3, "sand");
+    }
+
+    bench.adapt.post(new PlayerQuitEvent(bench.player));
+
+    assertThat(found("sand")).isEqualTo(3);
   }
 
   @Test

@@ -2,7 +2,6 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -61,7 +60,7 @@ final class SmokeThrow {
   private final StealthSmoke smoke;
 
   /** {@code pulse} draws one pulse of the cloud; {@link #paint} draws the plain one. */
-  SmokeThrow(ContentComponent owner, StealthSmoke.PulseFx pulse) {
+  SmokeThrow(Adaptation<?> owner, StealthSmoke.PulseFx pulse) {
     smoke = new StealthSmoke(owner, pulse);
   }
 

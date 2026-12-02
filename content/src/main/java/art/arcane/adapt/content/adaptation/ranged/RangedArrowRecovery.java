@@ -133,6 +133,11 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     }
   }
 
+  /** Takes the arrow out of Recovery's return, for an ability that hands it back itself on this hit. */
+  public static void release(ProjectileRef arrow) {
+    arrow.data().remove(RECOVERY_KEY);
+  }
+
   private boolean isRecoverable(ProjectileRef arrow) {
     Byte value = arrow.data().get(RECOVERY_KEY);
     return value != null && value == 1;

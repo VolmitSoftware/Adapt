@@ -29,9 +29,9 @@ class SeaborneDeepSalvagerHolderTest {
     when(chest.relative(any(BlockFace.class))).thenReturn(water);
     when(chest.container()).thenReturn(mock(InventoryRef.class));
 
-    open(chest);
+    PlayerRef player = open(chest);
 
-    verify(chest).blockEntityData();
+    verify(player).isInWater();
   }
 
   @Test
@@ -39,10 +39,9 @@ class SeaborneDeepSalvagerHolderTest {
     BlockRef lectern = mock(BlockRef.class);
     when(lectern.blockInventory()).thenReturn(mock(InventoryRef.class));
 
-    open(lectern);
+    PlayerRef player = open(lectern);
 
-    verify(lectern, never()).relative(any(BlockFace.class));
-    verify(lectern, never()).blockEntityData();
+    verify(player, never()).isInWater();
   }
 
   @Test
@@ -55,10 +54,11 @@ class SeaborneDeepSalvagerHolderTest {
     verify(player, never()).isInWater();
   }
 
-  private static void open(BlockRef block) {
+  /** Opens {@code block} for a dry player, so a salvage attempt stops at the water check it records. */
+  private static PlayerRef open(BlockRef block) {
     PlayerRef player = mock(PlayerRef.class);
-    when(player.isInWater()).thenReturn(true);
     adaptation().on(new InventoryOpenEvent(player, InventoryKind.CHEST, mock(InventoryRef.class), block, null));
+    return player;
   }
 
   private static SeaborneDeepSalvager adaptation() {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.platform.mixin;
 
+import art.arcane.adapt.mod.fidelity.hold.ModHoldPort;
 import art.arcane.adapt.mod.platform.data.AdaptMobAwareness;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Mob;
@@ -25,7 +26,7 @@ public abstract class MobAwarenessMixin implements AdaptMobAwareness {
 
     @Inject(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
     private void adapt$saveAwareness(CompoundTag tag, CallbackInfo callback) {
-        if (adapt$unaware) {
+        if (adapt$unaware && !ModHoldPort.stillsAi(((Mob) (Object) this).getUUID())) {
             tag.putBoolean(adapt$UNAWARE, true);
         }
     }

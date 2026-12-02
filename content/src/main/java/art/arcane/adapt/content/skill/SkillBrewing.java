@@ -200,10 +200,10 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
       }
       PotionContents potion = found.get();
 
-      Id baseType = potion.potion();
-      if (isBasePotionExcluded(baseType)) {
+      if (!isBrewed(potion)) {
         return;
       }
+      Id baseType = potion.potion();
 
       boolean upgraded = isUpgraded(baseType);
       addStat(p, "brewing.consumed", 1);

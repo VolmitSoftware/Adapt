@@ -5,6 +5,7 @@ import art.arcane.adapt.testkit.TestContent;
 import art.arcane.adapt.EngineTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.projectile.ProjectileReplacements;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
@@ -44,7 +45,7 @@ class RicochetRuntimeTest extends EngineTestBase {
     Loc hit = new Loc(world, 7D, 72D, -4D);
     Vec3 velocity = new Vec3(1.5D, 0.25D, -0.5D);
     Vec3 reflected = new Vec3(-1D, 0D, 0D);
-    RicochetCarriedState carried = new RicochetCarriedState(2, true, 1);
+    RicochetCarriedState carried = new RicochetCarriedState(2, true, 1, Stormshot.Carry.NONE);
     RicochetTransition transition = new RicochetTransition(reflected, 2D, 1, 0.5D);
     RicochetProjectileTemplate template = new RicochetProjectileTemplate(
         snapshot,

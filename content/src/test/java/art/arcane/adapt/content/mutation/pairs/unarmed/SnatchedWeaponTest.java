@@ -6,7 +6,10 @@ import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -71,6 +74,26 @@ class SnatchedWeaponTest {
         DamageCause.ENTITY_ATTACK, new ArrayList<>(List.of(FakeItem.of("rotten_flesh"))), 0));
 
     assertThat(death.drops().size() + bench.count(Id.minecraft("rotten_flesh"))).isEqualTo(2);
+  }
+
+  @Test
+  void gearTheDisarmedMobPickedUpIsNeverCopied() {
+    learn(3).getConfig().extraRollByLevel[2] = 1D;
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    moves.finish(zombie, 1);
+    FakeItem diamonds = new FakeItem(Id.minecraft("diamond"), 64);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, diamonds);
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 2F);
+    bench.adapt.post(new EntityDamageEvent(zombie, DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"),
+        zombie.health() + 1D, FinalDamage.IDENTITY));
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.empty());
+    zombie.setDead(true);
+
+    EntityDeathEvent death = bench.adapt.post(new EntityDeathEvent(zombie, bench.player, bench.player, bench.player,
+        DamageCause.ENTITY_ATTACK, new ArrayList<>(List.of(diamonds.copy())), 0));
+
+    int inDrops = death.drops().stream().mapToInt((ItemRef drop) -> drop.type().equals(Id.minecraft("diamond")) ? drop.amount() : 0).sum();
+    assertThat(inDrops + bench.count(Id.minecraft("diamond"))).isEqualTo(64);
   }
 
   @Test

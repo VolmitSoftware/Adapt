@@ -48,7 +48,10 @@ public final class ArchitectBuilds {
     return open;
   }
 
-  /** The single block state the stack places, or null for an item that is not a block or places something else. */
+  /**
+   * The single block state the stack places, or null for an item that is not a block, places something else, or
+   * carries data the plain state would lose.
+   */
   public static @Nullable BlockStateRef placedState(@Nullable ItemRef stack) {
     if (stack == null || stack.isEmpty() || Mutations.isTool(stack) || ChalkWandItem.isChalkItem(stack)) {
       return null;
@@ -59,7 +62,29 @@ public final class ArchitectBuilds {
       return null;
     }
     BlockStateRef state = items.blockState(type);
-    return state == null || state.isAir() || !type.equals(state.placementItem()) ? null : state;
+    if (state == null || state.isAir() || !type.equals(state.placementItem())) {
+      return null;
+    }
+    return plain(stack, items) ? state : null;
+  }
+
+  /**
+   * True when the stack holds nothing a default block state drops: no stored items, no custom data, and, unless it
+   * was renamed, nothing that sets it apart from a fresh item of its type.
+   */
+  private static boolean plain(ItemRef stack, ItemOps items) {
+    for (ItemRef stored : stack.storedItems()) {
+      if (stored != null && !stored.isEmpty()) {
+        return false;
+      }
+    }
+    if (!stack.data().isEmpty()) {
+      return false;
+    }
+    if (stack.hasDisplayName() || !stack.lore().isEmpty()) {
+      return true;
+    }
+    return stack.isSimilar(items.create(stack.type(), 1));
   }
 
   /** The action bar line for a finished build. */

@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.adaptation;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.TestCores;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.engine.ComponentRegistrar;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
@@ -130,5 +131,35 @@ class PlayerStateRegistryTest {
 
     assertThat(state).doesNotContainKey(playerId);
     verify(player, never()).isOnline();
+  }
+
+  @Test
+  void runningCooldownsOutlastTheQuitSweep() {
+    UUID playerId = UUID.randomUUID();
+    Cooldowns marked = PlayerStateRegistry.newCooldowns();
+    Cooldowns checkedThenMarked = PlayerStateRegistry.newCooldowns();
+    marked.mark(playerId, 60_000L);
+    assertThat(checkedThenMarked.isReady(playerId, 60_000L)).isTrue();
+    checkedThenMarked.mark(playerId);
+
+    PlayerStateRegistry.clearPlayer(playerId);
+
+    assertThat(marked.isReady(playerId, 60_000L)).isFalse();
+    assertThat(checkedThenMarked.isReady(playerId, 60_000L)).isFalse();
+  }
+
+  @Test
+  void theQuitSweepDropsCooldownsThatCanNoLongerBeRunning() {
+    UUID playerId = UUID.randomUUID();
+    UUID offline = UUID.randomUUID();
+    Cooldowns lengthUnknown = PlayerStateRegistry.newCooldowns();
+    Cooldowns shortGate = PlayerStateRegistry.newCooldowns();
+    lengthUnknown.mark(playerId);
+    shortGate.mark(offline, 0L);
+
+    PlayerStateRegistry.clearPlayer(playerId);
+
+    assertThat(lengthUnknown.remaining(playerId, 60_000L)).isZero();
+    assertThat(shortGate.remaining(offline, 60_000L)).isZero();
   }
 }

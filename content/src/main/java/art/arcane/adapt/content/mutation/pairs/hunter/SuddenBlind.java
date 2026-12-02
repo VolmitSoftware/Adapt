@@ -10,21 +10,24 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -33,11 +36,24 @@ import java.util.UUID;
  * fades after a few seconds. A kill of that mob while the wall stands counts as a clean trophy kill.
  */
 public final class SuddenBlind extends PairAbility<SuddenBlind.Config> {
-  private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
   private final Map<UUID, Blind> blinds = playerState();
+  private final ArchitectTemporaryBlocks glass = new ArchitectTemporaryBlocks(this, "hunter-sudden-blind",
+      (BlockRef block) -> {
+      });
 
   public SuddenBlind(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    glass.recoverLoadedChunks();
+  }
+
+  @Override
+  public void unregister() {
+    glass.clear();
+    super.unregister();
   }
 
   @Override
@@ -74,70 +90,58 @@ public final class SuddenBlind extends PairAbility<SuddenBlind.Config> {
     boolean alongZ = Math.abs(dx) > Math.abs(dz);
     int width = byLevel(getConfig().widthByLevel, use.level());
     int ticks = byLevel(getConfig().lastsTicksByLevel, use.level());
-    if (Declarations.registered()) {
-      if (!rise(player, middle, alongZ, width, ticks)) {
-        return Outcome.MISSED;
-      }
-      blinds.put(player.uuid(), new Blind(attacker.uuid(), System.currentTimeMillis() + (ticks * 50L)));
-      return Outcome.INSTANT;
-    }
-    List<BlockRef> wall = new ArrayList<>();
-    for (int offset = -(width / 2); offset <= width / 2; offset++) {
-      for (int up = 0; up < 2; up++) {
-        Loc at = middle.add(alongZ ? 0D : offset, up, alongZ ? offset : 0D);
-        BlockRef block = player.world().blockAt(at);
-        if (block.isAir() && canBlockPlace(player, block.location())) {
-          block.setType(TINTED_GLASS, false);
-          wall.add(block);
-        }
-      }
-    }
-    if (wall.isEmpty()) {
+    if (!rise(player, middle, alongZ, width, ticks)) {
       return Outcome.MISSED;
     }
     blinds.put(player.uuid(), new Blind(attacker.uuid(), System.currentTimeMillis() + (ticks * 50L)));
-    AdaptApi.scheduler().runAt(middle, () -> {
-      for (BlockRef block : wall) {
-        if (TINTED_GLASS.equals(block.type())) {
-          block.setType(Id.minecraft("air"), false);
-        }
-      }
-    }, ticks);
     return Outcome.INSTANT;
   }
 
   /**
-   * Raises the wall from the registered foundation family row by row from the ground; each block forms, holds,
-   * flickers and fades on its own and leaves no drops.
+   * Raises the wall as temporary glass that cannot be mined, pushed or blown up and is journaled against restarts.
+   * Where the foundation is registered it grows row by row from the ground and fades on its own.
    */
   private boolean rise(PlayerRef player, Loc middle, boolean alongZ, int width, int ticks) {
+    boolean grown = Declarations.registered();
     boolean raised = false;
     for (int up = 0; up < 2; up++) {
-      int delay = up * getConfig().rowDelayTicks;
+      int delay = grown ? up * getConfig().rowDelayTicks : 0;
       for (int offset = -(width / 2); offset <= width / 2; offset++) {
         BlockRef block = player.world().blockAt(middle.add(alongZ ? 0D : offset, up, alongZ ? offset : 0D));
-        if (!block.isAir() || !canBlockPlace(player, block.location())) {
-          continue;
+        if (delay <= 0) {
+          raised |= glass.raise(player, block, ticks);
+        } else if (block.isAir() && canBlockPlace(player, block.location())) {
+          raised = true;
+          AdaptApi.scheduler().runAt(block.location(), () -> glass.raise(player, block, Math.max(4, ticks - delay)), delay);
         }
-        raised = true;
-        AdaptApi.scheduler().runAt(block.location(), () -> form(block, Math.max(4, ticks - delay)), Math.max(0, delay));
       }
     }
     return raised;
   }
 
-  private static void form(BlockRef block, int ticks) {
-    if (!block.isAir() || !ArchitectDeclarations.FOUNDATION.place(block, ticks)) {
-      return;
-    }
-    ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, ArchitectDeclarations.FORMING);
-    AdaptApi.scheduler().runAt(block.location(), () -> phase(block, ArchitectDeclarations.SOLID), Math.min(4, ticks));
-    AdaptApi.scheduler().runAt(block.location(), () -> phase(block, ArchitectDeclarations.FLICKERING), Math.max(1, ticks - 20));
-    AdaptApi.scheduler().runAt(block.location(), () -> phase(block, ArchitectDeclarations.FADING), Math.max(1, ticks - 5));
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockPistonEvent e) {
+    glass.on(e);
   }
 
-  private static void phase(BlockRef block, int value) {
-    ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, value);
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockBreakEvent e) {
+    glass.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockExplodeEvent e) {
+    glass.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityExplodeEvent e) {
+    glass.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    glass.on(e);
   }
 
   @Handle(priority = EventPriority.HIGH)

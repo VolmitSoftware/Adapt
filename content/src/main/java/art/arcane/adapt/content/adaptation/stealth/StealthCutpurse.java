@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -128,7 +129,7 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
       return;
     }
 
-    if (StealthPockets.picked(mob)) {
+    if (StealthPockets.picked(mob) || Mutations.farmed(attacker, mob)) {
       return;
     }
 

@@ -74,6 +74,24 @@ class StealthShadowDecoyAnchorTest extends EngineTestBase {
   }
 
   @Test
+  void theDressedFallbackStandLocksItsCopiedGear() {
+    StealthShadowDecoy adaptation = TestContent.adaptation(Id.adapt("stealth"), StealthShadowDecoy::new);
+    WorldRef world = mock(WorldRef.class);
+    PlayerRef owner = mock(PlayerRef.class);
+    LivingRef anchor = mock(LivingRef.class);
+    Loc location = new Loc(world, 0, 64, 0);
+    when(owner.uuid()).thenReturn(UUID.randomUUID());
+    when(anchor.data()).thenReturn(mock(DataHolder.class));
+    ArgumentCaptor<ArmorStandStyle> style = ArgumentCaptor.forClass(ArmorStandStyle.class);
+    when(world.spawnArmorStand(eq(location), any(ArmorStandStyle.class), ArgumentMatchers.<Consumer<EntityRef>>any())).thenReturn(anchor);
+
+    adaptation.spawnAnchor(owner, location, true);
+
+    verify(world).spawnArmorStand(eq(location), style.capture(), ArgumentMatchers.<Consumer<EntityRef>>any());
+    assertThat(style.getValue().locked()).isTrue();
+  }
+
+  @Test
   void ownerTrailStaysSparseWhateverTheConfigSays() {
     assertThat(StealthShadowDecoy.trailIntervalMillis(75L)).isEqualTo(StealthShadowDecoy.MIN_TRAIL_INTERVAL_MILLIS);
     assertThat(StealthShadowDecoy.trailIntervalMillis(900L)).isEqualTo(900L);

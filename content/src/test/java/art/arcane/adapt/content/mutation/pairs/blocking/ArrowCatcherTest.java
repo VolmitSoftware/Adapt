@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -10,6 +11,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,6 +69,24 @@ class ArrowCatcherTest {
 
     assertThat(shield.bench.count(Id.minecraft("snowball"))).isZero();
     assertThat(shield.bench.count(Id.minecraft("arrow"))).isZero();
+  }
+
+  @Test
+  void aPlayersArrowThatCannotBePickedUpIsNotKept() {
+    shield.ability(AbilitySlot.SECOND, 3, ArrowCatcher.class);
+    FakePlayer archer = shield.bench.platform.player("Archer", 0.5D, SignatureBench.Y, 8D);
+    FakeProjectile infinity = shot("arrow", archer);
+    infinity.setPickupRule(ArrowPickup.DISALLOWED);
+    FakeProjectile creative = shot("arrow", archer);
+    creative.setPickupRule(ArrowPickup.CREATIVE_ONLY);
+    FakeProjectile fair = shot("arrow", archer);
+
+    blockedShot(infinity);
+    blockedShot(creative);
+    assertThat(shield.bench.count(Id.minecraft("arrow"))).isZero();
+
+    blockedShot(fair);
+    assertThat(shield.bench.count(Id.minecraft("arrow"))).isEqualTo(1);
   }
 
   private FakeProjectile shot(String type, FakeLiving shooter) {

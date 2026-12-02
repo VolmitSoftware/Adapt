@@ -123,6 +123,25 @@ class PickaxeGlowMinerTest {
   }
 
   @Test
+  void aLitSpotIsLitAgainAfterABlockPlacedThereIsBroken() {
+    FakeWorld world = new FakeWorld("relight");
+    world.set(2, 64, 0, "diamond_ore");
+    GlowMinerField field = new GlowMinerField();
+    RecordingLights lights = new RecordingLights();
+    GlowMinerField.Blocks blocks = (int x, int y, int z) -> world.blockAt(x, y, z).state();
+    field.request(world, 0, 64, 0, 4, -64, 320);
+    field.step(100_000, blocks, PickaxeGlowMinerTest::light, lights, 64);
+    assertThat(lights.shown).containsKey(new BlockPos(1, 64, 0));
+    lights.shown.remove(new BlockPos(1, 64, 0));
+
+    field.touch(world, 1, 64, 0);
+    field.request(world, 0, 64, 0, 4, -64, 320);
+    field.step(100_000, blocks, PickaxeGlowMinerTest::light, lights, 64);
+
+    assertThat(lights.shown).containsKey(new BlockPos(1, 64, 0));
+  }
+
+  @Test
   void lightsNeedAGoldenHelmetAndRevertWhenItComesOff() {
     RecordingViewers recording = new RecordingViewers();
     TestPlatform platform = TestPlatform.builder(data).viewers(recording.host()).build();

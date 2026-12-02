@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -24,7 +25,12 @@ import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -35,20 +41,35 @@ import java.util.List;
 
 /**
  * Herbalism leading Blocking, second ability: sneak-placing a mushroom with a shield in your other hand grows a wall
- * of mushroom blocks in front of you for a while instead of Spore Bloom's carpet.
+ * of mushroom blocks in front of you for a while instead of Spore Bloom's carpet. Where blocks are not registered the
+ * wall is plain mushroom blocks kept by Architect's temporary blocks, so it cannot be mined, pushed or blown up and is
+ * cleared after a restart.
  */
 public final class MushroomWall extends PairAbility<MushroomWall.Config> {
   private static final Id RED = Id.minecraft("red_mushroom");
   private static final Id BROWN = Id.minecraft("brown_mushroom");
   private static final Id RED_BLOCK = Id.minecraft("red_mushroom_block");
   private static final Id BROWN_BLOCK = Id.minecraft("brown_mushroom_block");
-  private static final Id AIR = Id.minecraft("air");
   private static final int HEIGHT = 2;
   private static final double AHEAD = 2D;
   private static final int ROW_TICKS = 3;
+  private final ArchitectTemporaryBlocks walls = new ArchitectTemporaryBlocks(this, "herbalism-mushroom-wall",
+      List.of(RED_BLOCK, BROWN_BLOCK), (BlockRef block) -> {
+      });
 
   public MushroomWall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("red_mushroom_block"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    walls.recoverLoadedChunks();
+  }
+
+  @Override
+  public void unregister() {
+    walls.clear();
+    super.unregister();
   }
 
   @Override
@@ -100,37 +121,19 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
         }
       }
     }
-    if (grown.isEmpty()) {
+    int lifetimeTicks = (int) (byLevel(getConfig().lastsMillisByLevel, use.level()) / 50L);
+    if (grown.isEmpty() || !(Declarations.registered() ? grow(grown, lifetimeTicks) : raise(player, grown, wall, lifetimeTicks))) {
       return Outcome.MISSED;
-    }
-    long lasts = byLevel(getConfig().lastsMillisByLevel, use.level());
-    if (!grow(grown, (int) (lasts / 50L))) {
-      for (BlockRef spot : grown) {
-        spot.setType(wall, false);
-      }
     }
     e.setCancelled(true);
     player.inventory().removeSimilar(e.itemInHand().copyWithAmount(1), 1);
-    AdaptApi.scheduler().runAt(base.location(), () -> {
-      for (BlockRef spot : grown) {
-        if (spot.type().equals(wall)) {
-          spot.setType(AIR, false);
-        }
-      }
-    }, lasts / 50L);
     cue(base.center(), new FxCue(Id.adapt("herbalism/spore_wall"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.SPORE_BLOSSOM_AIR, 12, 1D));
     return Outcome.INSTANT;
   }
 
-  /**
-   * Grows registered wall blocks row by row that remove themselves; false, with nothing placed, where blocks are not
-   * registered.
-   */
+  /** Grows registered wall blocks row by row that remove themselves and leave no drops. */
   private static boolean grow(List<BlockRef> spots, int lifetimeTicks) {
-    if (!Declarations.registered()) {
-      return false;
-    }
     for (BlockRef spot : spots) {
       int row = spot.y() - spots.get(0).y();
       if (row <= 0) {
@@ -144,6 +147,39 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
       }
     }
     return true;
+  }
+
+  private boolean raise(PlayerRef player, List<BlockRef> spots, Id wall, int lifetimeTicks) {
+    boolean raised = false;
+    for (BlockRef spot : spots) {
+      raised |= walls.raise(player, spot, lifetimeTicks, wall);
+    }
+    return raised;
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockPistonEvent e) {
+    walls.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockBreakEvent e) {
+    walls.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockExplodeEvent e) {
+    walls.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityExplodeEvent e) {
+    walls.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    walls.on(e);
   }
 
   private static boolean shielded(PlayerRef player) {

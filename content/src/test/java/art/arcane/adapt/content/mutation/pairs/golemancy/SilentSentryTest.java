@@ -6,8 +6,12 @@ import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,6 +46,36 @@ class SilentSentryTest extends GolemAbilityTest {
     bench.advance(2);
 
     assertThat(guardian.mob().isInvisible()).isFalse();
+  }
+
+  @Test
+  void aHiddenGuardianIsShownBeforeItsChunkUnloads() {
+    learn(1);
+    SilentSentry sentry = handler(SilentSentry.class);
+    GolemRig.Golem guardian = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    sentry.hide(bench.player);
+    bench.advance(2);
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.UNLOAD,
+        List.of(guardian.mob())));
+
+    assertThat(guardian.mob().isInvisible()).isFalse();
+    assertThat(guardian.mob().isSilent()).isFalse();
+  }
+
+  @Test
+  void aGuardianSavedWhileHiddenIsShownWhenItLoads() {
+    learn(1);
+    SilentSentry sentry = handler(SilentSentry.class);
+    GolemRig.Golem guardian = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    sentry.hide(bench.player);
+    bench.advance(2);
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD,
+        List.of(guardian.mob())));
+
+    assertThat(guardian.mob().isInvisible()).isFalse();
+    assertThat(guardian.mob().isSilent()).isFalse();
   }
 
   @Test

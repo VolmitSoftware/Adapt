@@ -120,15 +120,18 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     PlayerRef player = use.player();
     ItemRef held = player.inventory().mainHand();
     Integer uses = held.data().get(USES);
-    if (ore == null || uses == null || uses <= 0 || !canBlockBreak(player, ore.location())) {
+    if (ore == null || uses == null || uses <= 0 || !canBlockBreak(player, ore.location())
+        || !PickaxeChisel.admits(player, ore, held)) {
       return Outcome.MISSED;
     }
+    Id type = ore.type();
     if (ThreadLocalRandom.current().nextDouble() < getConfig().dropChance) {
-      ore.world().dropItemNaturally(ore.center().position(), PickaxeChisel.getDropFor(ore.type()));
+      ore.world().dropItemNaturally(ore.center().position(), PickaxeChisel.getDropFor(type));
     }
     player.inventory().setMainHand(uses > 1 ? withUses(held, uses - 1) : AdaptApi.platform().host().items().empty());
+    PickaxeChisel.crack(player, ore, held);
     Vec3 toward = player.eyeLocation().position().subtract(ore.center().position()).normalize();
-    cue(ore.center(), new FxCue(CraftingDeclarations.CUE_CHISEL, FxArgs.builder().id("block", ore.type()).vector("toward", toward)
+    cue(ore.center(), new FxCue(CraftingDeclarations.CUE_CHISEL, FxArgs.builder().id("block", type).vector("toward", toward)
             .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
             .particle(Particles.CRIT, 6, 0, 0, 0, 0.08D, 0.1D)
             .sound(Sounds.BLOCK_STONE_HIT, 1F, 1.6F));

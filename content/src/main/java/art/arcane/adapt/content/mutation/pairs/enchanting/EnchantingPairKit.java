@@ -5,15 +5,18 @@ import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
@@ -28,6 +31,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
@@ -171,6 +175,31 @@ final class EnchantingPairKit {
         commit.run();
       }
     }, 1L);
+  }
+
+  /**
+   * Looting's extra drops: up to {@code looting} rolls, each landing at {@code chance}, add one item rolled from the
+   * victim's own loot table, never a copy of what it already drops (chest contents, gear, picked-up items). Farmed
+   * mobs and targets the killer may not hurt get none.
+   */
+  static void lootingDrops(PairAbility<?> owner, PlayerRef killer, LivingRef victim, int looting, double chance,
+                           List<ItemRef> drops) {
+    if (looting <= 0 || Mutations.farmed(killer, victim) || !owner.canDamageTarget(killer, victim)) {
+      return;
+    }
+    for (int i = 0; i < looting; i++) {
+      if (ThreadLocalRandom.current().nextDouble() >= chance) {
+        continue;
+      }
+      List<ItemRef> rolled = HunterBigGameHunter.extraRoll(victim, killer).stream()
+          .filter((ItemRef item) -> item != null && !item.isEmpty()).toList();
+      if (rolled.isEmpty()) {
+        return;
+      }
+      ItemRef extra = rolled.get(ThreadLocalRandom.current().nextInt(rolled.size())).copy();
+      extra.setAmount(1);
+      drops.add(extra);
+    }
   }
 
   /** How many items matching {@code match} the player carries. */

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -52,12 +53,47 @@ class GridSmelterTest {
   }
 
   @Test
-  void withNoCoalLeftTheGridStopsSmelting() {
+  void withNoCoalTheGridDoesNotSmelt() {
     craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
-    for (int smelt = 0; smelt < 8; smelt++) {
+
+    assertThat(smelt().isCancelled()).isTrue();
+  }
+
+  @Test
+  void aBatchThatCoalCannotPayForIsRefused() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal", 1));
+
+    CraftItemEvent batch = craft.shiftCraft(CraftingBench.item("iron_ingot"), GridSmelter.key(RAW_IRON),
+        CraftingBench.item("raw_iron", 64));
+
+    assertThat(batch.isCancelled()).isTrue();
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isEqualTo(1);
+  }
+
+  @Test
+  void aBatchBurnsTheCoalItNeedsUpFront() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal", 9));
+
+    CraftItemEvent batch = craft.shiftCraft(CraftingBench.item("iron_ingot"), GridSmelter.key(RAW_IRON),
+        CraftingBench.item("raw_iron", 64));
+
+    assertThat(batch.isCancelled()).isFalse();
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isEqualTo(1);
+  }
+
+  @Test
+  void paidSmeltsOutlastTheQuitSweep() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal", 1));
+    smelt();
+
+    PlayerStateRegistry.clearPlayer(craft.bench.player.uuid());
+
+    for (int smelt = 1; smelt < 8; smelt++) {
       assertThat(smelt().isCancelled()).isFalse();
     }
-
     assertThat(smelt().isCancelled()).isTrue();
   }
 

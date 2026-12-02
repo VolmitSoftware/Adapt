@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -113,13 +114,27 @@ public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
         if (!activationThrottle.isReady(p.uuid(), Math.max(0L, getConfig().activationCooldownMillis))) {
           return;
         }
-        activationThrottle.mark(p.uuid(), Math.max(0L, getConfig().activationCooldownMillis));
-        xp(p, 3);
-        riftResistStackAdd(this, p, getConfig().duration, getConfig().amplitude);
-        addStat(p, "rift.resist.activations", 1);
+        int slot = p.inventory().heldSlot();
+        Id type = hand.type();
+        int amount = hand.amount();
+        AdaptApi.scheduler().runEntity(p, () -> activateIfSpent(p, slot, type, amount), 1);
       }
     }
 
+  }
+
+  /** Grants only when the clicked item left the hand: an eye with no stronghold or a cancelled throw spends nothing. */
+  private void activateIfSpent(PlayerRef p, int slot, Id type, int amount) {
+    ItemRef after = p.inventory().item(slot);
+    boolean spent = after == null || !after.type().equals(type) || after.amount() < amount;
+    if (!spent || !hasActiveAdaptation(p)
+        || !activationThrottle.isReady(p.uuid(), Math.max(0L, getConfig().activationCooldownMillis))) {
+      return;
+    }
+    activationThrottle.mark(p.uuid(), Math.max(0L, getConfig().activationCooldownMillis));
+    xp(p, 3);
+    riftResistStackAdd(this, p, getConfig().duration, getConfig().amplitude);
+    addStat(p, "rift.resist.activations", 1);
   }
 
 

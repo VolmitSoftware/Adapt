@@ -185,8 +185,12 @@ public final class MutationEngine extends TickedObject {
   private void mark(PlayerRef player, MutationAdaptation adaptation, long millis) {
     if (millis > 0L) {
       long now = System.currentTimeMillis();
-      readyAt.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>())
-          .put(adaptation.getId().toString(), now + millis);
+      String key = adaptation.getId().toString();
+      readyAt.compute(player.uuid(), (UUID ignored, Map<String, Long> times) -> {
+        Map<String, Long> held = times == null ? new ConcurrentHashMap<>() : times;
+        held.put(key, now + millis);
+        return held;
+      });
       AbilityGlyphs.cooldown(player.uuid(), adaptation, now, millis);
     }
   }
@@ -207,10 +211,17 @@ public final class MutationEngine extends TickedObject {
     }
   }
 
+  /** Running cooldowns outlast the quit so a relog does not reset them; every player's finished ones go. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
-    readyAt.remove(id);
+    long now = System.currentTimeMillis();
+    for (UUID player : readyAt.keySet()) {
+      readyAt.computeIfPresent(player, (UUID ignored, Map<String, Long> times) -> {
+        times.values().removeIf((Long until) -> until <= now);
+        return times.isEmpty() ? null : times;
+      });
+    }
     running.remove(id);
     UpgradeXp.forget(id);
   }

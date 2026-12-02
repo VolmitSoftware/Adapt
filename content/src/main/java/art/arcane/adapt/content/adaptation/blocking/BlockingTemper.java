@@ -2,17 +2,53 @@ package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /** Durability repair for a held shield and worn armor, shared by the adaptations that temper gear on blocked hits. */
 public final class BlockingTemper {
   private static final List<EquipmentSlot> ARMOR_SLOTS = List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
 
+  /** How long after a natural blocked hit the shield wear it caused may be tempered. */
+  public static final long NATURAL_HIT_WINDOW_MILLIS = 1_000L;
+
   private BlockingTemper() {
+  }
+
+  /**
+   * Notes when a blocking player last took a hit from a natural foe: a living attacker, or a projectile's living
+   * shooter, that is not a farmed mob. A dispenser's projectile or a farmed mob clears the note instead.
+   */
+  public static void noteBlockedHit(Map<UUID, Long> naturalHits, EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef defender)) {
+      return;
+    }
+    EntityRef damager = e.damager();
+    EntityRef attacker = damager instanceof ProjectileRef projectile && projectile.shooter() != null
+        ? projectile.shooter() : damager;
+    if (!e.isCancelled() && defender.isBlocking() && attacker instanceof LivingRef
+        && !Mutations.farmed(defender, attacker)) {
+      naturalHits.put(defender.uuid(), System.currentTimeMillis());
+    } else {
+      naturalHits.remove(defender.uuid());
+    }
+  }
+
+  /** Spends the player's noted natural hit; true when there was one within {@link #NATURAL_HIT_WINDOW_MILLIS}. */
+  public static boolean spendBlockedHit(Map<UUID, Long> naturalHits, PlayerRef p) {
+    Long naturalHit = naturalHits.remove(p.uuid());
+    return naturalHit != null && System.currentTimeMillis() - naturalHit < NATURAL_HIT_WINDOW_MILLIS;
   }
 
   /** Restores up to {@code amount} durability on the held shield, off hand first; returns what was restored. */

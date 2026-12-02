@@ -7,7 +7,11 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +41,40 @@ class SharedShadowTest extends GolemAbilityTest {
     bench.advance(2);
 
     assertThat(StealthShadowmeld.isMelded(bench.player)).isFalse();
+    assertThat(golem.mob().isInvisible()).isFalse();
+  }
+
+  @Test
+  void aShadedFollowerIsShownBeforeItsChunkUnloads() {
+    learn(3);
+    SharedShadow shadow = handler(SharedShadow.class);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D).mode(GolemMode.FOLLOW);
+    bench.player.setSneaking(true);
+    bench.player.setInvisible(true);
+    shadow.pulse(bench.player);
+    bench.advance(2);
+    boolean hid = golem.mob().isInvisible();
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.UNLOAD,
+        List.of(golem.mob())));
+
+    assertThat(hid).isTrue();
+    assertThat(golem.mob().isInvisible()).isFalse();
+  }
+
+  @Test
+  void aFollowerSavedWhileShadedIsShownWhenItLoads() {
+    learn(3);
+    SharedShadow shadow = handler(SharedShadow.class);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D).mode(GolemMode.FOLLOW);
+    bench.player.setSneaking(true);
+    bench.player.setInvisible(true);
+    shadow.pulse(bench.player);
+    bench.advance(2);
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD,
+        List.of(golem.mob())));
+
     assertThat(golem.mob().isInvisible()).isFalse();
   }
 }

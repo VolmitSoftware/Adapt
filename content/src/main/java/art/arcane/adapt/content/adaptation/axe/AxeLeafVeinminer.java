@@ -84,7 +84,6 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.axe.leaf_miner.lore1").resolve());
     statLore(v, TextFormat.GREEN, "", level + getConfig().baseRange, 2);
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.axe.leaf_miner.lore3").resolve());
   }
 
   private int getRadius(int lvl) {

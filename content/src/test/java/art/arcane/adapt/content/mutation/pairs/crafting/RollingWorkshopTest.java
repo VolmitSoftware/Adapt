@@ -54,6 +54,17 @@ class RollingWorkshopTest {
     assertThat(craft.bench.player.velocity().length()).isZero();
   }
 
+  @Test
+  void aRefusedTableKeepsNoSpeed() {
+    craft.ability(AbilitySlot.FIRST, 3, RollingWorkshop.class);
+    craft.bench.player.setVelocity(new Vec3(0D, 0D, 1D));
+    PortableBench.refused(craft);
+    craft.bench.player.setVelocity(Vec3.ZERO);
+    PortableBench.close(craft);
+
+    assertThat(craft.bench.player.velocity().length()).isZero();
+  }
+
   private double speedAfterCraftingOnTheMove() {
     craft.bench.player.setVelocity(new Vec3(0D, 0D, 1D));
     PortableBench.open(craft);

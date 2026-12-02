@@ -80,7 +80,7 @@ public final class OreTaglock extends PairAbility<OreTaglock.Config> {
     PlayerRef player = e.player();
     BlockRef ore = e.clickedBlock();
     if (e.action() != InteractAction.LEFT_CLICK_BLOCK || ore == null || !player.isSneaking()
-        || !RiftTaglockMarks.isPlainPearl(player.inventory().mainHand()) || !PickaxeVein.isOre(ore.type())
+        || !RiftTaglockMarks.isTaggable(player.inventory().mainHand(), KIND) || !PickaxeVein.isOre(ore.type())
         || getActiveLevel(player) <= 0) {
       return;
     }
@@ -105,6 +105,11 @@ public final class OreTaglock extends PairAbility<OreTaglock.Config> {
     e.setCancelled(true);
     PlayerRef player = e.player();
     BlockRef ore = RiftTaglockMarks.block(player, target);
+    if (ore != null && !PickaxeVein.isOre(ore.type())) {
+      RiftTaglockMarks.clear(player, e.hand(), pearl);
+      RiftFidelity.clearMark(player, "ore-tag");
+      return;
+    }
     if (ore == null || getActiveLevel(player) <= 0) {
       return;
     }

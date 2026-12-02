@@ -27,6 +27,29 @@ final class KineticsJumpPhysics {
     return height;
   }
 
+  /** Peak height and ticks until back at take-off height of a jump whose gravity is scaled for its first ticks. */
+  static Flight flight(double jumpStrength, double gravityScale, long scaledTicks) {
+    if (!Double.isFinite(jumpStrength) || jumpStrength <= 0D) {
+      return new Flight(0D, 0);
+    }
+
+    double height = 0D;
+    double peak = 0D;
+    double verticalVelocity = Math.min(jumpStrength, MAX_JUMP_STRENGTH);
+    int tick = 0;
+    while (tick < MAX_ASCENT_TICKS * 2 && height >= 0D) {
+      height += verticalVelocity;
+      peak = Math.max(peak, height);
+      double gravity = tick < scaledTicks ? GRAVITY_PER_TICK * gravityScale : GRAVITY_PER_TICK;
+      verticalVelocity = (verticalVelocity - gravity) * VERTICAL_DRAG;
+      tick++;
+    }
+    return new Flight(peak, tick);
+  }
+
+  record Flight(double peak, int airTicks) {
+  }
+
   static double strengthForHeight(double targetHeight) {
     if (!Double.isFinite(targetHeight) || targetHeight <= 0D) {
       return 0D;

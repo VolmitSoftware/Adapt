@@ -73,7 +73,8 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
       return Outcome.MISSED;
     }
     ItemRef drop = PickaxeChisel.getDropFor(block.type());
-    if (drop == null) {
+    ItemRef hand = player.inventory().mainHand();
+    if (drop == null || !PickaxeChisel.admits(player, block, hand)) {
       return Outcome.MISSED;
     }
     boolean hot = use.level() >= getConfig().smeltLevel && SMELTED.contains(drop.type().path());
@@ -84,6 +85,7 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
             .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F));
     if (ThreadLocalRandom.current().nextDouble()
         >= byLevel(getConfig().chanceShareByLevel, use.level()) * getConfig().chiselChance) {
+      PickaxeChisel.crack(player, block, hand);
       return Outcome.INSTANT;
     }
     if (use.level() >= getConfig().smeltLevel && SMELTED.contains(drop.type().path())) {
@@ -93,6 +95,7 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
       }
     }
     block.world().dropItemNaturally(block.center().position(), drop);
+    PickaxeChisel.crack(player, block, hand);
     return Outcome.INSTANT;
   }
 

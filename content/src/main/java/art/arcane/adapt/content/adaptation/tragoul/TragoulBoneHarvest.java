@@ -169,21 +169,24 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
     });
   }
 
+  /**
+   * A globe is never picked up as an item: it is recognised by its saved marker, so one the in-memory sets no longer
+   * know (after a reload) and one picked up by anyone who cannot take its buff both stay on the ground.
+   */
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityPickupItemEvent e) {
-    if (!(e.entity() instanceof PlayerRef p)) {
+    if (!e.item().data().has(GLOBE_KEY)) {
+      return;
+    }
+    e.setCancelled(true);
+    UUID id = e.item().uuid();
+    boolean blood = bloodGlobes.contains(id);
+    boolean bone = boneGlobes.contains(id);
+    if ((!blood && !bone) || !(e.entity() instanceof PlayerRef p)) {
       return;
     }
 
-    withAdaptedPlayer(p, e, () -> {
-      UUID id = e.item().uuid();
-      boolean blood = bloodGlobes.contains(id);
-      boolean bone = boneGlobes.contains(id);
-      if (!blood && !bone) {
-        return;
-      }
-
-      e.setCancelled(true);
+    withAdaptedPlayer(p, () -> {
       if ((blood && !preferenceEnabled(p, TragoulPreferences.BLOOD))
           || (bone && !preferenceEnabled(p, TragoulPreferences.BONE))) { return; }
       TragoulCues.flyIn(e.item().item(), e.item().location(), p);
@@ -228,6 +231,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
     dropped.setOwner(owner.uuid());
     dropped.setCanMobPickup(false);
     dropped.data().set(GLOBE_KEY, (byte) 1);
+    dropped.setPersistent(false);
     UUID droppedId = dropped.uuid();
     if (blood) {
       bloodGlobes.add(droppedId);

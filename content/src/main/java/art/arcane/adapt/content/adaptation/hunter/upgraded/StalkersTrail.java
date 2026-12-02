@@ -83,6 +83,8 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
   @Override
   public void unregister() {
     wounds.clear();
+    snares.clear();
+    captures.releaseAll();
     super.unregister();
   }
 

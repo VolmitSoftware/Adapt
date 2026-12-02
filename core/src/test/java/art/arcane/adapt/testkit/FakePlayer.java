@@ -61,6 +61,8 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private Pose pose = Pose.STANDING;
   private boolean fixedPose;
   private BlockRef openContainer;
+  private Runnable onCloseInventory = () -> {
+  };
   private CraftingStation openStation;
   private int inventoryUpdates;
   private EntityRef openMerchant;
@@ -346,6 +348,13 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   @Override
   public void closeInventory() {
     openContainer = null;
+    onCloseInventory.run();
+  }
+
+  /** Runs {@code action} whenever the player's open inventory is closed, as a platform's close callback would. */
+  public FakePlayer onCloseInventory(Runnable action) {
+    onCloseInventory = action;
+    return this;
   }
 
   @Override

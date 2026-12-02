@@ -36,7 +36,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -64,6 +64,7 @@ import java.util.List;
 
 public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   public static final Id ID = Id.adapt("axe/chop");
+  private final Cooldowns cooldowns = cooldowns();
 
 
   public AxeChop() {
@@ -102,7 +103,8 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, level, 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTime(getLevelPercent(level)) * 50D, 1), 2);
-    statLore(v, TextFormat.RED, "- ", getDamagePerBlock(getLevelPercent(level)), 3);
+    // The chop breaks each log as the player, which already wears the axe one point.
+    statLore(v, TextFormat.RED, "- ", getDamagePerBlock(getLevelPercent(level)) + 1, 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -136,7 +138,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   private boolean chops(PlayerRef p, @Nullable BlockRef target) {
-    return target != null && p.cooldownTicks(p.inventory().mainHand().type()) <= 0
+    return target != null && cooldowns.isReady(p.uuid(), getCooldownTime(getLevelPercent(p)) * 50L)
         && ItemKinds.isAxe(p.inventory().mainHand()) && hasActiveAdaptation(p) && canBlockBreak(p, target.location())
         && ItemKinds.isLog(target.state().type());
   }
@@ -162,10 +164,11 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
       if (BreakWavePort.current().available()) {
         BlockRef top = AxeFelling.trunkTop(this, target, getRange(getLevel(p)));
         List<BlockRef> column = new ArrayList<>();
-        for (int y = target.y(); y <= top.y(); y++) {
+        for (int y = Math.max(target.y(), top.y() - chopCount(p) + 1); y <= top.y(); y++) {
           column.add(target.world().blockAt(target.x(), y, target.z()));
         }
         p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
+        cooldowns.mark(p.uuid());
         if (AxeFidelity.wave(p, column, Math.min(10, column.size() * 2), (BlockRef log) -> {
         }, () -> chop(p, target, b))) {
           return;
@@ -180,7 +183,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
       return;
     }
     int logsChopped = 0;
-    for (int i = 0; i < Math.max(1, (int) Math.floor(getActiveLevel(p) * preference(p, AxePreferences.WORK).multiplier())); i++) {
+    for (int i = 0; i < chopCount(p); i++) {
       if (AxeFelling.chopTop(this, target, getRange(getLevel(p)), p)) {
         logsChopped++;
         p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
@@ -188,7 +191,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
       }
     }
     if (logsChopped > 0) {
-      HudStatus.cooldown(p, this, getCooldownTime(getLevelPercent(p)) * 50L);
+      cooldowns.mark(p.uuid(), getCooldownTime(getLevelPercent(p)) * 50L);
       addStat(p, "axe.chop.trees-felled", 1);
       int felledLogs = logsChopped;
       int steps = Math.min(8, Math.max(3, felledLogs));
@@ -219,6 +222,10 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
                 .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F));
       }
     }
+  }
+
+  private int chopCount(PlayerRef p) {
+    return Math.max(1, (int) Math.floor(getActiveLevel(p) * preference(p, AxePreferences.WORK).multiplier()));
   }
 
   private int getRange(int level) {

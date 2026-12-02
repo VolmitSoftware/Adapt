@@ -52,6 +52,7 @@ import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Config> {
@@ -128,7 +129,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
             .particle(Particles.CRIT, 10, 0, 0, 0, 0.3D, 0.1D)
             .dustBurst(GOLD, 3, 0.3D, 1.0F)
             .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.6F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F, Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F));
-    xp(attacker, e.damage() * getConfig().xpPerBuffedDamage);
+    xp(attacker, CombatXp.effectiveDamage(e.damage(), combat.target().health()) * getConfig().xpPerBuffedDamage);
     addStat(attacker, "swords.riposte.ripostes-landed", 1);
 
     long riposteWindowStart = getStorageLong(attacker, "riposteWindowStart", 0L);

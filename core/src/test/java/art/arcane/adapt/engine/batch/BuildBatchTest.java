@@ -271,6 +271,26 @@ class BuildBatchTest {
   }
 
   @Test
+  void undoLeavesACampfireThatIsCooking() {
+    Id campfire = Id.minecraft("campfire");
+    player.holding(new FakeItem(campfire, 2));
+    BlockStateRef state = AdaptCore.platform().host().items().blockState(campfire);
+    BlockRef cooking = platform.world().blockAt(1, 61, 0);
+    BlockRef idle = platform.world().blockAt(2, 61, 0);
+    build(BuildBatch.of(owner(), player).place(cooking, state).place(idle, state).undoable(1));
+    platform.world().campfire(cooking.pos()).setItem(0, new FakeItem(Id.minecraft("beef"), 1), 600);
+
+    AtomicReference<BuildResult> undone = new AtomicReference<>();
+    BuildBatches.get().undo(player, Set.of(OWNER), MINUTE, 8, undone::set);
+    platform.scheduler().advance(2);
+
+    assertThat(undone.get().undone()).isEqualTo(1);
+    assertThat(undone.get().blocks()).containsExactly(idle);
+    assertThat(cooking.type()).isEqualTo(campfire);
+    assertThat(count(campfire)).isEqualTo(1);
+  }
+
+  @Test
   void undoSkipsABlockThatGrewMoreItemsSinceItWasPlaced() {
     Id slab = Id.minecraft("oak_slab");
     player.holding(new FakeItem(slab, 2));

@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -53,7 +52,6 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -62,7 +60,6 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
 
 public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> {
   private static final Rgb EARTH = new Rgb(134, 96, 67);
@@ -107,8 +104,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.clickedBlock() == null) {
       return;
     }
 
@@ -124,25 +120,14 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     if (!ItemKinds.isShovel(p.inventory().mainHand())) {
       return;
     }
-    if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
-      return;
-    }
 
-    boolean vetoed = e.clickedBlock() != null
-        ? e.useBlock() == UseResult.DENY
-        : e.useItem() == UseResult.DENY;
-    burrow(p, action == InteractAction.RIGHT_CLICK_AIR ? aimed(p) : e.clickedBlock(), vetoed, e);
+    burrow(p, e.clickedBlock(), e.useBlock() == UseResult.DENY, e);
   }
 
-  private static BlockRef aimed(PlayerRef p) {
-    BlockRef target = p.targetBlock(5);
-    return target == null ? p.world().blockAt(p.location()).relative(BlockFace.DOWN) : target;
-  }
-
-  private void burrow(PlayerRef p, @Nullable BlockRef clicked, boolean vetoed, PlayerInteractEvent e) {
+  private void burrow(PlayerRef p, BlockRef clicked, boolean vetoed, PlayerInteractEvent e) {
     ItemRef hand = p.inventory().mainHand();
 
-    if (clicked == null || !isShovelable(clicked.type())) {
+    if (!isShovelable(clicked.type())) {
       return;
     }
 

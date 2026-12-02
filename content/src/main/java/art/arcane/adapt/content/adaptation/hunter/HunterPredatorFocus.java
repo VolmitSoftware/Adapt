@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -106,7 +107,9 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
 
     e.setDamage(e.damage() * multiplier);
     addStat(p, "hunter.predator-focus.ramped-hits", 1);
-    xpSilent(p, getConfig().xpPerRampedHit);
+    if (MobOrigin.paysKillReward(getSkill(), p, target)) {
+      xpSilent(p, getConfig().xpPerRampedHit);
+    }
 
     if (stacks >= cap && target instanceof LivingRef victim) {
       Loc center = victim.location().add(0, victim.height() * 0.5D, 0);

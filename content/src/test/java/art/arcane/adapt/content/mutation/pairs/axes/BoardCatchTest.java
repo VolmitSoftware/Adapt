@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
@@ -91,6 +92,19 @@ class BoardCatchTest {
     axes.bench.advance(10);
 
     assertThat(axes.bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void anAxeComingBackToADeadThrowerDropsWhereTheyLie() {
+    axes.bench.ability("axes", "blocking", AbilitySlot.THIRD, 1);
+    FakeLiving zombie = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 3.5D);
+
+    axes.land(near(3D), zombie);
+    axes.bench.player.setDead(true);
+    axes.bench.advance(10);
+
+    assertThat(axes.bench.player.inventory().mainHand().isEmpty()).isTrue();
+    assertThat(axes.bench.world.items()).anyMatch((FakeItemEntity item) -> AXE.equals(item.item().type()));
   }
 
   private ProjectileRef near(double ahead) {

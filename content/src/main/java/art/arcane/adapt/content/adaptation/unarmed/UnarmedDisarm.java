@@ -175,18 +175,24 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     targetLockUntil.put(victim.uuid(), now + getConfig().targetCooldownMillis);
 
     playDisarm(p, victim, knocked, armor);
-    xp(p, getConfig().xpPerDisarm, "disarm");
+    if (UnarmedXp.pays(this, p, victim)) {
+      xp(p, getConfig().xpPerDisarm, "disarm");
+    }
     addStat(p, "unarmed.disarm.disarms", 1);
   }
 
-  /** The hand a disarm takes from: the main hand when it holds anything, else an off-hand shield; null for neither. */
+  /**
+   * The hand a disarm takes from: the main hand when it holds anything, else an off-hand shield; null for neither. Gear
+   * the mob would never drop is never taken.
+   */
   public static @Nullable EquipmentSlot heldSlot(LivingRef victim) {
     ItemRef main = victim.equipment(EquipmentSlot.MAIN_HAND);
-    if (main != null && !main.type().isAir()) {
+    if (main != null && !main.type().isAir() && victim.equipmentDropChance(EquipmentSlot.MAIN_HAND) > 0F) {
       return EquipmentSlot.MAIN_HAND;
     }
     ItemRef off = victim.equipment(EquipmentSlot.OFF_HAND);
-    return off != null && off.type().equals(SHIELD) ? EquipmentSlot.OFF_HAND : null;
+    return off != null && off.type().equals(SHIELD) && victim.equipmentDropChance(EquipmentSlot.OFF_HAND) > 0F
+        ? EquipmentSlot.OFF_HAND : null;
   }
 
   private void spinTrail(ItemEntityRef item, PlayerRef cause) {
@@ -231,7 +237,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
   private ItemRef takeRandomArmorPiece(LivingRef victim, ItemRef empty) {
     int worn = 0;
     for (EquipmentSlot slot : ARMOR_SLOTS) {
-      if (ItemKinds.isItem(victim.equipment(slot))) {
+      if (droppable(victim, slot)) {
         worn++;
       }
     }
@@ -242,13 +248,12 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
 
     int pick = ThreadLocalRandom.current().nextInt(worn);
     for (EquipmentSlot slot : ARMOR_SLOTS) {
-      ItemRef piece = victim.equipment(slot);
-      if (!ItemKinds.isItem(piece)) {
+      if (!droppable(victim, slot)) {
         continue;
       }
 
       if (pick == 0) {
-        ItemRef taken = piece.copy();
+        ItemRef taken = victim.equipment(slot).copy();
         victim.setEquipment(slot, empty);
         return taken;
       }
@@ -256,6 +261,11 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     }
 
     return null;
+  }
+
+  /** Gear in the slot that the mob would drop on death; drop chance 0 marks gear that must never become an item. */
+  public static boolean droppable(LivingRef victim, EquipmentSlot slot) {
+    return ItemKinds.isItem(victim.equipment(slot)) && victim.equipmentDropChance(slot) > 0F;
   }
 
   @Override

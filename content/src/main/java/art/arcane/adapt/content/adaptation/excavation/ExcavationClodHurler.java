@@ -267,6 +267,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
         .spin(14D / heft(block))
         .lifetimeTicks(ticks + getConfig().flightGraceTicks)
         .onHit((ThrownHit hit) -> landed(p, hit, aim, carried, flight))
+        .keeps(carried)
         .build();
     return port.throwBlock(p, aim.state(), spawn, velocity, spec).isPresent();
   }

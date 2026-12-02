@@ -60,12 +60,20 @@ public final class DisplayRig {
 
   /**
    * A rig at {@code anchor} seen by players within {@code reach} blocks that {@code audience} accepts, closed after
-   * {@code lifetimeTicks} at the latest; null when the effect is turned off or too many rigs are live.
+   * {@code lifetimeTicks} at the latest; null when the effect is turned off or too many rigs are live. When the
+   * server's effects mode draws particles instead of displays, it draws a short stand-in at {@code anchor} and
+   * returns null.
    */
   public static @Nullable DisplayRig open(ContentComponent owner, Loc anchor, double reach, int lifetimeTicks,
                                           FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
-    if (owner == null || anchor == null || anchor.world() == null || audience == null || !AdaptApi.isRunning()
-        || LIVE.size() >= MAX_LIVE || !Fx.particlesAllowed(owner, kind, cause)) {
+    if (owner == null || anchor == null || anchor.world() == null || audience == null || !AdaptApi.isRunning()) {
+      return null;
+    }
+    if (!Fx.displaysAllowed(kind)) {
+      Fx.standIn(owner, anchor, kind, cause);
+      return null;
+    }
+    if (LIVE.size() >= MAX_LIVE || !Fx.particlesAllowed(owner, kind, cause)) {
       return null;
     }
     DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), audience);
@@ -85,6 +93,22 @@ public final class DisplayRig {
   /** A viewer a cue's fallback is for: one whose client does not draw cues. */
   public static boolean fallbackViewer(PlayerRef viewer) {
     return !drawsCues(viewer);
+  }
+
+  /** Whether a player {@code audience} accepts stands within {@code reach} blocks of {@code at}. */
+  public static boolean anyViewer(@Nullable Loc at, double reach, Predicate<PlayerRef> audience) {
+    WorldRef world = at == null ? null : at.world();
+    if (world == null || !world.isLoaded()) {
+      return false;
+    }
+    double reachSquared = reach * reach;
+    for (PlayerRef player : world.players()) {
+      Loc stands = player.location();
+      if (stands != null && stands.distanceSquared(at) <= reachSquared && audience.test(player)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public Loc anchor() {

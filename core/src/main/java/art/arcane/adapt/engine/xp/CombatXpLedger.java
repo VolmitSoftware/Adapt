@@ -1,6 +1,7 @@
 package art.arcane.adapt.engine.xp;
 
 
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -23,7 +24,7 @@ public final class CombatXpLedger {
     DamageBudget budget = victims.get(key);
     if (budget == null || now - budget.startedAt >= WINDOW_MILLIS) {
       trim(now);
-      if (!victims.containsKey(key) && victims.size() >= MAX_ENTRIES) {
+      if (!victims.containsKey(key) && victims.size() >= MAX_ENTRIES && !evictOldestExhausted()) {
         return 0D;
       }
       budget = new DamageBudget(now, healthBudget);
@@ -36,6 +37,19 @@ public final class CombatXpLedger {
 
   private void trim(long now) {
     victims.values().removeIf(budget -> now - budget.startedAt >= WINDOW_MILLIS);
+  }
+
+  // Only a spent budget may go: dropping a live one would let a player refresh a healed victim by cycling others.
+  private boolean evictOldestExhausted() {
+    Iterator<DamageBudget> budgets = victims.values().iterator();
+    while (budgets.hasNext()) {
+      DamageBudget budget = budgets.next();
+      if (budget.credited >= budget.limit) {
+        budgets.remove();
+        return true;
+      }
+    }
+    return false;
   }
 
   private static final class DamageBudget {

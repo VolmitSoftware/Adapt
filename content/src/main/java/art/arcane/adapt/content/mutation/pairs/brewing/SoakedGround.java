@@ -90,9 +90,7 @@ public final class SoakedGround extends PairAbility<SoakedGround.Config> {
     AtomicReference<TaskHandle> task = new AtomicReference<>();
     task.set(AdaptApi.scheduler().repeatAt(center.location(), () -> {
       for (EntityRef entity : center.world().entitiesIn(patch, (EntityRef candidate) -> candidate instanceof LivingRef)) {
-        for (EffectInstance effect : effects) {
-          Brews.give((LivingRef) entity, effect);
-        }
+        Brews.dose(this, use.player(), (LivingRef) entity, effects);
       }
       if (!drawn) {
         fx(center.center().add(0D, 0.6D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())

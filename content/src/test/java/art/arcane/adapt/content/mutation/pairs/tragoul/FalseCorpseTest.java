@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -53,6 +54,22 @@ class FalseCorpseTest {
     FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D);
     bench.kit.hit(bench.player, zombie, 2D, false);
     assertThat(bench.player.hasEffect(INVISIBILITY)).isFalse();
+  }
+
+  @Test
+  void aLaterPotionSurvivesTheFirstStrikeAfterTheCap() {
+    bench.ability("tragoul", "stealth", AbilitySlot.FIRST, 1);
+    FalseCorpse corpse = bench.handler("tragoul", "stealth", AbilitySlot.FIRST, FalseCorpse.class);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    RitesTestKit.hunter(bench, 3.5D, 0.5D);
+    RitesTestKit.lethal(bench);
+
+    bench.advance(corpse.getConfig().invisibleCapTicks + 1);
+    bench.player.addEffect(EffectInstance.of(INVISIBILITY, 9600, 0));
+    FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D);
+    bench.kit.hit(bench.player, zombie, 2D, false);
+
+    assertThat(bench.player.hasEffect(INVISIBILITY)).isTrue();
   }
 
   @Test

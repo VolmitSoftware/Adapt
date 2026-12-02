@@ -28,19 +28,13 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
-import art.arcane.adapt.api.projectile.BoltHit;
-import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -147,42 +141,16 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     }
 
     RicochetProfile profile = getActiveProfile(player);
-    if (profile != null && !launchBolt(player, projectile)) {
+    if (profile != null) {
       applyRicochetProfile(projectile, profile);
     }
-  }
-
-  /**
-   * Makes the shot one bolt that reflects off the faces it hits, keeping its identity and data, and speeds up per
-   * bounce; each bounce plays the ricochet spark. False where bolts do not exist.
-   */
-  private boolean launchBolt(PlayerRef player, ProjectileRef projectile) {
-    int level = getActiveLevel(player);
-    double speedUp = 1.0D + getSpeedBonusPerRicochet(level);
-    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.RICOCHET_BOLT)
-        .damage(projectile.damage())
-        .pierce(projectile.pierceLevel())
-        .bounces(getMaxRicochets(level))
-        .onHit((BoltHit hit) -> {
-          if (hit.block() == null || hit.last()) {
-            return;
-          }
-          hit.bolt().steer(hit.velocity().multiply(speedUp));
-          cue(hit.at(), new FxCue(RangedFidelity.CUE_RICOCHET, FxArgs.builder()
-                  .integer("bounce", hit.bounce() + 1)
-                  .vector("velocity", hit.velocity())
-                  .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-              (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4, 0.15D));
-          addStat(player, "ranged.ricochet-bolt.total-ricochets", 1);
-        })
-        .build();
-    return RangedFidelity.adopt(projectile, spec).isPresent();
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(ProjectileHitEvent e) {
     ProjectileRef projectile = e.projectile();
-    if (!(projectile.shooter() instanceof PlayerRef p)) {
+    // A projectile an earlier handler already removed has no bounce left; a copy of it would land twice.
+    if (!projectile.isValid() || !(projectile.shooter() instanceof PlayerRef p)) {
       return;
     }
 
@@ -196,7 +164,8 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     }
 
     BlockRef hitBlock = e.hitBlock();
-    if (hitBlock == null || !supportsRicochet(projectile)) {
+    // An egg's hatch roll runs on its block hit even when the event is cancelled, so a bounced egg would roll again.
+    if (hitBlock == null || !supportsRicochet(projectile) || RangedProjectiles.EGG.equals(projectile.type())) {
       return;
     }
 
@@ -256,6 +225,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
 
       emitRicochetFx(p, hitCenter, transition);
       AdaptApi.scheduler().runEntity(p, () -> rewardRicochetOwned(p, transition));
+      e.setCancelled(true);
       projectile.remove();
       return;
     }
@@ -299,6 +269,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
 
+    e.setCancelled(true);
     projectile.remove();
   }
 
@@ -593,6 +564,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
   }
 
   void applyRicochetState(ProjectileRef projectile, int count, int maximum, double bonusDamage) {
+    RangedProjectiles.markCopy(projectile);
     RICOCHET_COUNT.set(projectile, Math.max(0, count));
     RICOCHET_MAX.set(projectile, Math.max(0, maximum));
     BONUS_DAMAGE.set(projectile, Math.max(0D, bonusDamage));

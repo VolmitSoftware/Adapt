@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.adaptation.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
@@ -33,8 +33,8 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Smoke Pellet's cloud: pulses that blind everything inside, hide and conceal the players in it, and make mobs drop
- * their aggression on anyone concealed.
+ * Smoke Pellet's cloud: pulses that blind everything inside the thrower may harm, hide and conceal the players in it,
+ * and make mobs drop their aggression on anyone concealed.
  */
 public final class StealthSmoke {
   public static final int PULSE_INTERVAL_TICKS = 10;
@@ -49,17 +49,16 @@ public final class StealthSmoke {
   private static final int PELLET_TICKS = 60;
 
   private final PulseFx pulseFx;
-  private final @Nullable ContentComponent owner;
+  private final Adaptation<?> owner;
   private final ConcurrentHashMap<UUID, Long> concealmentLeases = new ConcurrentHashMap<>();
   private final AtomicBoolean closed = new AtomicBoolean();
   private final AtomicLong concealmentSequence = new AtomicLong();
 
-  public StealthSmoke(PulseFx pulseFx) {
-    this(null, pulseFx);
-  }
-
-  /** A cloud whose smoke volumes {@code owner} fills with a drawn smoke screen instead of a bare shell. */
-  public StealthSmoke(@Nullable ContentComponent owner, PulseFx pulseFx) {
+  /**
+   * A cloud whose smoke volumes {@code owner} fills with a drawn smoke screen instead of a bare shell; {@code owner}'s
+   * damage rules decide who the cloud may blind.
+   */
+  public StealthSmoke(Adaptation<?> owner, PulseFx pulseFx) {
     this.owner = owner;
     this.pulseFx = pulseFx;
   }
@@ -76,8 +75,8 @@ public final class StealthSmoke {
     int lifetime = Math.max(1, pulses) * PULSE_INTERVAL_TICKS;
     Field field = FieldPort.current().open(center, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
         .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(lifetime).owner(cause)
-        .blocksSight().args(owner == null ? look : StealthFx.shellless(look)).build()).orElse(null);
-    if (field != null && owner != null) {
+        .blocksSight().args(StealthFx.shellless(look)).build()).orElse(null);
+    if (field != null) {
       StealthFx.smokeScreen(owner, center, radius, lifetime, look, cause);
     }
     CloudState cloud = new CloudState(cause, center, radius, pulses, field != null);
@@ -227,7 +226,9 @@ public final class StealthSmoke {
       if (targetLocation.distanceSquared(cloud.center) > cloud.radius * cloud.radius) {
         return;
       }
-      target.addEffect(EffectInstance.of(BLINDNESS, BLIND_TICKS, 0).withParticles(false).withIcon(false));
+      if (target.uuid().equals(cloud.cause.uuid()) || owner.canDamageTarget(cloud.cause, target)) {
+        target.addEffect(EffectInstance.of(BLINDNESS, BLIND_TICKS, 0).withParticles(false).withIcon(false));
+      }
       if (target instanceof PlayerRef player) {
         renewConcealment(player);
         applyInvisibilityOwned(player);

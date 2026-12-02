@@ -79,8 +79,12 @@ public final class TuckAndVanish extends PairAbility<TuckAndVanish.Config> {
         return Outcome.lasting(player, ticks);
       }
     }
-    EntityRef decoy = player.world().spawnArmorStand(player.location(), ArmorStandStyle.bare(),
-        (EntityRef stand) -> stand.setCustomName(player.name(), false));
+    EntityRef decoy = player.world().spawnArmorStand(player.location(), ArmorStandStyle.bare().withLocked(true),
+        (EntityRef stand) -> {
+          stand.setCustomName(player.name(), false);
+          stand.setPersistent(false);
+          stand.setInvulnerable(true);
+        });
     retarget(player, decoy);
     player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
     AdaptApi.scheduler().runEntity(decoy, decoy::remove, ticks);

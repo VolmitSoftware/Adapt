@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.content.golem.GolemRitualMarker;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -20,6 +21,7 @@ final class BindingRitual {
   private final AtomicReference<ItemRef> core;
   private final AtomicBoolean finished = new AtomicBoolean();
   private volatile FxTimeline timeline;
+  private volatile FxAttach ribbon = FxAttach.NONE;
   private volatile RitualLooks.Look look = RitualLooks.Look.NONE;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
@@ -54,6 +56,10 @@ final class BindingRitual {
     look = shown;
   }
 
+  void attach(FxAttach started) {
+    ribbon = started;
+  }
+
   void pulsed(long nowMillis) {
     lastPulseMillis = nowMillis;
   }
@@ -78,6 +84,7 @@ final class BindingRitual {
     if (local != null) {
       local.cancel();
     }
+    ribbon.end();
     look.end();
     return true;
   }

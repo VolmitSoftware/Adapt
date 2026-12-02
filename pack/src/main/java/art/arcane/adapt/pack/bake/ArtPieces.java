@@ -14,7 +14,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The design's fixed art shipped with the pack project ({@code art/manifest.json} beside the PNGs): controls, pips, seal,
+ * The design's fixed art shipped with the pack project ({@code art/manifest.json} beside the PNGs, which the build
+ * packs into {@link PackPixels}): controls, pips, seal,
  * HUD cooldown steps, the ledger pages and the plain tome tooltip. Each piece keeps its role text; a piece
  * drawn off its slot names its offset in that text as {@code at (x,y)}.
  */
@@ -50,6 +51,13 @@ public final class ArtPieces {
     }
 
     private static byte[] read(String path) {
+        if (path.endsWith(".png")) {
+            byte[] png = PackPixels.png("art/" + path.substring(0, path.length() - 4));
+            if (png == null) {
+                throw new IllegalStateException("missing art " + path);
+            }
+            return png;
+        }
         try (InputStream in = ArtPieces.class.getResourceAsStream(ROOT + path)) {
             if (in == null) {
                 throw new IllegalStateException("missing art " + path);

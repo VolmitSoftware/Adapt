@@ -29,6 +29,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.EntityEquipment;
@@ -367,6 +368,19 @@ public class BukkitLivingRef extends BukkitEntityRef implements LivingRef {
       PaperApi.setDropChance(equipment, BukkitConversions.slot(slot), chance);
     } catch (IllegalArgumentException | UnsupportedOperationException unsupported) {
       Adapt.verbose("Equipment drop chance for " + slot + " unsupported on " + type());
+    }
+  }
+
+  @Override
+  public float equipmentDropChance(EquipmentSlot slot) {
+    EntityEquipment equipment = living().getEquipment();
+    if (equipment == null || !(living() instanceof Mob)) {
+      return 1F;
+    }
+    try {
+      return PaperApi.dropChance(equipment, BukkitConversions.slot(slot));
+    } catch (IllegalArgumentException | UnsupportedOperationException unsupported) {
+      return 1F;
     }
   }
 

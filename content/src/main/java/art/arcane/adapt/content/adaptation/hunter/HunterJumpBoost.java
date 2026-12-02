@@ -43,13 +43,16 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -88,7 +91,18 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     if (getActiveLevel(player.player()) <= 0) {
       AdaptAttributeService.get().removeAll(player.player(), getId().toString());
+      endBuff(player.player().uuid());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    endBuff(e.player().uuid());
+  }
+
+  private void endBuff(UUID id) {
+    jumpUntil.remove(id);
+    HudStatus.clear(id, this, HudGlyph.DURATION);
   }
 
   @Override
@@ -100,7 +114,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.hunter.jump_boost.lore1").resolve());
     statLore(v, level, 2);
-    statLore(v, TextFormat.RED, "- ", (5 + level), 3);
+    statLore(v, TextFormat.RED, "- ", HunterStruck.penaltyLevel(getConfig().baseHungerFromLevel, level), 3);
     statLore(v, TextFormat.GRAY, "* ", level, 4);
     statLore(v, TextFormat.GRAY, "* ", level, 5);
     statLore(v, TextFormat.GRAY, "- ", level, TextFormat.RED, Text.key("adapt.hunter.penalty.lore1"));

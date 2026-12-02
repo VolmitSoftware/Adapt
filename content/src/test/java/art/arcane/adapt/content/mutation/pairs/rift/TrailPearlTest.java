@@ -74,6 +74,27 @@ class TrailPearlTest {
     assertThat(pearl().to().x()).isEqualTo(4.5D);
   }
 
+  @Test
+  void preyInsideAPlaceYouMayNotEnterLeavesThePearlWhereItFalls() {
+    bench.ability("rift", "hunter", AbilitySlot.SECOND, 1);
+    wounded(12.5D);
+
+    assertThat(NoEntry.past(8D, this::pearl).to().x()).isEqualTo(4.5D);
+  }
+
+  @Test
+  void preyBehindAWallLeavesThePearlWhereItFalls() {
+    bench.ability("rift", "hunter", AbilitySlot.SECOND, 1);
+    wounded(12.5D);
+    for (int y = Y; y <= Y + 3; y++) {
+      for (int z = -2; z <= 2; z++) {
+        bench.world.set(8, y, z, "stone");
+      }
+    }
+
+    assertThat(pearl().to().x()).isEqualTo(4.5D);
+  }
+
   private FakeLiving wounded(double x) {
     bench.upgrade("hunter", StalkersTrail.class, 1);
     for (int dx = -2; dx <= 2; dx++) {

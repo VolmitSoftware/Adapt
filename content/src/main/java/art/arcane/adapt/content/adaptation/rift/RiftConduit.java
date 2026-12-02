@@ -38,6 +38,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.xp.ItemTransferXp;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -69,6 +70,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -981,13 +983,42 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3, 0, 0.2, 0.03)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
     int delivered = moved;
+    Map<Id, Integer> deliveredByType = deliveredByType(moving, leftovers);
+    Map<Id, Integer> stackSizes = stackSizes(moving);
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!p.isOnline()) {
         return;
       }
       addStat(p, "rift.conduit.items-flowed", delivered);
-      xp(p, delivered * xpPerFlow, "rift:conduit:flow");
+      double credited = 0D;
+      for (Map.Entry<Id, Integer> entry : deliveredByType.entrySet()) {
+        credited += ItemTransferXp.claim(getSkill(), p, entry.getKey().legacyName(), entry.getValue(),
+            stackSizes.get(entry.getKey()), getConfig().transferXpWindowMillis);
+      }
+      if (credited > 0D) {
+        xp(p, credited * xpPerFlow, "rift:conduit:flow");
+      }
     });
+  }
+
+  private static Map<Id, Integer> deliveredByType(List<ItemRef> moving, List<ItemRef> leftovers) {
+    Map<Id, Integer> delivered = new HashMap<>();
+    for (ItemRef stack : moving) {
+      delivered.merge(stack.type(), stack.amount(), Integer::sum);
+    }
+    for (ItemRef stack : leftovers) {
+      delivered.merge(stack.type(), -stack.amount(), Integer::sum);
+    }
+    delivered.values().removeIf((Integer amount) -> amount <= 0);
+    return delivered;
+  }
+
+  private static Map<Id, Integer> stackSizes(List<ItemRef> moving) {
+    Map<Id, Integer> sizes = new HashMap<>();
+    for (ItemRef stack : moving) {
+      sizes.putIfAbsent(stack.type(), Math.max(1, stack.maxStackSize()));
+    }
+    return sizes;
   }
 
   /**
@@ -1226,6 +1257,11 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     return new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ());
   }
 
+  @Override
+  protected void normalizeLoadedConfig(Config config) {
+    config.transferXpWindowMillis = Math.max(1000L, Math.min(86400000L, config.transferXpWindowMillis));
+  }
+
   private static WorldRef resolveWorld(String worldKey) {
     Id id = Id.tryParse(worldKey);
     return id == null ? null : AdaptApi.platform().host().world(id);
@@ -1327,6 +1363,8 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     double xpOnLink = 30;
     @ConfigDoc(value = "Skill XP granted per item flowed between linked containers.", impact = "Higher values grant more skill XP as items move through the conduit.")
     double xpPerFlow = 0.4;
+    @ConfigDoc(value = "Milliseconds to replenish one stack of flow XP credit per material.", impact = "Higher values reduce rewards for moving the same material back and forth.")
+    long transferXpWindowMillis = 600000L;
 
     public Config() {
       baseCost = 5;

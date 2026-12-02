@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,10 +10,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
@@ -77,16 +76,8 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
       return Outcome.INSTANT;
     }
     for (BlockRef container : found) {
-      BlockDisplayRef marker = container.world().spawnBlockDisplay(container.location(), container.state(),
-          (BlockDisplayRef display) -> {
-            display.setPersistent(false);
-            display.setGlowing(true);
-            display.setGravity(false);
-            display.setSilent(true);
-          });
-      if (marker != null) {
-        AdaptApi.scheduler().runAt(container.location(), marker::remove, getConfig().markTicks);
-      }
+      ViewerDisplayPort.current().showBlock(getId().toString(), "chest-" + container.x() + ":" + container.y() + ":"
+          + container.z(), player, container.location(), container.state(), CHEST_GLOW, getConfig().markTicks);
     }
     fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BARREL_CLOSE, 0.6F, 1.2F);
     return Outcome.INSTANT;

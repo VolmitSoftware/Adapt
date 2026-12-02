@@ -40,6 +40,7 @@ public final class ChronosDebt {
   private final Map<UUID, Deque<PendingDamage>> pending;
   private final Hooks hooks;
   private final Set<UUID> settling = ConcurrentHashMap.newKeySet();
+  private final ThreadLocal<PulseWatch> pulse = new ThreadLocal<>();
   private final AtomicBoolean accepting = new AtomicBoolean(true);
 
   /** {@code stamp} keeps the debt on the player; both maps come from the owner's player state. */
@@ -96,12 +97,20 @@ public final class ChronosDebt {
     hits.add(new PendingDamage(e.dispatchId(), deferredAmount, Math.max(1, pulses)));
   }
 
-  /** Turns the held-back part of a hit that went through into debt; a cancelled hit owes nothing. */
+  /**
+   * Turns the held-back part of a hit that went through into debt; a cancelled hit owes nothing. Called at the last
+   * priority for cancelled events too; it also records whether this debt's own payback pulse went through.
+   */
   public void finish(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player)) {
       return;
     }
     UUID id = player.uuid();
+    PulseWatch watch = pulse.get();
+    if (watch != null && watch.player.equals(id)) {
+      watch.cancelled = e.isCancelled();
+      return;
+    }
     Deque<PendingDamage> hits = pending.get(id);
     if (hits == null) {
       return;
@@ -181,14 +190,18 @@ public final class ChronosDebt {
       if (player.noDamageTicks() > player.maxNoDamageTicks() / 2D) {
         return;
       }
+      PulseWatch watch = new PulseWatch(id);
+      pulse.set(watch);
       try {
         whilePaying(() -> hooks.pay(player, damage));
       } catch (Throwable error) {
         AdaptApi.log().error("Borrowed Time could not settle deferred damage for " + id + ".", null);
         AdaptApi.log().error("ChronosDebt failed", error);
         return;
+      } finally {
+        pulse.remove();
       }
-      if (deferred.get(id) != queue) {
+      if (watch.cancelled || deferred.get(id) != queue) {
         return;
       }
       commitDebtPulse(queue);
@@ -349,6 +362,16 @@ public final class ChronosDebt {
     int consumePulse() {
       pulsesRemaining--;
       return pulsesRemaining;
+    }
+  }
+
+  /** The payback pulse being dealt on this thread; a pulse whose damage event ends cancelled stays owed. */
+  private static final class PulseWatch {
+    private final UUID player;
+    private boolean cancelled;
+
+    private PulseWatch(UUID player) {
+      this.player = player;
     }
   }
 }

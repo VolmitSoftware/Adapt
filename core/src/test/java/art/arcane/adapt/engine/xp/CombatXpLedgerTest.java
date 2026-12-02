@@ -36,6 +36,29 @@ class CombatXpLedgerTest {
   }
 
   @Test
+  void aFullLedgerMakesRoomByDroppingTheOldestExhaustedVictim() {
+    CombatXpLedger ledger = new CombatXpLedger();
+    UUID first = UUID.randomUUID();
+    ledger.claim("swords", first, 20D, 20D, 1000L);
+    for (int i = 1; i < 256; i++) {
+      ledger.claim("swords", UUID.randomUUID(), 20D, 20D, 1000L + i);
+    }
+    assertThat(ledger.claim("swords", UUID.randomUUID(), 20D, 20D, 5000L)).isEqualTo(20D);
+  }
+
+  @Test
+  void aFullLedgerOfLiveBudgetsStillRefusesNewVictims() {
+    CombatXpLedger ledger = new CombatXpLedger();
+    UUID first = UUID.randomUUID();
+    ledger.claim("swords", first, 5D, 20D, 1000L);
+    for (int i = 1; i < 256; i++) {
+      ledger.claim("swords", UUID.randomUUID(), 5D, 20D, 1000L + i);
+    }
+    assertThat(ledger.claim("swords", UUID.randomUUID(), 5D, 20D, 5000L)).isZero();
+    assertThat(ledger.claim("swords", first, 20D, 20D, 6000L)).isEqualTo(15D);
+  }
+
+  @Test
   void profileRoundTripRetainsExhaustedVictims() {
     CombatXpLedger ledger = new CombatXpLedger();
     UUID victim = UUID.randomUUID();

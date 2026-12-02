@@ -258,7 +258,8 @@ public final class InteractHooks {
         ModBlockBreakEvent event = null;
         if (breakListeners) {
             boolean refused = !HookCompat.canDestroy(player, state, level, pos);
-            event = new ModBlockBreakEvent(ModRefs.player(player), ModRefs.block(level, pos));
+            event = new ModBlockBreakEvent(ModRefs.player(player), ModRefs.block(level, pos),
+                refused ? 0 : BlockExperience.roll(player, level, state));
             event.setCancelled(refused);
             ModEvents.post(event);
             if (refused) {

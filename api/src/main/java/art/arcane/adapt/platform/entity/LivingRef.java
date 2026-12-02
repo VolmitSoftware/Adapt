@@ -133,7 +133,10 @@ public interface LivingRef extends EntityRef {
   /** Every modifier on the attribute, saved and transient; empty when the entity lacks the attribute. */
   List<AttributeMod> modifiers(Id attribute);
 
-  /** Adds or replaces the effect of the same type. False when the effect type is unknown. */
+  /**
+   * Adds the effect as vanilla does: a stronger or longer effect of the same type is kept. False when the effect type
+   * is unknown or the entity cannot take it.
+   */
   boolean addEffect(EffectInstance effect);
 
   /** The active effect of the type, or null when none is active or the type is unknown. */
@@ -170,6 +173,9 @@ public interface LivingRef extends EntityRef {
 
   /** Drop chance of the item in an equipment slot when the entity dies; no-op where the entity keeps none. */
   void setEquipmentDropChance(EquipmentSlot slot, float chance);
+
+  /** Drop chance of the item in an equipment slot when the entity dies; 1 for entities that drop all they hold, such as players. */
+  float equipmentDropChance(EquipmentSlot slot);
 
   /** Damages the item in the slot like vanilla use (Unbreaking, item damage event, breaking). */
   void damageEquipment(EquipmentSlot slot, int amount);

@@ -57,7 +57,14 @@ public class ModProjectileRef extends ModEntityRef implements ProjectileRef {
 
     @Override
     public void setShooter(EntityRef shooter) {
-        projectile().setOwner(shooter == null ? null : ModRefs.entity(shooter));
+        Projectile current = projectile();
+        if (current instanceof AbstractArrow arrow) {
+            AbstractArrow.Pickup pickup = arrow.pickup;
+            arrow.setOwner(shooter == null ? null : ModRefs.entity(shooter));
+            arrow.pickup = pickup;
+            return;
+        }
+        current.setOwner(shooter == null ? null : ModRefs.entity(shooter));
     }
 
     @Override

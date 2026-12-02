@@ -271,9 +271,9 @@ public final class Brews {
 
   /**
    * Gives {@code entity} every effect at once, as drinking would: Healing heals 4 per level, Harming hurts 6 per
-   * level, every other effect is added; returns the health Healing gave.
+   * level, dealt by {@code source} when one is given, every other effect is added; returns the health Healing gave.
    */
-  public static double apply(LivingRef entity, List<EffectInstance> effects) {
+  public static double apply(LivingRef entity, List<EffectInstance> effects, @Nullable EntityRef source) {
     double healed = 0D;
     for (EffectInstance effect : effects) {
       if (INSTANT_HEALTH.equals(effect.type())) {
@@ -281,12 +281,30 @@ public final class Brews {
         entity.heal(4D * (1 << Math.min(4, effect.amplifier())));
         healed += Math.max(0D, entity.health() - before);
       } else if (INSTANT_DAMAGE.equals(effect.type())) {
-        entity.damage(6D * (1 << Math.min(4, effect.amplifier())), Id.minecraft("magic"));
+        entity.damage(6D * (1 << Math.min(4, effect.amplifier())), Id.minecraft("magic"), source);
       } else if (!instant(effect.type())) {
         give(entity, effect);
       }
     }
     return healed;
+  }
+
+  /**
+   * {@link #apply} for a brew {@code thrower} spreads: harmful effects reach only the thrower and targets the
+   * thrower may hurt under {@code gate}'s protection rules, and Harming is dealt as the thrower.
+   */
+  public static void dose(Adaptation<?> gate, PlayerRef thrower, LivingRef target, List<EffectInstance> effects) {
+    if (target.uuid().equals(thrower.uuid()) || gate.canDamageTarget(thrower, target)) {
+      apply(target, effects, thrower);
+      return;
+    }
+    List<EffectInstance> harmless = new ArrayList<>(effects.size());
+    for (EffectInstance effect : effects) {
+      if (!harmful(effect.type())) {
+        harmless.add(effect);
+      }
+    }
+    apply(target, harmless, thrower);
   }
 
   /** Effects running on {@code player} that came from a potion they brewed and drank. */

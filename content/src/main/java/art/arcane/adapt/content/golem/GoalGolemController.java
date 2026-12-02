@@ -30,7 +30,8 @@ final class GoalGolemController implements GolemController {
       VanillaGoal.of("restrict_sun", 2),
       VanillaGoal.of("flee_sun", 3),
       VanillaGoal.of("avoid_entity", 3),
-      VanillaGoal.of("water_avoiding_random_stroll", 5));
+      VanillaGoal.of("water_avoiding_random_stroll", 5),
+      VanillaGoal.of("nearest_attackable", 3));
 
   private static final List<VanillaGoal> IRON_COMBAT_GOALS = List.of(
       VanillaGoal.of("melee_attack", 1),
@@ -39,7 +40,6 @@ final class GoalGolemController implements GolemController {
       VanillaGoal.of("ranged_attack", 1));
   private static final List<VanillaGoal> BONE_COMBAT_GOALS = List.of(
       VanillaGoal.of("hurt_by", 1),
-      VanillaGoal.of("nearest_attackable", 3),
       VanillaGoal.of("ranged_bow_attack", 4),
       VanillaGoal.of("skeleton_melee", 4));
 

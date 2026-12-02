@@ -58,10 +58,20 @@ public final class EnderCreel extends PairAbility<EnderCreel.Config> {
     PlayerFishEvent e = context(PlayerFishEvent.class);
     ItemEntityRef caught = e == null ? null : SeaborneKit.caught(e);
     PlayerRef player = use.player();
-    if (caught == null || !player.enderChest().addItem(caught.item().copy()).isEmpty()) {
+    if (caught == null) {
       return Outcome.MISSED;
     }
-    caught.remove();
+    ItemRef haul = caught.item();
+    int left = player.enderChest().remainingAfterAdd(haul);
+    if (left >= haul.amount()) {
+      return Outcome.MISSED;
+    }
+    player.enderChest().addItem(haul.copyWithAmount(haul.amount() - left));
+    if (left > 0) {
+      caught.setItem(haul.copyWithAmount(left));
+    } else {
+      caught.remove();
+    }
     AxeFidelity.cue(this, caught.location(), SeaborneDeclarations.Cues.CATCH_FLY,
         FxArgs.builder().integer("kind", 3).entity("target", player.uuid()).build(), FxPriority.TRANSITION,
         FxKind.AESTHETIC, player,

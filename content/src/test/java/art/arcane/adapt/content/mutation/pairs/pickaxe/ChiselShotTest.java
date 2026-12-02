@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -43,6 +44,7 @@ class ChiselShotTest {
     for (int y = 60; y <= 64; y++) {
       bench.world.set(0, y, 8, "diamond_ore");
     }
+    ChiselOdds.breakChance(0D);
   }
 
   @AfterEach
@@ -60,6 +62,39 @@ class ChiselShotTest {
 
     assertThat(bench.count(DIAMOND)).isEqualTo(1);
     assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(2);
+  }
+
+  @Test
+  void aFarChiselCracksTheOreAsOreChiselDoes() {
+    bench.kit.learn("pickaxe", "ranged", AbilitySlot.SECOND, 1);
+    bench.handler("pickaxe", "ranged", AbilitySlot.SECOND, ChiselShot.class).getConfig().chipChance = 0D;
+    ChiselOdds.breakChance(1D);
+
+    shoot();
+
+    assertThat(ores()).isEqualTo(4);
+  }
+
+  @Test
+  void aMendingPickaxeCannotChiselFar() {
+    bench.kit.learn("pickaxe", "ranged", AbilitySlot.SECOND, 1);
+    bench.handler("pickaxe", "ranged", AbilitySlot.SECOND, ChiselShot.class).getConfig().chipChance = 1D;
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250).enchant("mending", 1));
+
+    shoot();
+
+    assertThat(bench.count(DIAMOND)).isZero();
+    assertThat(bench.player.inventory().mainHand().damage()).isZero();
+  }
+
+  private int ores() {
+    int ores = 0;
+    for (int y = 60; y <= 64; y++) {
+      if (bench.world.blockAt(0, y, 8).type().equals(Id.minecraft("diamond_ore"))) {
+        ores++;
+      }
+    }
+    return ores;
   }
 
   @Test

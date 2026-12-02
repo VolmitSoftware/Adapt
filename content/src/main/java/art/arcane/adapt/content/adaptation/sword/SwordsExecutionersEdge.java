@@ -44,6 +44,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -130,7 +131,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
             .start();
       }
     });
-    xp(p, e.damage() * getConfig().xpPerBuffedDamage);
+    xp(p, CombatXp.effectiveDamage(e.damage(), target.health()) * getConfig().xpPerBuffedDamage);
     addStat(p, "swords.executioners-edge.executions", 1);
 
     long now = System.currentTimeMillis();

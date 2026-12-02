@@ -41,6 +41,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemOps;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -105,7 +106,7 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
       return;
     }
     Id recipe = e.recipeKey();
-    if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && recipe != null
+    if (takes(e) && e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && recipe != null
         && recipe.namespace().equals("adapt") && recipe.path().startsWith("axe-swap")) {
       addStat(p, "axe.log-swap.conversions", 1);
       cue(p.location().add(0.0D, 1.0D, 0.0D), new FxCue(AxesDeclarations.CUE_LOG_SWAP,
@@ -116,6 +117,22 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
               .dustBurst(4, 0.3D, 1.0F)
               .chord(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
     }
+  }
+
+  /** Whether the click takes the result: onto an empty or matching cursor with room, a drop, a number key, or a shift-click with room. */
+  private static boolean takes(CraftItemEvent e) {
+    ItemRef result = e.currentItem();
+    if (result == null || result.isEmpty()) {
+      return false;
+    }
+    ItemRef cursor = e.cursor();
+    return switch (e.action()) {
+      case PICKUP_ALL, PICKUP_SOME, PICKUP_HALF, PICKUP_ONE -> cursor == null || cursor.isEmpty()
+          || (cursor.isSimilar(result) && cursor.amount() + result.amount() <= cursor.maxStackSize());
+      case MOVE_TO_OTHER_INVENTORY -> e.player().inventory().remainingAfterAdd(result) < result.amount();
+      case DROP_ALL_SLOT, DROP_ONE_SLOT, HOTBAR_SWAP -> true;
+      default -> false;
+    };
   }
 
   record Wood(String key, Id log, Id sapling, boolean optional) {

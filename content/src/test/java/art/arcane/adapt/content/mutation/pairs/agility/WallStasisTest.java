@@ -1,14 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
-import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
-import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +66,46 @@ class WallStasisTest {
     latch();
 
     assertThat(arrow.velocity()).isEqualTo(new Vec3(0D, 0D, -1D));
+  }
+
+  @Test
+  void heldArrowsFlyOnWhenThePlayerLeaves() {
+    learn(1);
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), bench.player.location().add(0D, 1D, 2D)));
+    arrow.setVelocity(new Vec3(0D, 0D, -1D));
+    latch();
+
+    bench.adapt.post(new PlayerQuitEvent(bench.player));
+
+    assertThat(arrow.hasGravity()).isTrue();
+    assertThat(arrow.velocity()).isEqualTo(new Vec3(0D, 0D, -1D));
+  }
+
+  @Test
+  void heldArrowsFlyOnWhenThePlayersTasksRetire() {
+    learn(1);
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), bench.player.location().add(0D, 1D, 2D)));
+    arrow.setVelocity(new Vec3(0D, 0D, -1D));
+    latch();
+
+    bench.platform.scheduler().setRejectEntityTasks(true);
+    bench.advance(2);
+    bench.platform.scheduler().setRejectEntityTasks(false);
+
+    assertThat(arrow.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aHeldArrowSavedMidHoldGetsItsGravityBackWhenItLoads() {
+    learn(1);
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), bench.player.location().add(0D, 1D, 2D)));
+    arrow.setVelocity(new Vec3(0D, 0D, -1D));
+    latch();
+
+    TemporalFreezeRegistry.thaw(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD,
+        List.<EntityRef>of(arrow)));
+
+    assertThat(arrow.hasGravity()).isTrue();
   }
 
   private void latch() {

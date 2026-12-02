@@ -75,6 +75,8 @@ import java.util.function.Predicate;
 /** A loaded dimension. One instance per level; stale once the server drops the level. */
 public final class ModWorldRef implements WorldRef {
     private static final long DAY = 24_000L;
+    /** Every armor stand slot refuses taking, adding and swapping items. */
+    private static final int ALL_SLOTS_LOCKED = 0xFFFFFF;
     private static final TicketType ADAPT_TICKET = new TicketType(TicketType.NO_TIMEOUT,
         TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
     private static final int ADAPT_TICKET_RADIUS = 2;
@@ -533,6 +535,9 @@ public final class ModWorldRef implements WorldRef {
         ArmorStandAccess access = (ArmorStandAccess) stand;
         access.adapt$setSmall(style.small());
         access.adapt$setMarker(style.marker());
+        if (style.locked()) {
+            access.adapt$setDisabledSlots(ALL_SLOTS_LOCKED);
+        }
         stand.setNoBasePlate(!style.basePlate());
         stand.setShowArms(style.arms());
         EntityRef ref = ModRefs.entity(stand);

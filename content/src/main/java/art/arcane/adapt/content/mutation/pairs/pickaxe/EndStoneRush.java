@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -18,7 +17,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -38,6 +36,8 @@ public final class EndStoneRush extends PairAbility<EndStoneRush.Config> {
       Id.minecraft("purpur_stairs"));
   private static final String SLOT = "end-stone-rush";
 
+  private final DigSpeed speed = new DigSpeed(this, SLOT, playerState());
+
   public EndStoneRush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_stone"));
   }
@@ -51,7 +51,11 @@ public final class EndStoneRush extends PairAbility<EndStoneRush.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
-    if (!END_BLOCKS.contains(e.block().type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
+    if (!END_BLOCKS.contains(e.block().type())) {
+      speed.end(player);
+      return;
+    }
+    if (!ItemKinds.isPickaxe(player.inventory().mainHand())
         || getActiveLevel(player) <= 0 || PickaxeSignals.active(PickaxeSignals.OBSIDIAN_RUSH, player) == null
         || !player.hasAttribute(Attributes.BLOCK_BREAK_SPEED)) {
       return;
@@ -62,9 +66,7 @@ public final class EndStoneRush extends PairAbility<EndStoneRush.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED,
-        byLevel(getConfig().speedByLevel, use.level()), AttributeOperation.ADD_MULTIPLIED_BASE,
-        Math.max(1, getConfig().durationTicks));
+    speed.apply(player, byLevel(getConfig().speedByLevel, use.level()), Math.max(1, getConfig().durationTicks));
     if (use.at() != null) {
       BlockRef block = player.world().blockAt(use.at());
       cue(block.center(), new FxCue(PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().color("color", END_TINT)

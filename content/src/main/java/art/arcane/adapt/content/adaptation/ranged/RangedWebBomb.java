@@ -132,6 +132,8 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
       return;
     }
     WebImpact impact = captureImpact(e);
+    // The bomb is spent here, so no later handler may bounce or land it again.
+    e.setCancelled(true);
     snowball.remove();
     if (impact == null) {
       return;
@@ -246,7 +248,8 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef snowball = e.projectile();
-    if (snowball.shooter() instanceof PlayerRef p && snowball.type().equals(RangedProjectiles.SNOWBALL) && hasActiveAdaptation(p)) {
+    if (snowball.shooter() instanceof PlayerRef p && snowball.type().equals(RangedProjectiles.SNOWBALL)
+        && !RangedProjectiles.isCopy(snowball) && hasActiveAdaptation(p)) {
       if (preferenceEnabled(p, RangedPreferences.SNEAK) && !p.isSneaking()) {
         return;
       }

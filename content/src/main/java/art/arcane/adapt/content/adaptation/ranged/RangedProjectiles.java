@@ -18,6 +18,7 @@ public final class RangedProjectiles {
   public static final Id SNOWBALL = Id.minecraft("snowball");
   public static final Id EGG = Id.minecraft("egg");
   private static final Id ARROWS_TAG = Id.minecraft("arrows");
+  private static final ProjectileMemo<Boolean> COPIES = ProjectileMemo.create();
 
   private RangedProjectiles() {
   }
@@ -33,6 +34,26 @@ public final class RangedProjectiles {
     }
     RegistryLookup registries = AdaptApi.platform().host().registries();
     return registries != null && registries.isTagged(RegistryKind.ENTITY_TYPE, ARROWS_TAG, type);
+  }
+
+  /** Marks {@code copy} as standing in for a shot already in flight (a bounce or a relaunch), before it is launched. */
+  public static void markCopy(ProjectileRef copy) {
+    COPIES.set(copy, Boolean.TRUE);
+  }
+
+  /** Whether {@code projectile} carries on an earlier shot rather than being a fresh one. */
+  public static boolean isCopy(ProjectileRef projectile) {
+    return COPIES.has(projectile);
+  }
+
+  /**
+   * Hands a shot that was sent back or turned aside to {@code owner}. A trident keeps its thrower, so its Loyalty
+   * return and pickup stay with them.
+   */
+  public static void redirect(ProjectileRef projectile, EntityRef owner) {
+    if (!TRIDENT.equals(projectile.type())) {
+      projectile.setShooter(owner);
+    }
   }
 
   /**

@@ -76,6 +76,7 @@ public final class GolemRegistry extends GolemService {
   private final Map<UUID, PackCompletion> packingCompletions = new ConcurrentHashMap<>();
   private final Set<UUID> packingInFlight = ConcurrentHashMap.newKeySet();
   private final Set<UUID> pendingOwners = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Set<UUID>> diedAway = new ConcurrentHashMap<>();
   private final Set<UUID> awake = new LinkedHashSet<>();
   private final Set<UUID> capQueue = new LinkedHashSet<>();
   private final GolemMissingWatch missingWatch = new GolemMissingWatch();
@@ -848,7 +849,6 @@ public final class GolemRegistry extends GolemService {
     Optional<GolemRoster> roster = platform.roster(owner);
     long now = platform.nowMillis();
     for (GolemHandle handle : loadedOf(owner)) {
-      handle.setValidated(false);
       GolemHandle.ChunkPosition position = platform.owns(handle.entity())
           ? handle.trackPosition(handle.entity().location())
           : handle.position();
@@ -947,6 +947,7 @@ public final class GolemRegistry extends GolemService {
     }
     if (scale != null) {
       GolemScale.clearStepModifier(scale);
+      GolemScale.healStatue(scale, settings.get().bodyScale(state.get().body()));
     }
     GolemHandle handle = new GolemHandle(mob, state.get(), platform);
     if (index(handle)) {
@@ -1170,14 +1171,15 @@ public final class GolemRegistry extends GolemService {
         recordSighting(handle, roster.get(), verdict == GolemValidation.Verdict.RESTORE);
       }
       case WAIT -> {
-        handle.setValidated(false);
+        // a live golem validated while its owner was online cannot be a stale copy; it keeps that until it unloads
         if (ownerOnline) {
+          handle.setValidated(false);
           pendingOwners.add(owner);
         }
       }
     }
     boolean offlineGuard = GolemDormancy.offlineGuard(settings.get().guardWhileOwnerOffline(), handle.core())
-        && (handle.body() != GolemBody.BONE || handle.isValidated());
+        && (handle.body() != GolemBody.BONE || ownerOnline && handle.isValidated());
     applyDormancy(handle, GolemDormancy.reason(ownerOnline, roster.isPresent(), offlineGuard, () -> claimAwake(handle)));
   }
 
@@ -1642,11 +1644,33 @@ public final class GolemRegistry extends GolemService {
     missingWatch.forget(handle.id());
     UUID owner = handle.owner();
     Optional<GolemRoster> roster = platform.roster(owner);
-    if (roster.isPresent() && roster.get().remove(handle.id())) {
+    if (roster.isEmpty()) {
+      diedAway.computeIfAbsent(owner, (UUID key) -> ConcurrentHashMap.newKeySet()).add(handle.id());
+      return;
+    }
+    if (roster.get().remove(handle.id())) {
       platform.rosterChanged(owner);
       if (handle.body() == GolemBody.BONE) {
         platform.upkeep(owner, upkept(roster.get()));
       }
+    }
+  }
+
+  /** Removes the entries of golems that died while their owner was offline, so they no longer take a slot. */
+  private void forgetDiedAway(UUID owner, GolemRoster roster) {
+    Set<UUID> died = diedAway.remove(owner);
+    if (died == null) {
+      return;
+    }
+    boolean changed = false;
+    for (UUID golem : died) {
+      if (!entityByGolem.containsKey(golem)
+          && (roster.remove(golem, GolemRoster.Status.ACTIVE) || roster.remove(golem, GolemRoster.Status.MISSING))) {
+        changed = true;
+      }
+    }
+    if (changed) {
+      platform.rosterChanged(owner);
     }
   }
 
@@ -1657,6 +1681,7 @@ public final class GolemRegistry extends GolemService {
       return;
     }
     pendingOwners.remove(owner);
+    forgetDiedAway(owner, roster.get());
     recoverPacked(owner, roster.get());
     if (!platform.keepsBoneGolems(owner)) {
       revokeBones(owner);

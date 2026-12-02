@@ -356,7 +356,9 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       return;
     }
 
-    states.remove(p.uuid());
+    if (states.remove(p.uuid()) != null) {
+      LayerPort.current().hide(p, AgilityMotionIds.LAYER_WIND_PLATES);
+    }
     if (queuedDecay.remove(p.uuid())) {
       decayQueue.remove(p.uuid());
     }

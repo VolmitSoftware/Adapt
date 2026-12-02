@@ -53,6 +53,24 @@ class CharnelCompactorTest {
   }
 
   @Test
+  void aNamedBoneIsNeverPressed() {
+    craft.ability(AbilitySlot.THIRD, 1, CharnelCompactor.class);
+    craft.learn("crafting", "crafting/compactor", 1, CraftingCompactor.class);
+    ItemRef relic = CraftingBench.item("bone");
+    relic.setDisplayName("Relic");
+    craft.bench.player.inventory().setItem(9, relic);
+    craft.bench.player.inventory().setItem(10, CraftingBench.item("bone", 3));
+
+    swap();
+
+    ItemRef kept = craft.bench.player.inventory().item(9);
+    assertThat(kept.type()).isEqualTo(Id.minecraft("bone"));
+    assertThat(kept.hasDisplayName()).isTrue();
+    assertThat(craft.bench.count(Id.minecraft("bone"))).isEqualTo(1);
+    assertThat(craft.bench.count(Id.minecraft("bone_block"))).isEqualTo(1);
+  }
+
+  @Test
   void nineBlocksAlwaysMakeAGlobeAtTheTopLevel() {
     craft.ability(AbilitySlot.THIRD, 3, CharnelCompactor.class);
     craft.learn("crafting", "crafting/compactor", 1, CraftingCompactor.class);

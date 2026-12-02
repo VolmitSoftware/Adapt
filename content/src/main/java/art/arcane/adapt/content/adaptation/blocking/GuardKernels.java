@@ -27,26 +27,21 @@ public final class GuardKernels {
   }
 
   /**
-   * Bulwark Bash: an attack in a sprint-jump arms the lunge, and the landing frame pushes the body along the remembered
-   * heading for {@code ticks} ticks, fading out.
+   * Bulwark Bash and Tempered Aegis: the charge the server grants when a bash lands pushes the body along its heading
+   * for {@code ticks} ticks, fading out. A swing alone never lunges.
    */
   public static MotionAbility bashLunge() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double speed = tuning.scalar("speed", 0.85D);
       int ticks = (int) tuning.scalar("ticks", 4.0D);
-      if (aged.phase() == IDLE) {
-        if (aged.cooldownTicks() == 0 && !body.onGround() && body.sprinting() && input.pressed(VanillaAction.ATTACK)) {
-          return MotionResult.pass(aged.enter(ARMED, flat(input.look())));
+      if (aged.phase() != LUNGING) {
+        if (aged.charges() <= 0 || aged.cooldownTicks() > 0) {
+          return MotionResult.pass(aged);
         }
-        return MotionResult.pass(aged);
-      }
-      if (aged.phase() == ARMED) {
-        if (!body.onGround()) {
-          return MotionResult.pass(aged.phaseTicks() > 40 ? aged.enter(IDLE, Vec3.ZERO) : aged);
-        }
-        MotionState lunging = aged.enter(LUNGING, aged.memory()).withCooldown((int) tuning.scalar("cooldown", 20.0D));
-        return MotionResult.act(lunging, push(body, aged.memory(), speed))
+        Vec3 heading = flat(input.look());
+        MotionState lunging = aged.enter(LUNGING, heading).withCooldown((int) tuning.scalar("cooldown", 20.0D));
+        return MotionResult.act(lunging, push(body, heading, speed)).spending(1)
             .withCue(FxCue.of(BlockingDeclarations.CUE_BASH));
       }
       if (aged.phaseTicks() >= ticks) {

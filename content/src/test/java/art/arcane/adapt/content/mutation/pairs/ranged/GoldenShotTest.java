@@ -71,6 +71,17 @@ class GoldenShotTest {
   }
 
   @Test
+  void aShotDuringTheCooldownHurtsThePiglin() {
+    bench.ability("ranged", "nether", AbilitySlot.THIRD, 1);
+    archery.hit(archery.loose(), piglin, 3D);
+
+    EntityDamageByEntityEvent second = archery.hit(archery.loose(), piglin, 3D);
+
+    assertThat(second.isCancelled()).isFalse();
+    assertThat(bench.player.inventory().offHand().amount()).isEqualTo(2);
+  }
+
+  @Test
   void withoutGoldTheArrowHurtsAsUsual() {
     bench.ability("ranged", "nether", AbilitySlot.THIRD, 3);
     bench.player.inventory().setOffHand(FakeItem.empty());

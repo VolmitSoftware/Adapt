@@ -65,11 +65,10 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
       return Outcome.MISSED;
     }
     Loc spot = RiftSaveReactions.nearestStandable(pet.location(), 2, 2);
-    if (spot == null) {
+    if (spot == null || !RiftBlinkShifts.redirect(this, e, spot)) {
       return Outcome.MISSED;
     }
     Loc hit = RiftMoves.from(e).add(0D, 1D, 0D);
-    RiftBlinkShifts.redirect(e, spot);
     RiftFidelity.tether(use.player(), "pet-anchor", hit, pet.location().add(0D, 0.5D, 0D), 20);
     cue(pet.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> {
       cueFx.particle(Particles.HEART, 2, 0, 0.8D, 0, 0.3D, 0D);

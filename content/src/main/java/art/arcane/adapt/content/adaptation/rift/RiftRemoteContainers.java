@@ -20,6 +20,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -45,7 +46,8 @@ public final class RiftRemoteContainers {
   static final String KIT = "rift";
   private static final int PENDING_OPEN_TIMEOUT_TICKS = 40;
   private static final AtomicLong TICKET_OWNER_SEQUENCE = new AtomicLong();
-  private static final ConcurrentMap<RiftAccessViewRegistry.ChunkKey, Long> TICKET_OWNERS = new ConcurrentHashMap<>();
+  /** Which registries hold each chunk's shared ticket; the ticket goes when the last holder lets go. Guarded by itself. */
+  private static final Map<RiftAccessViewRegistry.ChunkKey, Set<Long>> TICKET_HOLDERS = new HashMap<>();
 
   private final Adaptation<?> owner;
   private final Consumer<PlayerRef> opened;
@@ -398,18 +400,24 @@ public final class RiftRemoteContainers {
       return true;
     }
 
-    Long previousOwner = TICKET_OWNERS.put(chunkKey, ticketOwner);
-    try {
-      target.world().addChunkTicket(chunkKey.x(), chunkKey.z());
-      return true;
-    } catch (Throwable error) {
-      ticketAnchors.remove(chunkKey, anchor);
-      if (TICKET_OWNERS.remove(chunkKey, ticketOwner) && previousOwner != null) {
-        TICKET_OWNERS.putIfAbsent(chunkKey, previousOwner);
+    synchronized (TICKET_HOLDERS) {
+      Set<Long> holders = TICKET_HOLDERS.computeIfAbsent(chunkKey,
+          (RiftAccessViewRegistry.ChunkKey ignored) -> new HashSet<>());
+      boolean first = holders.isEmpty();
+      holders.add(ticketOwner);
+      if (!first) {
+        return true;
       }
-      AdaptApi.log().error("Failed to retain the remote container chunk ticket at " + target + ".", null);
-      AdaptApi.log().error("RiftRemoteContainers failed", error);
-      return false;
+      try {
+        target.world().addChunkTicket(chunkKey.x(), chunkKey.z());
+        return true;
+      } catch (Throwable error) {
+        ticketAnchors.remove(chunkKey, anchor);
+        TICKET_HOLDERS.remove(chunkKey);
+        AdaptApi.log().error("Failed to retain the remote container chunk ticket at " + target + ".", null);
+        AdaptApi.log().error("RiftRemoteContainers failed", error);
+        return false;
+      }
     }
   }
 
@@ -441,22 +449,26 @@ public final class RiftRemoteContainers {
     if (anchor == null) {
       return;
     }
-    Long ticketHolder = TICKET_OWNERS.get(chunkKey);
-    if (ticketHolder == null || ticketHolder.longValue() != ticketOwner) {
-      ticketAnchors.remove(chunkKey, anchor);
-      return;
-    }
-
-    try {
-      anchor.world().removeChunkTicket(chunkKey.x(), chunkKey.z());
-      if (requestUnload) {
-        anchor.world().requestChunkUnload(chunkKey.x(), chunkKey.z());
+    synchronized (TICKET_HOLDERS) {
+      Set<Long> holders = TICKET_HOLDERS.get(chunkKey);
+      if (holders == null || !holders.contains(ticketOwner) || holders.size() > 1) {
+        if (holders != null) {
+          holders.remove(ticketOwner);
+        }
+        ticketAnchors.remove(chunkKey, anchor);
+        return;
       }
-      ticketAnchors.remove(chunkKey, anchor);
-      TICKET_OWNERS.remove(chunkKey, ticketOwner);
-    } catch (Throwable error) {
-      AdaptApi.log().error("Failed to release the remote container chunk ticket at " + anchor + ".", null);
-      AdaptApi.log().error("RiftRemoteContainers failed", error);
+      try {
+        anchor.world().removeChunkTicket(chunkKey.x(), chunkKey.z());
+        if (requestUnload) {
+          anchor.world().requestChunkUnload(chunkKey.x(), chunkKey.z());
+        }
+        ticketAnchors.remove(chunkKey, anchor);
+        TICKET_HOLDERS.remove(chunkKey);
+      } catch (Throwable error) {
+        AdaptApi.log().error("Failed to release the remote container chunk ticket at " + anchor + ".", null);
+        AdaptApi.log().error("RiftRemoteContainers failed", error);
+      }
     }
   }
 

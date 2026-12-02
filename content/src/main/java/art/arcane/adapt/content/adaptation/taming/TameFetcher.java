@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -13,6 +15,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -47,6 +50,9 @@ public final class TameFetcher {
   private static final Id WOLF = Id.minecraft("wolf");
   /** A wolf wearing a Saddlebag Pets bag fetches into the bag, so plain Fetch leaves it alone. */
   private static final Id SADDLEBAG = Id.adapt("taming_saddlebag_slots");
+  /** The stack a wolf carries, saved on the wolf so a crash or an unload mid-carry cannot lose it. */
+  private static final DataKey<byte[]> CARRIED = DataKey.adapt("taming_fetch_carried", DataCodecs.BYTE_ARRAY);
+  private static final DataKey<Byte> DELIVERED = DataKey.adapt("taming_fetch_delivered", DataCodecs.BYTE);
 
   private final Adaptation<?> adaptation;
   private final Consumer<PlayerRef> onFetched;
@@ -76,6 +82,49 @@ public final class TameFetcher {
     }
     activeFetches.clear();
     reservedItems.clear();
+  }
+
+  /**
+   * Ends the fetch of a wolf whose chunk is unloading without dropping its stack; the stack stays saved on the wolf and
+   * {@link #loaded} drops it when the wolf comes back.
+   */
+  public void unloading(EntityRef entity) {
+    FetchJob job = activeFetches.get(entity.uuid());
+    if (job != null) {
+      releaseJob(job);
+      ItemRef carried = job.carried.getAndSet(null);
+      if (carried != null) {
+        saveCarried(entity, carried);
+      }
+    }
+  }
+
+  /** Drops the stack a wolf was carrying when its last fetch never finished, such as after a crash. */
+  public void loaded(EntityRef entity) {
+    if (!WOLF.equals(entity.type()) || !entity.data().has(CARRIED) || activeFetches.containsKey(entity.uuid())) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(entity, () -> dropSavedCarryOwned(entity));
+  }
+
+  private static void saveCarried(EntityRef wolf, ItemRef carried) {
+    wolf.data().set(CARRIED, AdaptApi.platform().host().items().serialize(carried));
+  }
+
+  private void dropSavedCarryOwned(EntityRef wolf) {
+    byte[] saved = wolf.data().get(CARRIED);
+    if (saved == null || activeFetches.containsKey(wolf.uuid()) || !wolf.isValid()) {
+      return;
+    }
+    wolf.data().remove(CARRIED);
+    ItemRef carried = AdaptApi.platform().host().items().deserialize(saved);
+    if (carried != null && !carried.isEmpty()) {
+      UUID owner = wolf.tameOwner();
+      ItemEntityRef dropped = wolf.world().dropItem(wolf.location().position(), carried);
+      if (dropped != null && owner != null) {
+        dropped.setOwner(owner);
+      }
+    }
   }
 
   public void abortOwnerFetches(UUID ownerId) {
@@ -374,6 +423,10 @@ public final class TameFetcher {
     if (!isCurrentJob(job)) {
       return;
     }
+    ItemRef carrying = job.carried.get();
+    if (carrying != null) {
+      saveCarried(job.wolf, carrying);
+    }
 
     Loc ownerLocation = job.ownerLocation;
     if (closed.get() || ownerLocation == null || !isFetchWolfEligible(job.wolf, job.ownerId)
@@ -436,6 +489,7 @@ public final class TameFetcher {
     }
 
     MobRef wolf = job.wolf;
+    wolf.data().remove(CARRIED);
     PetFx.release(wolf);
     if (!wolf.isValid() || wolf.isDead() || !wolf.location().sameWorld(ownerLocation)) {
       returnCarried(job, carried);
@@ -445,15 +499,30 @@ public final class TameFetcher {
     wolf.stopPathing();
     Loc from = wolf.location();
     TamingFetch.deliverFx(adaptation, job.owner, from);
-    ItemEntityRef delivered = wolf.world().dropItem(from.position(), carried);
-    if (delivered != null) {
-      delivered.setPickupDelay(0);
-      delivered.setOwner(job.ownerId);
+    deliver(wolf.world(), from.position(), carried, job.ownerId);
+    if (!job.paid) {
+      return;
     }
     if (!AdaptApi.scheduler().runEntity(job.owner, () -> creditFetch(job.owner))) {
       AdaptApi.log().warn("Taming Fetch delivered an item but could not schedule credit for "
           + job.ownerId + ".");
     }
+  }
+
+  /** Drops a fetched stack for the owner, marked so no wolf fetches it again. */
+  static ItemEntityRef deliver(WorldRef world, Vec3 at, ItemRef carried, UUID ownerId) {
+    ItemEntityRef delivered = world.dropItem(at, carried);
+    if (delivered != null) {
+      delivered.setPickupDelay(0);
+      delivered.setOwner(ownerId);
+      delivered.data().set(DELIVERED, (byte) 1);
+    }
+    return delivered;
+  }
+
+  /** A stack the owner threw away is still fetched but pays nothing, so dropping items cannot farm Fetch. */
+  static boolean paysFor(ItemEntityRef item, UUID ownerId) {
+    return !ownerId.equals(item.thrower());
   }
 
   private void creditFetch(PlayerRef owner) {
@@ -483,6 +552,9 @@ public final class TameFetcher {
 
   private void releaseWolfOwned(FetchJob job, ItemRef carried) {
     MobRef wolf = job.wolf;
+    if (carried != null) {
+      wolf.data().remove(CARRIED);
+    }
     PetFx.release(wolf);
     if (!wolf.isValid() || wolf.isDead()) {
       if (carried != null) {
@@ -534,8 +606,9 @@ public final class TameFetcher {
     return AdaptApi.scheduler().isRegionized() ? AdaptApi.scheduler().owns(location) : AdaptApi.scheduler().isTickThread();
   }
 
-  private boolean isFetchable(ItemEntityRef item, UUID ownerId) {
-    if (item == null || !item.isValid() || item.isDead() || item.pickupDelay() >= Short.MAX_VALUE) {
+  boolean isFetchable(ItemEntityRef item, UUID ownerId) {
+    if (item == null || !item.isValid() || item.isDead() || item.pickupDelay() >= Short.MAX_VALUE
+        || item.data().has(DELIVERED)) {
       return false;
     }
     UUID owner = item.owner();
@@ -661,6 +734,7 @@ public final class TameFetcher {
     private final long deadlineMillis;
     private final int maintenanceTicks;
     private final long generation;
+    private final boolean paid;
     private final AtomicReference<ItemRef> carried = new AtomicReference<>();
     private volatile FetchPhase phase = FetchPhase.OUTBOUND;
     private volatile Loc ownerLocation;
@@ -673,6 +747,7 @@ public final class TameFetcher {
       this.item = item;
       this.owner = pass.owner;
       this.ownerId = pass.ownerId;
+      this.paid = paysFor(item, pass.ownerId);
       this.walkSpeed = pass.walkSpeed;
       this.deadlineMillis = pass.deadlineMillis;
       this.maintenanceTicks = pass.maintenanceTicks;

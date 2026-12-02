@@ -88,7 +88,8 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    graveReady.remove(e.player().uuid());
+    long now = System.currentTimeMillis();
+    graveReady.values().removeIf((Long until) -> until <= now);
   }
 
   @Handle(priority = EventPriority.MONITOR)

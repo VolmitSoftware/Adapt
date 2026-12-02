@@ -88,7 +88,7 @@ public final class LastDraught extends PairAbility<LastDraught.Config> {
     }
     Brews.fly(player.inventory().item(slot), player.location().add(0D, 0.8D, 0D), player);
     Brews.useUp(player, slot);
-    Brews.apply(player, effects);
+    Brews.apply(player, effects, null);
     cue(player.location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.LAST_HEARTBEAT), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback
         .particle(Particles.HEART, 6, 0.3D, 0.5D, 0.3D, 0D, 0D));

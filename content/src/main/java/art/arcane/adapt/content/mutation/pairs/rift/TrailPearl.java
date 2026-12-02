@@ -19,6 +19,7 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.golem.GolemRigs;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -93,11 +94,16 @@ public final class TrailPearl extends PairAbility<TrailPearl.Config> {
     if (e == null || prey == null) {
       return Outcome.MISSED;
     }
-    Loc spot = RiftSaveReactions.nearestStandable(prey.location(), 1, 1);
+    Loc standable = RiftSaveReactions.nearestStandable(prey.location(), 1, 1);
+    PlayerRef player = use.player();
+    double eye = player.eyeLocation().y() - player.location().y();
+    Loc from = RiftMoves.from(e);
+    Loc spot = standable == null || !RiftBlinkPath.hasClearSight(from.add(0D, eye, 0D), standable.add(0D, eye, 0D)) ? null
+        : RiftBlinkShifts.admit(this, e, standable.withRotation(e.to().yaw(), e.to().pitch()));
     if (spot == null) {
       return Outcome.MISSED;
     }
-    e.setTo(spot.withRotation(e.to().yaw(), e.to().pitch()));
+    e.setTo(spot);
     RiftFidelity.tear(this, spot, use.player());
     cue(spot, FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> {
       if (DisplayRig.fallbackViewer(use.player())) {

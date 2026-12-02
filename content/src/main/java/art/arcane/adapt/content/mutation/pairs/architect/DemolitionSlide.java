@@ -115,11 +115,12 @@ public final class DemolitionSlide extends PairAbility<DemolitionSlide.Config> {
       }
       Id type = block.type();
       placed.forget(block);
-      block.setType(Id.minecraft("air"), true);
+      if (!Erasing.erase(player, block)) {
+        continue;
+      }
       cue(block.center(), new FxCue(ArchitectDeclarations.Cues.SLIDE_BURST, FxArgs.builder().id("block", type)
               .vector("direction", heading).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
           (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.4D).sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F));
-      Erasing.giveBack(player, type, block);
       broken++;
     }
     return broken == 0 ? Outcome.MISSED : Outcome.INSTANT;

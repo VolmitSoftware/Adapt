@@ -54,7 +54,7 @@ public final class DustCloud extends SmokeAbility<DustCloud.Config> {
     int blind = BASE_BLIND_TICKS + (int) (byLevel(getConfig().extraBlindMillisByLevel, use.level()) / 50L);
     cloud.each((int left) -> {
       for (LivingRef inside : cloud.occupants(getConfig().maxTargets)) {
-        if (!inside.uuid().equals(cloud.thrower().uuid())) {
+        if (!inside.uuid().equals(cloud.thrower().uuid()) && canDamageTarget(cloud.thrower(), inside)) {
           inside.addEffect(EffectInstance.of(BLINDNESS, blind, 0).withParticles(false).withIcon(false));
         }
       }

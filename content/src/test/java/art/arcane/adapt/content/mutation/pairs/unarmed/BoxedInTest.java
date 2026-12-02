@@ -4,6 +4,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -76,6 +78,36 @@ class BoxedInTest {
     bench.advance(60);
 
     assertThat(bench.world.blockAt(1, SignatureBench.Y, 2).type()).isEqualTo(Id.minecraft("dirt"));
+  }
+
+  @Test
+  void aShulkerBoxWithItemsIsNeverTaken() {
+    learn(1);
+    FakeItem box = new FakeItem(Id.minecraft("shulker_box"), 1);
+    box.store(FakeItem.of("diamond"));
+    bench.world.set(new BlockPos(0, SignatureBench.Y, 3), FakeBlockState.of("stone"));
+    bench.player.inventory().setItem(1, box);
+    bench.player.inventory().setItem(2, FakeItem.of("dirt").copyWithAmount(16));
+    moves.hurl(zombie);
+    moves.fly(zombie, new Vec3(0D, 0.3D, 1D), false);
+
+    assertThat(bench.player.inventory().item(1).amount()).isEqualTo(1);
+    assertThat(bench.player.inventory().item(1).storedItems()).hasSize(1);
+    assertThat(bench.world.blockAt(1, SignatureBench.Y, 2).type()).isEqualTo(Id.minecraft("dirt"));
+  }
+
+  @Test
+  void blocksComingBackToAPlayerWhoLeftDropWhereTheBoxStood() {
+    learn(1);
+    throwIntoWall();
+    bench.player.setOnline(false);
+
+    bench.advance(41);
+
+    assertThat(bench.world.blockAt(1, SignatureBench.Y, 2).isAir()).isTrue();
+    assertThat(bench.player.inventory().contains(Id.minecraft("dirt"), 16)).isFalse();
+    assertThat(bench.world.entities()).filteredOn((EntityRef entity) -> entity instanceof ItemEntityRef drop
+        && drop.item().type().equals(Id.minecraft("dirt"))).isNotEmpty();
   }
 
   @Test

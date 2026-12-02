@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -46,11 +47,16 @@ public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
   }
 
   private void opened(PlayerRef player) {
-    if (PortableUse.opens(player)
+    if (PortableUse.opened(player)
         && player.velocity().lengthSquared() > getConfig().minimumSpeed * getConfig().minimumSpeed
         && getActiveLevel(player) > 0) {
       carried.put(player.uuid(), player.velocity());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerDeathEvent e) {
+    carried.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

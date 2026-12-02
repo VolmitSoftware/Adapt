@@ -6,7 +6,7 @@
       "class": "Alpha",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/upgraded/Alpha.java",
       "fuses": ["adapt:tame/damage", "adapt:tame/health", "adapt:tame/health_regeneration", "adapt:tame/pack_leader_aura"],
-      "triggers": ["EntityDamageByEntityEvent"]
+      "triggers": ["EntityDamageByEntityEvent", "ChunkEntitiesEvent"]
     },
     {
       "name": "adapt:taming/upgrade/one_mind",

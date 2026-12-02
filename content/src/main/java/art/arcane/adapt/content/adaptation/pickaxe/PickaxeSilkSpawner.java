@@ -46,12 +46,14 @@ import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 import java.util.Map;
@@ -87,30 +89,43 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
     registerMilestone("challenge_pickaxe_spawner_50", "pickaxe.silk-spawner.spawners-collected", 50, 2000);
   }
 
+  /** A kept spawner drops no vanilla XP, so placing and breaking it again pays nothing. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockBreakEvent event) {
+    BlockRef block = event.block();
+    if (keeps(event.player(), block, block.state())) {
+      event.setExperience(0);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void onBlockDropPrepare(BlockDropItemEvent event) {
     PlayerRef player = event.player();
-    if (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !player.isSneaking()) {
-      return;
-    }
     BlockRef block = event.block();
-    Adaptation.BlockActionContext context = resolveBlockBreakContext(player, block.location());
-    if (!SPAWNER.equals(event.brokenState().type()) || context == null) {
-      return;
-    }
-    ItemRef tool = player.inventory().mainHand();
-    if (!ItemKinds.isPickaxe(tool) || !event.brokenState().isPreferredTool(tool)) {
-      return;
-    }
-    int level = context.level();
-    boolean silkTouch = tool.enchantments().containsKey(SILK_TOUCH);
-    if (!silkTouch && (level <= 1 || !player.isSneaking())) {
+    if (!keeps(player, block, event.brokenState())) {
       return;
     }
 
     ItemRef spawner = createSpawnerItem(event.brokenSpawnerType());
     ItemEntityRef item = dropSpawner(event, player, spawner);
     pendingDrops.put(DropKey.of(event), new DropPlan(player, item.location(), block.center(), item));
+  }
+
+  /** Whether breaking {@code block}, a spawner in {@code state}, drops it as an item for {@code player}. */
+  private boolean keeps(PlayerRef player, BlockRef block, BlockStateRef state) {
+    if (!SPAWNER.equals(state.type())
+        || (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !player.isSneaking())) {
+      return false;
+    }
+    Adaptation.BlockActionContext context = resolveBlockBreakContext(player, block.location());
+    if (context == null) {
+      return false;
+    }
+    ItemRef tool = player.inventory().mainHand();
+    if (!ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)) {
+      return false;
+    }
+    return tool.enchantments().containsKey(SILK_TOUCH) || (context.level() > 1 && player.isSneaking());
   }
 
   /** Replaces the spawner drops of {@code event} with {@code spawner}, dropped near the block and owned by {@code player}. */

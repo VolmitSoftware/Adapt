@@ -314,6 +314,11 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     settle(p.inventory(), level > 0 ? getAscensions(level) : 0);
   }
 
+  /** Puts every ascended item in {@code inventory} to sleep, for when nothing is left to keep it awake. */
+  public static void sleep(InventoryRef inventory) {
+    settle(inventory, 0);
+  }
+
   private static void settle(InventoryRef inventory, int ascensions) {
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef item = inventory.item(slot);

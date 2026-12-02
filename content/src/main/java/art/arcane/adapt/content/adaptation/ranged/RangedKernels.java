@@ -16,8 +16,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Ranged's movement kernels. Each one watches Use: holding it is a draw, and the release is the shot. Phase 1 is a
- * draw in progress; its age is the draw time.
+ * Ranged's movement kernels. Each one watches Use while the body draws a bow: that is the draw, and its release is the
+ * shot. Phase 1 is a draw in progress; its age is the draw time.
  */
 public final class RangedKernels {
   static final int DRAWING = 1;
@@ -34,18 +34,22 @@ public final class RangedKernels {
 
   /**
    * Lunge Shot and Kick Shot: an airborne release kicks the body back against its aim by tuning {@code speed}, plus
-   * tuning {@code lift}. With {@code offWall} the release needs wall contact and kicks off along the wall normal too.
+   * tuning {@code lift}. With {@code offWall} the release needs wall contact, sneak and a charge, spends the charge and
+   * kicks off along the wall normal too; the server hands out one charge per kick an airtime allows.
    */
   public static MotionAbility recoil(double speed, double lift, boolean offWall, int cooldownTicks, Id cue) {
     Objects.requireNonNull(cue, "cue");
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       if (!input.released(VanillaAction.USE)) {
-        return MotionResult.pass(track(aged, input));
+        return MotionResult.pass(track(aged, body, input));
       }
       int drawn = aged.phase() == DRAWING ? aged.phaseTicks() : 0;
       MotionState idle = aged.enter(0, Vec3.ZERO);
       if (!armed(tuning) || drawn < MIN_DRAW_TICKS || aged.cooldownTicks() > 0 || body.onGround()) {
+        return MotionResult.pass(idle);
+      }
+      if (offWall && (aged.charges() < 1 || !input.down(VanillaAction.SNEAK))) {
         return MotionResult.pass(idle);
       }
       Optional<WallContact> wall = offWall ? body.wallContact(WALL_REACH) : Optional.empty();
@@ -58,7 +62,8 @@ public final class RangedKernels {
       if (wall.isPresent()) {
         kick = kick.add(wall.get().normal().multiply(push * 0.6D));
       }
-      return MotionResult.act(idle.withCooldown(cooldownTicks), body.velocity().add(kick)).withCue(FxCue.of(cue));
+      MotionResult result = MotionResult.act(idle.withCooldown(cooldownTicks), body.velocity().add(kick)).withCue(FxCue.of(cue));
+      return offWall ? result.spending(1) : result;
     };
   }
 
@@ -71,7 +76,7 @@ public final class RangedKernels {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       if (!input.released(VanillaAction.USE)) {
-        return MotionResult.pass(track(aged, input));
+        return MotionResult.pass(track(aged, body, input));
       }
       int drawn = aged.phase() == DRAWING ? aged.phaseTicks() : 0;
       MotionState idle = aged.enter(0, Vec3.ZERO);
@@ -91,7 +96,7 @@ public final class RangedKernels {
    */
   public static MotionAbility airDraw(double gravity, double maxFall, int budgetTicks) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState drawing = track(state.aged(), input);
+      MotionState drawing = track(state.aged(), body, input);
       if (!armed(tuning) || drawing.phase() != DRAWING || body.onGround() || body.fluid() != MotionBody.Fluid.NONE
           || drawing.phaseTicks() > tuning.scalar("budget", budgetTicks)) {
         return MotionResult.pass(drawing);
@@ -111,9 +116,12 @@ public final class RangedKernels {
     return tuning.scalar(ARMED, 1D) > 0D;
   }
 
-  /** Enters the draw phase while Use is held and leaves it once it is not. */
-  static MotionState track(MotionState state, MotionInput input) {
-    if (input.down(VanillaAction.USE)) {
+  /**
+   * Enters the draw phase while Use is held on a drawn bow and leaves it once either stops, so a Use that eats, blocks,
+   * charges a crossbow or finds no arrows draws nothing to release.
+   */
+  static MotionState track(MotionState state, MotionBody body, MotionInput input) {
+    if (input.down(VanillaAction.USE) && body.drawingBow()) {
       return state.phase() == DRAWING ? state : state.enter(DRAWING, Vec3.ZERO);
     }
     return state.phase() == DRAWING ? state.enter(0, Vec3.ZERO) : state;

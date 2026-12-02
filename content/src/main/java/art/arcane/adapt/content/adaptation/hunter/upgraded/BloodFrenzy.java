@@ -108,7 +108,7 @@ public class BloodFrenzy extends SkillUpgrade<BloodFrenzy.Config> {
     boolean strong = strength.apply(p, level, scaledTicks(getConfig().strengthTicksPerLevel, scale), false,
         HunterStrengthBuff.strengthDamageBonus(level) * scale);
     boolean fast = speed.grant(p, level, speedTicks, false, burstProfile());
-    boolean healing = HunterStruck.regenerate(this, p, level, regenTicks, false);
+    boolean healing = HunterStruck.regenerate(this, p, HunterStruck.amplifier(level), regenTicks, false);
     if (!strong && !fast && !healing) {
       return;
     }

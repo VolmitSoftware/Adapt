@@ -109,7 +109,7 @@ public class Wildgrowth extends SkillUpgrade<Wildgrowth.Config> {
       }
 
       int planted = sowing.plant(new HerbalismSowing.Request(p, origin, HerbalismSowing.slot(p, slot), stack.type(),
-          cropType, radius, getMaxPlanted(level), 0));
+          cropType, radius, getMaxPlanted(level), 0)).planted();
       if (planted > 0) {
         plantCooldowns.mark(p.uuid(), interval);
         addStat(p, "harvest.planted", planted);

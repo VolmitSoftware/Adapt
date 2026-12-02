@@ -56,8 +56,6 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Tunneler, Burrow and Hasty Excavator fused: every soft block dug with a shovel carves the plane around it, or a
@@ -85,7 +83,6 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
   private final ExcavationHasteBoost haste = new ExcavationHasteBoost(this, playerState(), playerState());
   private final Cooldowns shaftCooldowns = cooldowns();
   private final Cooldowns slamCooldowns = cooldowns();
-  private final Map<UUID, Long> slamClicks = playerState();
   private final GradingStakes stakes;
 
   public Landshaper() {
@@ -158,16 +155,9 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
     }
     PlayerRef p = e.player();
     slamCooldowns.mark(p.uuid(), getSlamCooldownMillis(level));
-    slamClicks.put(p.uuid(), e.dispatchId());
     e.setCancelled(true);
     damageHand(p, Math.max(0, getConfig().slamDurability));
     slam(p, level);
-  }
-
-  /** Whether this click is, or just was, a slam, so the kept Earth Mover leaves it alone. */
-  public boolean slams(PlayerInteractEvent e) {
-    Long slammed = slamClicks.get(e.player().uuid());
-    return (slammed != null && slammed == e.dispatchId()) || slamLevel(e) > 0;
   }
 
   /** The level a sneak-right-click on top of a block slams at, or 0 when it does not: cooling down or unpaid. */

@@ -157,13 +157,18 @@ class NetherWitherResistFeedbackTest extends AdaptTestBase {
     }
 
     @Test
-    void retiredPlayersFeedbackStateIsClearedWithOtherPlayerState() {
+    void aRunningFeedbackGateOutlastsTheQuitAndAnExpiredOneIsForgotten() {
         QuietResistance adaptation = new QuietResistance();
         PlayerRef player = armoredPlayer();
 
         try (MockedStatic<M> clock = mockStatic(M.class)) {
             clock.when(M::ms).thenReturn(1_000L);
             adaptation.onEntityDamage(damage(player));
+            PlayerStateRegistry.clearPlayer(player.uuid());
+            adaptation.onEntityDamage(damage(player));
+            assertThat(adaptation.feedbackCount).isEqualTo(1);
+
+            clock.when(M::ms).thenReturn(2_000L);
             PlayerStateRegistry.clearPlayer(player.uuid());
             adaptation.onEntityDamage(damage(player));
         }

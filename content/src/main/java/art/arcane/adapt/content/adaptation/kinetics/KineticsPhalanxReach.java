@@ -17,10 +17,14 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -57,6 +61,28 @@ public class KineticsPhalanxReach extends SimpleAdaptation<KineticsPhalanxReach.
     PlayerRef p = e.player();
     ItemRef held = p.inventory().item(e.newSlot());
     reconcileWith(p, held);
+  }
+
+  // Swaps, drops and clicks change the main hand without a held-slot event; reconcile once the hand has settled.
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    reconcileNextTick(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDropItemEvent e) {
+    reconcileNextTick(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    if (e.slot() == e.player().inventory().heldSlot()) {
+      reconcileNextTick(e.player());
+    }
+  }
+
+  private void reconcileNextTick(PlayerRef p) {
+    AdaptApi.scheduler().runEntity(p, () -> reconcile(p), 1L);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -2,13 +2,11 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
-import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -23,6 +21,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
+
+import java.lang.reflect.Field;
 
 /** The parent moves agility ability tests set up: learning a parent and performing its move. */
 final class AgilityParents {
@@ -61,14 +61,30 @@ final class AgilityParents {
         FakeItem.empty(), null, null, null, null, null));
   }
 
-  /** Makes every shot at a sprinting player miss, as a lucky Untouchable sidestep would. */
+  /** Makes Untouchable sidestep every shot at a sprinting player that learned it. */
   static void catReflexesAlwaysDodge(SignatureBench bench) {
-    bench.adapt.bus().register(bench, EntityDamageByEntityEvent.class, EventPriority.HIGHEST,
-        (EntityDamageByEntityEvent e) -> {
-          if (e.entity() instanceof PlayerRef player && player.isSprinting() && e.damager() instanceof ProjectileRef) {
-            e.setCancelled(true);
-          }
-        });
+    untouchableDodgeChance(bench, 1D);
+  }
+
+  /** Sets Untouchable's sidestep chance at every level. */
+  static void untouchableDodgeChance(SignatureBench bench, double chance) {
+    for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(bench.registry.getSkill("agility"))) {
+      if (adaptation instanceof Untouchable) {
+        try {
+          Object config = adaptation.getConfig();
+          Field base = config.getClass().getDeclaredField("dodgeChanceBase");
+          Field perLevel = config.getClass().getDeclaredField("dodgeChancePerLevel");
+          base.setAccessible(true);
+          perLevel.setAccessible(true);
+          base.set(config, chance);
+          perLevel.set(config, 0D);
+        } catch (ReflectiveOperationException error) {
+          throw new AssertionError(error);
+        }
+        return;
+      }
+    }
+    throw new AssertionError("No Untouchable in agility");
   }
 
   /** Runs Slipstream's ramp up to its ceiling, as a long sprint would. */

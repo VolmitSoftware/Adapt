@@ -22,12 +22,15 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,7 +40,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * the spawner, as Silk-Spawner does, with no Silk Touch or sneak needed.
  */
 public final class SpawnerHunt extends PairAbility<SpawnerHunt.Config> {
-  private final Map<UUID, Spot> origins = new ConcurrentHashMap<>();
+  /** Each tracked spawner mob's spawner, oldest first; past the limit the oldest is dropped. */
+  private final Map<UUID, Spot> origins = Collections.synchronizedMap(new LinkedHashMap<UUID, Spot>() {
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<UUID, Spot> eldest) {
+      return size() > Math.max(1, getConfig().maxTracked);
+    }
+  });
   private final Map<UUID, Map<Spot, Integer>> kills = playerState();
 
   public SpawnerHunt(MutationSlot slot) {
@@ -51,7 +60,7 @@ public final class SpawnerHunt extends PairAbility<SpawnerHunt.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(CreatureSpawnEvent e) {
-    if (e.isCancelled() || e.reason() != CreatureSpawnEvent.Reason.SPAWNER || origins.size() >= getConfig().maxTracked) {
+    if (e.isCancelled() || e.reason() != CreatureSpawnEvent.Reason.SPAWNER) {
       return;
     }
     Spot spawner = spawnerNear(e.location());
@@ -69,6 +78,14 @@ public final class SpawnerHunt extends PairAbility<SpawnerHunt.Config> {
       return;
     }
     kills.computeIfAbsent(killer.uuid(), (UUID ignored) -> new ConcurrentHashMap<>()).merge(spawner, 1, Integer::sum);
+  }
+
+  /** A mob that despawns, unloads or is cleared away without dying is forgotten; its death is read above. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityRemoveEvent e) {
+    if (e.cause() != EntityRemoveEvent.Cause.DEATH) {
+      origins.remove(e.entity().uuid());
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)

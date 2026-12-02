@@ -52,6 +52,20 @@ class DrownedSiphonTest {
   }
 
   @Test
+  void aWornTridentComesBackNoLessWorn() {
+    DrownedSiphon ability = sea.ability(AbilitySlot.SECOND, 3, DrownedSiphon.class);
+    ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    FakeLiving drowned = drowned();
+    drowned.equipment(EquipmentSlot.MAIN_HAND).setDamage(240);
+
+    EntityDeathEvent death = sea.bench.adapt.post(new EntityDeathEvent(drowned, sea.bench.player, sea.throwTrident(),
+        sea.bench.player, DamageCause.PROJECTILE, List.of(), 0));
+
+    assertThat(death.drops()).filteredOn((ItemRef drop) -> drop.type().equals(Id.minecraft("trident")))
+        .singleElement().extracting(ItemRef::damage).isEqualTo(240);
+  }
+
+  @Test
   void aDrownedKilledWithASwordDropsNothing() {
     DrownedSiphon ability = sea.ability(AbilitySlot.SECOND, 3, DrownedSiphon.class);
     ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};

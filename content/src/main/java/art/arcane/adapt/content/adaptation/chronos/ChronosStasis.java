@@ -327,7 +327,12 @@ public final class ChronosStasis {
     frozenCapacity.reset();
     boolean remove = tuning.get().removeProjectilesOnExpire();
     for (FrozenProjectileState state : frozen) {
-      AdaptApi.scheduler().runEntity(state.projectile, () -> restoreProjectileValuesOwned(state, remove));
+      // Disable cancels scheduled work before the final save, so owned projectiles are restored here and now.
+      if (AdaptApi.scheduler().owns(state.projectile)) {
+        restoreProjectileValuesOwned(state, remove);
+      } else {
+        AdaptApi.scheduler().runEntity(state.projectile, () -> restoreProjectileValuesOwned(state, remove));
+      }
     }
   }
 
@@ -501,8 +506,8 @@ public final class ChronosStasis {
     frozenByBubble.computeIfAbsent(bubble.id, ignored -> ConcurrentHashMap.newKeySet()).add(projectileId);
     ChronosFieldDamage.seen(bubble.zone, projectile, System.currentTimeMillis());
     frozenAuditQueue.add(projectileId);
-    projectile.setPersistent(false);
     projectile.setGravity(false);
+    TemporalFreezeRegistry.stamp(projectile, lease);
     projectile.setVelocity(Vec3.ZERO);
     TemporalFreezeRegistry.settle(projectile);
     AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()

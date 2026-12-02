@@ -2,7 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -11,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Blocks the Axes and Architect abilities count as a player's recent placements, as Mason's Eraser counts them: the
  * blocks they placed by hand and the bridges Felled Bridge laid. Entries go stale after a while and the record is
- * bounded.
+ * bounded. A spot counts only while it still holds a block its recorded item places and no block entity, so contents
+ * and block data are never wrecked and a block that later fills the spot is not taken for the placement.
  */
 final class Placements {
   private static final long FRESH_MILLIS = 300_000L;
@@ -21,8 +24,8 @@ final class Placements {
   private Placements() {
   }
 
-  /** Records {@code block} as placed by {@code player} now. */
-  static void record(PlayerRef player, BlockRef block) {
+  /** Records {@code block} as placed by {@code player} now from an item of {@code item}. */
+  static void record(PlayerRef player, BlockRef block, Id item) {
     if (PLACED.size() >= MAX_TRACKED) {
       long stale = System.currentTimeMillis() - FRESH_MILLIS;
       PLACED.entrySet().removeIf((Map.Entry<Key, Placed> entry) -> entry.getValue().at() < stale);
@@ -30,14 +33,22 @@ final class Placements {
         return;
       }
     }
-    PLACED.put(Key.of(block), new Placed(player.uuid(), System.currentTimeMillis()));
+    PLACED.put(Key.of(block), new Placed(player.uuid(), System.currentTimeMillis(), item));
   }
 
-  /** Whether {@code block} is a fresh placement of {@code player}. */
-  static boolean placedBy(PlayerRef player, BlockRef block) {
+  /** The item {@code block} was placed from when it is a fresh placement of {@code player} still standing; else null. */
+  static @Nullable Id placedItem(PlayerRef player, BlockRef block) {
     Placed placed = PLACED.get(Key.of(block));
-    return placed != null && placed.owner().equals(player.uuid())
-        && System.currentTimeMillis() - placed.at() <= FRESH_MILLIS;
+    if (placed == null || !placed.owner().equals(player.uuid())
+        || System.currentTimeMillis() - placed.at() > FRESH_MILLIS) {
+      return null;
+    }
+    return placed.item().equals(block.state().placementItem()) && block.blockEntityData() == null ? placed.item() : null;
+  }
+
+  /** Whether {@code block} is a fresh placement of {@code player} still standing. */
+  static boolean placedBy(PlayerRef player, BlockRef block) {
+    return placedItem(player, block) != null;
   }
 
   /** Forgets {@code block}. */
@@ -60,6 +71,6 @@ final class Placements {
     }
   }
 
-  private record Placed(UUID owner, long at) {
+  private record Placed(UUID owner, long at, Id item) {
   }
 }

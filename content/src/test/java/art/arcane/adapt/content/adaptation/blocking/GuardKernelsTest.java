@@ -16,36 +16,40 @@ class GuardKernelsTest {
   private static final MotionTuning TUNING = MotionTuning.ofLevel(1);
 
   @Test
-  void bashArmsInSprintJumpAndLungesOnLanding() {
+  void bashNeverLungesFromASwingWithoutACharge() {
     MotionAbility bash = GuardKernels.bashLunge();
     FakeMotion.Body body = FakeMotion.body();
     body.onGround = false;
     body.sprinting = true;
-    FakeMotion.Input input = FakeMotion.input();
-    input.pressed.add(VanillaAction.ATTACK);
-    input.look = new Vec3(1.0D, -0.5D, 0.0D);
+    FakeMotion.Input swing = FakeMotion.input();
+    swing.pressed.add(VanillaAction.ATTACK);
 
-    MotionResult armed = bash.step(body, input, MotionState.IDLE, TUNING);
-    assertThat(armed.acted()).isFalse();
-    assertThat(armed.state().phase()).isEqualTo(GuardKernels.ARMED);
-
+    MotionResult airborne = bash.step(body, swing, MotionState.IDLE, TUNING);
     body.onGround = true;
-    FakeMotion.Input landing = FakeMotion.input();
-    MotionResult lunge = bash.step(body, landing, armed.state(), TUNING);
-    assertThat(lunge.acted()).isTrue();
-    assertThat(lunge.velocity().x()).isCloseTo(0.85D, within(1.0E-9D));
-    assertThat(lunge.velocity().z()).isCloseTo(0.0D, within(1.0E-9D));
-    assertThat(lunge.cue()).isNotNull();
-    assertThat(lunge.state().cooldownTicks()).isPositive();
+    MotionResult landed = bash.step(body, FakeMotion.input(), airborne.state(), TUNING);
+
+    assertThat(airborne.acted()).isFalse();
+    assertThat(landed.acted()).isFalse();
+    assertThat(landed.state().phase()).isEqualTo(GuardKernels.IDLE);
   }
 
   @Test
-  void bashNeedsAnAttackAndASprint() {
+  void aChargedBashLungesAlongTheLookAndSpendsTheCharge() {
     MotionAbility bash = GuardKernels.bashLunge();
     FakeMotion.Body body = FakeMotion.body();
     body.onGround = false;
-    MotionResult walking = bash.step(body, FakeMotion.input(), MotionState.IDLE, TUNING);
-    assertThat(walking.state().phase()).isEqualTo(GuardKernels.IDLE);
+    FakeMotion.Input input = FakeMotion.input();
+    input.look = new Vec3(1.0D, -0.5D, 0.0D);
+
+    MotionResult lunge = bash.step(body, input, MotionState.IDLE.withCharges(1), TUNING);
+
+    assertThat(lunge.acted()).isTrue();
+    assertThat(lunge.chargeSpend()).isEqualTo(1);
+    assertThat(lunge.velocity().x()).isCloseTo(0.85D, within(1.0E-9D));
+    assertThat(lunge.velocity().z()).isCloseTo(0.0D, within(1.0E-9D));
+    assertThat(lunge.cue()).isNotNull();
+    assertThat(lunge.state().phase()).isEqualTo(GuardKernels.LUNGING);
+    assertThat(lunge.state().cooldownTicks()).isPositive();
   }
 
   @Test

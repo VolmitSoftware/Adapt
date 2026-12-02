@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -11,6 +12,8 @@ import java.util.UUID;
 final class FrostFrameRules {
   private static final double SNOWBALL_ARC = 0.2D;
   private static final double SNOWBALL_SPEED = 1.6D;
+  private static final Id BLAZE = Id.minecraft("blaze");
+  private static final double VANILLA_BLAZE_SNOWBALL_DAMAGE = 3D;
 
   private FrostFrameRules() {
   }
@@ -21,6 +24,11 @@ final class FrostFrameRules {
 
   static double hitDamage(double vanillaDamage, List<Integer> damageByLevel, int level) {
     return Math.max(vanillaDamage, atLevel(damageByLevel, level));
+  }
+
+  /** Damage a vanilla snowball deals to {@code victim}, for shard bolts that replace the snowball before it lands. */
+  static double vanillaSnowball(Id victim) {
+    return BLAZE.equals(victim) ? VANILLA_BLAZE_SNOWBALL_DAMAGE : 0D;
   }
 
   static boolean affects(UUID target, UUID victim, boolean hostile) {

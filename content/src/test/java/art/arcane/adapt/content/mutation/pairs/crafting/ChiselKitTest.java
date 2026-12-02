@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.Hand;
@@ -28,6 +29,7 @@ class ChiselKitTest {
   void start() {
     craft = new CraftingBench(data, SkillPickaxes.class, "pickaxe");
     craft.bench.world.set(0, 61, 2, "iron_ore");
+    ChiselOdds.breakChance(0D);
   }
 
   @AfterEach
@@ -45,6 +47,18 @@ class ChiselKitTest {
 
     assertThat(craft.bench.count(Id.minecraft("raw_iron"))).isEqualTo(1);
     assertThat(craft.bench.player.inventory().mainHand().lore()).anyMatch((String line) -> line.contains("[7]"));
+  }
+
+  @Test
+  void aChiselCracksTheOreAsOreChiselDoes() {
+    ChiselKit kit = craft.ability(AbilitySlot.THIRD, 1, ChiselKit.class);
+    kit.getConfig().dropChance = 0D;
+    craft.learn("pickaxe", "pickaxe/chisel", 1, PickaxeChisel.class);
+    ChiselOdds.breakChance(1D);
+
+    chisel(kit.chisel(8));
+
+    assertThat(craft.bench.world.blockAt(0, 61, 2).type()).isEqualTo(Id.minecraft("air"));
   }
 
   @Test

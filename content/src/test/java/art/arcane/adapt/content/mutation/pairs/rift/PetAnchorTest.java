@@ -67,6 +67,16 @@ class PetAnchorTest {
   }
 
   @Test
+  void aPetInAPlaceYouMayNotEnterIsNoAnchor() {
+    bench.ability("rift", "taming", AbilitySlot.THIRD, 3);
+    FakeLiving wolf = pet(10.5D, bench.player.uuid());
+
+    PlayerTeleportEvent save = NoEntry.past(5D, () -> VoidSaveBench.save(bench));
+
+    assertThat(save.to().distance(wolf.location())).isGreaterThan(3D);
+  }
+
+  @Test
   void someoneElsesPetIsNoAnchor() {
     bench.ability("rift", "taming", AbilitySlot.THIRD, 3);
     pet(10.5D, UUID.randomUUID());

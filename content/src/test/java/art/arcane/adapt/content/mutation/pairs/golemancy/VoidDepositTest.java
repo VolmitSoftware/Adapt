@@ -12,12 +12,16 @@ import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.Test;
 
@@ -64,15 +68,44 @@ class VoidDepositTest extends GolemAbilityTest {
     assertThat(bench.player.enderChest().contains(Id.minecraft("cobblestone"), 1)).isFalse();
   }
 
+  @Test
+  void aStackThatOnlyPartlyFitsMovesOnceAndTheRestStaysCarried() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.COPPER, GolemCoreType.GATHERER, 3.5D, 0.5D);
+    home(golem, "ender_chest");
+    FakeInventory ender = (FakeInventory) bench.player.enderChest();
+    for (int index = 0; index < ender.storageSlots() - 1; index++) {
+      ender.setItem(ender.storageSlot(index), FakeItem.of("dirt").copyWithAmount(64));
+    }
+    ender.setItem(ender.storageSlot(ender.storageSlots() - 1), FakeItem.of("cobblestone"));
+    List<String> carried = carrying(golem, FakeItem.of("cobblestone").copyWithAmount(64));
+
+    done(golem);
+    done(golem);
+
+    int inEnder = ender.contents().stream().filter((ItemRef i) -> i.type().equals(Id.minecraft("cobblestone")))
+        .mapToInt(ItemRef::amount).sum();
+    int stillCarried = carried.stream().map(GolemState::decodeItem).mapToInt(ItemRef::amount).sum();
+    assertThat(inEnder + stillCarried).isEqualTo(65);
+    assertThat(inEnder).isEqualTo(64);
+  }
+
   private void home(GolemRig.Golem golem, String block) {
     bench.world.set(5, SignatureBench.Y, 5, block);
     when(golem.state().homeChest()).thenReturn(GolemAnchor.of(bench.world.uid(), 5, SignatureBench.Y, 5));
   }
 
-  private void carrying(GolemRig.Golem golem, FakeItem item) {
+  private List<String> carrying(GolemRig.Golem golem, ItemRef item) {
     List<String> carried = new ArrayList<>(List.of(GolemState.encodeItem(item)));
     when(golem.state().carried()).thenReturn(carried);
-    when(golem.handle().removeCarried(anyString())).thenReturn(true);
+    when(golem.handle().removeCarried(anyString())).thenAnswer(invocation -> carried.remove((String) invocation.getArgument(0)));
+    doAnswer(invocation -> {
+      List<String> next = new ArrayList<>(invocation.getArgument(0));
+      carried.clear();
+      carried.addAll(next);
+      return null;
+    }).when(golem.handle()).setCarriedEncoded(anyList());
+    return carried;
   }
 
   private void done(GolemRig.Golem golem) {

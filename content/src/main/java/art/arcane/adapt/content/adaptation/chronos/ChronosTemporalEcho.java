@@ -45,10 +45,12 @@ import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -119,7 +121,8 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     if (RangedHeartseeker.isSeekingProjectile(launched)
         || !(launched.shooter() instanceof PlayerRef p)
         || !hasActiveAdaptation(p)
-        || isEcho(launched)) {
+        || isEcho(launched)
+        || RangedProjectiles.isCopy(launched)) {
       return;
     }
 
@@ -160,12 +163,15 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     }
 
     // Echo pearls must never teleport the shooter. Cancelling the hit does not stop the
-    // vanilla pearl teleport on 26.2; only removing the entity before it resolves does.
+    // vanilla pearl teleport on 26.2; only removing the entity before it resolves does. The cancel keeps
+    // later pearl handlers from bouncing or landing it.
+    boolean refused = e.isCancelled();
     if (ENDER_PEARL_TYPE.equals(projectile.type())) {
+      e.setCancelled(true);
       projectile.remove();
     }
 
-    if (e.isCancelled() || !(e.hitEntity() instanceof LivingRef target)) {
+    if (refused || !(e.hitEntity() instanceof LivingRef target)) {
       return;
     }
 
@@ -207,6 +213,8 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
       return;
     }
     echo.setShooter(p);
+    // A player owner makes an arrow collectable; the echo is no arrow to keep.
+    echo.setPickupRule(ArrowPickup.DISALLOWED);
     echo.setVelocity(velocity.multiply(getEchoVelocityFactor(activeLevel)));
     pruneEchoOwners();
     ECHO_OWNERS.put(echo.uuid(), p.uuid());

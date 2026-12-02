@@ -48,6 +48,20 @@ class KnuckleEraserTest {
   }
 
   @Test
+  void aFilledChestIsNotPunchedAway() {
+    rig.learn(AbilitySlot.FIRST, 1, KnuckleEraser.class);
+    BlockRef chest = rig.place(0, SignatureBench.Y, 2, "chest");
+    chest.container().setItem(0, FakeItem.of("diamond"));
+    rig.bench.player.holding(FakeItem.empty());
+    rig.bench.player.setSneaking(true);
+
+    rig.bench.adapt.post(new BlockDamageEvent(rig.bench.player, chest, FakeItem.empty(), false));
+
+    assertThat(chest.type()).isEqualTo(Id.minecraft("chest"));
+    assertThat(chest.container().item(0).type()).isEqualTo(Id.minecraft("diamond"));
+  }
+
+  @Test
   void clearingBuildsComboChainStacks() {
     rig.learn(AbilitySlot.FIRST, 3, KnuckleEraser.class);
     UnbrokenCombo chain = rig.bench.upgrade("unarmed", UnbrokenCombo.class, 3);

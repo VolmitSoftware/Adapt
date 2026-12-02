@@ -61,6 +61,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -117,8 +119,51 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       return false;
     }
     ItemRef hand = p.inventory().mainHand();
-    return !hand.enchantments().containsKey(SILK_TOUCH) && !hand.enchantments().containsKey(MENDING)
-        && p.cooldownTicks(hand.type()) <= 0;
+    return chiselTool(hand) && p.cooldownTicks(hand.type()) <= 0;
+  }
+
+  /** Ore Chisel's tool rule, shared by every chisel variant: Silk Touch and Mending tools cannot chisel. */
+  public static boolean chiselTool(ItemRef tool) {
+    return !tool.enchantments().containsKey(SILK_TOUCH) && !tool.enchantments().containsKey(MENDING);
+  }
+
+  /**
+   * Whether a chisel variant may work {@code ore} with {@code tool}: Ore Chisel is registered and enabled, the tool
+   * passes its rule and no protection plugin vetoes breaking the ore.
+   */
+  public static boolean admits(PlayerRef p, BlockRef ore, ItemRef tool) {
+    return shared() != null && chiselTool(tool) && ProtectionProbes.attemptBlockBreakProbe(p, ore);
+  }
+
+  /**
+   * Ore Chisel's wear on the ore after a chisel variant worked it: rolls the same break chance and cracks the ore
+   * with {@code tool}, so no ore can be chiselled forever. True when the ore cracked.
+   */
+  public static boolean crack(PlayerRef p, BlockRef ore, ItemRef tool) {
+    PickaxeChisel chisel = shared();
+    return chisel != null && chisel.rollCrack(p, ore, ore.center(), tool);
+  }
+
+  private static @Nullable PickaxeChisel shared() {
+    return AdaptApi.content().adaptation(ID).filter(PickaxeChisel.class::isInstance).map(PickaxeChisel.class::cast)
+        .filter(PickaxeChisel::isEnabled).orElse(null);
+  }
+
+  private boolean rollCrack(PlayerRef p, BlockRef target, Loc c, ItemRef tool) {
+    BlockStateRef b = target.state();
+    if (!ItemKinds.isOre(b) || ThreadLocalRandom.current().nextDouble() >= getBreakChance(getLevelPercent(p))) {
+      return false;
+    }
+    cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SHATTER, FxArgs.builder().id("block", b.type())
+            .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> {
+          TradeLooks.fractureRig(this, c, p.location().direction().multiply(-1D), 0.7D, b.type(), 5, 12,
+              FxKind.AESTHETIC, p);
+          fallback.particle(Particles.blockCrack(b), 8, 0, 0, 0, 0.12, 0.05)
+              .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);
+        });
+    target.breakNaturally(tool);
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -220,17 +265,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
             .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01));
       }
 
-      if (ThreadLocalRandom.current().nextDouble() < getBreakChance(getLevelPercent(p))) {
-        cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SHATTER, FxArgs.builder().id("block", b.type())
-                .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-            (FxEmitter fallback) -> {
-              TradeLooks.fractureRig(this, c, p.location().direction().multiply(-1D), 0.7D, b.type(), 5, 12,
-                  FxKind.AESTHETIC, p);
-              fallback.particle(Particles.blockCrack(b), 8, 0, 0, 0, 0.12, 0.05)
-                  .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);
-            });
-        target.breakNaturally(p.inventory().mainHand());
-      }
+      rollCrack(p, target, c, p.inventory().mainHand());
     }
   }
 

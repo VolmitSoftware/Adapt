@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Unarmed leading Architect, first ability: a mob hurled into a wall is boxed in by blocks from your hotbar, which come
@@ -92,6 +94,7 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
     return Outcome.lasting(target, ticks);
   }
 
+  /** Takes the box down; each block goes back to a living player, or drops where it stood. */
   private void collapse(PlayerRef player, List<Placed> placed) {
     for (Placed block : placed) {
       if (!block.type().equals(block.block().type())) {
@@ -99,21 +102,56 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
       }
       block.block().setType(AIR, false);
       ItemRef item = AdaptApi.platform().host().items().create(block.type(), 1);
-      UnarmedFx.flyIn(item, block.block().center(), player);
-      AdaptApi.scheduler().runEntity(player, () -> {
-        for (ItemRef rest : player.inventory().addItem(item)) {
-          player.world().dropItem(player.location().position(), rest);
+      if (!player.isOnline() || player.isDead()) {
+        drop(block.block(), item);
+        continue;
+      }
+      AtomicBoolean settled = new AtomicBoolean();
+      Runnable dropped = () -> {
+        if (settled.compareAndSet(false, true)) {
+          dropLater(block.block(), item);
         }
-      });
+      };
+      Runnable given = () -> {
+        if (settled.compareAndSet(false, true)) {
+          give(player, item, block.block());
+        }
+      };
+      if (!AdaptApi.scheduler().runEntity(player, given, dropped)) {
+        dropped.run();
+        continue;
+      }
+      UnarmedFx.flyIn(item, block.block().center(), player);
     }
   }
 
-  /** Takes one placeable block from the player's hotbar; its type, or null when none is left. */
+  private static void give(PlayerRef player, ItemRef item, BlockRef site) {
+    if (!player.isOnline() || player.isDead()) {
+      dropLater(site, item);
+      return;
+    }
+    for (ItemRef rest : player.inventory().addItem(item)) {
+      player.world().dropItem(player.location().position(), rest);
+    }
+  }
+
+  private static void drop(BlockRef site, ItemRef item) {
+    site.world().dropItem(site.center().position(), item);
+  }
+
+  private static void dropLater(BlockRef site, ItemRef item) {
+    AdaptApi.scheduler().runAt(site.location(), () -> drop(site, item));
+  }
+
+  /**
+   * Takes one plain block from the player's hotbar; its type, or null when none is left. A block item carrying data
+   * the placed block would lose (a filled shulker box, a patterned banner) is never taken.
+   */
   private static Id takeBlock(PlayerRef player) {
     PlayerInventoryRef inventory = player.inventory();
     for (int slot = 0; slot < HOTBAR; slot++) {
       ItemRef item = inventory.item(slot);
-      if (item != null && !item.isEmpty() && item.amount() > 0 && AdaptApi.platform().host().items().isBlock(item.type())) {
+      if (item != null && item.amount() > 0 && ArchitectBuilds.placedState(item) != null) {
         Id type = item.type();
         item.setAmount(item.amount() - 1);
         inventory.setItem(slot, item.amount() > 0 ? item : AdaptApi.platform().host().items().empty());

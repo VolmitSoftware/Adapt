@@ -6,6 +6,7 @@ import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -49,6 +50,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -131,6 +133,27 @@ class BrewingUpgradesRuntimeTest {
     assertThat(distiller.getWarpTicks(2, 0D, 0D)).isPositive();
     assertThat(distiller.getWarpTicks(2, 0D, 1D)).isGreaterThan(distiller.getWarpTicks(2, 0D, 0D));
     assertThat(stand.brewingTime()).isEqualTo(400 - distiller.getWarpTicks(2, 0D, 0D));
+  }
+
+  @Test
+  void masterDistillerHeatSpeedsAnAdaptBrewRunningOnTheStandInsteadOfItsTimer() {
+    mutate();
+    MasterDistiller distiller = learn(MasterDistiller.class, 2);
+    FakeBrewingStand stand = (FakeBrewingStand) standBlock.brewingStand().orElseThrow();
+    stand.setBrewingTime(400);
+    AtomicInteger brew = BrewBoost.begin(standBlock);
+    adapt.post(new InventoryMoveItemEvent(new FakeInventory(), InventoryKind.HOPPER, null, new FakeInventory(),
+        InventoryKind.BREWING, standBlock, FakeItem.of("nether_wart"), true));
+
+    try {
+      distiller.onTick();
+      platform.scheduler().advance(1);
+
+      assertThat(brew.get()).isEqualTo(distiller.getWarpTicks(2, 0D, 0D));
+      assertThat(stand.brewingTime()).isEqualTo(400);
+    } finally {
+      BrewBoost.end(standBlock, brew);
+    }
   }
 
   @Test

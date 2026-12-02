@@ -52,8 +52,9 @@ public final class RegionGrantRuntime {
     }
 
     RegionPolicy policy = RegionPolicyService.resolve(adaptPlayer.getPlayer(), location);
-    int previousBonus = data.getRegionPowerBonus();
+    int previousBonus = data.getLastRegionPowerBonus();
     data.setRegionPowerBonus(policy.powerBonus());
+    data.setLastRegionPowerBonus(policy.powerBonus());
     if (policy.powerBonus() < previousBonus && data.getUsedPower() > data.getMaxPower()) {
       data.pruneAdaptationsForPowerBudget();
     }

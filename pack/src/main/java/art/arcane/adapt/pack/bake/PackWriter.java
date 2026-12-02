@@ -289,6 +289,7 @@ public final class PackWriter {
         out.put(HIGHLIGHT_BACK, highlight().png());
         out.put(HIGHLIGHT_FRONT, new Raster(HIGHLIGHT_SIZE, HIGHLIGHT_SIZE).png());
 
+        FxModels.write(out);
         atlas();
         out.put("pack.mcmeta", PackJson.json(mcmeta()));
         String hash = PackJson.hash(out.files());

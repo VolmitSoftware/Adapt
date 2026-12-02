@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -70,6 +71,23 @@ class PulledShaftsTest {
     shoot(zombie, 3);
 
     Kills.kill(bench, zombie);
+
+    assertThat(bench.count(ARROW)).isZero();
+  }
+
+  @Test
+  void arrowsThatCouldNotBePickedUpPullBackNothing() {
+    learn(3);
+    FakeLiving zombie = Kills.zombie(bench, 2.5D, 0.5D);
+    for (int i = 0; i < 3; i++) {
+      FakeProjectile arrow = new FakeProjectile(ARROW, new Loc(bench.world, 1.5D, SignatureBench.Y + 1D, 0.5D));
+      arrow.setShooter(bench.player);
+      arrow.setPickupRule(ArrowPickup.CREATIVE_ONLY);
+      bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, bench.player, DamageCause.PROJECTILE, ARROW, 1D,
+          false, FinalDamage.IDENTITY));
+    }
+
+    Kills.execute(bench, zombie);
 
     assertThat(bench.count(ARROW)).isZero();
   }

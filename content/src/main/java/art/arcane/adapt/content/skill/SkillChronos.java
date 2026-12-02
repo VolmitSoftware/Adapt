@@ -296,7 +296,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
       history.removeFirst();
     }
 
-    double moved = last != null && last.world() != null && last.sameWorld(current)
+    double moved = player.vehicle() == null && last != null && last.world() != null && last.sameWorld(current)
         ? last.distance(current)
         : 0D;
     if (moved >= getConfig().minimumMovementForActiveCheck) {

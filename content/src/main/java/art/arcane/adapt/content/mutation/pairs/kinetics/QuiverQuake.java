@@ -5,6 +5,7 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -89,6 +90,7 @@ public final class QuiverQuake extends PairAbility<QuiverQuake.Config> {
       ArrowPickup pickup = arrow.pickupRule();
       arrow.remove();
       snapshot.spawn(from, aim.normalize().multiply(getConfig().speed), p, (ProjectileRef relaunched) -> {
+        RangedProjectiles.markCopy(relaunched);
         relaunched.setPickupRule(pickup);
         relaunched.setDamage(getConfig().damage);
         BoltPort.current().adopt(relaunched, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)

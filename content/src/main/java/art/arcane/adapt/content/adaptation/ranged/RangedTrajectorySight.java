@@ -86,7 +86,6 @@ import art.arcane.adapt.platform.world.WorldRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -118,7 +117,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   private final Map<UUID, PreviewState> previewState = new ConcurrentHashMap<>();
   private final Map<UUID, AimingSession> activeSessions = new ConcurrentHashMap<>();
   private final Map<UUID, FxAttach> clientSights = new ConcurrentHashMap<>();
-  private final Map<UUID, Optional<UUID>> clientSightLocks = new ConcurrentHashMap<>();
+  private final Map<UUID, ClientSightKey> clientSightKeys = new ConcurrentHashMap<>();
   private Subscription sightKey = Subscription.NONE;
   private volatile RangedForce cachedRangedForce;
   private volatile RangedRicochetBolt cachedRicochetBolt;
@@ -174,22 +173,26 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
   /**
    * A bow fires its arrow after the release, in the same tick, so the session ends a tick later: the shot that follows
-   * the release still counts as aimed, and a bow lowered without a shot still ends the preview.
+   * the release still counts as aimed, and a bow lowered without a shot still ends the preview. A client arc stays
+   * only while the sight binding keeps a preview up.
    */
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerStopUsingItemEvent e) {
     PlayerRef p = e.player();
     AimingSession released = activeSessions.get(p.uuid());
-    if (released == null) {
+    FxAttach sight = clientSights.get(p.uuid());
+    if (released == null && sight == null) {
       return;
     }
-    if (!AdaptApi.scheduler().runEntity(p, () -> stopReleasedSession(p, released), 1)) {
+    if (!AdaptApi.scheduler().runEntity(p, () -> stopReleased(p, released, sight), 1)) {
       stopAimingSession(p);
     }
   }
 
-  private void stopReleasedSession(PlayerRef player, AimingSession released) {
-    if (activeSessions.get(player.uuid()) == released) {
+  private void stopReleased(PlayerRef player, AimingSession released, FxAttach sight) {
+    UUID playerId = player.uuid();
+    if ((released != null && activeSessions.get(playerId) == released)
+        || (sight != null && clientSights.get(playerId) == sight && resolvePreviewContext(player) == null)) {
       stopAimingSession(player);
     }
   }
@@ -218,7 +221,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     if (e.action().isRightClick()) {
       boolean wasDrawing = drawStartedMillis.containsKey(p.uuid());
       drawStartedMillis.put(p.uuid(), System.currentTimeMillis());
-      startAimingSession(p);
+      AdaptApi.scheduler().runEntity(p, () -> startIfAiming(p), 1);
       if (!wasDrawing) {
         Loc eye = p.eyeLocation();
         Loc tip = eye.add(eye.direction().multiply(0.6));
@@ -357,7 +360,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     activeSessions.clear();
     clientSights.values().forEach(FxAttach::end);
     clientSights.clear();
-    clientSightLocks.clear();
+    clientSightKeys.clear();
     ViewerGlowPort.current().clearLayer(GlowLayers.RANGED_TRAJECTORY_SIGHT);
   }
 
@@ -404,13 +407,13 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     PreviewContext context = resolvePreviewContext(player);
     LivingRef seeking = context == null ? null : resolveSeekingTarget(player, context);
     FxArgs args = clientSightArgs(player, context, seeking);
-    FxAttach sight = Fx.attach(this, player, new FxCue(RangedFidelity.CUE_TRAJECTORY_SIGHT, args),
-        FxKind.FUNCTIONAL, player);
+    FxAttach sight = Fx.attachOwn(this, player, new FxCue(RangedFidelity.CUE_TRAJECTORY_SIGHT, args),
+        FxKind.FUNCTIONAL);
     if (!sight.active()) {
       return false;
     }
     clientSights.put(player.uuid(), sight);
-    clientSightLocks.put(player.uuid(), Optional.ofNullable(seeking == null ? null : seeking.uuid()));
+    clientSightKeys.put(player.uuid(), ClientSightKey.of(context, seeking));
     return true;
   }
 
@@ -427,7 +430,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
         .integer("level", getActiveLevel(player))
         .number("force", forceLevel > 0 ? force.getSpeed(force.getLevelPercent(forceLevel)) : 0.0D)
         .number("heavy", heavyLevel > 0 ? heavy.getVelocityFactor(heavyLevel) : 1.0D)
-        .flag("impact", preferenceEnabled(player, RangedPreferences.IMPACT));
+        .flag("impact", preferenceEnabled(player, RangedPreferences.IMPACT))
+        .flag("drawn", context != null && context.trigger() == PreviewTrigger.DRAWING_BOW);
     if (context != null && !context.item().type().equals(BOW) && !context.item().type().equals(CROSSBOW)) {
       Id thrown = context.item().type();
       BallisticsProfile profile = resolveBallisticsProfile(thrown);
@@ -456,20 +460,27 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     return args.build();
   }
 
-  /** Sends the client sight the new lock when the player locks on or loses the lock while drawing. */
+  /**
+   * Ends the client sight once nothing keeps a preview up, and sends it the new lock or trigger when the player locks
+   * on, loses the lock, or goes between drawing and the sight binding.
+   */
   private void refreshClientSight(PlayerRef player) {
     UUID playerId = player.uuid();
     FxAttach sight = clientSights.get(playerId);
     if (sight == null || !player.isOnline()) {
       return;
     }
-    PreviewContext context = resolvePreviewContext(player);
-    LivingRef seeking = context == null ? null : resolveSeekingTarget(player, context);
-    Optional<UUID> lock = Optional.ofNullable(seeking == null ? null : seeking.uuid());
-    if (lock.equals(clientSightLocks.get(playerId))) {
+    PreviewContext context = hasActiveAdaptation(player) ? resolvePreviewContext(player) : null;
+    if (context == null) {
+      stopAimingSession(player);
       return;
     }
-    clientSightLocks.put(playerId, lock);
+    LivingRef seeking = resolveSeekingTarget(player, context);
+    ClientSightKey key = ClientSightKey.of(context, seeking);
+    if (key.equals(clientSightKeys.get(playerId))) {
+      return;
+    }
+    clientSightKeys.put(playerId, key);
     sight.update(clientSightArgs(player, context, seeking));
   }
 
@@ -606,7 +617,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
     UUID playerId = player.uuid();
     FxAttach sight = clientSights.remove(playerId);
-    clientSightLocks.remove(playerId);
+    clientSightKeys.remove(playerId);
     if (sight != null) {
       sight.end();
     }
@@ -1225,6 +1236,13 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   private enum PreviewTrigger {
     SNEAK_PROJECTILE,
     DRAWING_BOW
+  }
+
+  /** What the client sight was last sent: a change of trigger or lock sends it new args. */
+  private record ClientSightKey(PreviewTrigger trigger, UUID lock) {
+    static ClientSightKey of(PreviewContext context, LivingRef seeking) {
+      return new ClientSightKey(context == null ? null : context.trigger(), seeking == null ? null : seeking.uuid());
+    }
   }
 
   private record PreviewContext(ItemRef item, PreviewTrigger trigger) {

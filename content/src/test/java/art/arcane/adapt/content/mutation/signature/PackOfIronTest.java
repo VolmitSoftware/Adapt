@@ -108,6 +108,21 @@ class PackOfIronTest {
   }
 
   @Test
+  void unlearningStripsTheBuffsFromGolemsInTheLastAura() {
+    kit.mutate("taming", "golemancy");
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
+    upgrade(Alpha.class, 1);
+    PairMob near = golem(4.5D);
+    lead();
+    assertThat(near.attributeValue(Attributes.MAX_HEALTH)).isCloseTo(115D, within(1.0E-6D));
+
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 0);
+    platform.scheduler().advance(2);
+
+    assertThat(near.attributeValue(Attributes.MAX_HEALTH)).isEqualTo(100D);
+  }
+
+  @Test
   void withoutAlphaOrTheLearnedAdaptationGolemsStayAsTheyAre() {
     kit.mutate("taming", "golemancy");
     PairMob near = golem(4.5D);

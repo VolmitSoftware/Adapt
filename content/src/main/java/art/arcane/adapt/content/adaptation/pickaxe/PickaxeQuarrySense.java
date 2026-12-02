@@ -23,6 +23,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -43,7 +44,6 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -95,6 +95,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       "deepslate_redstone_ore");
   private final Map<UUID, Long> markerGenerations = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
+  /** Per player, so another pickaxe type or a relog does not skip the cooldown the item overlay shows. */
+  private final Cooldowns scanCooldowns = cooldowns();
 
   public PickaxeQuarrySense() {
     super(ID);
@@ -159,7 +161,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     ItemRef hand = p.inventory().mainHand();
-    if (!isEligiblePickaxe(hand) || p.hasCooldown(hand.type())) {
+    if (!isEligiblePickaxe(hand) || p.hasCooldown(hand.type())
+        || !scanCooldowns.isReady(p.uuid(), getCooldownTicks(level) * 50L)) {
       return false;
     }
 
@@ -245,7 +248,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       if (ores.isEmpty()) {
         showEmptyScan(p);
         p.setCooldown(pickaxeType, cooldownTicks);
-        HudStatus.cooldown(p, this, cooldownTicks * 50L);
+        scanCooldowns.mark(playerId, cooldownTicks * 50L);
         return;
       }
 
@@ -257,7 +260,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
           || !applyPickaxeCost(p, currentHand, durabilityCost)) {
         showPickaxeCostFailure(p);
         p.setCooldown(pickaxeType, cooldownTicks);
-        HudStatus.cooldown(p, this, cooldownTicks * 50L);
+        scanCooldowns.mark(playerId, cooldownTicks * 50L);
         return;
       }
 
@@ -266,7 +269,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
         showOreMarker(p, result.world(), ore, highlightTicks, scanRadius);
       }
       p.setCooldown(pickaxeType, cooldownTicks);
-      HudStatus.cooldown(p, this, cooldownTicks * 50L);
+      scanCooldowns.mark(playerId, cooldownTicks * 50L);
       showSuccessfulScan(p, scanRadius, ores.size());
     });
     if (!scheduled) {

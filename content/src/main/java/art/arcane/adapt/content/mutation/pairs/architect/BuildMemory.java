@@ -111,6 +111,10 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
       if (placement == null) {
         continue;
       }
+      if (Erasing.keeps(block)) {
+        placed.forget(block);
+        continue;
+      }
       PlayerRef owner = AdaptApi.platform().host().player(placement.owner());
       int level = owner == null ? 0 : getActiveLevel(owner);
       placed.forget(block);

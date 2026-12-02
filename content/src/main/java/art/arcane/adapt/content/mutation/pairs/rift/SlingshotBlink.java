@@ -87,16 +87,15 @@ public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
     }
     double extra = Math.min(byLevel(getConfig().maxExtraBlocksByLevel, use.level()),
         speed * Math.max(0D, getConfig().blocksPerSpeed));
-    Loc further = RiftBlinkShifts.stretched(e, extra);
-    if (further != null) {
-      Loc landing = e.to();
+    Loc landing = e.to();
+    Loc further = RiftBlinkShifts.stretched(this, e, extra);
+    if (further != null && RiftBlinkShifts.redirect(this, e, further)) {
       cue(landing.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(landing, further)), FxPriority.TRANSITION,
           FxKind.AESTHETIC, player,
           (FxEmitter cueFx) -> {
             cueFx.particle(Particles.GUST, 1, 0D, 0D, 0D, 0D, 0D);
             RiftCues.threadRig(this, landing.add(0D, 1D, 0D), further.add(0D, 1D, 0D), player);
           });
-      RiftBlinkShifts.redirect(e, further);
     }
     double kept = Math.min(speed, Math.max(0D, getConfig().maxCarriedSpeed));
     RiftBlinkShifts.carry(player, RiftBlinkShifts.heading(e).multiply(kept));

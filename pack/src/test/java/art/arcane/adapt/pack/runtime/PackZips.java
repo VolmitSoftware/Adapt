@@ -3,6 +3,7 @@ package art.arcane.adapt.pack.runtime;
 import art.arcane.adapt.api.asset.AssetBundle;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.asset.AssetCatalog;
+import art.arcane.adapt.engine.asset.AssetPixels;
 import art.arcane.adapt.pack.TestCatalogs;
 import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.platform.value.Id;
@@ -66,14 +67,20 @@ public final class PackZips {
         return Map.entry(file, result.sha1());
     }
 
-    /** The built-in {@code adapt} bundle below {@code resources}, holding the files the server's asset index lists, in its order. */
+    /**
+     * The built-in {@code adapt} bundle below {@code resources}, holding the files the server's asset index lists, in its
+     * order, with the textures as the plugin jar's packed pixels read back, so the zip matches the one a server bakes.
+     */
     static AssetBundle builtinBundle(Path resources) throws IOException {
         Path root = resources.resolve("assets").resolve(Id.ADAPT);
         Map<String, byte[]> files = new TreeMap<>();
         try (Stream<Path> walk = Files.walk(root)) {
             for (Path file : walk.filter(Files::isRegularFile).toList()) {
                 String path = root.relativize(file).toString().replace('\\', '/');
-                if (path.startsWith("textures/gui/") || path.startsWith("textures/item/") || path.startsWith("themes/")) {
+                boolean texture = path.startsWith("textures/gui/") || path.startsWith("textures/item/");
+                if (texture && path.endsWith(".png")) {
+                    files.put(path, AssetPixels.canonical(Files.readAllBytes(file)));
+                } else if (texture || path.startsWith("themes/")) {
                     files.put(path, Files.readAllBytes(file));
                 }
             }

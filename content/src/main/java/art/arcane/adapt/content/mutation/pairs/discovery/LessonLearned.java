@@ -49,9 +49,10 @@ public final class LessonLearned extends ResistPayingAbility<LessonLearned.Confi
     PlayerInventoryRef inventory = player.inventory();
     ItemRef shield = inventory.hand(hand);
     shield.setDamage(shield.damage() + durability);
+    boolean bare = ItemVariants.bareShield(shield);
     inventory.setHand(hand, shield);
     int worn = shield.maxDamage() <= 0 ? 0 : Math.min(100, shield.damage() * 100 / shield.maxDamage());
-    if (ItemVariants.live() && shield.itemModel() == null) {
+    if (ItemVariants.live() && bare) {
       int crack = Math.min(ItemVariants.SHIELD_CRACK.size() - 1, worn * ItemVariants.SHIELD_CRACK.size() / 100);
       ItemVariants.flashShield(player, ItemVariants.SHIELD_CRACK.get(crack), CRACK_TICKS);
       fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player)

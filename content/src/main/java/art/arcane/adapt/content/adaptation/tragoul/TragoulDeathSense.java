@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -142,6 +143,13 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent event) {
     removeTarget(event.entity().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityRemoveEvent event) {
+    if (event.entity() instanceof LivingRef) {
+      removeTarget(event.entity().uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -293,8 +301,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
       LivingRef target = entry.getValue();
       nextTargetInspectionAt.put(targetId, now + TARGET_INSPECTION_MILLIS);
       if (!AdaptApi.scheduler().runEntity(target, () -> inspectTargetOwned(target, now))) {
-        pendingTargetInspections.remove(targetId);
-        nextTargetInspectionAt.remove(targetId);
+        removeTarget(targetId);
       }
     }
   }
@@ -599,7 +606,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
   }
 
   private void track(LivingRef target) {
-    if (!lifecycleCleanupStarted.get()) {
+    if (!lifecycleCleanupStarted.get() && !spatialIndex.isEmpty()) {
       trackedTargets.put(target.uuid(), target);
     }
   }

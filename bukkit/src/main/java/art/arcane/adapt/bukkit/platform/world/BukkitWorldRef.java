@@ -53,6 +53,7 @@ import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.structure.StructureType;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.StructureSearchResult;
@@ -71,6 +72,8 @@ import java.util.function.Predicate;
 /** World handle. Equality is by Bukkit world UID; the handle goes stale when Bukkit unloads the world. */
 public final class BukkitWorldRef implements WorldRef {
   private static final double RAIN_TEMPERATURE = 0.15D;
+  private static final EquipmentSlot[] LOCKABLE_SLOTS = {EquipmentSlot.HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
+      EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
   private static volatile Optional<GeneratedChunkStructures> structureMetadata;
   private final World world;
   private final UUID uid;
@@ -431,6 +434,12 @@ public final class BukkitWorldRef implements WorldRef {
       stand.setMarker(style.marker());
       stand.setCollidable(style.collidable());
       stand.setArms(style.arms());
+      if (style.locked()) {
+        for (EquipmentSlot slot : LOCKABLE_SLOTS) {
+          stand.addEquipmentLock(slot, ArmorStand.LockType.ADDING_OR_CHANGING);
+          stand.addEquipmentLock(slot, ArmorStand.LockType.REMOVING_OR_CHANGING);
+        }
+      }
       if (prepare != null) {
         prepare.accept(BukkitRefs.entity(stand));
       }

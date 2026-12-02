@@ -334,7 +334,9 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
 
     BlockRef block = sample.location.world().blockAt(sample.location);
     BlockStateRef ageable = block.state();
+    boolean byAge = HerbalismGrowables.ageIsRipeness(block.type());
     if (AdaptApi.settings().isGrowthBlacklisted(block.type())
+        || (!byAge && !(HerbalismFidelity.realGrowth() && HerbalismGrowables.isCrop(block.type())))
         || ageable.age() < 0
         || ageable.age() >= ageable.maxAge()
         || !canInteract(player, block.location())
@@ -359,6 +361,14 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     if (currentAfterCharge.age() < 0
         || currentAfterCharge.age() >= currentAfterCharge.maxAge()) {
       completeGrowthSample(sample.pulse, false);
+      return;
+    }
+    if (!byAge) {
+      boolean grew = HerbalismFidelity.grow(block, sample.growthStep);
+      if (grew) {
+        XpProvenance.recordBonemeal(block);
+      }
+      completeGrowthSample(sample.pulse, grew);
       return;
     }
     int grownAge = Math.min(currentAfterCharge.maxAge(), currentAfterCharge.age() + sample.growthStep);

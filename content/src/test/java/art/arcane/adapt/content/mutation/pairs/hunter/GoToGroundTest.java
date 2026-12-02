@@ -4,7 +4,11 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
@@ -13,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -69,6 +74,49 @@ class GoToGroundTest {
     hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
 
     assertThat(hunter.bench.player.location().y()).isEqualTo(Y);
+  }
+
+  @Test
+  void quittingUnderLeavesYouOnTheSurfaceWithTheGroundClosed() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    ground("gravel");
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    hunter.bench.adapt.post(new PlayerQuitEvent(hunter.bench.player));
+    hunter.bench.player.setOnline(false);
+
+    assertThat(hunter.bench.player.location().y()).isEqualTo(Y);
+    assertThat(at(Y)).isEqualTo(Id.minecraft("air"));
+    assertThat(at(Y - 1)).isEqualTo(Id.minecraft("gravel"));
+    assertThat(at(Y - 2)).isEqualTo(Id.minecraft("gravel"));
+  }
+
+  @Test
+  void dyingUnderDoesNotPullTheRespawnedPlayerBackToThePit() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    ground("dirt");
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    hunter.bench.adapt.post(new PlayerDeathEvent(hunter.bench.player, null, null, null, DamageCause.FIRE_TICK,
+        new ArrayList<>(), 0, false, false, 0, 0, 0));
+    Loc spawn = new Loc(hunter.bench.world, 40.5D, Y, 40.5D);
+    hunter.bench.player.moveTo(spawn);
+    hunter.bench.advance(45);
+
+    assertThat(hunter.bench.player.location().x()).isEqualTo(40.5D);
+    assertThat(at(Y - 1)).isEqualTo(Id.minecraft("dirt"));
+    assertThat(at(Y - 2)).isEqualTo(Id.minecraft("dirt"));
+  }
+
+  @Test
+  void theLidOverThePitCannotBeMined() {
+    hunter.learn(AbilitySlot.FIRST, 1);
+    ground("clay");
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    BlockBreakEvent mined = hunter.bench.breakBlock(hunter.bench.world.blockAt(0, Y, 0));
+
+    assertThat(mined.isCancelled()).isTrue();
   }
 
   private void ground(String type) {

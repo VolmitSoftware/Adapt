@@ -31,6 +31,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -44,6 +45,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -61,10 +63,13 @@ import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -149,9 +154,15 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
+  }
+
   @Handle
   public void on(PlayerQuitEvent e) {
-    cooldowns.remove(e.player().uuid());
+    long now = System.currentTimeMillis();
+    cooldowns.values().removeIf((Long until) -> until <= now);
     stasis.quit(e.player());
   }
 
@@ -283,7 +294,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
    */
   static ShellRig dome(Adaptation<?> owner, Loc center, double radius, int lifetimeTicks) {
     DisplayRig rig = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null,
-        DisplayRig::fallbackViewer);
+        PackLook::plainViewer);
     if (rig == null) {
       return null;
     }
@@ -291,8 +302,19 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     int turn = dome.group(Vec3.UP, Math.toRadians(DOME_DEGREES_PER_STEP));
     dome.facets(DOME_PANEL, DOME_PANEL_THICKNESS, turn, DOME_PANEL_LIGHT, radius >= 2D ? DOME_CRYSTAL : null,
         DOME_CRYSTAL_LIGHT);
+    dome.twin(crystalShell(owner, center, radius, lifetimeTicks), 20, 1.05D);
     dome.start(DOME_GROW_TICKS, DOME_STEP_TICKS);
     return dome;
+  }
+
+  /** The bubble for pack viewers: one crystal shell with a glint layer, turning slowly. */
+  private static @Nullable PackScene crystalShell(Adaptation<?> owner, Loc center, double radius, int lifetimeTicks) {
+    PackScene scene = PackScene.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, 0.35D);
+    if (scene != null) {
+      PackLook shell = PackLook.sized(PackLook.STASIS_SMALL, PackLook.STASIS, PackLook.STASIS_LARGE, radius);
+      scene.part(shell, null, Vec3.ZERO, new Vec3(radius, radius, radius), Quat.IDENTITY, Math.toRadians(6D));
+    }
+    return scene;
   }
 
   public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause) {

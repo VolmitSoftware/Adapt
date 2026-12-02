@@ -45,6 +45,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -444,7 +445,11 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         }
 
         e.setDamage(e.damage() * (1D + getMountedDamageBonus(level)));
-        xp(attacker, e.damage() * getConfig().xpPerMountedDamage);
+        double credited = e.entity().has(EntityTrait.ARMOR_STAND) ? 0D
+            : CombatXp.credit(getSkill().getId().toString(), attacker, e);
+        if (credited > 0D) {
+          xp(attacker, credited * getConfig().xpPerMountedDamage);
+        }
         if (hitCd.isReady(attacker.uuid(), 200)) {
           hitCd.mark(attacker.uuid());
           int count = Math.min(9, 4 + level);

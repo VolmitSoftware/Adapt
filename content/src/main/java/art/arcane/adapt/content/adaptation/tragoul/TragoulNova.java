@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
@@ -243,7 +244,7 @@ public final class TragoulNova {
     double healthBefore = enemy.health() + enemy.absorption();
     enemy.data().set(NOVA_KEY, now);
     enemy.setNoDamageTicks(0);
-    enemy.damage(application.plan().damage(), application.plan().owner());
+    AbilityDamage.deal(enemy, application.plan().damage(), application.plan().owner());
     double healthAfter = enemy.isDead() ? 0D : enemy.health() + enemy.absorption();
     boolean successful = healthAfter < healthBefore;
     if (!successful) {

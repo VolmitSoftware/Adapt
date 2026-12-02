@@ -29,7 +29,8 @@ import java.util.zip.ZipFile;
 
 /**
  * Adapt's own art as the {@code adapt} bundle. The build writes {@value #INDEX} next to the files, one path below
- * {@code assets/adapt/} per line, because a packed or directory-stripped jar cannot be listed.
+ * {@code assets/adapt/} per line, because a packed or directory-stripped jar cannot be listed. Images the build packed
+ * into {@link AssetPixels#BUILTIN} read as PNGs encoded from those pixels.
  *
  * <p>Every file is read in one pass from the jar or folder that holds the first listed file. A class loader lookup per
  * file would search every jar the loader knows, which on a large mod pack costs seconds; a file the pass does not
@@ -92,7 +93,14 @@ public final class BuiltinAssets {
     Objects.requireNonNull(loader, "loader");
     URL index = loader.getResource(INDEX);
     List<String> paths = index == null ? List.of() : paths(index);
-    Map<String, byte[]> contents = paths.isEmpty() ? Map.of() : readTogether(loader, paths);
+    Map<String, byte[]> contents = new HashMap<>();
+    for (Map.Entry<String, AssetPixels.Image> image : AssetPixels.builtin(loader).entrySet()) {
+      contents.put(image.getKey(), AssetPixels.png(image.getValue()));
+    }
+    List<String> files = paths.stream().filter((String path) -> !contents.containsKey(path)).toList();
+    if (!files.isEmpty()) {
+      contents.putAll(readTogether(loader, files));
+    }
     List<AssetEntry> entries = new ArrayList<>(paths.size());
     for (String path : paths) {
       entries.add(AssetBundle.classify(Id.ADAPT, path));

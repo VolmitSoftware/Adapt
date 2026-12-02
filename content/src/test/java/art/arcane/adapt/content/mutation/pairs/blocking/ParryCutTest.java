@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
@@ -56,6 +57,18 @@ class ParryCutTest {
 
     assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
     assertThat(attacker.attributeValue(Attributes.MOVEMENT_SPEED)).isLessThan(1D);
+  }
+
+  @Test
+  void aRaiseWhileTheShieldCoolsDownOpensNoParry() {
+    shield.ability(AbilitySlot.FIRST, 3, ParryCut.class);
+    shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
+    shield.bench.player.setCooldown(Id.minecraft("shield"), 100);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+
+    assertThat(attacker.damageTaken()).isZero();
   }
 
   @Test

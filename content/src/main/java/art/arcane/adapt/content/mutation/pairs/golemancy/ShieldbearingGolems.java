@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -97,7 +98,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
     shot.teleport(eye.add(heading.multiply(0.8D)), TeleportCause.PLUGIN).whenComplete((Boolean moved, Throwable failure) -> {
       if (failure == null && Boolean.TRUE.equals(moved)) {
         AdaptApi.scheduler().runEntity(shot, () -> {
-          shot.setShooter(owner);
+          RangedProjectiles.redirect(shot, owner);
           shot.setVelocity(velocity);
           BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.ARROW_WAKE.type()).build());
         });

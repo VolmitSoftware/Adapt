@@ -17,6 +17,7 @@ import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.PackedGolem;
 import art.arcane.adapt.content.item.ChalkWandItem;
+import art.arcane.adapt.content.item.MergedItems;
 import art.arcane.adapt.engine.item.AdaptItems;
 import art.arcane.adapt.engine.item.ExperienceOrb;
 import art.arcane.adapt.engine.item.KnowledgeOrb;
@@ -51,8 +52,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  */
 class ContentItemLooksTest {
-  /** Definitions that only recognise stacks built elsewhere, which are checked one variant at a time below. */
-  private static final Set<Id> UMBRELLA_DEFINITIONS = Set.of(GolemItems.ITEM.id(), ArchitectChalkLine.ITEM.id());
+  /**
+   * Definitions that only recognise stacks built elsewhere: golem and chalk items are checked one variant at a time
+   * below, merged items keep the look of the item they currently are.
+   */
+  private static final Set<Id> UMBRELLA_DEFINITIONS = Set.of(GolemItems.ITEM.id(), ArchitectChalkLine.ITEM.id(),
+      MergedItems.OMNI_TOOL.id(), MergedItems.MULTI_ARMOR.id());
   /** Definitions drawn by the vanilla look of their material on purpose. */
   private static final Set<Id> VANILLA_LOOK = Set.of(Id.adapt("mixed_splash"));
 

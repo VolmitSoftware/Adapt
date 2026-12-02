@@ -1,6 +1,13 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.testkit.RuntimeSpy;
@@ -46,6 +53,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -312,6 +320,43 @@ class GolemFrostFrameTest extends AdaptTestBase {
     verify(targetHit).setDamage(4D);
     verify(bystanderHit, never()).setDamage(anyDouble());
     verify(vanillaHit, never()).setDamage(anyDouble());
+  }
+
+  @Test
+  void aShardBoltHitOnABlazeDealsAtLeastTheVanillaSnowballDamage() {
+    MobRef golem = boundGolem();
+    AtomicReference<BoltSpec> adopted = new AtomicReference<>();
+    Bolt bolt = mock(Bolt.class);
+    lenient().when(bolt.entity()).thenReturn(mock(EntityRef.class));
+    BoltPort port = new BoltPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public Optional<Bolt> adopt(ProjectileRef projectile, BoltSpec spec) {
+        adopted.set(spec);
+        return Optional.of(bolt);
+      }
+    };
+    AdaptPorts.install(BoltPort.class, port);
+    try {
+      learned(1).on(launch(snowball(golem)));
+      MobRef blaze = hostile();
+      lenient().when(blaze.type()).thenReturn(Id.minecraft("blaze"));
+      MobRef zombie = hostile();
+      lenient().when(zombie.type()).thenReturn(Id.minecraft("zombie"));
+      Loc at = new Loc(world, 0D, 64D, 0D);
+
+      adopted.get().onHit().accept(new BoltHit(bolt, blaze, null, at, new Vec3(1D, 0D, 0D), 0, true));
+      adopted.get().onHit().accept(new BoltHit(bolt, zombie, null, at, new Vec3(1D, 0D, 0D), 0, true));
+
+      verify(blaze).damage(3D, golem);
+      verify(zombie).damage(1D, golem);
+    } finally {
+      AdaptPorts.uninstall(BoltPort.class);
+    }
   }
 
   @Test

@@ -77,7 +77,7 @@ public final class SweepLunge extends PairAbility<SweepLunge.Config> {
   private int sweep(PlayerRef p, double reach) {
     Loc at = p.location();
     List<EntityRef> drops = at.world().entitiesIn(Box.around(at.add(0D, 0.5D, 0D).position(), reach, 1D, reach),
-        (EntityRef entity) -> entity instanceof ItemEntityRef item && item.isValid() && item.canPlayerPickup());
+        (EntityRef entity) -> entity instanceof ItemEntityRef item && item.canPlayerPickup() && canSnatchItem(p, item));
     int swept = 0;
     for (EntityRef entity : drops) {
       if (swept >= MAX_ITEMS) {

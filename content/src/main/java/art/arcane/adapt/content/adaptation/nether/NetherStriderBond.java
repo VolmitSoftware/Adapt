@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -188,7 +189,7 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
         return;
       }
 
-      Loc safe = findSafeLanding(loc, radius);
+      Loc safe = findSafeLanding(p, loc, radius);
       if (safe == null) {
         return;
       }
@@ -293,7 +294,7 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
         || (RESCUE_AIR.contains(feet) && (below.equals(LAVA) || (RESCUE_AIR.contains(below) && belowStriderHeight.equals(LAVA))));
   }
 
-  private Loc findSafeLanding(Loc origin, int radius) {
+  private Loc findSafeLanding(PlayerRef p, Loc origin, int radius) {
     WorldRef world = origin.world();
     if (world == null) {
       return null;
@@ -322,7 +323,10 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
             }
 
             if (isPassable(world.blockAt(x, y + 1, z)) && isPassable(world.blockAt(x, y + 2, z))) {
-              return new Loc(world, x + 0.5D, y + 1D, z + 0.5D, origin.yaw(), origin.pitch());
+              Loc landing = new Loc(world, x + 0.5D, y + 1D, z + 0.5D, origin.yaw(), origin.pitch());
+              if (reachable(p, landing)) {
+                return landing;
+              }
             }
           }
         }
@@ -330,6 +334,17 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
     }
 
     return null;
+  }
+
+  /** A landing the player may enter and can see from the eyes, so no rescue lands behind a wall or in a closed room. */
+  private boolean reachable(PlayerRef p, Loc landing) {
+    if (!allows(ProtectionCheck.REGION, p, landing, null)) {
+      return false;
+    }
+    Vec3 eye = p.eyeLocation().position();
+    Vec3 gap = landing.position().add(0D, 1D, 0D).subtract(eye);
+    double distance = gap.length();
+    return distance < 1.0E-6D || landing.world().rayTraceBlock(eye, gap, distance, false) == null;
   }
 
   private boolean isSolidGround(BlockRef b) {

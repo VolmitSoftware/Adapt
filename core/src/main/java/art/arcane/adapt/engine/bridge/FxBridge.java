@@ -20,6 +20,7 @@ import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.fx.Fx;
 import art.arcane.adapt.engine.fx.FxEvents;
+import art.arcane.adapt.engine.fx.FxModes;
 import art.arcane.adapt.engine.fx.FxTimeline;
 import art.arcane.adapt.engine.fx.WorldEmitter;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -75,6 +76,10 @@ public final class FxBridge implements FxRuntime {
       }
       args = event.args();
     }
+    if (FxModes.degraded(kind)) {
+      degrade(owner, location, args, priority, kind, cause, fallback);
+      return;
+    }
     FxEmitter emitter = WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause));
     if (location == null) {
       fallback.accept(emitter);
@@ -97,6 +102,10 @@ public final class FxBridge implements FxRuntime {
       args = event.args();
     }
     Loc location = entity == null || entity.world() == null ? null : entity.location();
+    if (FxModes.degraded(kind)) {
+      degrade(owner, location, args, priority, kind, cause, fallback);
+      return;
+    }
     FxEmitter emitter = WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause));
     if (location == null) {
       fallback.accept(emitter);
@@ -113,6 +122,16 @@ public final class FxBridge implements FxRuntime {
    */
   @Override
   public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
+    return attach(owner, entity, cue, kind, cause, false);
+  }
+
+  @Override
+  public FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind) {
+    return attach(owner, player, cue, kind, player, true);
+  }
+
+  private FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause,
+                          boolean causeOnly) {
     if (owner == null || entity == null || cue == null) {
       return FxAttach.NONE;
     }
@@ -124,7 +143,7 @@ public final class FxBridge implements FxRuntime {
       }
       args = event.args();
     }
-    if (ClientUiService.tier() != ServerTier.MODDED
+    if (FxModes.degraded(kind) || ClientUiService.tier() != ServerTier.MODDED
         || !(particlesAllowed(owner, kind, cause) || soundsAllowed(owner, kind, cause))) {
       return FxAttach.NONE;
     }
@@ -135,7 +154,7 @@ public final class FxBridge implements FxRuntime {
     int handle = HANDLES.incrementAndGet();
     FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
     List<UUID> viewers = new ArrayList<>();
-    for (PlayerRef player : world.players()) {
+    for (PlayerRef player : causeOnly ? List.of(cause) : world.players()) {
       UUID viewer = player.uuid();
       if (FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
         FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
@@ -145,9 +164,10 @@ public final class FxBridge implements FxRuntime {
     return new Attached(handle, entity, List.copyOf(viewers));
   }
 
+  /** False outside FULL for aesthetic effects too: particles sent straight to the platform cannot follow the mode. */
   @Override
   public boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
-    return owner != null && Fx.particlesAllowed(owner, kind, cause);
+    return owner != null && !FxModes.degraded(kind) && Fx.particlesAllowed(owner, kind, cause);
   }
 
   @Override
@@ -159,6 +179,26 @@ public final class FxBridge implements FxRuntime {
   public void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound,
                     float volume, float pitch, FxKind kind) {
     Fx.sound(owner, viewer, location, sound, volume, pitch, kind);
+  }
+
+  @Override
+  public boolean displaysAllowed(FxKind kind) {
+    return !FxModes.degraded(kind);
+  }
+
+  @Override
+  public void standIn(ContentComponent owner, Loc anchor, FxKind kind, PlayerRef cause) {
+    FxModes.standIn(now(owner, anchor, FxPriority.TRANSITION, kind, cause), FxModes.defaultRadius());
+  }
+
+  /**
+   * A cue under an effects mode that draws no cues: a short stand-in shape at {@code location} on the mode's emitter,
+   * then {@code fallback} with aesthetic particles off, so only its sounds and functional parts play.
+   */
+  private static void degrade(ContentComponent owner, Loc location, FxArgs args, FxPriority priority, FxKind kind,
+                              PlayerRef cause, Consumer<FxEmitter> fallback) {
+    FxModes.standIn(WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause)), FxModes.radius(args));
+    FxModes.quietly(() -> fallback.accept(WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause))));
   }
 
   /** An emitter whose cue already posted its {@link AdaptEffectEvent}. */

@@ -68,12 +68,33 @@ class AshLetteringTest {
     assertThat(kill(false)).isEmpty();
   }
 
+  @Test
+  void gearThatDropsAnywayIsNotCopiedIntoABook() {
+    AshLettering ability = nether.learn(AbilitySlot.FIRST, 1, AshLettering.class);
+    ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    nether.bench.player.setFireTicks(100);
+    FakeLiving zombie = nether.zombie(1.5D, 1.5D);
+    ItemRef sword = FakeItem.tool("iron_sword", 250).enchant("sharpness", 4);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, sword);
+    List<ItemRef> drops = new ArrayList<>();
+    drops.add(sword.copy());
+
+    List<ItemRef> after = kill(zombie, true, drops);
+
+    assertThat(after).hasSize(1);
+    assertThat(after.getFirst().storedEnchantments()).isEmpty();
+  }
+
   private List<ItemRef> kill(boolean burning) {
     FakeLiving zombie = nether.zombie(1.5D, 1.5D);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250).enchant("sharpness", 4).enchant("unbreaking", 1));
+    return kill(zombie, burning, new ArrayList<>());
+  }
+
+  private List<ItemRef> kill(FakeLiving zombie, boolean burning, List<ItemRef> drops) {
     zombie.setFireTicks(burning ? 60 : 0);
     zombie.setDead(true);
     return nether.bench.adapt.post(new EntityDeathEvent(zombie, nether.bench.player, nether.bench.player, nether.bench.player,
-        DamageCause.ENTITY_ATTACK, new ArrayList<>(), 0)).drops();
+        DamageCause.ENTITY_ATTACK, drops, 0)).drops();
   }
 }

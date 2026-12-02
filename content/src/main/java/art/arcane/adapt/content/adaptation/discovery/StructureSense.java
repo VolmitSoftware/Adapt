@@ -31,6 +31,10 @@ public final class StructureSense {
     return !sweeps.isEmpty();
   }
 
+  public boolean sweeping(UUID playerId) {
+    return sweeps.containsKey(playerId);
+  }
+
   public Set<UUID> sweepingPlayers() {
     return Set.copyOf(sweeps.keySet());
   }

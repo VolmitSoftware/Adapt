@@ -20,6 +20,10 @@ public final class KineticsJumpBoost {
   private static final String SLOT_BASE_JUMP = "base-jump";
   private static final String SLOT_HOP = "hop";
   private static final String SLOT_FLOAT = "float";
+  private static final String SLOT_BASE_FALL = "base-fall";
+  private static final String SLOT_HOP_FALL = "hop-fall";
+  /** Vanilla safe fall distance: a fall up to this height deals no damage. */
+  static final double VANILLA_SAFE_FALL = 3D;
   private static final long HOP_DURATION_TICKS = 10L;
 
   private final Adaptation<?> owner;
@@ -50,6 +54,31 @@ public final class KineticsJumpBoost {
 
   public void removeBase(PlayerRef p) {
     AdaptAttributeService.get().remove(p, owner.getId().toString(), SLOT_BASE_JUMP, Attributes.JUMP_STRENGTH);
+    AdaptAttributeService.get().remove(p, owner.getId().toString(), SLOT_BASE_FALL, Attributes.SAFE_FALL_DISTANCE);
+  }
+
+  /** Raises safe fall distance so landing from a standing jump of {@code height} blocks deals no damage. */
+  public void cushionBase(PlayerRef p, double height) {
+    double bonus = height - VANILLA_SAFE_FALL;
+    if (!p.hasAttribute(Attributes.SAFE_FALL_DISTANCE) || bonus <= 0D) {
+      AdaptAttributeService.get().remove(p, owner.getId().toString(), SLOT_BASE_FALL, Attributes.SAFE_FALL_DISTANCE);
+      return;
+    }
+    AdaptAttributeService.get().apply(p, owner.getId().toString(), SLOT_BASE_FALL, Attributes.SAFE_FALL_DISTANCE,
+        bonus, AttributeOperation.ADD_VALUE);
+  }
+
+  /**
+   * Raises safe fall distance until the hop lands so its peak of {@code flight} deals no damage; {@code baseHeight} is
+   * the standing jump {@link #cushionBase} already covers.
+   */
+  public void cushionHop(PlayerRef p, KineticsJumpPhysics.Flight flight, double baseHeight) {
+    double bonus = flight.peak() - Math.max(VANILLA_SAFE_FALL, baseHeight);
+    if (!p.hasAttribute(Attributes.SAFE_FALL_DISTANCE) || bonus <= 0D) {
+      return;
+    }
+    AdaptAttributeService.get().applyTimed(p, owner.getId().toString(), SLOT_HOP_FALL, Attributes.SAFE_FALL_DISTANCE,
+        bonus, AttributeOperation.ADD_VALUE, flight.airTicks() + HOP_DURATION_TICKS);
   }
 
   public void hop(PlayerRef p, Hop hop) {

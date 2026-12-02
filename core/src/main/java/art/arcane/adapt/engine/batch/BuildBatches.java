@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.CampfireRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -397,12 +398,29 @@ public final class BuildBatches {
       return null;
     }
 
+    /** Lecterns, jukeboxes, pots and campfires hold items outside {@link BlockRef#container()}. */
     private boolean holdsItems(BlockRef block) {
-      InventoryRef container = block.container();
-      if (container == null) {
+      if (holdsItems(block.container()) || holdsItems(block.blockInventory())) {
+        return true;
+      }
+      CampfireRef campfire = block.campfire().orElse(null);
+      if (campfire == null) {
         return false;
       }
-      for (ItemRef item : container.contents()) {
+      for (int slot = 0; slot < campfire.size(); slot++) {
+        ItemRef item = campfire.item(slot);
+        if (item != null && !item.isEmpty()) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    private boolean holdsItems(@Nullable InventoryRef inventory) {
+      if (inventory == null) {
+        return false;
+      }
+      for (ItemRef item : inventory.contents()) {
         if (item != null && !item.isEmpty()) {
           return true;
         }

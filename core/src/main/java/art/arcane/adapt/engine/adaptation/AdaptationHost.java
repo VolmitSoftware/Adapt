@@ -414,7 +414,8 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
 
   @Override
   public void xp(PlayerRef player, @Nullable Loc at, double amount, @Nullable String rewardKey, boolean silent) {
-    if (!isPlayerEnabled(player) || !Double.isFinite(amount) || amount <= 0D) {
+    if (!isPlayerEnabled(player) || !Double.isFinite(amount) || amount <= 0D
+        || !AdaptationRuntimeGuards.paysCombatXp(adaptation, player)) {
       return;
     }
     double payable = adaptation.payableXp(player, amount);

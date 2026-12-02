@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -22,7 +21,6 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -43,6 +41,7 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
   private static final String SLOT = "pick-and-sieve";
   private final ExcavationLoot treasure = new ExcavationLoot();
   private final ExcavationLoot bones = new ExcavationLoot();
+  private final DigSpeed speed = new DigSpeed(this, SLOT, playerState());
 
   public PickAndSieve(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gravel"));
@@ -62,16 +61,19 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
+    if (!soft(e.block().type())) {
+      speed.end(player);
+      return;
+    }
     int level = getActiveLevel(player);
-    if (level <= 0 || !soft(e.block().type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
+    if (level <= 0 || !ItemKinds.isPickaxe(player.inventory().mainHand())
         || !player.hasAttribute(Attributes.BLOCK_BREAK_SPEED)) {
       return;
     }
     double share = byLevel(getConfig().shovelShareByLevel, level);
     double bonus = (LastSwingHands.pickaxeSpeed(player.inventory().mainHand().type()) * share) - 1D;
     if (bonus > 0D) {
-      AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED, bonus,
-          AttributeOperation.ADD_MULTIPLIED_BASE, 40L);
+      speed.apply(player, bonus, 40L);
     }
   }
 

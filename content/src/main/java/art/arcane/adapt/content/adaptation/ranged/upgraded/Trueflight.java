@@ -172,6 +172,11 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
         false, ricochet, now));
   }
 
+  /** Whether Trueflight steers {@code arrow}; one steered arrow has no other steerer. */
+  public boolean steers(EntityRef arrow) {
+    return flights.containsKey(arrow.uuid());
+  }
+
   @Override
   public void onTick() {
     long now = System.currentTimeMillis();

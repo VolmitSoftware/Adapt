@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectBlockMarks;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.content.skill.SkillNether;
@@ -13,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,6 +51,39 @@ class LavaFootingTest {
     assertThat(lava.type()).isEqualTo(Id.minecraft("smooth_basalt"));
     rig.bench.player.moveTo(new Loc(rig.bench.world, 10.5D, SignatureBench.Y, 10.5D));
     rig.bench.advance(20 * 20 + 1);
+    assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
+  }
+
+  @Test
+  void flowingLavaIsLeftFlowing() {
+    rig.learn(AbilitySlot.FIRST, 1, LavaFooting.class);
+    rig.bench.upgrade("architect", Skyhook.class, 3);
+    BlockRef lava = rig.block(0, SignatureBench.Y - 1, 0, "lava");
+    rig.bench.world.set(lava.pos(), FakeBlockState.of("lava").with("level", "3"));
+    rig.bench.player.setSneaking(true);
+
+    rig.bench.adapt.post(new PlayerMoveEvent(rig.bench.player, rig.bench.player.location(), rig.bench.player.location()));
+
+    assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
+    assertThat(lava.state().property("level")).isEqualTo("3");
+  }
+
+  @Test
+  void basaltLeftByACrashMeltsWhenItsChunkLoads() throws Exception {
+    LavaFooting footing = rig.learn(AbilitySlot.FIRST, 1, LavaFooting.class);
+    rig.bench.upgrade("architect", Skyhook.class, 3);
+    BlockRef lava = rig.block(0, SignatureBench.Y - 1, 0, "lava");
+    rig.bench.world.set(lava.pos(), FakeBlockState.of("lava").with("level", "0"));
+    rig.bench.player.setSneaking(true);
+    rig.bench.adapt.post(new PlayerMoveEvent(rig.bench.player, rig.bench.player.location(), rig.bench.player.location()));
+    assertThat(lava.type()).isEqualTo(Id.minecraft("smooth_basalt"));
+    Field marks = LavaFooting.class.getDeclaredField("basalt");
+    marks.setAccessible(true);
+    ((ArchitectBlockMarks) marks.get(footing)).clear();
+
+    rig.bench.adapt.post(new ChunkEvent(rig.bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    rig.bench.advance(2);
+
     assertThat(lava.type()).isEqualTo(Id.minecraft("lava"));
   }
 

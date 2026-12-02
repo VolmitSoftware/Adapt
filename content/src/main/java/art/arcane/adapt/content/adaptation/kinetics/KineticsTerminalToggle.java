@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.event.AdaptationUnlearnEvent;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
@@ -34,6 +35,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -78,10 +80,23 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
-    AdaptAttributeService.get().removeAll(player.player(), getId().toString());
-    states.remove(player.player().uuid());
-    lastTap.remove(player.player().uuid());
-    HudStatus.clear(player.player().uuid(), this, HudGlyph.TOGGLE);
+    endMode(player.player());
+  }
+
+  /** Unlearning stops the move events that would otherwise end the mode, so it ends here. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(AdaptationUnlearnEvent e) {
+    if (e.adaptation().equals(getId()) && e.level() <= 0) {
+      endMode(e.player());
+    }
+  }
+
+  private void endMode(PlayerRef p) {
+    AdaptAttributeService.get().removeAll(p, getId().toString());
+    showMode(p, MODE_NONE);
+    states.remove(p.uuid());
+    lastTap.remove(p.uuid());
+    HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
   }
 
   @Override
@@ -179,12 +194,21 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
     int level = getActiveLevel(p);
     if (level <= 0) {
       state.mode = MODE_NONE;
+      showMode(p, MODE_NONE);
       AdaptAttributeService.get().removeAll(p, getId().toString());
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
       return;
     }
 
     refreshMode(p, state.mode, level);
+  }
+
+  @Handle
+  public void on(PlayerQuitEvent e) {
+    FxAttach cue = modeCues.remove(e.player().uuid());
+    if (cue != null) {
+      cue.end();
+    }
   }
 
   static boolean shouldToggle(boolean onGround, int airTicks, int minAirTicks) {

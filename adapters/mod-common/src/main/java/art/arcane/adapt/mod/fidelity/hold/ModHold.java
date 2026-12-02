@@ -29,6 +29,7 @@ final class ModHold implements Hold {
     private final double maxMass;
     private final int limitTicks;
     private final Set<UUID> passed = new HashSet<>();
+    private final Set<UUID> told = new HashSet<>();
     private final boolean restoreAware;
     private int ticks;
     private int taps;
@@ -164,5 +165,10 @@ final class ModHold implements Hold {
     /** Entities the held target has already been carried through. */
     Set<UUID> passed() {
         return passed;
+    }
+
+    /** The viewers a frame of this hold went to; the end goes to them all. */
+    Set<UUID> told() {
+        return told;
     }
 }

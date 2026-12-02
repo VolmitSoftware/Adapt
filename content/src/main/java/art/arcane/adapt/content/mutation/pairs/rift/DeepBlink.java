@@ -110,9 +110,9 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
     double travelled = RiftMoves.from(e).sameWorld(e.to()) ? RiftMoves.from(e).distance(e.to()) : 0D;
     double multiplier = Math.max(1D, byLevel(getConfig().distanceMultiplierByLevel, use.level()));
     boolean predicted = !RiftMoves.from(e).equals(e.from());
-    Loc further = predicted ? null : RiftBlinkShifts.stretched(e, travelled * (multiplier - 1D));
+    Loc further = predicted ? null : RiftBlinkShifts.stretched(this, e, travelled * (multiplier - 1D));
     if (further != null) {
-      RiftBlinkShifts.redirect(e, further);
+      RiftBlinkShifts.redirect(this, e, further);
     }
     int air = player.remainingAir() + (byLevel(getConfig().bubblesByLevel, use.level()) * TICKS_PER_BUBBLE);
     player.setRemainingAir(Math.min(player.maximumAir(), air));

@@ -44,7 +44,7 @@ final class GolemancySupport {
 
   static void registerRecipe(SimpleAdaptation<?> adaptation, ShapedRecipeParser parser, String name, ConfiguredShapedRecipe spec, int level) {
     Id key = Id.adapt(name);
-    GolemItems.recipeBook().register(parser, key, spec).ifPresent(recipe -> adaptation.registerRecipe(recipe.withRequiredLevel(level)));
+    GolemItems.recipeBook().register(parser, key, spec).ifPresent(recipe -> adaptation.registerCrafterRecipe(recipe.withRequiredLevel(level)));
     if (spec.isEnabled()) {
       GolemItems.craftCounter().track(key);
     }

@@ -76,6 +76,11 @@ public final class ChronosEffectStretch {
     if (action != EntityPotionEffectEvent.Action.ADDED && action != EntityPotionEffectEvent.Action.CHANGED) {
       return;
     }
+    // Beacons and conduits top their effect up every few seconds; only the first application is stretched.
+    if (action == EntityPotionEffectEvent.Action.CHANGED && (e.cause() == EntityPotionEffectEvent.Cause.BEACON
+        || e.cause() == EntityPotionEffectEvent.Cause.CONDUIT)) {
+      return;
+    }
     if (!(e.entity() instanceof PlayerRef p)) {
       return;
     }

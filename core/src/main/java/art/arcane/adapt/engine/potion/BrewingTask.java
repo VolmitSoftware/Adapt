@@ -5,6 +5,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.VanillaUse;
+import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.engine.item.AdaptItems;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
@@ -20,6 +21,7 @@ import art.arcane.adapt.util.common.scheduling.Tasks;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -39,6 +41,7 @@ public final class BrewingTask implements Runnable {
   private final Consumer<BrewingTask> completion;
   private final int totalBrewTime;
   private int brewTime;
+  private AtomicInteger boost;
   private boolean initialized;
   private volatile boolean cancelled;
 
@@ -156,6 +159,7 @@ public final class BrewingTask implements Runnable {
       }
       consumeFuel(stand);
       initialized = true;
+      boost = BrewBoost.begin(block);
       stand.setBrewingTime(DEFAULT_BREW_TIME);
     } else if (!hasRecipeInputs(recipe, bottles, stand)) {
       cancel();
@@ -184,7 +188,7 @@ public final class BrewingTask implements Runnable {
       cancel();
       return;
     }
-    brewTime--;
+    brewTime = Math.max(0, brewTime - 1 - boost.getAndSet(0));
     stand.setBrewingTime(getRemainingTime());
     if (!Tasks.runAt(location, this::run, 1)) {
       cancel();
@@ -196,6 +200,9 @@ public final class BrewingTask implements Runnable {
       return;
     }
     cancelled = true;
+    if (boost != null) {
+      BrewBoost.end(block, boost);
+    }
     if (completion != null) {
       completion.accept(this);
     }

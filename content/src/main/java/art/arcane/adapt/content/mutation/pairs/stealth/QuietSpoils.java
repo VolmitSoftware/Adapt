@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
@@ -90,7 +91,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
     List<ItemRef> drops = e.drops();
     for (ListIterator<ItemRef> it = drops.listIterator(); it.hasNext() && sent < left; ) {
       ItemRef drop = it.next();
-      if (drop == null || drop.isEmpty()) {
+      if (drop == null || drop.isEmpty() || EnchantingSoulVault.linked(drop)) {
         continue;
       }
       UnarmedFx.flyTo(drop.copy(), e.entity().location().add(0, 0.6D, 0), e.entity().location().add(0, 1, 0));

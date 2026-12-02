@@ -4,9 +4,12 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,6 +66,30 @@ class HungThrowTest {
     assertThat(zombie.hasGravity()).isFalse();
     bench.advance(10);
     assertThat(zombie.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aCreatureSavedMidHangGetsItsGravityBackWhenItLoads() {
+    bench.ability("unarmed", "chronos", AbilitySlot.SECOND, 3);
+
+    throwToTheTop();
+    assertThat(zombie.hasGravity()).isFalse();
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(zombie)));
+
+    assertThat(zombie.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aThrownPlayerKeepsItsGravity() {
+    bench.ability("unarmed", "chronos", AbilitySlot.SECOND, 3);
+    FakePlayer rival = bench.platform.player("Rival", 0.5D, SignatureBench.Y, 2.5D);
+
+    moves.hurl(rival);
+    moves.fly(rival, new Vec3(0D, 0.4D, 0.8D), false);
+    moves.fly(rival, new Vec3(0D, -0.05D, 0.8D), false);
+
+    assertThat(rival.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(rival.hasGravity()).isTrue();
   }
 
   @Test

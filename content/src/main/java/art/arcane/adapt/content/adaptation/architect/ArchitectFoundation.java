@@ -72,6 +72,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Config> {
   public static final Id ID = Id.adapt("architect/foundation");
@@ -93,7 +94,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     setIcon(TINTED_GLASS);
     setInterval(988);
     blockPower = playerState();
-    cooldowns = playerState();
+    cooldowns = new ConcurrentHashMap<>();
     active = playerState();
     temporaryBlocks = new ArchitectTemporaryBlocks(this, "architect-foundation", (BlockRef block) ->
         cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_FADE), FxPriority.TRAIL, FxKind.AESTHETIC, null, (FxEmitter fallback) -> fallback
@@ -379,7 +380,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
     blockPower.remove(id);
-    cooldowns.remove(id);
+    long now = System.currentTimeMillis();
+    cooldowns.values().removeIf((Long until) -> until <= now);
     active.remove(id);
   }
 

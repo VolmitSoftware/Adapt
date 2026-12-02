@@ -25,6 +25,12 @@ class HunterLuckScalingTest {
   }
 
   @Test
+  void unluckAmountNeverTurnsIntoALuckBonus() {
+    assertEquals(0.0D, HunterLuck.unluckAmount(6, 8), 1.0e-9D);
+    assertEquals(0.0D, HunterLuck.unluckAmount(6, 20), 1.0e-9D);
+  }
+
+  @Test
   void buffDurationTicksScalesWithLevel() {
     assertEquals(100L, HunterLuck.buffDurationTicks(100, 1, 0L, false));
     assertEquals(300L, HunterLuck.buffDurationTicks(100, 3, 0L, false));

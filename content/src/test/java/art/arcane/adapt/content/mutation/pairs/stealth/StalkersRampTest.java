@@ -41,7 +41,7 @@ class StalkersRampTest {
     StealthPairMob mob = PairTests.mob(bench);
 
     assertThat(bench.kit.hit(bench.player, mob, 4D, false).damage()).isCloseTo(plain * 1.21D, within(1.0E-9D));
-    assertThat(mob.hasEffect(Id.minecraft("glowing"))).isTrue();
+    assertThat(mob.hasEffect(Id.minecraft("glowing"))).as("public glow").isFalse();
   }
 
   @Test

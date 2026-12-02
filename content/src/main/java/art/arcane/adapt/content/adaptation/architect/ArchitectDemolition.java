@@ -46,8 +46,13 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockBurnEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -128,6 +133,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef p = e.player();
+    forget(e.block());
     if (getActiveLevel(p) <= 0) {
       return;
     }
@@ -166,6 +172,10 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
 
     PlayerRef p = e.player();
+    if (!stillPlaced(e.block(), mark)) {
+      placed.remove(key, mark);
+      return;
+    }
     if (!mark.owner().equals(p.uuid()) || !acceptsMaterial(p, e.block().type())
         || (preferenceEnabled(p, SNEAK) && !p.isSneaking())) {
       return;
@@ -186,14 +196,15 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 0.7f);
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  /** Runs before Silk-Touch Glass and other HIGHEST handlers, which skip a break whose drops are already handled. */
+  @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
     if (placed.isEmpty()) {
       return;
     }
 
     DemolitionMark mark = placed.remove(BlockKey.of(e.block()));
-    if (mark == null) {
+    if (mark == null || !e.dropItems() || !stillPlaced(e.block(), mark)) {
       return;
     }
 
@@ -227,6 +238,52 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     addStat(p, "architect.demolition.blocks-demolished", 1);
     Mutations.landed(this, p);
     xp(p, getConfig().xpPerDemolish);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPistonEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockExplodeEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityExplodeEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityChangeBlockEvent e) {
+    forget(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBurnEvent e) {
+    forget(e.block());
+  }
+
+  private void forget(List<BlockRef> blocks) {
+    if (placed.isEmpty()) {
+      return;
+    }
+    for (BlockRef block : blocks) {
+      placed.remove(BlockKey.of(block));
+    }
+  }
+
+  private void forget(BlockRef block) {
+    if (!placed.isEmpty()) {
+      placed.remove(BlockKey.of(block));
+    }
+  }
+
+  /** True while the block at the mark is still one its remembered item places. */
+  private static boolean stillPlaced(BlockRef block, DemolitionMark mark) {
+    ItemRef item = mark.placed();
+    return item != null && item.type().equals(block.state().placementItem());
   }
 
   @Handle

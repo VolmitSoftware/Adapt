@@ -3390,8 +3390,7 @@ name = "樹葉粉碎機"
 description = "一次破壞整叢樹葉。"
 lore1 = "砍下相連的樹葉"
 lore2 = "範圍（方塊）"
-lore3 = "以此方式破壞的樹葉不會掉落任何東西"
-lore = ["砍下相連的樹葉", "範圍（方塊）", "以此方式破壞的樹葉不會掉落任何東西"]
+lore = ["砍下相連的樹葉", "範圍（方塊）"]
 
 [adapt.axe.wood_miner]
 usage = "潛行並用斧頭破壞原木"
@@ -8898,6 +8897,10 @@ description = ["伺服器允許的偏好值。", "效果：只能選擇列出的
 [adapt.config.fields.core.effects]
 label = "效果"
 description = ["控制 core.effects 區段中的效果。"]
+
+[adapt.config.fields.core.effects.mode]
+label = "效果模式"
+description = ["技能與適應項效果的繪製方式：FULL、SIMPLE 或 PER_PLAYER。", "效果：FULL 依設計繪製每個效果：模組用戶端使用模型，其他情況使用展示實體組合。SIMPLE 將模型與組合替換為技能顏色的小型原版粒子，並保留效果音效，附近所有人都看得到。PER_PLAYER 只對觸發效果的玩家繪製相同粒子並播放音效；沒有觸發玩家的效果不對任何人顯示。ping 提示、範圍標記與預警提示等功能性效果在所有模式下都依 FULL 繪製。可熱重載。"]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "裝飾粒子"
@@ -34507,6 +34510,7 @@ lore5 = "齊射冷卻時間"
 name = "箭袋"
 arrows = "箭矢"
 spectral_arrows = "光靈箭"
+stacked = "只能手持一個箭袋，不能是一組"
 
 [adapt.tool.ranged.snare_arrow]
 name = "縛網箭"
@@ -35063,6 +35067,7 @@ full = "藥劑帶已滿"
 nothing = "沒有可裝入的藥水"
 unreadable = "無法讀取藥劑帶中的藥水"
 unstorable = "這瓶藥水無法裝入"
+stacked = "只能手持一個藥劑帶，不能是一組"
 
 [adapt.upgrade.discovery.omniscience]
 name = "全知"

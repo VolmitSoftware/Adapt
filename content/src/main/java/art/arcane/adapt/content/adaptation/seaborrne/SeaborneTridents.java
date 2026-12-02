@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
@@ -17,6 +18,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -47,8 +49,14 @@ public final class SeaborneTridents {
     this.recall = recall;
   }
 
-  /** The thrower or wielder and the level this owner hit with, or null when the damage is not its trident hit. */
+  /**
+   * The thrower or wielder and the level this owner hit with, or null when the damage is not its trident hit. Ability
+   * damage and fixed strikes are never trident hits, even with a trident in hand.
+   */
   public Hit resolveHit(EntityDamageByEntityEvent e) {
+    if (AbilityDamage.dealing() || AbilityDamage.fixed(e)) {
+      return null;
+    }
     EntityRef damager = e.damager();
     if (damager instanceof ProjectileRef trident && TRIDENT.equals(trident.type())
         && trident.shooter() instanceof PlayerRef shooter) {
@@ -56,7 +64,8 @@ public final class SeaborneTridents {
       return level == null || level <= 0 ? null : new Hit(shooter, level, trident);
     }
 
-    if (damager instanceof PlayerRef melee && melee.inventory().mainHand().type().equals(TRIDENT)) {
+    if (e.cause() == DamageCause.ENTITY_ATTACK && damager instanceof PlayerRef melee
+        && melee.inventory().mainHand().type().equals(TRIDENT)) {
       int level = owner.getActiveLevel(melee);
       return level <= 0 ? null : new Hit(melee, level, null);
     }
@@ -162,6 +171,7 @@ public final class SeaborneTridents {
         .returns(ThrownSpec.Return.AFTER_TICKS, 0)
         .lifetimeTicks(MAX_RECALL_TICKS)
         .onReturn((Thrown thrown) -> AdaptApi.scheduler().runEntity(p, () -> catchReturned(p, item)))
+        .keeps(item)
         .build();
     Optional<Thrown> thrown = ThrownPort.current().throwItem(p, item.copy(), from,
         toPlayer.normalize().multiply(recall.speed(level)), spec);

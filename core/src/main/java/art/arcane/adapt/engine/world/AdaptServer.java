@@ -57,6 +57,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.CrafterCraftEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
@@ -949,6 +950,18 @@ public class AdaptServer extends TickedObject {
           trusted("skill", skillName)
       ));
       sp.play(p.location(), Sounds.BLOCK_BEACON_DEACTIVATE, 0.5f, 1.8f);
+      e.setCancelled(true);
+    }
+  }
+
+  /**
+   * A crafter has no player to hold the adaptation an Adapt recipe needs, so it makes one only when the adaptation
+   * registered the recipe for crafters too.
+   */
+  @Handle(ignoreCancelled = false)
+  public void on(CrafterCraftEvent e) {
+    Adaptation<?> required = getSkillRegistry().getRequiredAdaptation(e.recipeKey());
+    if (required != null && !required.craftableByCrafters(e.recipeKey())) {
       e.setCancelled(true);
     }
   }

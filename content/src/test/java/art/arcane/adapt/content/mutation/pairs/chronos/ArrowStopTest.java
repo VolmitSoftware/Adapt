@@ -9,6 +9,8 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -83,6 +85,32 @@ class ArrowStopTest {
 
     assertThat(freeze()).isTrue();
     assertThat(far.velocity().lengthSquared()).isZero();
+  }
+
+  @Test
+  void aShotSavedWhileFrozenFallsWhenItsChunkLoads() {
+    bench.ability("chronos", "ranged", AbilitySlot.FIRST, 1);
+    FakeProjectile arrow = arrow(4.5D, skeleton);
+    assertThat(freeze()).isTrue();
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(arrow)));
+
+    assertThat(arrow.hasGravity()).isTrue();
+    assertThat(arrow.isPersistent()).isTrue();
+  }
+
+  @Test
+  void frozenShotsResumeAtOnceWhenThePluginStops() {
+    bench.ability("chronos", "ranged", AbilitySlot.FIRST, 1);
+    ArrowStop stop = bench.handler("chronos", "ranged", AbilitySlot.FIRST, ArrowStop.class);
+    FakeProjectile arrow = arrow(4.5D, skeleton);
+    assertThat(freeze()).isTrue();
+
+    bench.platform.scheduler().setRejectEntityTasks(true);
+    stop.unregister();
+
+    assertThat(arrow.hasGravity()).isTrue();
+    assertThat(arrow.velocity().x()).isNegative();
   }
 
   private FakeProjectile arrow(double x, EntityRef shooter) {

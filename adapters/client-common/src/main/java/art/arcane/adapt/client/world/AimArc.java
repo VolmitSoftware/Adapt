@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -86,6 +87,11 @@ public final class AimArc {
         shownUntil = System.nanoTime() + HOLD_NANOS;
     }
 
+    /** Whether a cue asked for the arc within the last moment. */
+    public static boolean shown() {
+        return System.nanoTime() <= shownUntil;
+    }
+
     /** Vanilla's bow power for a draw of {@code ticks}: 0 to 1 over a second, eased. */
     static double bowPower(double ticks) {
         double drawn = ticks / 20.0D;
@@ -93,13 +99,17 @@ public final class AimArc {
     }
 
     static void add(List<double[]> lines, float partialTick) {
-        if (System.nanoTime() > shownUntil) {
+        if (!shown()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
         if (player == null || level == null) {
+            return;
+        }
+        FxArgs args = shot;
+        if (args.flag("drawn") && !drawingLauncher(player)) {
             return;
         }
         Vec3 eye = player.getEyePosition(partialTick);
@@ -112,7 +122,6 @@ public final class AimArc {
             return;
         }
         Vec3 velocity = player.getViewVector(partialTick).scale(launch);
-        FxArgs args = shot;
         UUID seek = args.entity("seek", null);
         if (seek != null && seeking(lines, level, player, position, velocity, launch, seek, args)) {
             return;
@@ -138,6 +147,12 @@ public final class AimArc {
                 ring(lines, vanilla(mark.at()), normal, MARK_RADIUS, MARK_ALPHA);
             }
         }
+    }
+
+    /** An arc the server raised for a draw drops the moment the bow or crossbow is lowered, before the server ends it. */
+    private static boolean drawingLauncher(LocalPlayer player) {
+        return player.isUsingItem() && (player.getUseItem().getItem() instanceof BowItem
+                || player.getUseItem().getItem() instanceof CrossbowItem);
     }
 
     /** Draws a locked Heartseeker shot; false when the mark is out of sight and the plain arc should draw. */

@@ -16,11 +16,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
-import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
-import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -67,20 +65,11 @@ public final class CaughtVolley extends ShieldAbility<CaughtVolley.Config> {
       long window = byLevel(getConfig().critWindowMillisByLevel, getActiveLevel(defender));
       primed.put(defender.uuid(), System.currentTimeMillis() + window);
       GuardFx.layer(defender, LayerSpec.of(BlockingDeclarations.LAYER_CHARGED).forTicks((int) (window / 50L)));
-      if (catchable(shot)
+      if (CaughtArrows.catchable(shot)
           && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().keepChanceByLevel, getActiveLevel(defender))) {
         fire(defender, attacker, null, Mutations.farmed(defender, attacker), shot);
       }
     }
-  }
-
-  /**
-   * Whether a blocked shot may become an item: never a trident, which stays its thrower's, nor a player's arrow that
-   * could not be picked up (Infinity or creative).
-   */
-  private static boolean catchable(ProjectileRef shot) {
-    return !RangedProjectiles.TRIDENT.equals(shot.type())
-        && (!(shot.shooter() instanceof PlayerRef) || shot.pickupRule() == ArrowPickup.ALLOWED);
   }
 
   @Override

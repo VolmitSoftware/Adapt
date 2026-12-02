@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -100,6 +101,7 @@ public final class MirroredMasonry extends PairAbility<MirroredMasonry.Config> {
         null, (ProjectileRef copy) -> {
           copy.setShooter(shooter);
           copy.data().set(MIRRORED, (byte) 1);
+          RangedProjectiles.markCopy(copy);
         });
     if (sent == null) {
       return Outcome.MISSED;

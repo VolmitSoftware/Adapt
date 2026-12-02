@@ -11,6 +11,7 @@ import art.arcane.adapt.engine.asset.SkillLook;
 import art.arcane.adapt.engine.asset.ThemeAssets;
 import art.arcane.adapt.pack.bake.ArtPieces;
 import art.arcane.adapt.pack.bake.BakeRequest;
+import art.arcane.adapt.pack.bake.PackPixels;
 import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.pack.bake.PackWriter;
 import art.arcane.adapt.pack.link.PackArtifact;
@@ -295,6 +296,7 @@ public final class PackBuilds {
                 text(digest, piece.role());
                 digest.update(piece.png());
             }
+            digest.update(PackPixels.bytes());
             for (InstalledBundle bundle : snapshot.bundles()) {
                 text(digest, bundle.namespace());
                 text(digest, bundle.hash());

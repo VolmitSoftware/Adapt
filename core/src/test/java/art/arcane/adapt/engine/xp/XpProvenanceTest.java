@@ -79,10 +79,10 @@ class XpProvenanceTest extends AdaptTestBase {
       listener.on(new BlockBreakEvent(mock(PlayerRef.class), recent, true, 0));
       listener.on(new BlockBreakEvent(mock(PlayerRef.class), natural, true, 0));
 
-      assertThat(XpProvenance.wasPlaced(old)).isFalse();
+      assertThat(placements.get(old).placedAt()).isZero();
       assertThat(placements.get(old).brokenAt()).isZero();
       assertThat(placements.get(old).bonemealedAt()).isEqualTo(7);
-      assertThat(XpProvenance.wasPlaced(recent)).isFalse();
+      assertThat(placements.get(recent).placedAt()).isZero();
       assertThat(placements.get(recent).brokenAt()).isPositive();
       assertThat(placements.get(natural)).isNull();
     }

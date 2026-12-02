@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,7 +47,8 @@ public final class BuildersEcho extends PairAbility<BuildersEcho.Config> {
     if (getActiveLevel(player) <= 0 || EnchantingPairKit.bookHand(player, false, true) == null) {
       return;
     }
-    fire(player, null, e.block().center(), false, e);
+    // Placing where a placed block was just broken is a place-and-break loop, as Architect's own XP sees it.
+    fire(player, null, e.block().center(), XpProvenance.placeXpMultiplier(getSkill(), e.block()) <= 0D, e);
   }
 
   @Override

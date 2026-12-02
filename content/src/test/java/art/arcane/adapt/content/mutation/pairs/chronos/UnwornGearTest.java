@@ -2,7 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.engine.platform.EngineRecipeView;
+import art.arcane.adapt.platform.recipe.RecipeChoice;
+import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.content.skill.SkillCrafting;
+import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.player.PlayerItemBreakEvent;
@@ -17,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -84,6 +90,29 @@ class UnwornGearTest {
     recall.recall();
 
     assertThat(bench.player.inventory().armor(EquipmentSlot.CHEST).damage()).isEqualTo(100);
+  }
+
+  @Test
+  void gearVoidReturnSalvagedIsNotAlsoReturnedWhole() {
+    bench.close();
+    bench = new SignatureBench(data, List.of(SkillChronos.class, SkillEnchanting.class, SkillRift.class, SkillCrafting.class));
+    recall = new RecallKitBench(bench);
+    Id iron = Id.minecraft("iron_ingot");
+    bench.platform.recipes().serverRecipe(new EngineRecipeView(HELMET, RecipeView.Kind.SHAPED,
+        List.of("III", "I I"), Map.of('I', RecipeChoice.ofTypes(List.of(iron))), List.of(),
+        FakeItem.tool(HELMET, 363)));
+    bench.ability("chronos", "enchanting", AbilitySlot.FIRST, 3);
+    bench.ability("rift", "crafting", AbilitySlot.THIRD, 3);
+    recall.mark();
+    FakeItem helmet = enchanted(HELMET, 363);
+    helmet.setDamage(363);
+    bench.adapt.post(new PlayerItemBreakEvent(bench.player, helmet));
+    assertThat(bench.player.enderChest().contains(iron, 1)).isTrue();
+    recall.walkTo(10.5D, 0.5D);
+
+    recall.recall();
+
+    assertThat(bench.player.inventory().contents()).noneMatch((ItemRef item) -> item != null && HELMET.equals(item.type()));
   }
 
   private static FakeItem enchanted(Id type, int maxDamage) {

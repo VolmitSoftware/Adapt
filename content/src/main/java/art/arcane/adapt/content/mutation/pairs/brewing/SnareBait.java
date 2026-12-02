@@ -16,6 +16,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -65,7 +66,8 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.clickedBlock() == null
-        || e.clickedFace() == null || !HunterSnares.isSnareItem(e.item()) || getActiveLevel(player) <= 0) {
+        || e.clickedFace() == null || !HunterSnares.isSnareItem(e.item()) || getActiveLevel(player) <= 0
+        || !snareUsed(e.item(), player.inventory().mainHand())) {
       return;
     }
     List<Snare> owned = snares.computeIfAbsent(player.uuid(), (UUID ignored) -> new ArrayList<>());
@@ -150,15 +152,21 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
     Loc at = sprung.monster().location();
     for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, 1.5D, radius)) {
       if (entity instanceof LivingRef living) {
-        for (EffectInstance effect : sprung.snare().bait()) {
-          Brews.give(living, effect);
-        }
+        Brews.dose(this, use.player(), living, sprung.snare().bait());
       }
     }
     if (clouds.open(at, radius, 40, Rgb.of(0xA070C0), false).isEmpty()) {
       GearRigs.crown(this, at, 0.4D, radius, 0.6D, GearRigs.WITCH, 12, FxKind.AESTHETIC, use.player(), GearRigs.EVERYONE);
     }
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Hunter's Snare cancels every click it handles, so a set snare shows only as the snare item it used up; a denied
+   * or failed click leaves the hand as it was.
+   */
+  private static boolean snareUsed(ItemRef clicked, ItemRef hand) {
+    return hand == null || hand.isEmpty() || !HunterSnares.isSnareItem(hand) || hand.amount() < clicked.amount();
   }
 
   private static void baited(Loc snare, int value) {

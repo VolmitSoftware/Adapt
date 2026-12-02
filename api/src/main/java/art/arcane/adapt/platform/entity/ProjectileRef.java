@@ -15,7 +15,10 @@ public interface ProjectileRef extends EntityRef {
   /** Shooter UUID even when the shooter is unloaded, or null. */
   UUID shooterId();
 
-  /** Sets the entity credited with the shot; null clears it. */
+  /**
+   * Sets the entity credited with the shot; null clears it. An arrow keeps its pickup rule, unlike the game's own owner
+   * change that lets a player collect a no-pickup arrow (a reflected skeleton arrow or drowned trident).
+   */
   void setShooter(EntityRef shooter);
 
   /** Item the projectile represents (arrow stack, trident, thrown item); empty when none. */

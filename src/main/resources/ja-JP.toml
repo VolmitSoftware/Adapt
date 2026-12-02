@@ -3390,8 +3390,7 @@ name = "リーフマイナー"
 description = "葉のかたまりをまとめて一度に壊す。"
 lore1 = "つながった葉を掘る"
 lore2 = "範囲(ブロック)"
-lore3 = "この方法で壊した葉は何も落とさない"
-lore = ["つながった葉を掘る", "範囲(ブロック)", "この方法で壊した葉は何も落とさない"]
+lore = ["つながった葉を掘る", "範囲(ブロック)"]
 
 [adapt.axe.wood_miner]
 usage = "斧を持ってスニークしながら原木を壊す"
@@ -8898,6 +8897,10 @@ description = ["サーバーが許可する設定値。", "効果: 列挙され�
 [adapt.config.fields.core.effects]
 label = "エフェクト"
 description = ["「core.effects」セクションの「エフェクト」を制御する。"]
+
+[adapt.config.fields.core.effects.mode]
+label = "エフェクトモード"
+description = ["スキルと適応能力のエフェクトの描画方法: FULL、SIMPLE、PER_PLAYER。", "効果: FULL はすべてのエフェクトを設計どおりに描画する（Mod クライアントではモデル、それ以外ではディスプレイエンティティの組み立て）。SIMPLE はモデルと組み立てをスキル色の小さなバニラパーティクルとエフェクトの効果音に置き換え、近くの全員に表示する。PER_PLAYER は同じパーティクルと効果音をエフェクトを起こしたプレイヤーにだけ送る。起こしたプレイヤーがいないエフェクトは誰にも表示されない。ピン、範囲マーカー、予兆表示などの機能的なエフェクトはどのモードでも FULL と同じく描画される。ホットリロードに対応。"]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "装飾パーティクル"
@@ -34507,6 +34510,7 @@ lore5 = "一斉射撃のクールダウン"
 name = "矢筒"
 arrows = "矢"
 spectral_arrows = "光の矢"
+stacked = "矢筒はスタックではなく1つだけ持ってください"
 
 [adapt.tool.ranged.snare_arrow]
 name = "捕縛の矢"
@@ -35063,6 +35067,7 @@ full = "弾帯がいっぱいです"
 nothing = "入れるポーションがありません"
 unreadable = "弾帯のポーションを読み取れません"
 unstorable = "このポーションは入れられません"
+stacked = "弾帯はスタックではなく1つだけ持ってください"
 
 [adapt.upgrade.discovery.omniscience]
 name = "全知"

@@ -20,6 +20,12 @@ final class PortableBench {
         FakeItem.of("crafting_table"), null, null, null, null, null));
   }
 
+  /** A click that Portable Tables refuses because the player is too hungry to pay for the table. */
+  static void refused(CraftingBench craft) {
+    craft.bench.player.setFoodLevel(0);
+    open(craft);
+  }
+
   static void close(CraftingBench craft) {
     craft.bench.adapt.post(new InventoryCloseEvent(craft.bench.player, InventoryKind.WORKBENCH));
   }

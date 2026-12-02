@@ -23,6 +23,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -36,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
   private static final Id DEBT_DAMAGE = Id.minecraft("generic");
   private final Map<UUID, Double> debts = new ConcurrentHashMap<>();
+  /** The payback chain running for each player; a chain whose token was replaced or dropped stops. */
+  private final Map<UUID, Object> chains = new ConcurrentHashMap<>();
 
   public SlowBurn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_sand"));
@@ -62,16 +66,28 @@ public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
     }
     double deferred = e.damage() * byLevel(getConfig().deferredByLevel, level);
     e.setDamage(e.damage() - deferred);
-    boolean first = !debts.containsKey(player.uuid());
     debts.merge(player.uuid(), deferred, Double::sum);
-    if (first) {
-      AdaptApi.scheduler().runEntity(player, () -> payBack(player), getConfig().paybackTicks);
+    if (!chains.containsKey(player.uuid())) {
+      arm(player);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
     debts.remove(e.player().uuid());
+  }
+
+  /** A player's payback task ends with the session; the debt stays and is paid after they rejoin. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    chains.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    if (debts.containsKey(e.player().uuid())) {
+      arm(e.player());
+    }
   }
 
   @Override
@@ -99,9 +115,19 @@ public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
     return Outcome.INSTANT;
   }
 
-  private void payBack(PlayerRef player) {
+  private void arm(PlayerRef player) {
+    Object chain = new Object();
+    chains.put(player.uuid(), chain);
+    AdaptApi.scheduler().runEntity(player, () -> payBack(player, chain), getConfig().paybackTicks);
+  }
+
+  private void payBack(PlayerRef player, Object chain) {
+    if (chains.get(player.uuid()) != chain || !player.isOnline()) {
+      return;
+    }
+    chains.remove(player.uuid());
     Double owed = debts.get(player.uuid());
-    if (owed == null || owed <= 0D || !player.isOnline() || player.isDead()) {
+    if (owed == null || owed <= 0D || player.isDead()) {
       debts.remove(player.uuid());
       return;
     }
@@ -114,7 +140,7 @@ public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
     }
     player.damage(pay, DEBT_DAMAGE);
     if (left > 0D) {
-      AdaptApi.scheduler().runEntity(player, () -> payBack(player), getConfig().paybackTicks);
+      arm(player);
     }
   }
 

@@ -91,14 +91,16 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     BlockRef target = player.world().blockAt(at);
     ItemRef chip = PickaxeChisel.getDropFor(target.type());
     ItemRef hand = player.inventory().mainHand();
-    if (chip == null || !ItemKinds.isPickaxe(hand) || hand.damage() + getConfig().durability >= hand.maxDamage()) {
+    if (chip == null || !ItemKinds.isPickaxe(hand) || hand.damage() + getConfig().durability >= hand.maxDamage()
+        || !PickaxeChisel.admits(player, target, hand)) {
       return Outcome.MISSED;
     }
     hand.setDamage(hand.damage() + getConfig().durability);
     player.inventory().setMainHand(hand);
     Loc eye = player.eyeLocation();
     Loc center = target.center();
-    if (BoltPort.current().available() && shoot(player, eye, center, chip)) {
+    ItemRef tool = hand.copy();
+    if (BoltPort.current().available() && shoot(player, eye, target, chip, tool)) {
       return Outcome.INSTANT;
     }
     TradeLooks.chips(this, eye.add(0D, -0.3D, 0D), center, target.type(), 4, 8, FxKind.AESTHETIC, player);
@@ -110,10 +112,12 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
           .particle(Particles.itemCrack(chip), 10, 0, 0, 0, 0.1D, 0.1D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
     }
+    PickaxeChisel.crack(player, target, tool);
     return Outcome.INSTANT;
   }
 
-  private boolean shoot(PlayerRef player, Loc eye, Loc center, ItemRef chip) {
+  private boolean shoot(PlayerRef player, Loc eye, BlockRef target, ItemRef chip, ItemRef tool) {
+    Loc center = target.center();
     Vec3 path = center.position().subtract(eye.position());
     if (path.lengthSquared() < 1.0E-6D) {
       return false;
@@ -131,6 +135,9 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
                 (FxEmitter fallback) -> fallback
                 .particle(Particles.itemCrack(chip), 10, 0, 0, 0, 0.1D, 0.1D)
                 .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
+          }
+          if (hit.block() != null && player.isOnline()) {
+            PickaxeChisel.crack(player, target, tool);
           }
         })
         .build();

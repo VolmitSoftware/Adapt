@@ -148,8 +148,10 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
         drops.remove();
         itemCount++;
       }
-      addStat(p, "hunter.drop-to-inv.items-caught", itemCount);
-      emitCatch(p, k.location(), itemCount);
+      if (itemCount > 0) {
+        addStat(p, "hunter.drop-to-inv.items-caught", itemCount);
+        emitCatch(p, k.location(), itemCount);
+      }
     }
   }
 

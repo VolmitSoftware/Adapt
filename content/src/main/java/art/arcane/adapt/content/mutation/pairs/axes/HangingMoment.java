@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -110,10 +112,19 @@ public final class HangingMoment extends PairAbility<HangingMoment.Config> {
           });
       return;
     }
+    TemporalFreezeRegistry.Lease lease = TemporalFreezeRegistry.acquire(target);
+    TemporalFreezeRegistry.stamp(target, lease);
     target.setGravity(false);
-    target.setVelocity(new Vec3(0D, 0D, 0D));
+    target.setVelocity(Vec3.ZERO);
     GearRigs.clock(this, target.location().add(0D, target.height() * 0.5D, 0D), 0.7D, Math.max(10, hold), FxKind.AESTHETIC, player, GearRigs.EVERYONE);
-    AdaptApi.scheduler().runEntity(target, () -> target.setGravity(true), hold, () -> target.setGravity(true));
+    AdaptApi.scheduler().runEntity(target, () -> TemporalFreezeRegistry.release(target, lease, Vec3.ZERO), hold,
+        () -> TemporalFreezeRegistry.forget(target.uuid()));
+  }
+
+  /** A creature saved mid-hang (unload, crash) gets its gravity back as it loads. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
   }
 
   @ConfigDescription("What your Ground Smash launches hangs frozen at the top of its arc for a moment.")

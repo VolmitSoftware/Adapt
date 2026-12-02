@@ -60,6 +60,19 @@ class PickAndSieveTest {
   }
 
   @Test
+  void theSpeedEndsWhenTheNextBlockIsNotSoftGround() {
+    bench.kit.learn("pickaxe", "excavation", AbilitySlot.FIRST, 3);
+    double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);
+    dig("gravel");
+    bench.adapt.awaitTicks(() -> bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED) > before, 2_000L);
+
+    dig("obsidian");
+    bench.advance(2);
+
+    assertThat(bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
+  }
+
+  @Test
   void stoneIsNotSoftGround() {
     bench.kit.learn("pickaxe", "excavation", AbilitySlot.FIRST, 3);
     double before = bench.player.attributeValue(Attributes.BLOCK_BREAK_SPEED);

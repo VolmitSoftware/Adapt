@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -58,6 +59,20 @@ class SteepedLiningTest {
     hit();
     craft.bench.player.removeEffect(REGENERATION);
 
+    hit();
+
+    assertThat(craft.bench.player.effect(REGENERATION)).isNull();
+  }
+
+  @Test
+  void aPieceCooldownOutlastsTheQuitSweep() {
+    SteepedLining lining = craft.ability(AbilitySlot.THIRD, 1, SteepedLining.class);
+    lining.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    craft.bench.player.inventory().setArmor(EquipmentSlot.CHEST, steep("regeneration"));
+    hit();
+    craft.bench.player.removeEffect(REGENERATION);
+
+    PlayerStateRegistry.clearPlayer(craft.bench.player.uuid());
     hit();
 
     assertThat(craft.bench.player.effect(REGENERATION)).isNull();

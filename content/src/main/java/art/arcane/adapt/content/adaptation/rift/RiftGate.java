@@ -405,7 +405,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   /**
    * The gate where doorways can stand: no blindness and no levitation, a doorway that forms at the player and at the
    * bound spot over the channel and then stands open. The player walks through, and their pets and party may follow
-   * while it is open; a doorway left unused closes and refunds the eye.
+   * while it is open; the eye is spent once anyone crosses, and a doorway nobody used closes and refunds it.
    */
   private void openDoorway(PlayerRef p, GateChannel channel) {
     Vec3 facing = p.location().direction().withY(0D);
@@ -414,8 +414,12 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         Math.max(20, getConfig().doorwayOpenTicks),
         (EntityRef follower) -> follower instanceof PlayerRef || isProtectedFriendlyOwned(p.uuid(), follower),
         (PlayerRef caster) -> authorizeAndTeleport(caster, channel, true),
-        () -> AdaptApi.scheduler().runEntity(p,
-            () -> abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_ABORTED, true)));
+        () -> AdaptApi.scheduler().runEntity(p, () -> {
+          GateReservation reservation = channel.reservation().get();
+          boolean ferried = reservation != null && reservation.settled().get();
+          abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_ABORTED, !ferried);
+        }),
+        () -> settleGateReservation(p, channel.reservation().get()));
     if (doorway == null) {
       abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_FAILED, true);
     }
@@ -525,7 +529,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
       }
       return null;
     }
-    return new GateReservation(charge, defaultItem.get(), new AtomicBoolean());
+    return new GateReservation(charge, defaultItem.get(), new AtomicBoolean(), new AtomicBoolean());
   }
 
   private void completeGateTeleport(PlayerRef p, GateChannel channel, Loc origin,
@@ -604,8 +608,9 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         });
   }
 
+  /** Spends the reserved eye; true when it is spent, now or by an earlier crossing. */
   private boolean settleGateReservation(PlayerRef p, GateReservation reservation) {
-    if (reservation == null) {
+    if (reservation == null || reservation.settled().get()) {
       return true;
     }
     if (!reservation.resolved().compareAndSet(false, true)) {
@@ -623,6 +628,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     if (reservation.defaultItem() != null) {
       p.data().remove(reservationKey);
     }
+    reservation.settled().set(true);
     return true;
   }
 
@@ -808,7 +814,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   private record GateReservation(
       AbilityCharge charge,
       ItemRef defaultItem,
-      AtomicBoolean resolved
+      AtomicBoolean resolved,
+      AtomicBoolean settled
   ) {
   }
 

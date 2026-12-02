@@ -19,6 +19,9 @@
 package art.arcane.adapt.content.adaptation.crafting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.AdaptationRequirement;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
@@ -41,6 +44,24 @@ public final class CraftingIngredients {
       Id.minecraft("dragon_breath"), Id.minecraft("glass_bottle"));
 
   private CraftingIngredients() {
+  }
+
+  /**
+   * Whether the recipe's registered result is what its ingredients make, so it may craft outside a player's grid (Bulk
+   * Artisan's extra crafts, the Ledger). Mutation recipes show a placeholder that the grid rewrites from its inputs or
+   * fire an ability with its own cost, and Backpacks' mode cycle hands back the input backpack.
+   */
+  public static boolean fixedResult(RecipeView recipe) {
+    Id key = recipe.key();
+    if (!Id.ADAPT.equals(key.namespace())) {
+      return true;
+    }
+    if (CraftingBackpacks.CYCLE_RECIPE.equals(key)) {
+      return false;
+    }
+    Adaptation<?> owner = AdaptApi.content().recipeUnlock(key)
+        .flatMap((AdaptationRequirement unlock) -> AdaptApi.content().adaptation(unlock.adaptation())).orElse(null);
+    return owner != null && !(owner instanceof Signature<?>);
   }
 
   public static List<RecipeChoice> perCraftChoices(RecipeView recipe) {

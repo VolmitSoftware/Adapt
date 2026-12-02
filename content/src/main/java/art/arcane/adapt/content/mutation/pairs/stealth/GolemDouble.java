@@ -52,7 +52,7 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
   private final DecoyWatch watch = new DecoyWatch();
   private Subscription decoyKey = Subscription.NONE;
   private Subscription swapKey = Subscription.NONE;
-  private final Map<UUID, Double> guarded = new ConcurrentHashMap<>();
+  private final Map<UUID, Guard> guarded = new ConcurrentHashMap<>();
   private final Map<UUID, Wrap> wraps = new ConcurrentHashMap<>();
 
   public GolemDouble(MutationSlot slot) {
@@ -90,10 +90,15 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
-    Double reduction = guarded.get(e.entity().uuid());
-    if (reduction != null && !e.isCancelled()) {
-      e.setDamage(e.damage() * (1D - reduction));
+    Guard guard = guarded.get(e.entity().uuid());
+    if (guard == null || e.isCancelled()) {
+      return;
     }
+    if (System.currentTimeMillis() > guard.until()) {
+      guarded.remove(e.entity().uuid(), guard);
+      return;
+    }
+    e.setDamage(e.damage() * (1D - guard.reduction()));
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -134,9 +139,11 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
     }
     decoy.remove();
     long millis = byLevel(getConfig().wrapMillisByLevel, use.level());
-    guarded.put(golem.uuid(), byLevel(getConfig().reductionByLevel, use.level()));
-    wraps.put(player.uuid(), new Wrap(golem, System.currentTimeMillis() + millis));
-    AdaptApi.scheduler().runEntity(golem, () -> guarded.remove(golem.uuid()), (int) (millis / 50L));
+    Guard guard = new Guard(byLevel(getConfig().reductionByLevel, use.level()), System.currentTimeMillis() + millis);
+    guarded.put(golem.uuid(), guard);
+    wraps.put(player.uuid(), new Wrap(golem, guard.until()));
+    Runnable unguard = () -> guarded.remove(golem.uuid(), guard);
+    AdaptApi.scheduler().runEntity(golem, unguard, (int) (millis / 50L), unguard);
     UnarmedFx.layer(golem, SHADE_WRAP, 1, StealthFx.SHADE, (int) (millis / 50L), null);
     for (EntityRef entity : StealthCore.nearbyEntities(player.location(), getConfig().aggroRadius,
         (EntityRef candidate) -> candidate instanceof MobRef && !candidate.uuid().equals(golem.uuid()))) {
@@ -165,6 +172,9 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
   }
 
   private record Wrap(LivingRef golem, long until) {
+  }
+
+  private record Guard(double reduction, long until) {
   }
 
   @ConfigDescription("Your decoy wraps your nearest golem, which draws the hunters and takes less damage for a while.")

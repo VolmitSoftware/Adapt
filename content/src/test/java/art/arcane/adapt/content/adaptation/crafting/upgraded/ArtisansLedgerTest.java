@@ -58,6 +58,9 @@ class ArtisansLedgerTest {
   private static final Id STICK = Id.minecraft("stick");
   private static final Id PICKAXE = Id.minecraft("wooden_pickaxe");
   private static final Id TABLE = Id.minecraft("crafting_table");
+  private static final Id CHESTPLATE = Id.minecraft("iron_chestplate");
+  private static final Id BOOTS = Id.minecraft("leather_boots");
+  private static final Id BONE = Id.minecraft("bone");
 
   @TempDir
   Path data;
@@ -78,7 +81,11 @@ class ArtisansLedgerTest {
             Map.of('P', RecipeChoice.ofTypes(List.of(PLANKS))), List.of(), new FakeItem(STICK, 4)))
         .serverRecipe(new EngineRecipeView(Id.minecraft("wooden_pickaxe"), RecipeView.Kind.SHAPED, List.of("PPP", " S ", " S "),
             Map.of('P', RecipeChoice.ofTypes(List.of(PLANKS)), 'S', RecipeChoice.ofTypes(List.of(STICK))), List.of(),
-            FakeItem.tool("wooden_pickaxe", 59)));
+            FakeItem.tool("wooden_pickaxe", 59)))
+        .serverRecipe(new EngineRecipeView(CHESTPLATE, RecipeView.Kind.SHAPED, List.of("I I", "III", "III"),
+            Map.of('I', RecipeChoice.ofTypes(List.of(Id.minecraft("iron_ingot")))), List.of(), new FakeItem(CHESTPLATE, 1)))
+        .serverRecipe(new EngineRecipeView(Id.adapt("crafting-test-mend"), RecipeView.Kind.SHAPELESS, List.of(), Map.of(),
+            List.of(RecipeChoice.ofTypes(List.of(BOOTS, CHESTPLATE)), RecipeChoice.ofTypes(List.of(BONE))), new FakeItem(CHESTPLATE, 1)));
     player = platform.player("Artisan", 0.5D, 61D, 0.5D);
     adapt = TestAdapt.start(platform, List.of(SkillCrafting.class, SkillArchitect.class));
     profile = adapt.join(player);
@@ -193,6 +200,20 @@ class ArtisansLedgerTest {
     assertThat(count(PICKAXE)).isEqualTo(1);
     assertThat(count(PLANKS)).isZero();
     assertThat(count(STICK)).isEqualTo(2);
+  }
+
+  @Test
+  void anAdaptRecipeThatOnlyShowsAPlaceholderResultIsNeverRun() {
+    mutate(1);
+    player.inventory().setItem(5, new FakeItem(BOOTS, 1));
+    player.inventory().setItem(6, new FakeItem(BONE, 1));
+    store(0, CHESTPLATE);
+
+    click(0, ClickKind.SHIFT_LEFT);
+
+    assertThat(count(CHESTPLATE)).isZero();
+    assertThat(count(BOOTS)).isEqualTo(1);
+    assertThat(count(BONE)).isEqualTo(1);
   }
 
   @Test

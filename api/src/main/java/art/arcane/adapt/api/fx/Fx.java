@@ -70,6 +70,11 @@ public final class Fx {
     return Engine.bridge().fx().attach(owner, entity, cue, kind, cause);
   }
 
+  /** As {@link #attach}, on {@code player} and played by their own client alone: a sight no one else should see. */
+  public static FxAttach attachOwn(ContentComponent owner, PlayerRef player, FxCue cue, FxKind kind) {
+    return Engine.bridge().fx().attachOwn(owner, player, cue, kind);
+  }
+
   /**
    * Whether an effect of {@code kind} that {@code owner} makes for {@code cause} may draw particles; for effects that
    * go straight to the platform, which an emitter applies by itself. Always true for {@link FxKind#FUNCTIONAL}.
@@ -81,6 +86,16 @@ public final class Fx {
   /** As {@link #particlesAllowed}, for sounds. */
   public static boolean soundsAllowed(ContentComponent owner, FxKind kind, @Nullable PlayerRef cause) {
     return Engine.bridge().fx().soundsAllowed(owner, kind, cause);
+  }
+
+  /** Whether an effect of {@code kind} may use display entities under the server's effects mode. */
+  static boolean displaysAllowed(FxKind kind) {
+    return Engine.bridge().fx().displaysAllowed(kind);
+  }
+
+  /** The short particle shape a display effect at {@code anchor} draws instead when displays are not allowed. */
+  static void standIn(ContentComponent owner, Loc anchor, FxKind kind, @Nullable PlayerRef cause) {
+    Engine.bridge().fx().standIn(owner, anchor, kind, cause);
   }
 
   /** An {@link FxKind#AESTHETIC} sound for the viewer alone; prefer the overload that states the kind. */

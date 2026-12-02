@@ -346,9 +346,9 @@ public class FakeLiving extends FakeEntity implements LivingRef {
     dropChances.put(slot, chance);
   }
 
-  /** Drop chance last set for the slot, or null. */
-  public Float equipmentDropChance(EquipmentSlot slot) {
-    return dropChances.get(slot);
+  @Override
+  public float equipmentDropChance(EquipmentSlot slot) {
+    return dropChances.getOrDefault(slot, 0.085F);
   }
 
   @Override

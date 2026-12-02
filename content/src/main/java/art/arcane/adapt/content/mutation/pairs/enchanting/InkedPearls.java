@@ -130,7 +130,7 @@ public final class InkedPearls extends PairAbility<InkedPearls.Config> {
     double r = getConfig().knockRadius;
     boolean knocked = false;
     for (EntityRef near : at.world().nearbyEntities(at.position(), r, r, r)) {
-      if (!(near instanceof LivingRef mob) || near instanceof PlayerRef) {
+      if (!(near instanceof LivingRef mob) || near instanceof PlayerRef || !canDamageTarget(player, mob)) {
         continue;
       }
       Vec3 away = mob.location().position().subtract(at.position()).withY(0D);

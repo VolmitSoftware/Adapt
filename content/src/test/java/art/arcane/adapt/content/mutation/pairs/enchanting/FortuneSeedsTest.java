@@ -6,6 +6,7 @@ import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -85,6 +86,32 @@ class FortuneSeedsTest {
       most = Math.max(most, harvestMelon(seeds));
     }
     assertThat(most).isBetween(4, 6);
+  }
+
+  @Test
+  void theHarvestKeepsItsFortuneAfterTheBreakClearsTheCropData() {
+    bench.ability("enchanting", "herbalism", AbilitySlot.SECOND, 3);
+    ItemRef seeds = Moves.bookClick(bench, new FakeItem(Id.minecraft("wheat_seeds"), 64), Moves.book("fortune", 3)).currentItem();
+
+    int most = 0;
+    for (int i = 0; i < 40; i++) {
+      most = Math.max(most, harvestAfterBreak(seeds));
+    }
+    assertThat(most).isBetween(3, 5);
+  }
+
+  /** The platforms' order: the break settles and drops the block's data, then the drop event follows. */
+  private int harvestAfterBreak(ItemRef seeds) {
+    bench.world.set(0, SignatureBench.Y, 3, "wheat");
+    BlockRef crop = bench.world.blockAt(0, SignatureBench.Y, 3);
+    bench.adapt.post(new BlockPlaceEvent(bench.player, crop, crop.state(), bench.world.blockAt(0, SignatureBench.Y - 1, 3), seeds, Hand.MAIN_HAND));
+    bench.adapt.post(new BlockBreakEvent(bench.player, crop, true, 0));
+    for (Id key : List.copyOf(crop.data().keys())) {
+      crop.data().remove(key);
+    }
+    ItemEntityRef drop = bench.world.createItemEntity(new Vec3(0.5D, SignatureBench.Y, 3.5D), new FakeItem(Id.minecraft("wheat"), 2));
+    bench.adapt.post(new BlockDropItemEvent(bench.player, crop, crop.state(), List.of(drop)));
+    return drop.item().amount();
   }
 
   private int harvestMelon(ItemRef seeds) {

@@ -104,7 +104,6 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   public void on(PlayerToggleSprintEvent e) {
     if (e.isSprinting()) {
       sprintTimestamps.mark(e.player().uuid());
-      GuardFx.grant(e.player(), BlockingDeclarations.KERNEL_BASH, getActiveLevel(e.player()));
     }
   }
 
@@ -141,6 +140,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(SHIELD, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
+    GuardFx.fire(p, BlockingDeclarations.KERNEL_BASH, level);
 
     List<LivingRef> candidates = collectCandidates(p, target, center, radius);
     if (candidates.isEmpty() || getAffectedLimit() <= 1) {

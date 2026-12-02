@@ -35,6 +35,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -103,6 +104,8 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
       return;
     }
 
+    boolean paysXp = HerbalismHarvest.isMature(e.brokenState().type(), e.brokenState())
+        || XpProvenance.breakXpMultiplier(getSkill(), e.block()) > 0D;
     int stored = 0;
     boolean overflow = false;
     for (ItemEntityRef i : items) {
@@ -118,7 +121,9 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
       if (!e.items().remove(i)) {
         continue;
       }
-      xp(p, 2);
+      if (paysXp) {
+        xp(p, 2);
+      }
       addStat(p, "herbalism.drop-to-inv.items-caught", 1);
       ExcavationFidelity.flyIn(stack, e.block().center(), p, null);
       List<ItemRef> leftovers = p.inventory().addItem(stack);

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import java.util.ArrayList;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -71,6 +74,29 @@ class BookShotTest {
     TestMob zombie = TestMob.spawn(bench.platform, "zombie", 6D, 0D);
 
     assertThat(hit(shoot(), zombie).damage()).isCloseTo(4D, within(1.0E-9D));
+  }
+
+  @Test
+  void lentLootingRollsTheMobsOwnLootAndCopiesNothingElseItDropped() {
+    bench.ability("enchanting", "ranged", AbilitySlot.FIRST, 3);
+    BookShot ability = bench.handler("enchanting", "ranged", AbilitySlot.FIRST, BookShot.class);
+    ability.getConfig().lootingChance = 1D;
+    bench.player.inventory().setOffHand(Moves.book("looting", 3));
+    TestMob llama = TestMob.spawn(bench.platform, "llama", 6D, 0D);
+    bench.platform.host().animals().setLoot(llama, List.of(FakeItem.of("leather")));
+    FakeProjectile arrow = shoot();
+    List<ItemRef> drops = new ArrayList<>(List.of(FakeItem.of("shulker_box"), FakeItem.of("leather")));
+
+    drops = bench.adapt.post(new EntityDeathEvent(llama, bench.player, arrow, bench.player, DamageCause.PROJECTILE, drops, 0)).drops();
+
+    int shulkers = 0;
+    int leather = 0;
+    for (ItemRef drop : drops) {
+      shulkers += drop.type().equals(Id.minecraft("shulker_box")) ? drop.amount() : 0;
+      leather += drop.type().equals(Id.minecraft("leather")) ? drop.amount() : 0;
+    }
+    assertThat(shulkers).isEqualTo(1);
+    assertThat(leather).isEqualTo(4);
   }
 
   private FakeProjectile shoot() {

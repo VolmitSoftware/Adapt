@@ -10,6 +10,7 @@ import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.value.Loc;
@@ -33,12 +34,14 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerGameModeChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -182,13 +185,16 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     if (!result.cue().id().equals(AgilityMotionIds.CUE_GRAPPLE_FIRE)) {
       return;
     }
-    if (!spendGrappleCharge(p)) {
+    Vec3 anchor = result.state().memory();
+    if (!grapple.is(p.inventory().mainHand())
+        || !grapple.mayHook(p, anchor, p.world().blockAt(new Loc(p.world(), anchor.x(), anchor.y(), anchor.z())))
+        || !spendGrappleCharge(p)) {
+      letGo(p);
       return;
     }
     damageHand(p, getConfig().grappleDurabilityCost);
     grappled(p);
     p.setFallDistance(0F);
-    Vec3 anchor = result.state().memory();
     Loc eye = p.eyeLocation();
     Vec3 toward = anchor.subtract(eye.position());
     double distance = toward.length();
@@ -202,6 +208,16 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
               before.remove();
             }
           });
+    }
+  }
+
+  /** Ends a kernel swing the server refused or that no longer applies, with no line charge left behind. */
+  private void letGo(PlayerRef p) {
+    line.charge(p, 0, 0);
+    MotionLedger.port().enter(p, AgilityMotionIds.KERNEL_GRAPPLE, AgilityKernels.IDLE, Vec3.ZERO);
+    Bolt hook = hooks.remove(p.uuid());
+    if (hook != null) {
+      hook.remove();
     }
   }
 
@@ -332,6 +348,24 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     land(e.player());
     grapple.release(e.player());
     wasOnGround.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerTeleportEvent e) {
+    lineOff(e.player());
+  }
+
+  @Handle
+  public void on(PlayerChangedWorldEvent e) {
+    lineOff(e.player());
+  }
+
+  /** A teleport or world change ends any grapple: the hook stays where it was. */
+  private void lineOff(PlayerRef p) {
+    grapple.release(p);
+    if (MotionGrant.live() && line.state(p).phase() == AgilityKernels.SWINGING) {
+      letGo(p);
+    }
   }
 
   @Handle

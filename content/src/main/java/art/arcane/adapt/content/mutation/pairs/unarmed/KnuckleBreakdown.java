@@ -13,6 +13,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
@@ -59,7 +60,7 @@ public final class KnuckleBreakdown extends PairAbility<KnuckleBreakdown.Config>
     Loc eye = player.eyeLocation();
     RayHit hit = player.world().rayTraceEntityHit(eye.position(), eye.direction(), getConfig().reach, 0.2D,
         (EntityRef entity) -> entity instanceof ItemEntityRef);
-    if (hit != null && hit.entity() instanceof ItemEntityRef item) {
+    if (hit != null && hit.entity() instanceof ItemEntityRef item && canSnatchItem(player, item)) {
       fire(player, null, item.location(), false, item);
     }
   }
@@ -85,6 +86,14 @@ public final class KnuckleBreakdown extends PairAbility<KnuckleBreakdown.Config>
         + (UnarmedKit.learned(TitanFists.ID, player) > 0 ? byLevel(getConfig().ironFistsByLevel, use.level()) : 0D);
     int amount = (int) Math.floor(full * 2D * share);
     if (amount <= 0) {
+      return Outcome.MISSED;
+    }
+    if (!canSnatchItem(player, entity) || !ProtectionProbes.attemptItemPickup(player, entity, 0)
+        || !entity.isValid() || entity.isDead()) {
+      return Outcome.MISSED;
+    }
+    ItemRef current = entity.item();
+    if (!current.isSimilar(source) || current.amount() != source.amount()) {
       return Outcome.MISSED;
     }
     Loc at = entity.location();

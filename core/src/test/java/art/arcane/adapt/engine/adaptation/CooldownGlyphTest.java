@@ -60,6 +60,7 @@ class CooldownGlyphTest {
 
   @AfterEach
   void stop() {
+    AbilityGlyphs.forgetAll();
     hosts.close();
     AdaptHud.stop();
     ClientHud.uninstall();
@@ -175,5 +176,28 @@ class CooldownGlyphTest {
     assertThat(toggle.glyph()).isEqualTo(HudGlyph.TOGGLE);
     assertThat(toggle.lit()).isTrue();
     assertThat(toggle.purpose()).isEqualTo("adapt:status:architect-foundation.toggle");
+  }
+
+  @Test
+  void aCooldownStillRunningIsShownAgainWhenTheClientConnects() {
+    Cooldowns running = new PlayerCooldowns(new HashMap<>(), foundation);
+    running.mark(PLAYER_ID, 5000L);
+    long marked = System.currentTimeMillis();
+    assertThat(link.frames()).isEmpty();
+
+    link.grant(PLAYER_ID, ClientProtocol.HUD);
+    AbilityGlyphs.replay(PLAYER_ID);
+
+    assertThat(link.frames()).hasSize(1);
+    ServerFrame.HudStatus status = (ServerFrame.HudStatus) link.frames().get(0);
+    assertThat(status.purpose()).isEqualTo(COOLDOWN_PURPOSE);
+    assertThat(status.durationMillis()).isEqualTo(5000L);
+    assertThat(status.startedAtMillis()).isLessThanOrEqualTo(marked);
+
+    running.clear(PLAYER_ID);
+    int sent = link.frames().size();
+    AbilityGlyphs.replay(PLAYER_ID);
+
+    assertThat(link.frames()).hasSize(sent);
   }
 }

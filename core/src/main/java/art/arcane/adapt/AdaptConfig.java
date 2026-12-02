@@ -31,6 +31,7 @@ import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.pack.hud.HudPlacement;
 import art.arcane.adapt.pack.link.PackOffers;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.io.StorageMigration;
 import art.arcane.adapt.util.config.ConfigFileSupport;
 import art.arcane.adapt.util.config.TomlCodec;
 import art.arcane.adapt.util.project.redis.RedisConfig;
@@ -44,6 +45,7 @@ import lombok.Setter;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -89,6 +91,8 @@ public class AdaptConfig {
   @ConfigDoc(value = "Allows players to customize their skill and adaptation settings.", impact = "Disable to force server defaults for every skill and adaptation preference and hide their settings controls. Saved choices are retained, and learning and unlearning remain available. Personal effects and language settings remain available. Hot-reloadable.")
   private boolean playerSettingsEnabled = true;
   private transient boolean appliedPlayerSettingsEnabled = true;
+  /** Set when adapt.toml could not be read and these are the built-in defaults instead. */
+  private transient boolean fallback;
   public String adaptActivatorBlock = "BOOKSHELF";
   public String adaptActivatorBlockName = "a Bookshelf";
   public boolean adaptActivatorAllowVerticalFaces = false;
@@ -190,6 +194,7 @@ public class AdaptConfig {
       } catch (Throwable e) {
         AdaptEnvironment.error(e);
         config = new AdaptConfig();
+        config.fallback = true;
       }
 
       return config;
@@ -320,9 +325,10 @@ public class AdaptConfig {
     return worldId != null && blacklistedWorlds.contains(worldId);
   }
 
-  private static AdaptConfig loadConfig(AdaptConfig fallback, boolean overwriteOnFailure) throws IOException {
+  static AdaptConfig loadConfig(AdaptConfig fallback, boolean overwriteOnFailure) throws IOException {
     File canonicalFile = AdaptEnvironment.dataFile("adapt.toml");
-    return ConfigFileSupport.load(
+    boolean existed = canonicalFile.exists();
+    AdaptConfig loaded = ConfigFileSupport.load(
         canonicalFile,
         AdaptConfig.class,
         fallback,
@@ -331,8 +337,10 @@ public class AdaptConfig {
         "Created missing config [adapt.toml] from defaults.",
         AdaptConfig::normalize,
         false,
-        (String raw, File source) -> SqlSettings.migrateLegacyKeys(raw)
+        (String raw, File source) -> SqlSettings.migrateLegacyKeys(raw, AdaptEnvironment.storageDirectory())
     );
+    loaded.fallback = existed && loaded == fallback;
+    return loaded;
   }
 
   static double normalizeVolume(double volume, double fallback) {
@@ -619,8 +627,7 @@ public class AdaptConfig {
 
   @Getter
   public static class SqlSettings {
-    private static volatile Mode legacyMode;
-    @ConfigDoc(value = "Player data store: SQLITE, JSON or MYSQL.", impact = "SQLITE keeps every profile in the file named by sql.file. JSON writes players/<uuid>.json. MYSQL uses the server settings below. Changing it converts every profile into the new store at the next start and archives the old one under archive/; a MySQL source is left in place. If conversion fails Adapt does not start.")
+    @ConfigDoc(value = "Player data store: SQLITE, JSON or MYSQL.", impact = "SQLITE keeps every profile in the file named by sql.file. JSON writes players/<uuid>.json. MYSQL uses the server settings below. Changing it converts every profile into the new store at the next start and archives the old one under archive/; a MySQL source is left in place. Converting into MYSQL keeps a MySQL profile whose last login or logout is not older than the converted copy and saves every row it replaces under archive/. If conversion fails Adapt does not start.")
     private Mode mode = Mode.SQLITE;
     @ConfigDoc(value = "SQLite database file, relative to the Adapt data folder unless absolute.", impact = "Only read while sql.mode is SQLITE or while converting from or to it. Missing folders are created.")
     private String file = "adapt.db";
@@ -660,19 +667,17 @@ public class AdaptConfig {
       return journalMode == null ? JournalMode.WAL : journalMode;
     }
 
-    /** The store an adapt.toml from before sql.mode was using, or null when none was read this process. */
-    public static Mode legacyMode() {
-      return legacyMode;
-    }
-
     /**
      * Rewrites the old sql.enabled and sql.type keys as sql.mode. A config that kept player data in json files moves
-     * to SQLITE; a database user keeps their database. The old store is remembered for the first conversion.
+     * to SQLITE; a database user keeps their database. The old store is recorded as the store marker in
+     * {@code storage} before the rewritten config can reach the disk, so an interrupted first start cannot lose it.
      */
-    static String migrateLegacyKeys(String raw) {
+    static String migrateLegacyKeys(String raw, Path storage) {
       if (raw == null || !raw.contains("enabled") && !raw.contains("type")) {
         return raw;
       }
+      Mode previous;
+      String migrated;
       try {
         JsonElement root = TomlCodec.toJsonElement(raw);
         if (!root.isJsonObject() || !root.getAsJsonObject().has("sql")
@@ -686,7 +691,7 @@ public class AdaptConfig {
         boolean enabled = sql.has("enabled") && sql.get("enabled").isJsonPrimitive() && sql.get("enabled").getAsBoolean();
         boolean sqlite = sql.has("type") && sql.get("type").isJsonPrimitive()
             && "SQLITE".equalsIgnoreCase(sql.get("type").getAsString());
-        Mode previous = !enabled ? Mode.JSON : sqlite ? Mode.SQLITE : Mode.MYSQL;
+        previous = !enabled ? Mode.JSON : sqlite ? Mode.SQLITE : Mode.MYSQL;
         sql.remove("enabled");
         sql.remove("type");
         sql.addProperty("mode", (previous == Mode.MYSQL ? Mode.MYSQL : Mode.SQLITE).name());
@@ -696,11 +701,18 @@ public class AdaptConfig {
             sql.addProperty("file", file.substring("data/".length()));
           }
         }
-        legacyMode = previous;
-        return TomlCodec.toToml(root);
+        migrated = TomlCodec.toToml(root);
       } catch (IOException | RuntimeException unreadable) {
         return raw;
       }
+      if (storage != null) {
+        try {
+          StorageMigration.recordStore(storage, previous);
+        } catch (IOException failure) {
+          throw new UncheckedIOException("Could not record the previous player data store in " + storage, failure);
+        }
+      }
+      return migrated;
     }
 
     public enum Mode {
@@ -844,6 +856,8 @@ public class AdaptConfig {
 
   @Getter
   public static class Effects {
+    @ConfigDoc(value = "How skill and adaptation effects are drawn: FULL, SIMPLE or PER_PLAYER.", impact = "FULL draws every effect as designed: client meshes on the modded client and display-entity rigs elsewhere. SIMPLE replaces meshes and rigs with small vanilla particles in the skill's colour, plus the effect's sounds, seen by everyone nearby. PER_PLAYER draws the same particles and plays the sounds for the player who caused the effect only; effects without a causing player show to nobody. Functional effects such as pings, range markers and telegraphs are drawn as in FULL in every mode. Hot-reloadable.")
+    private Mode mode = Mode.FULL;
     @ConfigDoc(value = "Draws the aesthetic particles of skills and adaptations: trails, sparkles, auras and celebration bursts.", impact = "False hides them for everyone. Functional particles such as pings, range markers and telegraphs always show. Hot-reloadable.")
     private boolean aestheticParticles = true;
     @ConfigDoc(value = "Plays the aesthetic sounds of skills and adaptations, and menu click sounds.", impact = "False mutes them for everyone. Functional sounds such as warnings and ready cues always play. Hot-reloadable.")
@@ -856,6 +870,16 @@ public class AdaptConfig {
     private Map<String, Boolean> skillParticleOverrides = Map.of(
         "skill-name", true
     );
+
+    public Mode getMode() {
+      return mode == null ? Mode.FULL : mode;
+    }
+
+    public enum Mode {
+      FULL,
+      SIMPLE,
+      PER_PLAYER
+    }
   }
 
   @Getter

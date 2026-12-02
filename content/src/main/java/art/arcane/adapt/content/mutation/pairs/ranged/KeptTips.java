@@ -35,7 +35,7 @@ import java.util.UUID;
 
 /**
  * Ranged leading Crafting, second ability: a tipped arrow that hits a creature can come back through Arrow Recovery
- * with its tip still on, at its full length.
+ * with its tip still on, at its full length. That hit's return is this one, so Recovery does not roll for it too.
  */
 public final class KeptTips extends PairAbility<KeptTips.Config> {
   private static final Id TIPPED_ARROW = Id.minecraft("tipped_arrow");
@@ -77,6 +77,7 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
       return Outcome.MISSED;
     }
     hits.remove(use.player().uuid());
+    RangedArrowRecovery.release(e.projectile());
     PotionContents tip = e.projectile().arrowPotion();
     ItemRef carried = e.projectile().item();
     ItemRef kept = carried == null || carried.isEmpty() ? AdaptApi.platform().host().items().create(TIPPED_ARROW, 1)

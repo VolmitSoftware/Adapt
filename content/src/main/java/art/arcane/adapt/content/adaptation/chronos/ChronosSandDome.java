@@ -3,6 +3,8 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -38,6 +40,8 @@ final class ChronosSandDome {
   /** Ticks the long hand takes to go round, and the short one. */
   private static final double LONG_HAND_TICKS = 60D;
   private static final double SHORT_HAND_TICKS = 720D;
+  private static final int PACK_STEP_TICKS = 10;
+  private static final Quat INNER_LEAN = Quat.axisAngle(0.48F, 0F, -0.88F, (float) Math.toRadians(14D));
 
   private final ShellRig strata;
   private final @Nullable ShellRig dial;
@@ -50,7 +54,8 @@ final class ChronosSandDome {
   /** The dome at {@code center} for {@code audience}; null when it cannot be shown. */
   static @Nullable ChronosSandDome open(ContentComponent owner, Loc center, double radius, int lifetimeTicks,
                                         Predicate<PlayerRef> audience) {
-    DisplayRig shell = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, audience);
+    Predicate<PlayerRef> plain = (PlayerRef viewer) -> !PackLook.loaded(viewer) && audience.test(viewer);
+    DisplayRig shell = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, plain);
     if (shell == null) {
       return null;
     }
@@ -58,16 +63,42 @@ final class ChronosSandDome {
     int skin = strata.group(Vec3.UP, Math.toRadians(DEGREES_PER_STEP) * 0.3D);
     strata.facets(GLASS, 0.05D, skin, SAND_LIGHT, null, null);
     hoops(strata, radius, 0, -1D);
-    DisplayRig floor = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, audience);
+    DisplayRig floor = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, plain);
     ShellRig dial = floor == null ? null : dial(floor, radius);
     if (dial != null) {
       hoops(dial, radius, 1, 0.7D);
     }
+    strata.twin(sandShells(owner, center, radius, lifetimeTicks, audience), PACK_STEP_TICKS, 0.15D);
     strata.start(GROW_TICKS, STEP_TICKS);
     if (dial != null) {
       dial.start(GROW_TICKS, STEP_TICKS);
     }
     return new ChronosSandDome(strata, dial);
+  }
+
+  /**
+   * The dome for pack viewers: a shell of sand strata turning one way, a leaning inner one turning the other, and a
+   * dial on the ground whose two hands sweep at different rates.
+   */
+  private static @Nullable PackScene sandShells(ContentComponent owner, Loc center, double radius, int lifetimeTicks,
+                                                Predicate<PlayerRef> audience) {
+    PackScene scene = PackScene.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null, 0.6D, audience);
+    if (scene == null) {
+      return null;
+    }
+    PackLook sand = PackLook.sized(PackLook.SAND_SMALL, PackLook.SAND, PackLook.SAND_LARGE, radius);
+    scene.part(sand, null, Vec3.ZERO, new Vec3(radius, radius, radius), Quat.IDENTITY, Math.toRadians(5D));
+    double inner = radius * 0.93D;
+    scene.part(sand, null, Vec3.ZERO, new Vec3(inner, inner, inner), INNER_LEAN, Math.toRadians(-3.5D));
+    double dial = radius * 0.98D;
+    scene.part(PackLook.TIME_DIAL, null, new Vec3(0D, 0.06D, 0D), new Vec3(dial, 1D, dial), Quat.IDENTITY, 0D);
+    double longHand = radius * 0.78D;
+    scene.part(PackLook.TIME_HAND, null, new Vec3(0D, 0.08D, 0D), new Vec3(longHand, 1D, longHand), Quat.IDENTITY,
+        -(Math.PI * 2D * PACK_STEP_TICKS) / LONG_HAND_TICKS);
+    double shortHand = radius * 0.5D;
+    scene.part(PackLook.TIME_HAND, null, new Vec3(0D, 0.1D, 0D), new Vec3(shortHand, 1D, shortHand), Quat.IDENTITY,
+        -(Math.PI * 2D * PACK_STEP_TICKS) / SHORT_HAND_TICKS);
+    return scene;
   }
 
   /** Draws the sand in to the centre over {@code ticks}, then removes it. */

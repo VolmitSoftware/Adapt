@@ -2,9 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.content.adaptation.nether.NetherNetherrackMason;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -90,6 +93,9 @@ class RockBreakerTest {
 
     moves.punch(block("stone"));
     assertThat(speedBonus()).isZero();
+    // Netherrack Mason, kept from Nether, rolls its own bonus netherrack.
+    assertThat(PlayerPreferences.set(bench.kit.mutated("unarmed", "nether").findKept(NetherNetherrackMason.ID.toString()),
+        bench.profile, NetherNetherrackMason.DROPS, CommonPreferences.Toggle.OFF)).isTrue();
     bench.breakBlock(block("netherrack"));
 
     assertThat(bench.count(Id.minecraft("netherrack"))).isEqualTo(1);

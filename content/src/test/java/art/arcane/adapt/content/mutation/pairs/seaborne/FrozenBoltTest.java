@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -45,6 +46,25 @@ class FrozenBoltTest {
     sea.bench.advance(40);
 
     assertThat(held).isTrue();
+    assertThat(mob.hasAi()).isTrue();
+  }
+
+  @Test
+  void aFreezeThatOutlastsTheBoltKeepsTheMobHeldThenRestoresItsAi() {
+    sea.ability(AbilitySlot.SECOND, 1, FrozenBolt.class);
+    sea.bench.upgrade("seaborne", Maelstrom.class, 1);
+    sea.inWater(false);
+    SeaMob mob = sea.bench.world.add(new SeaMob(Id.minecraft("zombie"), new Loc(sea.bench.world, 1.5D, SignatureBench.Y, 0.5D)));
+
+    sea.stormPunch(mob, 1D);
+    sea.bench.advance(1);
+    TemporalFreezeRegistry.Lease field = TemporalFreezeRegistry.acquire(mob);
+    mob.setAi(false);
+    sea.bench.advance(40);
+    boolean stillHeld = !mob.hasAi();
+    TemporalFreezeRegistry.release(mob, field, null);
+
+    assertThat(stillHeld).isTrue();
     assertThat(mob.hasAi()).isTrue();
   }
 

@@ -6,6 +6,15 @@ import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.skill.SkillNether;
+import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
+import art.arcane.adapt.engine.mutation.SkillMutations;
+import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
+import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -36,6 +45,7 @@ class NetherLavaWalkSurfaceTest {
 
   private TestAdapt adapt;
   private FakePlayer player;
+  private AdaptPlayer profile;
 
   @BeforeEach
   void start() {
@@ -43,8 +53,8 @@ class NetherLavaWalkSurfaceTest {
     TestPlatform platform = TestPlatform.builder(data).build();
     platform.world().environment(Environment.NETHER, 1L);
     player = platform.player("Strider", 0.5D, 61D, 0.5D);
-    adapt = TestAdapt.start(platform, List.of(SkillNether.class));
-    adapt.join(player);
+    adapt = TestAdapt.start(platform, List.of(SkillNether.class, SkillStealth.class));
+    profile = adapt.join(player);
     player.setGameMode(GameMode.SURVIVAL);
   }
 
@@ -56,6 +66,7 @@ class NetherLavaWalkSurfaceTest {
 
   @Test
   void lavaWalkerLeavesHellwalkersSurfaceStanding() {
+    learnHellwalker();
     assertThat(NetherLavaWalk.hold(player, Hellwalker.SURFACE, true)).isTrue();
 
     adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.5D, 0D, 0D)));
@@ -72,6 +83,45 @@ class NetherLavaWalkSurfaceTest {
 
     assertThat(SurfacePort.current().of(player, NetherLavaWalker.SURFACE)).isEmpty();
     assertThat(SurfacePort.current().of(player, Hellwalker.SURFACE).map(Surface::active)).contains(true);
+  }
+
+  @Test
+  void hellwalkerEndsItsSurfaceOnceUnlearned() {
+    Hellwalker hellwalker = learnHellwalker();
+    assertThat(NetherLavaWalk.hold(player, Hellwalker.SURFACE, true)).isTrue();
+
+    profile.getData().getSkillLine("nether").setAdaptation(hellwalker, 0);
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.5D, 0D, 0D)));
+
+    assertThat(SurfacePort.current().of(player, Hellwalker.SURFACE)).isEmpty();
+  }
+
+  @Test
+  void hellwalkerEndsItsSurfaceWhenSwitchedOff() {
+    Hellwalker hellwalker = learnHellwalker();
+    assertThat(NetherLavaWalk.hold(player, Hellwalker.SURFACE, true)).isTrue();
+
+    assertThat(PlayerPreferences.set(hellwalker, profile, CommonPreferences.ENABLED, CommonPreferences.Toggle.OFF))
+        .isTrue();
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.5D, 0D, 0D)));
+
+    assertThat(SurfacePort.current().of(player, Hellwalker.SURFACE)).isEmpty();
+  }
+
+  private Hellwalker learnHellwalker() {
+    SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
+    profile.getData().setMasterXp(1_000_000D);
+    for (String skill : List.of("nether", "stealth")) {
+      PlayerSkillLine line = profile.getData().getSkillLine(skill);
+      line.setXp(XP.getXpForLevel(20) + 1D);
+      line.settleWithoutRewards();
+    }
+    assertThat(SkillMutations.mutate(profile.getData(), registry.getSkill("nether"), registry.getSkill("stealth"), "Strider"))
+        .isEqualTo(SkillMutations.Result.MUTATED);
+    Hellwalker hellwalker = SkillHost.of(registry.getSkill("nether")).getUpgrades().stream()
+        .filter(Hellwalker.class::isInstance).map(Hellwalker.class::cast).findFirst().orElseThrow();
+    profile.getData().getSkillLine("nether").setAdaptation(hellwalker, 3);
+    return hellwalker;
   }
 
   private static final class Surfaces implements SurfacePort {

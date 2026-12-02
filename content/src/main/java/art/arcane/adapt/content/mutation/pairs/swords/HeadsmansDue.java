@@ -90,7 +90,7 @@ public final class HeadsmansDue extends PairAbility<HeadsmansDue.Config> {
     Vec3 hop = new Vec3(ThreadLocalRandom.current().nextDouble(-0.15D, 0.15D), 0.35D,
         ThreadLocalRandom.current().nextDouble(-0.15D, 0.15D));
     if (ThrownPort.current().available() && ThrownPort.current().throwItem(use.player(), dropped, at.add(0D, 1.4D, 0D),
-        hop, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_SKULL).spin(25D).build()).isPresent()) {
+        hop, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_SKULL).spin(25D).keeps(dropped).build()).isPresent()) {
       return Outcome.INSTANT;
     }
     at.world().dropItemNaturally(at.position(), dropped);

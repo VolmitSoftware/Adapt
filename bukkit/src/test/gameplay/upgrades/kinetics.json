@@ -13,7 +13,7 @@
       "class": "Lancer",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/upgraded/Lancer.java",
       "fuses": ["adapt:kinetics/charge_lance", "adapt:kinetics/phalanx_reach", "adapt:kinetics/impale_pin"],
-      "triggers": ["PlayerItemHeldEvent", "PlayerMoveEvent", "PlayerTeleportEvent", "EntityDamageByEntityEvent"]
+      "triggers": ["PlayerItemHeldEvent", "PlayerMoveEvent", "PlayerTeleportEvent", "EntityDamageByEntityEvent", "PlayerSwapHandItemsEvent", "PlayerDropItemEvent", "PlayerInventorySlotChangeEvent"]
     },
     {
       "name": "adapt:kinetics/upgrade/featherweight",

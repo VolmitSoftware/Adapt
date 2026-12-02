@@ -26,6 +26,7 @@ import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -117,7 +118,7 @@ public final class ArrowPitons extends PairAbility<ArrowPitons.Config> {
     }
     used.merge(player.uuid(), 1, Integer::sum);
     hanging.put(player.uuid(), true);
-    if (use.level() >= getConfig().returnFromLevel) {
+    if (use.level() >= getConfig().returnFromLevel && piton.pickupRule() == ArrowPickup.ALLOWED) {
       ItemRef back = piton.item() == null || piton.item().isEmpty()
           ? AdaptApi.platform().host().items().create(ARROW, 1) : piton.item().copyWithAmount(1);
       FlyInPort.current().fly(back, piton.location(), player, FlyInSpec.SINGLE);

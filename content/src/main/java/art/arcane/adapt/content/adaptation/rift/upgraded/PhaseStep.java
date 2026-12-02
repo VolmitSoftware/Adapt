@@ -251,9 +251,9 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
         return;
       }
       int level = getActiveLevel(p);
-      Loc arrival = p.location();
-      Loc origin = arrival.add(-offset.x(), -offset.y(), -offset.z());
-      if (level <= 0 || !payBlink(p)) {
+      Loc origin = RiftBlink.predictedOrigin(p.location(), offset, result);
+      Loc arrival = RiftBlink.admitPredicted(this, p, origin, p.location());
+      if (level <= 0 || arrival == null || !payBlink(p)) {
         RiftBlink.fizzleFx(this, p);
         p.teleport(origin, TeleportCause.PLUGIN);
         return;

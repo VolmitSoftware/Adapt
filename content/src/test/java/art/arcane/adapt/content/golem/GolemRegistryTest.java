@@ -550,7 +550,7 @@ class GolemRegistryTest extends AdaptTestBase {
     registry.on(new PlayerQuitEvent(owner));
 
     assertThat(handle.isDormant()).isTrue();
-    assertThat(handle.isValidated()).isFalse();
+    assertThat(handle.isValidated()).isTrue();
     assertThat(registry.activeCount()).isZero();
   }
 
@@ -1470,22 +1470,56 @@ class GolemRegistryTest extends AdaptTestBase {
   }
 
   @Test
-  void quitClearsValidationAndJoinRestoresIt() {
+  void quitKeepsTheValidationOfTheLiveGolemAndJoinKeepsIt() {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
     assertThat(handle.isValidated()).isTrue();
 
     registry.on(new PlayerQuitEvent(owner));
-    assertThat(handle.isValidated()).isFalse();
+    platform.quit(OWNER);
+    assertThat(handle.isValidated()).isTrue();
     assertThat(roster.golem(handle.id()).orElseThrow().status()).isEqualTo(GolemRoster.Status.ACTIVE);
     assertThat(registry.release(handle)).isFalse();
     assertThat(GolemState.has(golem)).isTrue();
-    platform.quit(OWNER);
 
     platform.join(OWNER, roster);
     registry.on(new PlayerJoinEvent(owner));
     assertThat(handle.isValidated()).isTrue();
+  }
+
+  @Test
+  void aGolemKilledWhileItsOwnerIsAwayDropsItsLoadoutAndFreesItsSlotOnRejoin() {
+    settings.set(new GolemSettings(false, false, 1500, 8, 32, Map.of(), Map.of(), GolemSettings.defaults().allowedCores(), 0D, 0D));
+    GolemRoster roster = onlineOwner();
+    MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
+    GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BREAKER);
+    assertThat(handle.setHeldEncoded(platform.encodeItem(GolemTestItems.stack(Id.minecraft("diamond_pickaxe"), 1)))).isTrue();
+    registry.on(new PlayerQuitEvent(owner));
+    platform.quit(OWNER);
+    List<ItemRef> drops = new ArrayList<>();
+    EntityDeathEvent death = mock(EntityDeathEvent.class);
+    when(death.entity()).thenReturn(golem);
+    when(death.drops()).thenReturn(drops);
+
+    registry.on(death);
+
+    assertThat(drops).extracting(ItemRef::type).contains(Id.minecraft("diamond_pickaxe"));
+    platform.join(OWNER, roster);
+    registry.on(new PlayerJoinEvent(owner));
+    assertThat(roster.golem(handle.id())).isEmpty();
+  }
+
+  @Test
+  void aReloadedGolemOfAnAbsentOwnerStaysUnvalidated() {
+    GolemRoster roster = new GolemRoster();
+    UUID id = UUID.randomUUID();
+    roster.add(new GolemRoster.Binding(id, GolemBody.IRON, GolemCoreType.BLANK, WORLD, GolemRoster.chunkKey(0, 0), 0L));
+    MobRef golem = persistedGolem(id, false, at(0, 64, 0));
+
+    registry.on(new ChunkEntitiesEvent(world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(golem)));
+
+    assertThat(registry.handle(golem).orElseThrow().isValidated()).isFalse();
   }
 
   @Test
@@ -1640,7 +1674,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster.GolemEntry entry = roster.golem(handle.id()).orElseThrow();
     assertThat(entry.chunkKey()).isEqualTo(GolemRoster.chunkKey(2, 2));
     assertThat(entry.lastSeen()).isEqualTo(platform.now);
-    assertThat(handle.isValidated()).isFalse();
+    assertThat(handle.isValidated()).isTrue();
     assertThat(handle.isDormant()).isFalse();
 
     platform.quit(OWNER);

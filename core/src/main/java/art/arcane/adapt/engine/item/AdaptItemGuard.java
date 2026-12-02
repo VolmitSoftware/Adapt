@@ -150,12 +150,23 @@ public final class AdaptItemGuard {
       clearResult(e, SMITHING_INPUTS);
     } else if (e.kind() == InventoryKind.GRINDSTONE) {
       clearResult(e, TWO_INPUTS);
+      // Two inputs are merged into a new stack; a lone input is carried through.
+      List<ItemRef> inputs = inputs(e.inputs(), TWO_INPUTS);
+      if (inputs.size() == TWO_INPUTS && !isEmpty(inputs.get(0)) && !isEmpty(inputs.get(1))
+          && AdaptItems.refusedBy(null, inputs)) {
+        e.setResult(empty());
+      }
     }
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PrepareAnvilEvent e) {
     clearResult(e, TWO_INPUTS);
+    // The right-hand input is always spent; only the left one carries into the result.
+    List<ItemRef> inputs = e.inputs();
+    if (inputs.size() >= TWO_INPUTS && AdaptItems.refusedBy(null, inputs.subList(1, TWO_INPUTS))) {
+      e.setResult(empty());
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -231,6 +242,10 @@ public final class AdaptItemGuard {
     if (AdaptItems.anyRefuses(inputs(e.inputs(), inputSlots), VanillaUse.WORKSTATION)) {
       e.setResult(empty());
     }
+  }
+
+  private static boolean isEmpty(ItemRef item) {
+    return item == null || item.isEmpty();
   }
 
   private static ItemRef empty() {

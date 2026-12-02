@@ -29,10 +29,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -44,8 +45,9 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
       Id.minecraft("raw_iron"), Id.minecraft("iron_ingot"),
       Id.minecraft("raw_gold"), Id.minecraft("gold_ingot"),
       Id.minecraft("raw_copper"), Id.minecraft("copper_ingot"));
-  private static final Set<Id> FUELS = Set.of(Id.minecraft("coal"), Id.minecraft("charcoal"));
-  private final Map<UUID, Integer> owed = playerState();
+  private static final List<Id> FUELS = List.of(Id.minecraft("coal"), Id.minecraft("charcoal"));
+  /** Raw ore already paid for by burned fuel. Kept through a quit, so a relog neither clears nor refunds it. */
+  private final Map<UUID, Integer> paid = new ConcurrentHashMap<>();
 
   public GridSmelter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
@@ -76,13 +78,44 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
     if (level <= 0 || !isSmelt(e.recipeKey())) {
       return;
     }
-    if (owed.getOrDefault(player.uuid(), 0) >= byLevel(getConfig().orePerCoalByLevel, level) && fuel(player) == null) {
+    int amount = Refunds.batch(e) ? smeltable(e) : 1;
+    if (!Refunds.takes(e) || !pay(player, amount, Math.max(1, byLevel(getConfig().orePerCoalByLevel, level)))) {
       e.setCancelled(true);
       return;
     }
-    if (Refunds.takes(e)) {
-      fire(player, null, player.location(), false, e);
+    fire(player, null, player.location(), false, e);
+  }
+
+  @Override
+  public void unregister() {
+    paid.clear();
+    super.unregister();
+  }
+
+  /** Burns the fuel {@code amount} raw ore still needs before it smelts; false, burning nothing, when it is short. */
+  private boolean pay(PlayerRef player, int amount, int per) {
+    int credit = paid.getOrDefault(player.uuid(), 0);
+    int burns = Math.max(0, (amount - credit + per - 1) / per);
+    Map<Id, Integer> burned = new LinkedHashMap<>();
+    int left = burns;
+    for (Id fuel : FUELS) {
+      if (left <= 0) {
+        break;
+      }
+      int taken = player.inventory().removeItem(fuel, left);
+      if (taken > 0) {
+        burned.put(fuel, taken);
+        left -= taken;
+      }
     }
+    if (left > 0) {
+      for (Map.Entry<Id, Integer> fuel : burned.entrySet()) {
+        player.inventory().addItem(AdaptApi.platform().host().items().create(fuel.getKey(), fuel.getValue()));
+      }
+      return false;
+    }
+    paid.put(player.uuid(), credit + (burns * per) - amount);
+    return true;
   }
 
   static boolean isSmelt(@Nullable Id recipe) {
@@ -97,17 +130,6 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
     }
     PlayerRef player = use.player();
     int amount = Refunds.batch(e) ? smeltable(e) : 1;
-    int per = Math.max(1, byLevel(getConfig().orePerCoalByLevel, use.level()));
-    int debt = owed.getOrDefault(player.uuid(), 0) + amount;
-    while (debt >= per) {
-      Id fuel = fuel(player);
-      if (fuel == null) {
-        break;
-      }
-      player.inventory().removeItem(fuel, 1);
-      debt -= per;
-    }
-    owed.put(player.uuid(), debt);
     if (use.level() >= 3) {
       int smelt = Parents.level(player, PickaxeAutosmelt.ID);
       int extra = 0;
@@ -138,15 +160,6 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
       }
     }
     return smallest == Integer.MAX_VALUE ? 1 : smallest;
-  }
-
-  private static @Nullable Id fuel(PlayerRef player) {
-    for (Id fuel : FUELS) {
-      if (player.inventory().contains(fuel, 1)) {
-        return fuel;
-      }
-    }
-    return null;
   }
 
   @ConfigDescription("Raw iron, gold and copper smelt into ingots in the crafting grid for a little coal from your inventory.")

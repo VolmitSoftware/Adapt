@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.MinionKind;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -13,7 +15,9 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
@@ -45,6 +49,17 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
   static final Id WITHER_SKELETON = Id.minecraft("wither_skeleton");
   private final Map<UUID, MobRef> recruits = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> masters = new ConcurrentHashMap<>();
+  private final ServiceRegistration minionKind = Minions.register(new MinionKind() {
+    @Override
+    public boolean matches(EntityRef entity) {
+      return masters.containsKey(entity.uuid());
+    }
+
+    @Override
+    public @Nullable UUID ownerOf(EntityRef entity) {
+      return masters.get(entity.uuid());
+    }
+  });
 
   public WitherRecruit(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_sword"));
@@ -54,6 +69,11 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
     statLore(v, Format.duration(getConfig().servantTicks * 50L, 0), 2);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
   }
 
   /** The recruit serving the player now, or null. */
@@ -75,7 +95,7 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
         || recruit(killer) != null) {
       return;
     }
-    fire(killer, victim, victim.location(), false, e);
+    fire(killer, victim, victim.location(), Mutations.farmed(killer, victim), e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -128,6 +148,16 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
       }
       return Outcome.MISSED;
     }
+    enlist(player, recruit);
+    cue(at.add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RECRUIT_RISE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .column(Particles.SOUL, 12, 2D)
+            .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.7F, 0.6F));
+    return Outcome.lasting(recruit, getConfig().servantTicks);
+  }
+
+  /** Binds a freshly risen recruit to the player; it counts as the player's minion until dismissed. */
+  void enlist(PlayerRef player, MobRef recruit) {
     recruits.put(player.uuid(), recruit);
     NetherKit.layer(recruit, NetherDeclarations.Layers.SOUL_BOUND, 0, 0);
     masters.put(recruit.uuid(), player.uuid());
@@ -136,11 +166,12 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
         dismiss(recruit);
       }
     }, getConfig().servantTicks);
-    cue(at.add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RECRUIT_RISE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .column(Particles.SOUL, 12, 2D)
-            .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.7F, 0.6F));
-    return Outcome.lasting(recruit, getConfig().servantTicks);
+  }
+
+  @Override
+  public void unregister() {
+    super.unregister();
+    minionKind.withdraw();
   }
 
   private void dismiss(MobRef recruit) {

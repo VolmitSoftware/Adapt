@@ -58,7 +58,7 @@ public final class AshLettering extends PairAbility<AshLettering.Config> {
     LivingRef victim = e.entity();
     PlayerRef killer = e.killer();
     if (e.platformCancelled() || killer == null || victim instanceof PlayerRef || !NetherKit.burning(victim)
-        || getActiveLevel(killer) <= 0 || !kindled(killer) || best(victim) == null) {
+        || getActiveLevel(killer) <= 0 || !kindled(killer) || best(victim, e.drops()) == null) {
       return;
     }
     fire(killer, victim, victim.location(), Mutations.farmed(killer, victim), e);
@@ -70,7 +70,7 @@ public final class AshLettering extends PairAbility<AshLettering.Config> {
     if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    Map.Entry<Id, Integer> best = best(e.entity());
+    Map.Entry<Id, Integer> best = best(e.entity(), e.drops());
     if (best == null) {
       return Outcome.MISSED;
     }
@@ -84,11 +84,12 @@ public final class AshLettering extends PairAbility<AshLettering.Config> {
     return Outcome.INSTANT;
   }
 
-  static Map.@Nullable Entry<Id, Integer> best(LivingRef victim) {
+  /** Best enchantment on gear the mob keeps; a piece that also drops (such as gear it picked up) is never copied. */
+  static Map.@Nullable Entry<Id, Integer> best(LivingRef victim, List<ItemRef> drops) {
     Map.Entry<Id, Integer> best = null;
     for (EquipmentSlot slot : GEAR) {
       ItemRef gear = victim.equipment(slot);
-      if (gear == null || gear.isEmpty()) {
+      if (gear == null || gear.isEmpty() || drops(gear, drops)) {
         continue;
       }
       for (Map.Entry<Id, Integer> enchantment : gear.enchantments().entrySet()) {
@@ -98,6 +99,15 @@ public final class AshLettering extends PairAbility<AshLettering.Config> {
       }
     }
     return best;
+  }
+
+  private static boolean drops(ItemRef gear, List<ItemRef> drops) {
+    for (ItemRef drop : drops) {
+      if (drop != null && gear.isSimilar(drop)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean kindled(PlayerRef killer) {

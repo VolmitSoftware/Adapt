@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -198,6 +199,9 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     UUID playerId = p.uuid();
     shiftBatches.remove(playerId);
     pendingSingleMasterworks.remove(playerId);
+    if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
+      return;
+    }
 
     int level = getActiveLevel(p);
     if (level <= 0) {
@@ -297,6 +301,9 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   }
 
   private ItemRef forge(PlayerRef player, ItemRef result, int level, boolean tool) {
+    if (result.data().get(MASTERWORK_KEY) != null) {
+      return result;
+    }
     double strength = Mutations.strength(this, player);
     if (ThreadLocalRandom.current().nextDouble() >= clampChance(getRollChance(level) * strength)) {
       return result;

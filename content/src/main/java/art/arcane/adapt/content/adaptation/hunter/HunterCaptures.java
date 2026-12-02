@@ -101,6 +101,16 @@ public final class HunterCaptures {
     }
   }
 
+  /** Lets every captive go and unties every led one without a lead drop, for when the ability stops running. */
+  public void releaseAll() {
+    PlatformHost host = AdaptApi.platform().host();
+    for (Map.Entry<UUID, Captive> entry : captives.entrySet()) {
+      if (captives.remove(entry.getKey(), entry.getValue())) {
+        release(host.entity(entry.getKey()), entry.getValue());
+      }
+    }
+  }
+
   /** True when {@code item}, spawning at {@code at}, is the lead a led captive just slipped. */
   public boolean slippedLead(ItemRef item, Loc at) {
     if (captives.isEmpty() || item == null || !LEAD.equals(item.type())) {

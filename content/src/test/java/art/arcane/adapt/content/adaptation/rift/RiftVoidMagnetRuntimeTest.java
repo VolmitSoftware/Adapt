@@ -14,6 +14,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RiftVoidMagnetRuntimeTest {
   @Test
+  void theChosenDestinationHoldsAndOnlyTheSpillWaitsForOverflow() {
+    assertThat(RiftVoidMagnet.effectiveDestination(RiftVoidMagnet.Destination.INVENTORY_ONLY, false))
+        .isEqualTo(RiftVoidMagnet.Destination.INVENTORY_ONLY);
+    assertThat(RiftVoidMagnet.effectiveDestination(RiftVoidMagnet.Destination.INVENTORY_FIRST, false))
+        .isEqualTo(RiftVoidMagnet.Destination.INVENTORY_ONLY);
+    assertThat(RiftVoidMagnet.effectiveDestination(RiftVoidMagnet.Destination.CHEST_FIRST, false))
+        .isEqualTo(RiftVoidMagnet.Destination.CHEST_ONLY);
+    assertThat(RiftVoidMagnet.effectiveDestination(RiftVoidMagnet.Destination.CHEST_FIRST, true))
+        .isEqualTo(RiftVoidMagnet.Destination.CHEST_FIRST);
+  }
+
+  @Test
   void coordinatorEnforcesCapacityAndExactRemoval() {
     RiftVoidMagnet.MagnetCoordinator<String> coordinator = new RiftVoidMagnet.MagnetCoordinator<>(2);
     UUID first = new UUID(1L, 1L);

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -87,7 +88,8 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     PlayerRef killer = e.killer();
     LivingRef victim = e.entity();
     if (killer == null || GolemKillCredit.isGolemKill(victim)
-        || !hasActiveAdaptation(killer) || victim instanceof PlayerRef || !canDamageTarget(killer, victim)) {
+        || !hasActiveAdaptation(killer) || victim instanceof PlayerRef || !canDamageTarget(killer, victim)
+        || Mutations.farmed(killer, victim)) {
       return;
     }
 

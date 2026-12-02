@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
@@ -26,6 +27,8 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.AbilityHitLiving;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -544,6 +547,22 @@ class SeaborneStormRuntimeTest {
     oxygen.onTick();
     platform.scheduler().advance(2);
     assertThat(player.effect(NIGHT_VISION)).isNotNull();
+  }
+
+  @Test
+  void tridentMasteryAddsOnlyToATridentMeleeHitNotToAbilityDamageOrThorns() {
+    SeaborneTridentMastery mastery = learn(SeaborneTridentMastery.class, 5);
+    player.holding(new FakeItem(SeaborneTridents.TRIDENT, 1));
+    assertThat(melee(zombie())).isGreaterThan(HIT);
+
+    AbilityHitLiving struck = platform.world().add(new AbilityHitLiving(adapt, mastery, Id.minecraft("zombie"),
+        new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+    AbilityDamage.deal(struck, HIT, player);
+    assertThat(struck.damageTaken()).isEqualTo(HIT);
+
+    double thorns = adapt.post(new EntityDamageByEntityEvent(zombie(), player, player, DamageCause.THORNS,
+        Id.minecraft("thorns"), HIT, false, FinalDamage.IDENTITY)).damage();
+    assertThat(thorns).isEqualTo(HIT);
   }
 
   private <A extends Adaptation<?>> A learn(Class<A> type, int level) {

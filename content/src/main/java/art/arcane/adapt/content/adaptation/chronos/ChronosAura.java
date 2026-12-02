@@ -209,7 +209,8 @@ public final class ChronosAura {
 
   /**
    * The aura where blocks tick for real: a sampled block entity or random-ticking block runs extra ticks for one pulse,
-   * so furnace arrows, brewing bubbles and crops visibly run fast instead of jumping a stage.
+   * so furnace arrows, brewing bubbles and crops visibly run fast instead of jumping a stage. Only a block doing work
+   * counts, by the same rule as the stage jumps: a cooking furnace, a running brew, or a growable crop at grow chance.
    */
   private boolean accelerateReal(PlayerRef player, BlockRef block, Id type, int level) {
     boolean station = ChronosAccelerate.FURNACE_TYPES.contains(type) || ChronosAccelerate.BREWING_STAND.equals(type);
@@ -221,13 +222,25 @@ public final class ChronosAura {
     }
     TimePort time = TimePort.current();
     int ticks = (int) Math.max(1L, tuning.pulseIntervalMillis() / 50L);
+    boolean working = ChronosAccelerate.FURNACE_TYPES.contains(type)
+        ? block.furnace().map(ChronosAura::cooking).orElse(false)
+        : ChronosAccelerate.BREWING_STAND.equals(type)
+        ? block.brewingStand().map((BrewingStandRef stand) -> stand.brewingTime() > 0).orElse(false)
+        : growable(block) && ThreadLocalRandom.current().nextDouble() < tuning.growChance(level);
     if (time.exempt(block) || !time.accelerate(block, Math.max(1D, tuning.realFactor(level)), ticks)) {
       return false;
     }
     Loc at = block.location().add(0.5D, 1.0D, 0.5D);
     ChronosCues.play(owner, at, ChronosCues.AURA, FxArgs.builder().integer("ticks", ticks).build(), player,
         (FxEmitter fallback) -> fallback.particle(Particles.WAX_ON, 1, 0D, 0D, 0D, 0.2D, 0D));
-    return true;
+    return working;
+  }
+
+  /** A furnace burning fuel with an item part way through its smelt. */
+  private static boolean cooking(FurnaceRef furnace) {
+    ItemRef smelting = furnace.smelting();
+    return furnace.burnTime() > 0 && smelting != null && !smelting.isEmpty() && !smelting.type().isAir()
+        && furnace.cookTimeTotal() > 0 && furnace.cookTime() < furnace.cookTimeTotal();
   }
 
   private static int claimSamples(AtomicInteger remaining, int requested) {
@@ -276,16 +289,12 @@ public final class ChronosAura {
   }
 
   public static boolean advanceFurnace(Adaptation<?> owner, PlayerRef player, BlockRef block, FurnaceRef furnace, int ticks) {
-    if (furnace.burnTime() <= 0) {
-      return false;
-    }
-    ItemRef smelting = furnace.smelting();
-    if (smelting.isEmpty() || smelting.type().isAir()) {
+    if (!cooking(furnace)) {
       return false;
     }
     int total = furnace.cookTimeTotal();
     int current = furnace.cookTime();
-    if (total <= 0 || current >= total - 1 || ticks <= 0) {
+    if (current >= total - 1 || ticks <= 0) {
       return false;
     }
     if (TimePort.current().blocksAvailable()) {

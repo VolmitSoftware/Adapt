@@ -208,6 +208,26 @@ class RegionGrantRuntimeTest {
   }
 
   @Test
+  @DisplayName("a session that starts outside the region still prunes what the last bonus paid for")
+  void aNewSessionOutsideTheRegionPrunesOverBudgetAdaptations() {
+    source.setPolicy(new RegionPolicy(true, 1D, 5, Set.of()));
+    RegionGrantRuntime.refresh(adaptPlayer, location);
+    PlayerAdaptation learned = new PlayerAdaptation();
+    learned.setId(OTHER);
+    learned.setLevel(2);
+    data.getSkillLine(SKILL).getAdaptations().put(OTHER, learned);
+
+    data = PlayerData.fromJson(data.toJson(true));
+    data.setRegionPowerBonus(0);
+    lenient().when(adaptPlayer.getData()).thenReturn(data);
+    source.setPolicy(RegionPolicy.DEFAULT);
+    RegionGrantRuntime.refresh(adaptPlayer, location);
+
+    assertThat(adaptationOf(OTHER)).isNull();
+    assertThat(data.getUsedPower()).isLessThanOrEqualTo(data.getMaxPower());
+  }
+
+  @Test
   @DisplayName("a quarantined policy source revokes outstanding grants instead of leaking them")
   void quarantinedSourceRevokesGrants() {
     source.setPolicy(new RegionPolicy(true, 1D, 6, Set.of(GRANTED)));

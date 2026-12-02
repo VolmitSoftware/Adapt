@@ -13,7 +13,9 @@ import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.PlayerRef;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ability glyphs for players with the client HUD or the pack strip: an adaptation's cooldown, charges, running effect
@@ -30,17 +32,32 @@ import java.util.UUID;
 public final class AbilityGlyphs {
   /** Shorter cooldowns are input debounce or proc gates and would only flicker. */
   public static final long MIN_COOLDOWN_MILLIS = 1000L;
+  /** Cooldowns still running per player and purpose, shown again by {@link #replay(UUID)} when a client connects. */
+  private static final Map<UUID, Map<String, Running>> RUNNING = new ConcurrentHashMap<>();
 
   private AbilityGlyphs() {
   }
 
   /** A cooldown that started at {@code startedAtMillis} (epoch) and lasts {@code durationMillis}. */
   public static boolean cooldown(UUID playerId, Adaptation<?> adaptation, long startedAtMillis, long durationMillis) {
-    if (durationMillis < MIN_COOLDOWN_MILLIS || !capable(playerId)) {
+    if (durationMillis < MIN_COOLDOWN_MILLIS || playerId == null) {
       return false;
     }
     Adaptation<?> shown = shown(adaptation);
-    return AdaptHud.status(playerId, purpose(shown, HudGlyph.COOLDOWN), HudStatusSpec.cooldown(skillId(shown),
+    if (shown.getId() == null) {
+      return false;
+    }
+    String purpose = purpose(shown, HudGlyph.COOLDOWN);
+    Running entry = new Running(adaptation, startedAtMillis, durationMillis);
+    RUNNING.compute(playerId, (UUID ignored, Map<String, Running> running) -> {
+      Map<String, Running> held = running == null ? new ConcurrentHashMap<>() : running;
+      held.put(purpose, entry);
+      return held;
+    });
+    if (!capable(playerId)) {
+      return false;
+    }
+    return AdaptHud.status(playerId, purpose, HudStatusSpec.cooldown(skillId(shown),
         ViewIcons.adaptation(shown), shown.getDisplayName(), startedAtMillis, durationMillis));
   }
 
@@ -95,7 +112,41 @@ public final class AbilityGlyphs {
 
   /** Removes the adaptation's glyph of this kind, for example when a cooldown is reset or the last minion dies. */
   public static void clear(UUID playerId, Adaptation<?> adaptation, HudGlyph glyph) {
-    AdaptHud.clearStatus(playerId, purpose(shown(adaptation), glyph));
+    String purpose = purpose(shown(adaptation), glyph);
+    Map<String, Running> running = glyph == HudGlyph.COOLDOWN && playerId != null ? RUNNING.get(playerId) : null;
+    if (running != null) {
+      running.remove(purpose);
+    }
+    AdaptHud.clearStatus(playerId, purpose);
+  }
+
+  /** Shows the player's cooldowns that are still running again, for a client that just connected. */
+  public static void replay(UUID playerId) {
+    Map<String, Running> running = playerId == null ? null : RUNNING.get(playerId);
+    if (running == null) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    for (Running entry : running.values()) {
+      if (!entry.over(now)) {
+        cooldown(playerId, entry.adaptation(), entry.startedAtMillis(), entry.durationMillis());
+      }
+    }
+  }
+
+  /** Forgets every cooldown that is over, for all players. */
+  public static void forgetExpired() {
+    long now = System.currentTimeMillis();
+    for (UUID playerId : RUNNING.keySet()) {
+      RUNNING.computeIfPresent(playerId, (UUID ignored, Map<String, Running> running) -> {
+        running.values().removeIf((Running entry) -> entry.over(now));
+        return running.isEmpty() ? null : running;
+      });
+    }
+  }
+
+  public static void forgetAll() {
+    RUNNING.clear();
   }
 
   public static boolean capable(UUID playerId) {
@@ -118,5 +169,11 @@ public final class AbilityGlyphs {
 
   private static String skillId(Adaptation<?> adaptation) {
     return adaptation.getSkill() == null ? "" : SkillHost.lineKey(adaptation.getSkill());
+  }
+
+  private record Running(Adaptation<?> adaptation, long startedAtMillis, long durationMillis) {
+    boolean over(long now) {
+      return now - startedAtMillis >= durationMillis;
+    }
   }
 }

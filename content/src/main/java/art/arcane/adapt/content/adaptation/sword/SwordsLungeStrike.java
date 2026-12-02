@@ -46,6 +46,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -67,6 +68,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
   /** The queued lunge kernel that plays server-decided lunges, shared by every ability that lunges. */
   public static final KernelGrants PUSH = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE_PUSH);
   private final KernelGrants lunges = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE, this::lungeTuning)
+      .armedWhile((PlayerRef p) -> ItemKinds.isSword(p.inventory().mainHand()))
       .onAct(this::lunged);
 
   public SwordsLungeStrike() {
@@ -134,6 +136,14 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     addStat(p, "swords.lunge-strike.lunges", 1);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    PlayerRef p = e.player();
+    if (lunges.granted(p)) {
+      AdaptApi.scheduler().runEntity(p, () -> lunges.arm(p), 1);
+    }
+  }
+
   @Override
   public void onTick() {
     lunges.sync();
@@ -164,7 +174,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
 
   private void lunged(PlayerRef p, MotionResult result) {
     int level = getActiveLevel(p);
-    if (level > 0) {
+    if (level > 0 && ItemKinds.isSword(p.inventory().mainHand())) {
       applyBonusReach(p, level);
     }
   }

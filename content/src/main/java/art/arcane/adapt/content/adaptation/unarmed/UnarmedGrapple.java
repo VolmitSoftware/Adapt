@@ -63,7 +63,9 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public static final Id ID = Id.adapt("unarmed/grapple");
   private final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
       () -> getConfig().grabTimeoutMillis, this::getThrow, (PlayerRef player, LivingRef target) -> {
-        xp(player, getConfig().xpPerHurl, "grapple");
+        if (UnarmedXp.pays(this, player, target)) {
+          xp(player, getConfig().xpPerHurl, "grapple");
+        }
         addStat(player, "unarmed.grapple.hurled-mobs", 1);
       });
 

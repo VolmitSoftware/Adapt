@@ -141,9 +141,15 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
     }
 
     PlayerRef p = e.player();
-    int level = getActiveLevel(p);
     EntityRef villager = e.clicked();
-    if (!isVillager(villager) || level <= 0
+    UUID playerId = p.uuid();
+    PendingTrade stale = pending.get(playerId);
+    if (stale != null && !stale.villagerId().equals(villager.uuid()) && pending.remove(playerId, stale)) {
+      // The effect primed for another villager must not price this one.
+      restoreHeroEffect(p, stale.level(), stale.previousEffect(), stale.startedAt());
+    }
+    int level = getActiveLevel(p);
+    if (!isVillager(villager) || level <= 0 || !AdaptApi.platform().host().animals().isAdult(villager)
         || ThreadLocalRandom.current().nextDouble() > getEffectiveness(getLevelPercent(level))) {
       return;
     }
@@ -158,7 +164,6 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
       return;
     }
 
-    UUID playerId = p.uuid();
     PendingTrade previousPending = pending.get(playerId);
     long startedAt = previousPending == null ? System.currentTimeMillis() : previousPending.startedAt();
     EffectInstance previousEffect = previousPending == null

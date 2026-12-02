@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,6 +34,7 @@ import art.arcane.adapt.platform.value.Loc;
  */
 public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
   private static final Id WOLF = Id.minecraft("wolf");
+  private static final Id GLOWING = Id.minecraft("glowing");
   private static final Rgb PET_MARK = new Rgb(214, 120, 60);
 
   public FetchTheHatchet(MutationSlot slot) {
@@ -125,8 +127,7 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
       return true;
     }
     if (marked) {
-      target.setGlowing(true);
-      AdaptApi.scheduler().runEntity(target, () -> target.setGlowing(false), ticks);
+      target.addEffect(EffectInstance.of(GLOWING, ticks, 0).withParticles(false));
     }
     return marked;
   }

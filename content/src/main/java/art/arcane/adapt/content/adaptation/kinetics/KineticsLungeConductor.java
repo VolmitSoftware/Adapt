@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -40,6 +41,7 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
   public static final Id ID = Id.adapt("kinetics/lunge_conductor");
   public static final PlayerPreference<CommonPreferences.Toggle> TRAVEL = CommonPreferences.toggle("travel", Text.key("adapt.kineticslungeconductor.preferences.preference_travel"), CommonPreferences.Toggle.ON);
 
+  private static final Id LUNGE = Id.minecraft("lunge");
   private static final Rgb CONDUCTOR = Rgb.of(0xBFE8FF);
   private final Cooldowns lungeCooldown = cooldowns();
 
@@ -66,14 +68,14 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
         "extra", getDashBoost(level),
         "lift", 0.0D,
         "cooldown", (double) Math.max(1L, (long) getConfig().cooldownMs / 50L))));
-    kernel.arm(p, ItemKinds.isSpear(p.inventory().mainHand()));
+    kernel.arm(p, lungeSpear(p.inventory().mainHand()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemHeldEvent e) {
     PlayerRef p = e.player();
     if (MotionGrant.live() && kernel.granted(p.uuid())) {
-      AdaptApi.scheduler().runEntity(p, () -> kernel.arm(p, ItemKinds.isSpear(p.inventory().mainHand())), 1);
+      AdaptApi.scheduler().runEntity(p, () -> kernel.arm(p, lungeSpear(p.inventory().mainHand())), 1);
     }
   }
 
@@ -140,6 +142,11 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
               .dustBurst(CONDUCTOR, 4, 0.3D, 1.0F)
               .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.35F, 1.6F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F));
     }, 1);
+  }
+
+  /** A spear that lunges: only the Lunge enchantment makes the attack a lunge, as on Bukkit. */
+  static boolean lungeSpear(ItemRef item) {
+    return ItemKinds.isSpear(item) && item.enchantmentLevel(LUNGE) > 0;
   }
 
   static int boostedPower(int current, int bonus) {

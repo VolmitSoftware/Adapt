@@ -45,8 +45,11 @@ public final class HandPick extends PairAbility<HandPick.Config> {
     statLore(v, level >= 3 ? 3 : level, 1);
   }
 
-  @Handle(priority = EventPriority.HIGH)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
+    if (!e.dropItems()) {
+      return;
+    }
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();
     if (player.gameMode() == GameMode.CREATIVE || (hand != null && Mutations.isTool(hand)) || getActiveLevel(player) <= 0

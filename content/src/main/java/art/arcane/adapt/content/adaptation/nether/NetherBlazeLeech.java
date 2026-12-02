@@ -84,7 +84,8 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
     statLore(v, Format.f(getFoodRestore(level), 1), 3);
   }
 
-  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  /** Feeds only on burns that land, after Ashwalker or Hellwalker had their chance to cancel them. */
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;

@@ -68,15 +68,42 @@ class RangedKernelsTest {
     MotionAbility kernel = RangedKernels.recoil(1.0D, 0.0D, true, 0, CUE);
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
-    MotionState state = draw(kernel, body, input, 6);
+    MotionState state = draw(kernel, body, input.hold(VanillaAction.SNEAK), 6).withCharges(1);
     assertThat(kernel.step(body, input.release(BIND), state, LEVEL).acted()).isFalse();
 
     body.wall = new WallContact(new Vec3(1.0D, 0.0D, 0.0D), 0.1D);
-    state = draw(kernel, body, input.idle(), 6);
+    state = draw(kernel, body, input.idle().hold(VanillaAction.SNEAK), 6).withCharges(1);
     MotionResult result = kernel.step(body, input.release(BIND), state, LEVEL);
 
     assertThat(result.acted()).isTrue();
     assertThat(result.velocity().x()).isCloseTo(0.6D, within(1.0E-9D));
+    assertThat(result.chargeSpend()).isEqualTo(1);
+  }
+
+  @Test
+  void aWallKickNeedsSneakAndAChargeForEachKickOfAnAirtime() {
+    MotionAbility kernel = RangedKernels.recoil(1.0D, 0.35D, true, 10, CUE);
+    KernelRig.Body body = new KernelRig.Body();
+    body.wall = new WallContact(new Vec3(1.0D, 0.0D, 0.0D), 0.1D);
+    KernelRig.Input input = new KernelRig.Input();
+    input.look = new Vec3(0.0D, -1.0D, 0.0D);
+
+    MotionState unsneaked = draw(kernel, body, input, 6).withCharges(2);
+    assertThat(kernel.step(body, input.release(BIND), unsneaked, LEVEL).acted()).isFalse();
+
+    MotionState state = MotionState.IDLE.withCharges(2);
+    int kicks = 0;
+    for (int shot = 0; shot < 5; shot++) {
+      input.idle().hold(VanillaAction.SNEAK).hold(BIND);
+      for (int tick = 0; tick < 12; tick++) {
+        state = kernel.step(body, input, state, LEVEL).state();
+      }
+      MotionResult result = kernel.step(body, input.release(BIND), state, LEVEL);
+      state = result.state().withCharges(Math.max(0, result.state().charges() - result.chargeSpend()));
+      kicks += result.acted() ? 1 : 0;
+    }
+
+    assertThat(kicks).isEqualTo(2);
   }
 
   @Test
@@ -93,6 +120,35 @@ class RangedKernelsTest {
     MotionState full = draw(hop, body, input.idle(), 25);
     input.look = new Vec3(0.0D, -1.0D, 0.0D);
     assertThat(hop.step(body, input.release(BIND), full, disarmed).acted()).isFalse();
+  }
+
+  @Test
+  void aUseReleaseThatDrewNoBowLoosesNothing() {
+    KernelRig.Body body = new KernelRig.Body();
+    body.drawingBow = false;
+    KernelRig.Input input = new KernelRig.Input();
+
+    MotionAbility recoil = RangedKernels.recoil(0.9D, 0.1D, false, 0, CUE);
+    MotionState held = draw(recoil, body, input, 6);
+    assertThat(recoil.step(body, input.release(BIND), held, LEVEL).acted()).isFalse();
+
+    MotionAbility hop = RangedKernels.hop(0.8D, 0.5D, 0, CUE);
+    input.look = new Vec3(0.0D, -1.0D, 0.0D);
+    MotionState full = draw(hop, body, input.idle(), 25);
+    assertThat(hop.step(body, input.release(BIND), full, LEVEL).acted()).isFalse();
+  }
+
+  @Test
+  void aBowLoweredBeforeTheReleaseLoosesNothing() {
+    MotionAbility recoil = RangedKernels.recoil(0.9D, 0.1D, false, 0, CUE);
+    KernelRig.Body body = new KernelRig.Body();
+    KernelRig.Input input = new KernelRig.Input();
+    MotionState drawn = draw(recoil, body, input, 6);
+
+    body.drawingBow = false;
+    MotionState lowered = recoil.step(body, input, drawn, LEVEL).state();
+
+    assertThat(recoil.step(body, input.release(BIND), lowered, LEVEL).acted()).isFalse();
   }
 
   @Test

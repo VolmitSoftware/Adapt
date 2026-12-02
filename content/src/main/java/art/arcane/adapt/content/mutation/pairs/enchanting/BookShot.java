@@ -26,7 +26,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -35,7 +34,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Enchanting leading Ranged, first ability: the enchanted book in your off hand lends its enchantments to your shots,
@@ -126,17 +124,11 @@ public final class BookShot extends PairAbility<BookShot.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
     int looting = lent(e.directDamager()).getOrDefault(LOOTING, 0);
-    List<ItemRef> drops = e.drops();
-    if (looting <= 0 || drops.isEmpty() || e.entity() instanceof PlayerRef) {
+    PlayerRef killer = e.killer();
+    if (looting <= 0 || killer == null || e.drops().isEmpty() || e.entity() instanceof PlayerRef) {
       return;
     }
-    for (int i = 0; i < looting; i++) {
-      if (ThreadLocalRandom.current().nextDouble() < getConfig().lootingChance) {
-        ItemRef extra = drops.get(ThreadLocalRandom.current().nextInt(drops.size())).copy();
-        extra.setAmount(1);
-        drops.add(extra);
-      }
-    }
+    EnchantingPairKit.lootingDrops(this, killer, e.entity(), looting, getConfig().lootingChance, e.drops());
   }
 
   /** The trail colour of the enchantment a shot borrows: red power, orange flame, white punch, green looting. */

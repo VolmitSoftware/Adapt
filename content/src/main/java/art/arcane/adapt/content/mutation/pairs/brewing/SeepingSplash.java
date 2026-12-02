@@ -108,6 +108,7 @@ public final class SeepingSplash extends PairAbility<SeepingSplash.Config> {
       return Outcome.MISSED;
     }
     Vec3 impact = e.hitBlock().center().position();
+    PlayerRef thrower = use.player();
     Set<UUID> dosed = new HashSet<>();
     for (EntityRef entity : e.hitBlock().world().entitiesIn(bounds(seeped),
         (EntityRef candidate) -> candidate instanceof LivingRef)) {
@@ -116,7 +117,7 @@ public final class SeepingSplash extends PairAbility<SeepingSplash.Config> {
       if (at.distance(impact) <= SPLASH_RADIUS || !near(seeped, at) || !dosed.add(living.uuid())) {
         continue;
       }
-      Brews.apply(living, effects);
+      Brews.dose(this, thrower, living, effects);
     }
     for (int index = 0; index < seeped.size(); index++) {
       BlockRef block = seeped.get(index);

@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.engine.tick.TickedObject;
+import art.arcane.adapt.engine.tick.Ticker;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
@@ -33,6 +34,7 @@ public final class AdaptationOwnerPulse extends TickedObject {
   private final CopyOnWriteArrayList<Participant> participants = new CopyOnWriteArrayList<>();
   private final Set<String> pendingPlayers = ConcurrentHashMap.newKeySet();
   private int playerCursor;
+  private volatile Ticker ticker;
 
   private AdaptationOwnerPulse() {
     super("adaptations", "owner-maintenance-pulse", COORDINATOR_INTERVAL_MILLIS);
@@ -67,7 +69,7 @@ public final class AdaptationOwnerPulse extends TickedObject {
 
     synchronized (INSTANCE_LOCK) {
       AdaptationOwnerPulse coordinator = instance;
-      if (coordinator == null) {
+      if (coordinator == null || coordinator.outlivedItsRuntime()) {
         coordinator = new AdaptationOwnerPulse();
         instance = coordinator;
       }
@@ -89,6 +91,20 @@ public final class AdaptationOwnerPulse extends TickedObject {
       }
       return registration;
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    ticker = AdaptCore.get().getTicker();
+  }
+
+  /**
+   * Whether this coordinator still ticks under an Adapt runtime that has since stopped, kept alive by a participant
+   * that never unregistered; registrations of the new runtime then need a coordinator of their own.
+   */
+  private boolean outlivedItsRuntime() {
+    AdaptCore core = AdaptCore.current();
+    return isRuntimeRegistered() && core != null && core.getTicker() != ticker;
   }
 
   public static RegistrationBatch beginRegistrationBatch() {

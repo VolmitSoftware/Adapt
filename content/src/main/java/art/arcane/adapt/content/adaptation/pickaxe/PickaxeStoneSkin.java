@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Set;
 
@@ -83,16 +84,17 @@ public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> 
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
-    if (!STONE_BLOCKS.contains(e.block().type())) {
+    BlockRef block = e.block();
+    if (!STONE_BLOCKS.contains(block.type())) {
       return;
     }
 
     PlayerRef p = e.player();
-    if (!ItemKinds.isPickaxe(p.inventory().mainHand())) {
+    if (!ItemKinds.isPickaxe(p.inventory().mainHand()) || PickaxeHardening.ignores(p, block)) {
       return;
     }
 
-    Adaptation.BlockActionContext context = resolveBlockBreakContext(p, e.block().location());
+    Adaptation.BlockActionContext context = resolveBlockBreakContext(p, block.location());
     if (context == null) {
       return;
     }

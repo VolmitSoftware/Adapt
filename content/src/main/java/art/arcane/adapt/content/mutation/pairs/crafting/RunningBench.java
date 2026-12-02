@@ -23,7 +23,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -63,13 +65,23 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
   }
 
   private void opened(PlayerRef player) {
-    if (PortableUse.opens(player) && player.isSprinting() && getActiveLevel(player) > 0) {
+    if (PortableUse.opened(player) && player.isSprinting() && getActiveLevel(player) > 0) {
       crafting.add(player.uuid());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(InventoryCloseEvent e) {
+    crafting.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    crafting.remove(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerDeathEvent e) {
     crafting.remove(e.player().uuid());
   }
 

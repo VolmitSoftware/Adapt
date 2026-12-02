@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +65,31 @@ class GolemDoubleTest {
       FakeLiving decoy = PairTests.decoy(bench);
 
       assertThat(decoy.isValid()).isTrue();
+    }
+  }
+
+  @Test
+  void aGolemWhoseCountdownIsDroppedIsNotSparedForever() {
+    bench.ability("stealth", "golemancy", AbilitySlot.FIRST, 1);
+    try (PairGolems golems = new PairGolems(bench)) {
+      GolemHandle golem = golems.golem(4D);
+      StealthPairMob hunter = PairTests.mob(bench);
+      hunter.setTarget(bench.player);
+      PhantomDecoy phantom = bench.upgrade("stealth", PhantomDecoy.class, 1);
+      StealthShadowDecoy.of(bench.registry.getSkill("stealth")).spawnDecoy(phantom, bench.player,
+          phantom.getDecoyTicks(1), 12D, (PlayerRef owner) -> {
+          });
+      bench.platform.scheduler().setRejectEntityTasks(true);
+      try {
+        bench.adapt.post(new PlayerToggleSneakEvent(bench.player, true));
+      } finally {
+        bench.platform.scheduler().setRejectEntityTasks(false);
+      }
+      assertThat(hunter.target()).as("wrapped").isSameAs(golem.entity());
+
+      EntityDamageEvent hit = PairTests.strike(bench, hunter, golem.entity(), 8D);
+
+      assertThat(hit.damage()).isEqualTo(8D);
     }
   }
 }

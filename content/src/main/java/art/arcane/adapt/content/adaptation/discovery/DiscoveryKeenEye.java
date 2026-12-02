@@ -43,7 +43,10 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> {
   public static final Id ID = Id.adapt("discovery/keen_eye");
@@ -57,6 +60,7 @@ public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> 
   public static final Rgb SPAWNER_COLOR = new Rgb(120, 220, 255);
 
   private final Cooldowns scanThrottle = cooldowns();
+  private final Map<UUID, Set<String>> glimmered = playerState();
 
   public DiscoveryKeenEye() {
     super(ID);
@@ -130,10 +134,14 @@ public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> 
     int glimmerTicks = glimmerDurationTicks(getLevelPercent(level), getConfig().glimmerDurationTicksBase, getConfig().glimmerDurationTicksFactor);
     List<BlockRef> seen = KeenEyeScan.scan(player, range, getConfig().viewConeCos, getConfig().maxHighlightsPerScan,
         (Id type) -> preferenceEnabled(player, KeenEyeScan.isSpawner(type) ? SPAWNERS : CHESTS));
+    Set<String> counted = glimmered.computeIfAbsent(player.uuid(), (UUID ignored) -> ConcurrentHashMap.newKeySet());
+    int found = 0;
     for (BlockRef state : seen) {
       glimmer(player, state, glimmerTicks);
+      if (counted.add(state.world().uid() + ":" + state.x() + ":" + state.y() + ":" + state.z())) {
+        found++;
+      }
     }
-    int found = seen.size();
     if (found > 0) {
       addStat(player, "discovery.keen-eye.glimmers", found);
     }

@@ -195,11 +195,15 @@ final class GlowMinerField {
     world = null;
   }
 
-  /** Rescans after the current sweep when a block changed within reach of the field. */
+  /**
+   * Rescans after the current sweep when a block changed within reach of the field. A real block update at a lit spot
+   * replaced the client's light, so that spot is no longer counted as shown and the rescan lights it again.
+   */
   synchronized void touch(Object world, int x, int y, int z) {
     if (this.world != world || radius < 0) {
       return;
     }
+    shown.remove(pack(x, y, z));
     long dx = x - centerX;
     long dy = y - centerY;
     long dz = z - centerZ;

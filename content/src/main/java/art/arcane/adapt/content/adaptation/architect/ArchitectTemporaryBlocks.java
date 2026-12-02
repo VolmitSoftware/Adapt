@@ -33,9 +33,10 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * Tinted glass that stands for a while and then goes away. While it stands it cannot be broken, pushed or blown up, so
+ * Blocks, tinted glass unless the owner names others, that stand for a while and then go away. While it stands it cannot be broken, pushed or blown up, so
  * it never drops. Every block is journaled in its chunk's data and cleared when the chunk next loads, so a restart or a
- * crash leaves none behind. The owner forwards its events here, keeps its own journal and shows its own effects when a
+ * crash leaves none behind:
+ * recovery clears a journaled position holding any of this journal's materials. The owner forwards its events here, keeps its own journal and shows its own effects when a
  * block goes away on its timer.
  */
 public final class ArchitectTemporaryBlocks {
@@ -53,6 +54,8 @@ public final class ArchitectTemporaryBlocks {
   private final Map<Spot, Long> raisedGenerations = new ConcurrentHashMap<>();
   private final AtomicLong nextGeneration = new AtomicLong();
   private final int variant;
+  private final boolean foundation;
+  private final List<Id> materials;
 
   public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, Consumer<BlockRef> expired) {
     this(owner, journal, ArchitectDeclarations.PLAIN, expired);
@@ -60,14 +63,43 @@ public final class ArchitectTemporaryBlocks {
 
   /** As the plain form, raising the registered foundation in {@code variant} where blocks are registered. */
   public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, int variant, Consumer<BlockRef> expired) {
+    this(owner, journal, variant, true, List.of(TINTED_GLASS), expired);
+  }
+
+  /**
+   * Raises {@code materials} (the first unless a raise names another) everywhere, never the registered foundation.
+   * Keep the list stable: recovery after a restart clears only blocks of these types.
+   */
+  public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, List<Id> materials, Consumer<BlockRef> expired) {
+    this(owner, journal, ArchitectDeclarations.PLAIN, false, materials, expired);
+  }
+
+  private ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, int variant, boolean foundation,
+                                   List<Id> materials, Consumer<BlockRef> expired) {
+    if (materials.isEmpty()) {
+      throw new IllegalArgumentException("Temporary blocks need at least one material");
+    }
     this.owner = owner;
     this.journalKey = DataKey.adapt(journal, DataCodecs.INT_ARRAY);
     this.expired = expired;
     this.variant = variant;
+    this.foundation = foundation;
+    this.materials = List.copyOf(materials);
   }
 
-  /** Raises one block where the player may build, for {@code durationTicks}; false when nothing was raised. */
+  /**
+   * Raises one block of the first material where the player may build, for {@code durationTicks}; false when nothing
+   * was raised.
+   */
   public boolean raise(PlayerRef player, BlockRef block, int durationTicks) {
+    return raise(player, block, durationTicks, materials.get(0));
+  }
+
+  /** As {@link #raise(PlayerRef, BlockRef, int)}, placing {@code material}, which must be one of this journal's materials. */
+  public boolean raise(PlayerRef player, BlockRef block, int durationTicks, Id material) {
+    if (!materials.contains(material)) {
+      throw new IllegalArgumentException(material + " is not a material of this journal");
+    }
     Loc location = block.location();
     if (!AdaptApi.scheduler().owns(location)
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(player))) {
@@ -87,7 +119,7 @@ public final class ArchitectTemporaryBlocks {
         || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
       return false;
     }
-    if (raiseRegistered(player, block, durationTicks)) {
+    if (foundation && raiseRegistered(player, block, durationTicks)) {
       return true;
     }
     if (!AdaptApi.scheduler().owns(location)
@@ -100,7 +132,7 @@ public final class ArchitectTemporaryBlocks {
     Spot spot = Spot.of(block);
     long generation = nextGeneration.incrementAndGet();
     try {
-      block.setType(TINTED_GLASS, false);
+      block.setType(material, false);
       activeBlocks.add(block);
       raisedGenerations.put(spot, generation);
       cleanupScheduled = AdaptApi.scheduler().runAt(location, () -> expire(block, spot, generation), Math.max(1, durationTicks));
@@ -109,7 +141,7 @@ public final class ArchitectTemporaryBlocks {
       if (!cleanupScheduled) {
         raisedGenerations.remove(spot, generation);
         activeBlocks.remove(block);
-        if (TINTED_GLASS.equals(block.type())) {
+        if (material.equals(block.type())) {
           block.setType(AIR, false);
         }
         unjournal(block);
@@ -184,7 +216,7 @@ public final class ArchitectTemporaryBlocks {
       }
       return;
     }
-    boolean removed = TINTED_GLASS.equals(block.type());
+    boolean removed = materials.contains(block.type());
     if (removed) {
       block.setType(AIR, false);
     }
@@ -355,7 +387,7 @@ public final class ArchitectTemporaryBlocks {
           (recovery.chunkZ() << 4) + decodeZ(encoded));
       raisedGenerations.remove(Spot.of(block));
       activeBlocks.remove(block);
-      if (TINTED_GLASS.equals(block.type())) {
+      if (materials.contains(block.type())) {
         block.setType(AIR, false);
       }
     }

@@ -47,12 +47,17 @@ class SawyersFillTest {
     logs.setAmount(5);
     rig.bench.player.inventory().setItem(6, logs);
     FakeItem hand = FakeItem.of("oak_planks");
+    rig.bench.player.holding(hand);
 
     rig.block(0, SignatureBench.Y, 4, "oak_planks");
     rig.bench.adapt.post(new BlockPlaceEvent(rig.bench.player, rig.bench.world.blockAt(0, SignatureBench.Y, 4), FakeBlockState.of("air"),
         rig.bench.world.blockAt(0, SignatureBench.Y, 3), hand, Hand.MAIN_HAND));
 
-    assertThat(hand.amount()).isEqualTo(5);
+    assertThat(hand.amount()).isEqualTo(1);
+    hand.setAmount(0);
+    rig.bench.advance(1);
+    assertThat(rig.bench.player.inventory().mainHand().amount()).isEqualTo(4);
+    assertThat(rig.bench.count(Id.minecraft("oak_planks"))).isEqualTo(4);
     assertThat(rig.bench.count(Id.minecraft("oak_log"))).isEqualTo(4);
   }
 

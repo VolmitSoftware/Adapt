@@ -3390,8 +3390,7 @@ name = "나뭇잎 채굴자"
 description = "나뭇잎 덩어리 전체를 한 번에 부숩니다."
 lore1 = "이어진 나뭇잎 채굴"
 lore2 = "범위 (블록)"
-lore3 = "이렇게 부순 나뭇잎은 아무것도 떨어뜨리지 않습니다"
-lore = ["이어진 나뭇잎 채굴", "범위 (블록)", "이렇게 부순 나뭇잎은 아무것도 떨어뜨리지 않습니다"]
+lore = ["이어진 나뭇잎 채굴", "범위 (블록)"]
 
 [adapt.axe.wood_miner]
 usage = "웅크린 채 도끼로 원목 부수기"
@@ -8898,6 +8897,10 @@ description = ["서버가 허용하는 설정 값입니다.", "효과: 나열된
 [adapt.config.fields.core.effects]
 label = "효과"
 description = ["core.effects 섹션의 효과 설정을 제어합니다."]
+
+[adapt.config.fields.core.effects.mode]
+label = "효과 모드"
+description = ["기술과 적응의 효과를 그리는 방식: FULL, SIMPLE 또는 PER_PLAYER.", "효과: FULL은 모든 효과를 설계대로 그립니다. 모드 클라이언트에서는 모델을, 그 외에는 디스플레이 엔티티 구성을 사용합니다. SIMPLE은 모델과 구성을 기술 색상의 작은 바닐라 입자와 효과음으로 바꾸며 근처의 모든 플레이어가 봅니다. PER_PLAYER는 같은 입자와 효과음을 효과를 일으킨 플레이어에게만 보냅니다. 일으킨 플레이어가 없는 효과는 아무도 보지 못합니다. 핑, 범위 표시, 예고 표시 같은 기능성 효과는 모든 모드에서 FULL과 같이 그려집니다. 핫 리로드할 수 있습니다."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "장식 입자"
@@ -34507,6 +34510,7 @@ lore5 = "일제 사격 재사용 대기시간"
 name = "화살통"
 arrows = "화살"
 spectral_arrows = "분광 화살"
+stacked = "화살통은 묶음이 아닌 하나만 드세요"
 
 [adapt.tool.ranged.snare_arrow]
 name = "올가미 화살"
@@ -35063,6 +35067,7 @@ full = "탄띠가 가득 참"
 nothing = "넣을 물약 없음"
 unreadable = "탄띠의 물약을 읽을 수 없음"
 unstorable = "이 물약은 넣을 수 없음"
+stacked = "탄띠는 묶음이 아닌 하나만 드세요"
 
 [adapt.upgrade.discovery.omniscience]
 name = "전지"

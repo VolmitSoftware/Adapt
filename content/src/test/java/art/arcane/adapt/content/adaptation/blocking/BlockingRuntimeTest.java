@@ -1,6 +1,25 @@
 package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.internal.DeclaredContent;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.testkit.FakeFields;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
+import java.util.ArrayList;
+import art.arcane.adapt.testkit.FakeProjectile;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -236,5 +255,188 @@ class BlockingRuntimeTest {
 
     assertThat(craft.isCancelled()).isTrue();
     assertThat(profile.getData().getStat("blocking.phalanx-crafter.items-crafted")).isZero();
+  }
+
+  @Test
+  void phalanxCraftedCountSkipsClicksThatTakeNothing() {
+    learn(BlockingPhalanxCrafter.class, 1);
+    Id fieldShield = Id.adapt("blocking-phalanx-field-shield");
+
+    for (InventoryAction action : List.of(InventoryAction.NOTHING, InventoryAction.CLONE_STACK)) {
+      adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT, action, -1,
+          FakeItem.of("shield"), FakeItem.of("stick"), fieldShield, CraftItemEvent.RecipeKind.SHAPED, List.of()));
+    }
+    assertThat(profile.getData().getStat("blocking.phalanx-crafter.items-crafted")).isZero();
+
+    adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1,
+        FakeItem.of("shield"), FakeItem.empty(), fieldShield, CraftItemEvent.RecipeKind.SHAPED, List.of()));
+    assertThat(profile.getData().getStat("blocking.phalanx-crafter.items-crafted")).isEqualTo(1D);
+  }
+
+  @Test
+  void shieldWallCoverClosesWhenTheShieldComesDownAndOpensAgainAfterItsHostWasLost() {
+    FakeFields fields = FakeFields.install();
+    learn(BlockingShieldWall.class, 1);
+
+    raise();
+    platform.scheduler().advance(2);
+    assertThat(fields.active()).hasSize(1);
+
+    lower();
+    platform.scheduler().advance(4);
+    assertThat(fields.active()).isEmpty();
+
+    raise();
+    assertThat(fields.active()).hasSize(1);
+    fields.active().getFirst().loseHost();
+    raise();
+    assertThat(fields.active()).hasSize(1);
+    assertThat(fields.opened()).hasSize(3);
+  }
+
+  @Test
+  void aParryNeedsAShieldThatCanRise() {
+    learn(BlockingPerfectGuard.class, 5);
+    FakeLiving zombie = zombie();
+    zombie.moveTo(player.location().add(player.location().direction().multiply(2D)));
+
+    player.setCooldown(BlockingShields.SHIELD, 100);
+    raise();
+    assertThat(hit(zombie).isCancelled()).isFalse();
+
+    player.setCooldown(BlockingShields.SHIELD, 0);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.of("bow"), null,
+        null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    assertThat(hit(zombie).isCancelled()).isFalse();
+
+    raise();
+    assertThat(hit(zombie).isCancelled()).isTrue();
+  }
+
+  @Test
+  void temperedGuardTempersOnlyTheWearOfANaturalBlockedHit() {
+    BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
+    guard.getConfig().repairChanceBase = 1D;
+    guard.getConfig().maxRepairChance = 1D;
+    ItemRef shield = player.inventory().offHand();
+    shield.setDamage(100);
+    player.inventory().setOffHand(shield);
+    player.setBlocking(true);
+
+    wear();
+    assertThat(player.inventory().offHand().damage()).isEqualTo(100);
+
+    FakeProjectile dispensed = platform.world().add(new FakeProjectile(Id.minecraft("arrow"),
+        new Loc(platform.world(), 2.5D, 62D, 0.5D)));
+    adapt.post(new EntityDamageByEntityEvent(player, dispensed, null, DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D,
+        false, FinalDamage.IDENTITY));
+    wear();
+    assertThat(player.inventory().offHand().damage()).isEqualTo(100);
+    assertThat(profile.getData().getStat("blocking.tempered-guard.durability-repaired")).isZero();
+
+    hit(zombie());
+    wear();
+    assertThat(player.inventory().offHand().damage()).isLessThan(100);
+  }
+
+  @Test
+  void aRegisteredNetheriteShieldKeepsTheEnchantmentsAndNameOfTheShieldItWasMadeFrom() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    learn(BlockingPhalanxCrafter.class, 2);
+    FakeItem enchanted = FakeItem.tool("shield", 336);
+    enchanted.setEnchantment(Id.minecraft("unbreaking"), 3);
+    enchanted.setEnchantment(Id.minecraft("mending"), 1);
+    enchanted.setDisplayName("Old Faithful");
+
+    ItemRef result = adapt.post(new PrepareItemCraftEvent(player,
+        List.of(FakeItem.of("netherite_ingot"), enchanted, FakeItem.of("netherite_ingot")), NETHERITE_SHIELD,
+        CraftItemEvent.RecipeKind.SHAPED, false, FakeItem.of("shield"))).result();
+
+    assertThat(result.enchantments()).containsEntry(Id.minecraft("unbreaking"), 3).containsEntry(Id.minecraft("mending"), 1);
+    assertThat(result.displayName()).isEqualTo("Old Faithful");
+  }
+
+  @Test
+  void bastionStanceBracesAnUnsneakedBlockWhenSneakIsNotRequired() {
+    BlockingBastionStance stance = learn(BlockingBastionStance.class, 5);
+    PlayerPreferences.set(stance, profile, BlockingPreferences.SNEAK_STANCE, CommonPreferences.Toggle.OFF);
+    double base = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
+    player.setBlocking(true);
+
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.2D, 0D, 0D)));
+    platform.scheduler().advance(3);
+
+    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isGreaterThan(base);
+  }
+
+  @Test
+  void theBashLungeIsChargedOnlyByALandedBashAndSprintingNeitherGrantsNorRevokesIt() {
+    List<String> calls = new ArrayList<>();
+    AdaptPorts.install(MotionPort.class, new MotionPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public void grant(PlayerRef who, Id kernel, MotionTuning tuning) {
+        calls.add("grant " + kernel);
+      }
+
+      @Override
+      public void revoke(PlayerRef who, Id kernel) {
+        calls.add("revoke " + kernel);
+      }
+
+      @Override
+      public void charge(PlayerRef who, Id kernel, int charges, int cooldownTicks) {
+        calls.add("charge " + kernel);
+      }
+    });
+    learn(BlockingBulwarkBash.class, 1);
+    String bash = BlockingDeclarations.KERNEL_BASH.toString();
+
+    for (int sprint = 0; sprint < 2; sprint++) {
+      adapt.post(new PlayerToggleSprintEvent(player, true));
+      adapt.post(new PlayerToggleSprintEvent(player, false));
+    }
+    assertThat(calls).noneMatch((String call) -> call.endsWith(bash));
+
+    player.setSprinting(true);
+    player.setOnGround(false);
+    player.setFallDistance(1F);
+    FakeLiving zombie = zombie();
+    adapt.post(new EntityDamageByEntityEvent(zombie, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 4D, false, FinalDamage.IDENTITY));
+
+    assertThat(calls).contains("charge " + bash);
+    assertThat(calls).doesNotContain("revoke " + bash);
+  }
+
+  private void raise() {
+    player.setHandRaised(true);
+    player.setActiveItem(player.inventory().offHand());
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, player.inventory().offHand(),
+        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  private void lower() {
+    player.stopUsingItem();
+    player.setBlocking(false);
+  }
+
+  private EntityDamageByEntityEvent hit(FakeLiving attacker) {
+    return adapt.post(new EntityDamageByEntityEvent(player, attacker, attacker, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY));
+  }
+
+  private void wear() {
+    adapt.post(new PlayerItemDamageEvent(player, player.inventory().offHand(), 4, 4));
+    platform.scheduler().advance(2);
   }
 }

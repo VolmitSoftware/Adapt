@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.NatureLooks;
@@ -122,10 +123,10 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     if (pet == null) {
       return;
     }
-    AdaptApi.scheduler().runEntity(pet, () -> beginBondFromPet(pet));
+    AdaptApi.scheduler().runEntity(pet, () -> beginBondFromPet(pet, dead));
   }
 
-  private void beginBondFromPet(EntityRef pet) {
+  private void beginBondFromPet(EntityRef pet, LivingRef dead) {
     UUID ownerId = pet.tameOwner();
     PlayerRef owner = lifecycleCleanupStarted.get() || !AdaptApi.platform().host().animals().isTamed(pet) || ownerId == null
         ? null
@@ -133,10 +134,11 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     if (owner == null) {
       return;
     }
-    AdaptApi.scheduler().runEntity(owner, () -> beginBondFromOwner(owner));
+    boolean paysXp = MobOrigin.paysKillReward(getSkill(), owner, dead);
+    AdaptApi.scheduler().runEntity(owner, () -> beginBondFromOwner(owner, paysXp));
   }
 
-  private void beginBondFromOwner(PlayerRef owner) {
+  private void beginBondFromOwner(PlayerRef owner, boolean paysXp) {
     if (lifecycleCleanupStarted.get() || !owner.isOnline()) {
       return;
     }
@@ -148,10 +150,10 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     int amplifier = getBuffTier(level);
     int duration = getBuffTicks(level);
     double radius = Math.max(1.0, getConfig().packRadius);
-    bondPack(owner, amplifier, duration, radius);
+    bondPack(owner, amplifier, duration, radius, paysXp);
   }
 
-  private void bondPack(PlayerRef owner, int amplifier, int duration, double radius) {
+  private void bondPack(PlayerRef owner, int amplifier, int duration, double radius, boolean paysXp) {
     if (lifecycleCleanupStarted.get() || !owner.isOnline()) {
       return;
     }
@@ -182,8 +184,10 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
           });
     }
 
-    addStat(owner, "taming.battle-bond.kills", 1);
-    xp(owner, getConfig().xpPerKill);
+    if (paysXp) {
+      addStat(owner, "taming.battle-bond.kills", 1);
+      xp(owner, getConfig().xpPerKill);
+    }
   }
 
   static EntityRef resolveKillingPet(LastDamage damageCause) {

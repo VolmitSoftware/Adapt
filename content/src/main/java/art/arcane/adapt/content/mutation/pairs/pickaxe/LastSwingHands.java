@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -18,7 +17,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,6 +37,7 @@ public final class LastSwingHands extends PairAbility<LastSwingHands.Config> {
   private static final Id IRON_FISTS = Id.adapt("unarmed/iron_fists");
   private static final String SLOT = "last-swing-hands";
   private final Map<UUID, Window> windows = new ConcurrentHashMap<>();
+  private final DigSpeed speed = new DigSpeed(this, SLOT, playerState());
 
   public LastSwingHands(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_nugget"));
@@ -64,17 +63,20 @@ public final class LastSwingHands extends PairAbility<LastSwingHands.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
+    if (!player.inventory().mainHand().isEmpty() || !PickaxeSignals.boreStone(e.block().type())) {
+      speed.end(player);
+      return;
+    }
     Window window = windows.get(player.uuid());
-    if (window == null || !player.inventory().mainHand().isEmpty()) {
+    if (window == null) {
       return;
     }
     if (window.endsAt() < System.currentTimeMillis()) {
       windows.remove(player.uuid());
       return;
     }
-    if (PickaxeSignals.boreStone(e.block().type()) && player.hasAttribute(Attributes.BLOCK_BREAK_SPEED)) {
-      AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED,
-          window.bonus(), AttributeOperation.ADD_MULTIPLIED_BASE, 40L);
+    if (player.hasAttribute(Attributes.BLOCK_BREAK_SPEED)) {
+      speed.apply(player, window.bonus(), 40L);
     }
   }
 

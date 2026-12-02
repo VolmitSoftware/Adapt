@@ -123,6 +123,13 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   }
 
   @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      removeOwner(player.uuid());
+    }
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, 1 + getAmplifier(level), 2);

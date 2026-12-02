@@ -81,6 +81,19 @@ class DistilledLevelsTest {
     assertThat(bottle.type()).isEqualTo(Id.minecraft("glass_bottle"));
   }
 
+  @Test
+  void aBrewThatFinishesAfterTheBrewerDiedLeavesGlassAndTakesNothing() {
+    bench.ability("brewing", "enchanting", AbilitySlot.SECOND, 3);
+    DistilledLevels ability = bench.handler("brewing", "enchanting", AbilitySlot.SECOND, DistilledLevels.class);
+    bench.player.giveExp(25);
+    bench.player.setHealth(0D);
+
+    ItemRef bottle = distill(ability);
+
+    assertThat(bottle.type()).isEqualTo(Id.minecraft("glass_bottle"));
+    assertThat(bench.player.totalExperience()).isEqualTo(25);
+  }
+
   private ItemRef distill(DistilledLevels ability) {
     BrewingRecipe recipe = ability.getBrewingRecipes().get(0);
     BlockRef stand = stand();

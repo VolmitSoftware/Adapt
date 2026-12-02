@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
@@ -30,6 +32,7 @@ final class HourCage {
   private static final int CLOSE_TICKS = 4;
   private static final int STEP_TICKS = 5;
   private static final int WITHER_TICKS = 6;
+  private static final int PACK_STEP_TICKS = 5;
   private static final double FACE = 0.6D;
   private static final double GONE = 0.02D;
   private static final double RIB = 0.14D;
@@ -58,17 +61,38 @@ final class HourCage {
   /** Opens the cage at {@code center} for {@code ticks}; does nothing when it cannot be shown. */
   static void open(ContentComponent owner, Loc center, double radius, int ticks, @Nullable PlayerRef cause) {
     DisplayRig rig = DisplayRig.open(owner, center, radius + 48D, ticks + 20, FxKind.FUNCTIONAL, cause,
-        DisplayRig::fallbackViewer);
+        PackLook::plainViewer);
     if (rig == null) {
       return;
     }
     HourCage cage = new HourCage(rig, Math.max(0.5D, radius), Math.max(OPEN_TICKS + CLOSE_TICKS + 1, ticks));
+    packCage(owner, center, cage.radius, cage.ticks, cause);
     cage.build();
     rig.reveal();
     rig.later(2, () -> {
       cage.poseAll(1D, OPEN_TICKS);
       rig.later(STEP_TICKS, () -> cage.step(2 + STEP_TICKS));
     });
+  }
+
+  /**
+   * The cage for pack viewers: a dome of ribs over a dial of hour marks, and a pale hand that goes round once in the
+   * field's life.
+   */
+  private static void packCage(ContentComponent owner, Loc center, double radius, int ticks, @Nullable PlayerRef cause) {
+    PackScene scene = PackScene.open(owner, center, radius + 48D, ticks + 20, FxKind.FUNCTIONAL, cause, 0.6D);
+    if (scene == null) {
+      return;
+    }
+    int sweep = Math.max(1, ticks - CLOSE_TICKS - OPEN_TICKS);
+    scene.part(PackLook.HOUR_CAGE, null, Vec3.ZERO, new Vec3(radius, radius, radius), Quat.IDENTITY, 0D);
+    double dial = radius * 0.98D;
+    scene.part(PackLook.HOUR_DIAL, null, new Vec3(0D, FACE, 0D), new Vec3(dial, 1D, dial), Quat.IDENTITY, 0D);
+    double reach = radius * 0.9D;
+    scene.part(PackLook.HOUR_HAND, null, new Vec3(0D, FACE + 0.03D, 0D), new Vec3(reach, 1D, reach), Quat.IDENTITY,
+        -(Math.PI * 2D * PACK_STEP_TICKS) / sweep);
+    scene.start(OPEN_TICKS, PACK_STEP_TICKS);
+    scene.later(Math.max(OPEN_TICKS + 3, ticks - CLOSE_TICKS), () -> scene.end(CLOSE_TICKS + 2, 0.6D));
   }
 
   /** The share of the round the hand has swept at {@code age}: it starts once the cage is open. */

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
 import art.arcane.adapt.content.adaptation.agility.AgilityLadderSlide;
@@ -405,14 +406,18 @@ final class AgilityMoves {
     }
   }
 
-  /** Spots a shot Untouchable's sidestep made miss. */
+  /**
+   * Spots a shot Untouchable's sidestep made miss. A hit cancelled by anything else (a PvP region, a protection plugin,
+   * a shield) is no dodge, so the spotter reads Untouchable's own dodge counter, which only its sidestep raises.
+   */
   static final class DodgeSpotter {
-    private final Map<UUID, Boolean> before = new ConcurrentHashMap<>();
+    private static final String DODGES = "agility.untouchable.dodges";
+    private final Map<UUID, Double> before = new ConcurrentHashMap<>();
 
     /** Call from a LOWEST {@link EntityDamageByEntityEvent} handler. */
     void before(EntityDamageByEntityEvent e) {
       if (e.entity() instanceof PlayerRef player && e.damager() instanceof ProjectileRef && player.isSprinting()) {
-        before.put(player.uuid(), true);
+        before.put(player.uuid(), dodges(player));
       }
     }
 
@@ -421,11 +426,20 @@ final class AgilityMoves {
      * hit, or null.
      */
     @Nullable ProjectileRef dodged(EntityDamageByEntityEvent e) {
-      if (!(e.entity() instanceof PlayerRef player) || before.remove(player.uuid()) == null || !e.isCancelled()
-          || !(e.damager() instanceof ProjectileRef projectile) || level(untouchable(), player) <= 0) {
+      if (!(e.entity() instanceof PlayerRef player)) {
+        return null;
+      }
+      Double counted = before.remove(player.uuid());
+      if (counted == null || !e.isCancelled() || !(e.damager() instanceof ProjectileRef projectile)
+          || level(untouchable(), player) <= 0 || dodges(player) <= counted) {
         return null;
       }
       return projectile;
+    }
+
+    private static double dodges(PlayerRef player) {
+      PlayerProfile profile = AdaptApi.players().find(player).orElse(null);
+      return profile == null ? 0D : profile.stat(DODGES);
     }
   }
 }

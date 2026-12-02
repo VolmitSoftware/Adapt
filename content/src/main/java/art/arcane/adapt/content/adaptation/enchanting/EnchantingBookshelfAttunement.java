@@ -43,6 +43,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -58,6 +59,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
   public static final PlayerPreference<CommonPreferences.Scale> POWER = CommonPreferences.scale("power", Text.key("adapt.enchanting.preferences.enchantingbookshelfattunement.power"));
 
   private final Cooldowns shimmerCooldown = cooldowns();
+  private final OfferPicks picks = new OfferPicks();
 
   public EnchantingBookshelfAttunement() {
     super(ID);
@@ -98,6 +100,26 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
               FxKind.AESTHETIC, p);
           fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F);
         });
+  }
+
+  /** Where offers are only hints, the boosted offers as finally shown are what the taken button grants. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void remember(PrepareItemEnchantEvent e) {
+    PlayerRef p = e.player();
+    picks.clear(p);
+    if (hasActiveAdaptation(p) && getVirtualPower(getLevel(p)) * preference(p, POWER).multiplier() >= 1D) {
+      picks.remember(p, e.offers());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void grant(EnchantItemEvent e) {
+    picks.apply(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    picks.forget(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.HIGHEST)

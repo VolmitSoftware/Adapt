@@ -55,6 +55,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.xp.CombatXp;
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.RegistryKind;
@@ -102,6 +104,7 @@ import java.util.function.Supplier;
 public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   public static final Id ID = Id.adapt("stealth/silent_step");
   private static final String AMBIENT_STATUS = "stealth-silent-step";
+  private static final String BACKSTAB_LEDGER = "stealth:backstab";
   public static final PlayerPreference<CommonPreferences.Toggle> GLOWS = CommonPreferences.toggle("glows", Text.key("adapt.stealthcore.preferences.preference_glows"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> STATUS = CommonPreferences.toggle("status", Text.key("adapt.stealthcore.preferences.preference_status"), CommonPreferences.Toggle.OFF);
 
@@ -213,6 +216,12 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     statLore(v, Format.f(getStealthRadius(level) - getStealthRadius(1), 1), 1);
     statLore(v, Format.pc(getMobBackstabMultiplier(level) - 1D, 0), 2);
     statLore(v, Format.pc(getPlayerBackstabMultiplier(level) - 1D, 0), 3);
+  }
+
+  /** A creature or player the skill pays kill rewards for: not an armor stand, a farmed mob, a minion or a grave mob. */
+  private boolean paysBackstab(PlayerRef attacker, LivingRef target) {
+    return (target instanceof MobRef || target instanceof PlayerRef)
+        && MobOrigin.paysKillReward(getSkill(), attacker, target);
   }
 
   public boolean isUndetected(PlayerRef player, LivingRef observer) {
@@ -352,8 +361,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     int level = combat.level();
     double multiplier = (target instanceof PlayerRef) ? getPlayerBackstabMultiplier(level) : getMobBackstabMultiplier(level);
     e.setDamage(e.damage() * multiplier);
-    xp(attacker, e.damage() * getConfig().xpPerBonusDamage);
-    addStat(attacker, "stealth.silent-step.backstabs", 1);
+    if (paysBackstab(attacker, target)) {
+      double credited = CombatXp.claim(BACKSTAB_LEDGER, attacker, target.uuid(),
+          CombatXp.effectiveDamage(e.damage(), target.health()), target.maxHealth());
+      if (credited > 0D) {
+        xp(attacker, credited * getConfig().xpPerBonusDamage);
+      }
+      addStat(attacker, "stealth.silent-step.backstabs", 1);
+    }
 
     Loc hit = target.location().add(0, 1.0D, 0);
     int count = (int) Math.min(18, Math.round(6 * multiplier));

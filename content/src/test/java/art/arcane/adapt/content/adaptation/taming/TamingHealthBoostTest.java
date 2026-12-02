@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -37,6 +38,7 @@ class TamingHealthBoostTest extends AdaptTestBase {
     when(pet.modifier(eq(Attributes.MAX_HEALTH), any()))
         .thenReturn(new AttributeMod(Id.of("adapt", "tame-health-boost"), 1D, AttributeOperation.ADD_MULTIPLIED_BASE));
     when(pet.attributeValue(Attributes.MAX_HEALTH)).thenReturn(20D);
+    when(pet.data()).thenReturn(mock(DataHolder.class));
 
     if (cleanup) {
       boost.remove(pet);

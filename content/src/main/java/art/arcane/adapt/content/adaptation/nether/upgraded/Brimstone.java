@@ -144,11 +144,22 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
         return;
       }
 
-      long cooldownMillis = getFeedCooldownMillis(level);
       if (NetherBlazeLeech.isFireDamage(e)) {
         NetherMagmaSkin.showMagma(p, false);
       }
-      if (NetherBlazeLeech.isFireDamage(e) && feedCooldowns.isReady(p.uuid(), cooldownMillis)) {
+    });
+  }
+
+  /** Feeds only on burns that land, after Hellwalker had its chance to cancel them. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void feed(EntityDamageEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || !NetherBlazeLeech.isFireDamage(e)) {
+      return;
+    }
+
+    withActiveLevel(p, e, (int level) -> {
+      long cooldownMillis = getFeedCooldownMillis(level);
+      if (feedCooldowns.isReady(p.uuid(), cooldownMillis)) {
         feedCooldowns.mark(p.uuid(), cooldownMillis);
         NetherBlazeFeed.feed(this, p, getFoodRestore(level), getConfig().saturationRestore, getRegenTicks(level),
             level >= getMaxLevel() ? getConfig().regenAmplifierAtMaxLevel : 0, true);

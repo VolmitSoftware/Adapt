@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
@@ -19,9 +20,12 @@ import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
@@ -46,8 +50,7 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
       "emerald_ore", List.<Id[]>of(pair("emerald", "emerald_block")),
       "lapis_ore", List.<Id[]>of(pair("lapis_lazuli", "lapis_block")),
       "redstone_ore", List.<Id[]>of(pair("redstone", "redstone_block")));
-  private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
-  private final Map<UUID, String> families = new ConcurrentHashMap<>();
+  private final Map<UUID, Vein> veins = new ConcurrentHashMap<>();
 
   public VeinToBlock(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
@@ -77,37 +80,60 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
     if (!PRODUCTS.containsKey(family)) {
       return;
     }
-    families.put(player.uuid(), family);
-    if (pending.add(player.uuid())) {
+    Vein vein = veins.get(player.uuid());
+    if (vein == null) {
+      vein = new Vein();
+      veins.put(player.uuid(), vein);
       AdaptApi.scheduler().runEntity(player, () -> settle(player), 3);
+    }
+    vein.family = family;
+    vein.farmed |= Mutations.farmed(e.block());
+    vein.spots.add(e.block().pos());
+  }
+
+  /** Counts what the vein's own ores dropped, before anything moves or smelts the drops. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(BlockDropItemEvent e) {
+    Vein vein = veins.get(e.player().uuid());
+    if (vein == null || !vein.spots.contains(e.block().pos())) {
+      return;
+    }
+    for (ItemEntityRef drop : e.items()) {
+      ItemRef item = drop.item();
+      for (Id[] product : PRODUCTS.get(vein.family)) {
+        if (item.type().equals(product[0])) {
+          vein.dropped += item.amount();
+        }
+      }
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    pending.remove(e.player().uuid());
-    families.remove(e.player().uuid());
+    veins.remove(e.player().uuid());
   }
 
   private void settle(PlayerRef player) {
-    pending.remove(player.uuid());
-    String family = families.remove(player.uuid());
-    if (family != null) {
-      fire(player, null, player.location(), false, family);
+    Vein vein = veins.remove(player.uuid());
+    if (vein != null) {
+      fire(player, null, player.location(), vein.farmed, vein);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    String family = context(String.class);
-    List<Id[]> products = family == null ? null : PRODUCTS.get(family);
+    Vein vein = context(Vein.class);
+    List<Id[]> products = vein == null ? null : PRODUCTS.get(vein.family);
     if (products == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
     int blocks = 0;
+    int credit = vein.dropped;
     for (Id[] product : products) {
-      blocks += compact(player, product[0], product[1]);
+      int made = compact(player, product[0], product[1], credit);
+      credit -= made * PER_BLOCK;
+      blocks += made;
     }
     if (blocks <= 0) {
       return Outcome.MISSED;
@@ -122,19 +148,23 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
     return Outcome.INSTANT;
   }
 
-  /** Turns every 9 of {@code loose} in the inventory into one {@code block}; returns the blocks made. */
-  static int compact(PlayerRef player, Id loose, Id block) {
+  /**
+   * Turns every 9 plain {@code loose} in the inventory into one {@code block}, at most {@code limit} of them: the vein
+   * pays for the ore it dropped, not for ore uncrafted back out of blocks. Returns the blocks made.
+   */
+  static int compact(PlayerRef player, Id loose, Id block, int limit) {
+    ItemRef plain = AdaptApi.platform().host().items().create(loose);
     int count = 0;
     for (ItemRef item : player.inventory().contents()) {
-      if (item != null && !item.isEmpty() && item.type().equals(loose) && !item.hasDisplayName()) {
+      if (item != null && !item.isEmpty() && item.isSimilar(plain)) {
         count += item.amount();
       }
     }
-    int blocks = count / PER_BLOCK;
+    int blocks = Math.min(count, limit) / PER_BLOCK;
     if (blocks <= 0) {
       return 0;
     }
-    player.inventory().removeItem(loose, blocks * PER_BLOCK);
+    player.inventory().removeSimilar(plain, blocks * PER_BLOCK);
     ItemRef made = AdaptApi.platform().host().items().create(block, blocks);
     for (ItemRef left : player.inventory().addItem(made)) {
       player.world().dropItem(player.location().position(), left);
@@ -144,6 +174,14 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
 
   private static Id[] pair(String loose, String block) {
     return new Id[]{Id.minecraft(loose), Id.minecraft(block)};
+  }
+
+  /** One Veinminer run: its ore family, the spots it broke, what those ores dropped and whether any was placed. */
+  static final class Vein {
+    private final Set<BlockPos> spots = ConcurrentHashMap.newKeySet();
+    private volatile String family;
+    private volatile boolean farmed;
+    private volatile int dropped;
   }
 
   @ConfigDescription("Ore a Veinminer run brings in is compacted into storage blocks, each paying experience.")

@@ -114,10 +114,11 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
           fx.particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.1D)
             .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F);
         });
-    xp(p, 6.221 * e.damage(), "sucker-punch");
+    double credited = UnarmedXp.credited(this, p, e.entity(), e.damage());
+    xp(p, 6.221 * credited, "sucker-punch");
     addStat(p, "unarmed.sucker-punch.sucker-punches", 1);
     if (e.damage() > 5) {
-      xp(p, 0.42 * e.damage(), "bonus-damage");
+      xp(p, 0.42 * credited, "bonus-damage");
     }
     if (e.damage() > 5 && !UnarmedFx.registered()) {
       Looks.waveRig(this, e.entity().location(), 1.2D, 0.3D, 5, Rgb.of(0xFFE680), FxKind.AESTHETIC, p);

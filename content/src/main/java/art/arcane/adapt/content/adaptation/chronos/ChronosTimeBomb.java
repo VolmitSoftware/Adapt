@@ -284,7 +284,6 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   public void on(PlayerQuitEvent e) {
     PlayerRef player = e.player();
     UUID id = player.uuid();
-    cooldowns.remove(id);
     cooldownReadyNotify.remove(id);
     FrozenPlayerState state = frozenPlayers.remove(id);
     if (state != null) {
@@ -346,7 +345,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (ThrownPort.current().available()) {
       e.setCancelled(true);
       e.setUseItem(UseResult.DENY);
-      throwBomb(p, hand, now);
+      throwBomb(p, handSlot, hand, now);
     }
   }
 
@@ -354,7 +353,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
    * The bomb where thrown things are real: one thrown item with its own spin and arc, opening the dome where it lands
    * instead of a lingering potion's cloud.
    */
-  private void throwBomb(PlayerRef p, ItemRef hand, long now) {
+  private void throwBomb(PlayerRef p, Hand handSlot, ItemRef hand, long now) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
@@ -372,7 +371,8 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (ThrownPort.current().throwItem(p, hand.copyWithAmount(1), from, velocity, spec).isEmpty()) {
       return;
     }
-    decrementItemstack(hand, p);
+    hand.setAmount(hand.amount() - 1);
+    p.inventory().setHand(handSlot, hand.amount() > 0 ? hand : null);
     long cooldownMillis = getCooldownMillis();
     cooldowns.put(p.uuid(), now + cooldownMillis);
     HudStatus.cooldown(p.uuid(), this, now, cooldownMillis);
@@ -802,10 +802,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       return;
     }
     player.setFallDistance(0);
-    player.setAllowFlight(true);
-    player.setFlying(true);
-    player.setGravity(false);
-    player.setVelocity(Vec3.ZERO);
+    TemporalFreezeRegistry.hold(player);
   }
 
   private void unfreezePlayer(PlayerRef player, FrozenPlayerState state) {

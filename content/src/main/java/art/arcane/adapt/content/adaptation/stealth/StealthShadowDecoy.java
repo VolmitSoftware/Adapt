@@ -521,7 +521,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   }
 
   EntityRef spawnAnchor(PlayerRef owner, Loc location, boolean legacyVisual) {
-    return location.world().spawnArmorStand(location, ArmorStandStyle.bare().withCollidable(true).withArms(legacyVisual), stand -> {
+    return location.world().spawnArmorStand(location, ArmorStandStyle.bare().withCollidable(true).withArms(legacyVisual).withLocked(true), stand -> {
       stand.data().set(DECOY_OWNER_KEY, owner.uuid().toString());
       Integrations.excludeFromStacking(stand);
       stand.setPersistent(false);

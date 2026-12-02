@@ -115,11 +115,12 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(BlockDamageEvent e) {
+    PlayerRef p = e.player();
     if (!isRushTarget(e.block().type())) {
+      rush.end(p);
       return;
     }
 
-    PlayerRef p = e.player();
     if (!isRushPickaxe(p.inventory().mainHand())) {
       return;
     }

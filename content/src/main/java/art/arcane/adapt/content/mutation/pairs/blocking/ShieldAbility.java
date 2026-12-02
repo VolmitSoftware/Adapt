@@ -23,7 +23,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
@@ -134,22 +134,15 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     InteractAction action = e.action();
     PlayerRef p = e.player();
     if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
-      recordRaise(p);
+      recordRaise(p, e.item());
     }
   }
 
-  private void recordRaise(PlayerRef p) {
-    if ((hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER))
-        && BlockingShields.held(this, p) && getActiveLevel(p) > 0) {
+  /** Perfect Guard's rule: only a usable shield, the one this click raises, opens the parry window. */
+  private void recordRaise(PlayerRef p, @Nullable ItemRef shield) {
+    if ((hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER)) && BlockingShields.isShield(shield)
+        && !p.hasCooldown(BlockingShields.SHIELD) && !p.hasCooldown(shield.type()) && getActiveLevel(p) > 0) {
       raised.put(p.uuid(), System.currentTimeMillis());
-    }
-  }
-
-  /** A bash ability rides Bulwark Bash's lunge where kernels run: the sprint that leads into it grants it. */
-  @Handle(priority = EventPriority.MONITOR)
-  public void sprint(PlayerToggleSprintEvent e) {
-    if (e.isSprinting() && hooks.contains(Hook.BASH) && getActiveLevel(e.player()) > 0) {
-      GuardFx.grant(e.player(), BlockingDeclarations.KERNEL_BASH, getActiveLevel(e.player()));
     }
   }
 

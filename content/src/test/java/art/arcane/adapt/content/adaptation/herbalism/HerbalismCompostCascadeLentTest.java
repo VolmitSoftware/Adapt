@@ -88,7 +88,6 @@ class HerbalismCompostCascadeLentTest {
     click(composter);
 
     assertThat(player.inventory().item(9).amount()).isLessThan(32);
-    assertThat(Integer.parseInt(platform.world().blockAt(1, 61, 1).state().property("level"))).isPositive();
   }
 
   @Test
@@ -109,7 +108,7 @@ class HerbalismCompostCascadeLentTest {
       click(composter);
     }
 
-    assertThat(platform.world().blockAt(1, 61, 1).state().property("level")).isEqualTo("8");
+    assertThat(platform.world().blockAt(1, 61, 1).state().property("level")).isEqualTo("0");
     assertThat(platform.world().items()).extracting((FakeItemEntity item) -> item.item().type())
         .doesNotContain(Id.minecraft("honeycomb"), Id.minecraft("glow_berries"), Id.minecraft("amethyst_shard"),
             Id.minecraft("emerald"), Id.minecraft("diamond"));
@@ -131,7 +130,7 @@ class HerbalismCompostCascadeLentTest {
 
     click(composter);
 
-    assertThat(platform.world().blockAt(1, 61, 1).state().property("level")).isEqualTo("8");
+    assertThat(platform.world().blockAt(1, 61, 1).state().property("level")).isEqualTo("0");
     assertThat(platform.world().items()).extracting((FakeItemEntity item) -> item.item().type())
         .doesNotContain(Id.minecraft("honeycomb"), Id.minecraft("glow_berries"), Id.minecraft("amethyst_shard"),
             Id.minecraft("emerald"), Id.minecraft("diamond"));

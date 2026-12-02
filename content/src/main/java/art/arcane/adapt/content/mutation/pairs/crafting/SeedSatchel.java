@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
+import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -66,7 +67,7 @@ public final class SeedSatchel extends PairAbility<SeedSatchel.Config> {
     int pulled = 0;
     for (int slot = 0; slot < STORAGE_SLOTS && packs < byLevel(getConfig().backpacksByLevel, use.level()) && pulled < wanted; slot++) {
       ItemRef pack = inventory.item(slot);
-      if (pack == null || !BackpackItem.isBackpack(pack)) {
+      if (pack == null || !BackpackItem.isBackpack(pack) || CraftingBackpacks.isOpen(pack)) {
         continue;
       }
       packs++;

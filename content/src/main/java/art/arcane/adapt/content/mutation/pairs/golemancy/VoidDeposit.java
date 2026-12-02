@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -68,11 +69,18 @@ public final class VoidDeposit extends PairAbility<VoidDeposit.Config> {
       } catch (RuntimeException unreadable) {
         continue;
       }
-      if (!ender.addItem(item.copy()).isEmpty()) {
+      if (ender.remainingAfterAdd(item) >= item.amount() || !golem.removeCarried(encoded)) {
         break;
       }
-      if (golem.removeCarried(encoded)) {
-        moved++;
+      moved++;
+      List<ItemRef> leftover = ender.addItem(item.copy());
+      if (!leftover.isEmpty()) {
+        List<String> carried = new ArrayList<>(golem.state().carried());
+        for (ItemRef rest : leftover) {
+          carried.add(GolemState.encodeItem(rest));
+        }
+        golem.setCarriedEncoded(carried);
+        break;
       }
     }
     if (moved > 0) {

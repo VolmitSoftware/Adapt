@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -76,8 +77,7 @@ public final class ScrapSmash extends PairAbility<ScrapSmash.Config> {
     }
     List<EquipmentSlot> worn = new ArrayList<>();
     for (EquipmentSlot slot : ARMOR) {
-      ItemRef piece = target.equipment(slot);
-      if (piece != null && !piece.isEmpty()) {
+      if (UnarmedDisarm.droppable(target, slot)) {
         worn.add(slot);
       }
     }

@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -68,6 +69,7 @@ import java.util.List;
 import java.util.Set;
 
 public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
+  private static final long ASCENSION_SLEEP_MILLIS = 1000L;
   public static final Id ID = Id.adapt("enchanting");
   private final XpSource enchant = xpSource("enchant", Text.key("adapt.xp_guide.enchanting.enchant"));
   private final Cooldowns cooldowns = cooldowns();
@@ -93,6 +95,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     registerAdaptation(EnchantingRuneSight.ID, EnchantingRuneSight::new);
     registerAdaptation(EnchantingInfusionTransfer.ID, EnchantingInfusionTransfer::new);
     registerAdaptation(EnchantingEchoOfKnowledge.ID, EnchantingEchoOfKnowledge::new);
+    pulseLearners(() -> ASCENSION_SLEEP_MILLIS, this::sleepAscensions);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.enchanting"), Text.key("adapt.mutated.adjective.enchanting"))
         .fuel(EnchantingFuel::new)
@@ -168,6 +171,19 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     registerGroup(Text.key("adapt.skill.enchanting.group.books"), List.of(Id.parseAdapt("adapt:enchanting/arcane_siphon"), Id.parseAdapt("adapt:enchanting/echo_of_knowledge"), Id.parseAdapt("adapt:enchanting/quick_enchant")));
   }
 
+
+  /**
+   * Ascended gear physically carries one level past maximum where no level hook exists, and only Soulforged wakes or
+   * settles it; while Soulforged is disabled or gone, the skill puts that gear to sleep.
+   */
+  private void sleepAscensions(PlayerRef p, long elapsedMillis) {
+    for (Adaptation<?> upgrade : getUpgrades()) {
+      if (upgrade instanceof Soulforged && upgrade.isEnabled()) {
+        return;
+      }
+    }
+    Soulforged.sleep(p.inventory());
+  }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EnchantItemEvent e) {

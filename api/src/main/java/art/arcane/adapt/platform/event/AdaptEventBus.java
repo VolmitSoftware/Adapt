@@ -1,6 +1,7 @@
 package art.arcane.adapt.platform.event;
 
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,6 +39,7 @@ public final class AdaptEventBus {
   private static final Comparator<Registration> ORDER = Comparator
       .comparingInt((Registration registration) -> registration.priority.ordinal())
       .thenComparingLong(registration -> registration.sequence);
+  private static final ThreadLocal<AdaptEvent[]> DISPATCHING = ThreadLocal.withInitial(() -> new AdaptEvent[1]);
 
   private final Object lock = new Object();
   private final Map<Class<?>, List<Registration>> byType = new HashMap<>();
@@ -199,7 +201,26 @@ public final class AdaptEventBus {
     return event;
   }
 
+  /** The event whose handlers are running on this thread, innermost first; null outside a dispatch. */
+  public static @Nullable AdaptEvent dispatching() {
+    return DISPATCHING.get()[0];
+  }
+
   private void dispatch(Registration[] handlers, int from, int to, AdaptEvent event) {
+    if (from >= to) {
+      return;
+    }
+    AdaptEvent[] current = DISPATCHING.get();
+    AdaptEvent outer = current[0];
+    current[0] = event;
+    try {
+      dispatchHandlers(handlers, from, to, event);
+    } finally {
+      current[0] = outer;
+    }
+  }
+
+  private void dispatchHandlers(Registration[] handlers, int from, int to, AdaptEvent event) {
     Cancellable cancellable = event instanceof Cancellable c ? c : null;
     for (int i = from; i < to; i++) {
       Registration registration = handlers[i];

@@ -1706,7 +1706,9 @@ catalog-item adapt:excavation/tool/grading_stakes
 catalog-item adapt:golemancy
 catalog-item adapt:herbalism/tool/scarecrow
 catalog-item adapt:hunter/tool/trackers_compass
+catalog-item adapt:merged_armor
 catalog-item adapt:mixed_splash
+catalog-item adapt:omni_tool
 catalog-item adapt:pickaxe/tool/prospectors_charge
 catalog-item adapt:ranged/tool/quiver
 catalog-item adapt:ranged/tool/ricochet_arrow

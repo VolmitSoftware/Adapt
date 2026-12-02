@@ -38,7 +38,11 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
   private static final Id SPLASH = Id.minecraft("splash_potion");
   private static final Id LINGERING = Id.minecraft("lingering_potion");
   private static final Id LEGACY_POTION = Id.minecraft("potion");
-  private final Map<UUID, ItemRef> flasks = new ConcurrentHashMap<>();
+  private final Map<UUID, Flask> flasks = new ConcurrentHashMap<>();
+
+  /** The shortened potion a throw carries and the potion taken from the off hand for it. */
+  private record Flask(ItemRef carried, ItemRef taken) {
+  }
 
   public FlaskAxe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
@@ -76,14 +80,16 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
     if (ball == null || off == null || off.isEmpty() || flasks.size() >= getConfig().maxTracked) {
       return Outcome.MISSED;
     }
-    ItemRef flask = shortened(off.copyWithAmount(1), byLevel(getConfig().durationShareByLevel, use.level()));
+    ItemRef taken = off.copyWithAmount(1);
+    ItemRef flask = shortened(taken.copy(), byLevel(getConfig().durationShareByLevel, use.level()));
     if (off.amount() > 1) {
       off.setAmount(off.amount() - 1);
       player.inventory().setOffHand(off);
     } else {
       player.inventory().setOffHand(AdaptApi.platform().host().items().empty());
     }
-    flasks.put(ball.id(), flask);
+    flasks.put(ball.id(), new Flask(flask, taken));
+    AxesKit.whenGone(player, ball.entity(), () -> refund(player, ball.id()));
     if (ball.ball() == null) {
       AxesKit.carry(ball.entity(), flask, getConfig().strapTicks);
     }
@@ -104,14 +110,29 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
   }
 
   private void impact(AxesKit.Impact impact) {
-    ItemRef flask = flasks.remove(impact.axe());
+    Flask flask = flasks.remove(impact.axe());
     if (flask == null) {
       return;
     }
     if (impact.modded()) {
       AxesKit.drop(impact.entity());
     }
-    shatter(impact.thrower(), impact.at().add(0D, 0.3D, 0D), flask);
+    shatter(impact.thrower(), impact.at().add(0D, 0.3D, 0D), flask.carried());
+  }
+
+  /** A throw that ended without an impact hands its potion back. */
+  private void refund(PlayerRef player, UUID axe) {
+    Flask flask = flasks.remove(axe);
+    if (flask == null) {
+      return;
+    }
+    if (!player.isOnline() || player.isDead()) {
+      player.world().dropItem(player.location().position(), flask.taken());
+      return;
+    }
+    for (ItemRef left : player.inventory().addItem(flask.taken())) {
+      player.world().dropItem(player.location().position(), left);
+    }
   }
 
   private static void shatter(PlayerRef player, Loc at, ItemRef flask) {

@@ -6,11 +6,11 @@ import art.arcane.adapt.api.motion.MotionInput;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -105,13 +105,49 @@ class MotionValidationTest {
     }
 
     @Test
-    void toleranceOpensForOneWindowOnly() {
-        UUID player = UUID.randomUUID();
-        assertFalse(MoveTolerance.allows(player, 0L));
-        MoveTolerance.open(player, 0L);
-        assertTrue(MoveTolerance.allows(player, MoveTolerance.WINDOW_NANOS));
-        assertFalse(MoveTolerance.allows(player, MoveTolerance.WINDOW_NANOS + 1L));
-        assertFalse(MoveTolerance.allows(player, 0L));
+    void aKernelThatDoesNotActOnReplayGrantsNoToleranceAndDrivesNoMount() {
+        MotionAbility idle = (MotionBody body, MotionInput input, MotionState state,
+                              MotionTuning tuning) -> MotionResult.pass(state.aged());
+        MotionValidation.Verdict verdict = MotionValidation.check(idle, MotionKernelTest.body(true),
+            MotionBits.replay(0, EAST, 1L), MotionState.IDLE, TUNING, Vec3.ZERO, Vec3.ZERO, 0);
+        assertTrue(verdict.accepted(), verdict.reason());
+        assertFalse(verdict.replayed());
+        assertEquals(0.0D, verdict.reach());
+    }
+
+    @Test
+    void anActingReplayGrantsToleranceForTheSpeedItValidated() {
+        MotionValidation.Verdict verdict = check(MotionKernelTest.KERNEL, MotionKernelTest.READY, Vec3.ZERO,
+            new Vec3(1.2D, 0.3D, 0.0D));
+        assertTrue(verdict.replayed());
+        double speed = new Vec3(1.2D, 0.3D, 0.0D).length();
+        assertEquals(speed * MotionValidation.SLACK + MotionValidation.MARGIN, verdict.reach(), 1.0E-9D);
+    }
+
+    @Test
+    void aBlinkGrantsToleranceAsFarAsItsValidatedArrival() {
+        MotionAbility blink = (MotionBody body, MotionInput input, MotionState state,
+                               MotionTuning tuning) -> MotionResult.blink(state, new Vec3(12.0D, 0.0D, 0.0D));
+        MotionValidation.Verdict verdict = check(blink, MotionState.IDLE, new Vec3(12.0D, 0.0D, 0.0D), Vec3.ZERO);
+        assertTrue(verdict.replayed());
+        assertEquals(12.0D + MotionValidation.MARGIN, verdict.reach(), 1.0E-9D);
+    }
+
+    @Test
+    void anActingReplayThatMovesNothingGrantsNoTolerance() {
+        MotionAbility crouch = (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) ->
+            new MotionResult(state, null, 1.0D, Pose.SNEAKING, 0, null, true, null, 0, null, null, 0.0D, false);
+        MotionValidation.Verdict verdict = check(crouch, MotionState.IDLE, Vec3.ZERO, Vec3.ZERO);
+        assertTrue(verdict.accepted(), verdict.reason());
+        assertEquals(0.0D, verdict.reach());
+    }
+
+    @Test
+    void aRejectedActGrantsNoTolerance() {
+        MotionValidation.Verdict verdict = check(MotionKernelTest.KERNEL, MotionKernelTest.READY, Vec3.ZERO,
+            new Vec3(4.0D, 0.0D, 0.0D));
+        assertFalse(verdict.replayed());
+        assertEquals(0.0D, verdict.reach());
     }
 
     private static MotionValidation.Verdict check(MotionAbility kernel, MotionState state, Vec3 clientPosition,

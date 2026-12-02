@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.adaptation.excavation.upgraded;
 
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.declare.CustomBlock;
+import art.arcane.adapt.api.internal.DeclaredContent;
+import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -9,13 +14,17 @@ import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -30,6 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -223,6 +233,69 @@ class GradingStakesTest {
 
     assertThat(world.blockAt(2, GROUND + 1, 12).type()).isEqualTo(DIRT);
     assertThat(shovel.damage()).isZero();
+  }
+
+  @Test
+  void stakesArePlantedWhereThePlayerMayBuild() {
+    Landshaper landshaper = mutateAndLearn(1);
+    holdStakes(landshaper);
+    List<BlockRef> planted = recordStakes();
+    try {
+      plant(0, 10);
+      plant(5, 15);
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
+
+    assertThat(planted).hasSize(2);
+  }
+
+  @Test
+  void noStakeIsPlantedWhereThePlayerMayNotBuild() {
+    Landshaper landshaper = mutateAndLearn(1);
+    holdStakes(landshaper);
+    List<BlockRef> planted = recordStakes();
+    Protector noBuilding = new NoBuilding();
+    AdaptApi.protection().register(noBuilding);
+    try {
+      plant(0, 10);
+      plant(5, 15);
+    } finally {
+      AdaptApi.protection().unregister(noBuilding);
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
+
+    assertThat(planted).isEmpty();
+  }
+
+  private List<BlockRef> recordStakes() {
+    List<BlockRef> planted = new ArrayList<>();
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public <D> boolean placeBlock(CustomBlock.Definition<D> definition, BlockRef block, int lifetimeTicks) {
+        planted.add(block);
+        return true;
+      }
+    });
+    return planted;
+  }
+
+  /** Land where the player may neither break nor place blocks. */
+  private static final class NoBuilding implements Protector {
+    @Override
+    public String name() {
+      return "claims";
+    }
+
+    @Override
+    public boolean enabledByDefault() {
+      return true;
+    }
+
+    @Override
+    public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
+      return check != ProtectionCheck.BLOCK_BREAK && check != ProtectionCheck.BLOCK_PLACE;
+    }
   }
 
   private void plant(int x, int z) {

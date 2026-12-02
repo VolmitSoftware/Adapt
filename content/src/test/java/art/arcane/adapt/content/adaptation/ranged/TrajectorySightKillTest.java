@@ -89,8 +89,11 @@ class TrajectorySightKillTest {
   }
 
   private void draw() {
+    player.setHandRaised(true);
+    player.setActiveItem(player.inventory().mainHand());
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
         player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    platform.scheduler().advance(1);
   }
 
   private FakeProjectile shoot() {

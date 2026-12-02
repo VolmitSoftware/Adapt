@@ -277,7 +277,7 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     if (FrostFrameRules.resetsImmunity(extra, aimed, victim.uuid(), victim.has(EntityTrait.ENEMY))) {
       victim.setNoDamageTicks(0);
     }
-    double damage = FrostFrameRules.hitDamage(0D, getConfig().snowballDamageByLevel, level);
+    double damage = FrostFrameRules.hitDamage(FrostFrameRules.vanillaSnowball(victim.type()), getConfig().snowballDamageByLevel, level);
     if (damage > 0D) {
       victim.damage(damage, golem);
     }

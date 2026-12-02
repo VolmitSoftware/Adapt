@@ -62,6 +62,8 @@ public final class AxesKit {
   private static final Id SUNDER_KEY = Id.of("adapt", "upgraded-axes-sundering-cleave");
   private static final String BARK_SLOT = "bark";
   private static final double BARK_POINTS = 4D;
+  private static final long GONE_CHECK_TICKS = 5L;
+  private static final int GONE_CHECKS = 240;
 
   private AxesKit() {
   }
@@ -219,7 +221,10 @@ public final class AxesKit {
     return Id.adapt(RECOVERY_PREFIX + projectile.toString().replace("-", "") + "_held");
   }
 
-  /** Hands the axe stamped under {@code key} to the player; false when it was already handed back. */
+  /**
+   * Hands the axe stamped under {@code key} to the player; false when it was already handed back, or when the player is
+   * dead and the axe drops where they lie instead of into an inventory the respawn would discard.
+   */
   public static boolean deliver(PlayerRef player, Id key) {
     DataHolder data = player.data();
     DataKey<byte[]> stamp = stamp(key);
@@ -234,6 +239,10 @@ public final class AxesKit {
       return false;
     }
     data.remove(key);
+    if (player.isDead()) {
+      player.world().dropItem(player.location().position(), axe);
+      return false;
+    }
     ItemRef main = player.inventory().mainHand();
     if (main == null || main.isEmpty()) {
       player.inventory().setMainHand(axe);
@@ -243,6 +252,27 @@ public final class AxesKit {
       }
     }
     return true;
+  }
+
+  /**
+   * Runs {@code gone} once {@code flying} has left the world, checked every few ticks, or when the player's tasks
+   * retire, so a throw that never lands still lets go of what it carried. Stops checking after a minute. {@code gone}
+   * may run more than once and must be safe to repeat.
+   */
+  public static void whenGone(PlayerRef player, EntityRef flying, Runnable gone) {
+    watch(player, flying, gone, GONE_CHECKS);
+  }
+
+  private static void watch(PlayerRef player, EntityRef flying, Runnable gone, int left) {
+    if (!AdaptApi.scheduler().runEntity(player, () -> {
+      if (flying.isValid() && left > 1) {
+        watch(player, flying, gone, left - 1);
+      } else {
+        gone.run();
+      }
+    }, GONE_CHECK_TICKS, gone)) {
+      gone.run();
+    }
   }
 
   /** Whether Throwing Axe still keeps a recovery stamp for the axe riding {@code projectile}. */

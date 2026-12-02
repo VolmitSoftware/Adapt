@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockHit;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.List;
@@ -62,6 +63,10 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
 
   @Override
   public void applyLore(CustomItem.Plain data, List<String> lines) {
+    // The modded kernel swings while use is held, so the click-to-reel line only fits the server-side reel.
+    if (MotionGrant.live()) {
+      return;
+    }
     lines.add(TextFormat.GRAY + Text.key("adapt.tool.agility.grappling_line.usage").resolve());
   }
 
@@ -103,11 +108,13 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
     if (blocker != null) {
       return null;
     }
-    Loc at = new Loc(eye.world(), hit.position().x(), hit.position().y(), hit.position().z());
-    if (!owner.canInteract(p, at) || !owner.checkRegion(p, at) || !ProtectionProbes.attemptBlockUse(p, hit.block())) {
-      return null;
-    }
-    return hit.position();
+    return mayHook(p, hit.position(), hit.block()) ? hit.position() : null;
+  }
+
+  /** Whether {@code p} may hook {@code block} at {@code point}: build rights, region and a protected block use. */
+  boolean mayHook(PlayerRef p, Vec3 point, BlockRef block) {
+    Loc at = new Loc(p.world(), point.x(), point.y(), point.z());
+    return owner.canInteract(p, at) && owner.checkRegion(p, at) && ProtectionProbes.attemptBlockUse(p, block);
   }
 
   boolean reeling(UUID id) {
@@ -130,7 +137,7 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
     double speed = owner.getReelSpeed(level);
     double distance = hook.subtract(p.location().position()).length();
     int maxTicks = Math.max(4, Math.min(owner.getConfig().maxReelTicks, (int) Math.ceil(distance / speed) + 10));
-    Reel reel = new Reel(hook, maxTicks);
+    Reel reel = new Reel(p.world().uid(), hook, maxTicks);
     reels.put(p.uuid(), reel);
     TaskHandle task = AdaptApi.scheduler().repeatEntity(p, () -> pull(p, reel), 1, 1, () -> reels.remove(p.uuid(), reel));
     if (task == null) {
@@ -157,7 +164,8 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
     Vec3 toHook = reel.hook.subtract(p.location().add(0D, p.height() * 0.5D, 0D).position());
     double distance = toHook.length();
     reel.ticks++;
-    if (!eligible(p) || distance <= ARRIVAL_DISTANCE || reel.ticks > reel.maxTicks) {
+    if (!eligible(p) || !reel.world.equals(p.world().uid()) || distance <= ARRIVAL_DISTANCE
+        || reel.ticks > reel.maxTicks) {
       release(p);
       return;
     }
@@ -180,12 +188,14 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
 
   /** A running reel toward {@code hook}; {@code ticks} counts the pulls so far. */
   static final class Reel {
+    private final UUID world;
     private final Vec3 hook;
     private final int maxTicks;
     private int ticks;
     private TaskHandle task;
 
-    Reel(Vec3 hook, int maxTicks) {
+    Reel(UUID world, Vec3 hook, int maxTicks) {
+      this.world = world;
       this.hook = hook;
       this.maxTicks = maxTicks;
     }

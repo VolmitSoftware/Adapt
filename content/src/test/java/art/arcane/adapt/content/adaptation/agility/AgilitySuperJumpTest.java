@@ -11,7 +11,9 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -35,6 +37,18 @@ class AgilitySuperJumpTest extends AdaptTestBase {
     assertThat(config.minimumJumpHeight).isCloseTo(1.5D, within(1.0E-9D));
     assertThat(config.maximumJumpHeight).isCloseTo(3.75D, within(1.0E-9D));
     assertThat(config.maximumJumpHeight / vanillaHeight).isCloseTo(3.0D, within(0.01D));
+  }
+
+  @Test
+  void theDescriptionNamesTheDefaultHeights() throws Exception {
+    String lang;
+    try (InputStream in = AgilitySuperJump.class.getResourceAsStream("/adapt/lang/en_US.toml")) {
+      lang = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    String section = lang.substring(lang.indexOf("[agility.super_jump]"));
+    String description = section.substring(section.indexOf("description"), section.indexOf('\n', section.indexOf("description")));
+
+    assertThat(description).contains("1.5", "3.75");
   }
 
   @Test

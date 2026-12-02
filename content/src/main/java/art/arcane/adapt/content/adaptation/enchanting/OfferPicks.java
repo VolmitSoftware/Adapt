@@ -1,8 +1,6 @@
-package art.arcane.adapt.content.mutation.pairs.enchanting;
+package art.arcane.adapt.content.adaptation.enchanting;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
-import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.EnchantOffer;
@@ -20,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Enchanting table offers an ability rewrote: the offer shown is only a hint, so the pick is remembered per button
  * and written into the enchantments the table adds when that button is taken.
  */
-final class OfferPicks {
+public final class OfferPicks {
   private final Map<UUID, Map<Integer, Pick>> picks = new ConcurrentHashMap<>();
   private final Set<UUID> committed = ConcurrentHashMap.newKeySet();
 
@@ -28,14 +26,28 @@ final class OfferPicks {
   }
 
   /** Shows {@code enchantment} at {@code level} on offer {@code button} and remembers it for the commit. */
-  void pick(PlayerRef player, int button, EnchantOffer offer, Id enchantment, int level) {
+  public void pick(PlayerRef player, int button, EnchantOffer offer, Id enchantment, int level) {
     offer.setEnchantment(enchantment);
     offer.setLevel(level);
     picks.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>()).put(button, new Pick(enchantment, level));
   }
 
+  /** Remembers every offer as shown where offers are only hints, so the taken button grants what it showed. */
+  public void remember(PlayerRef player, List<EnchantOffer> offers) {
+    if (EnchantingCues.realOffers()) {
+      return;
+    }
+    for (int button = 0; button < offers.size(); button++) {
+      EnchantOffer offer = offers.get(button);
+      if (offer != null && offer.enchantment() != null) {
+        picks.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>())
+            .put(button, new Pick(offer.enchantment(), offer.level()));
+      }
+    }
+  }
+
   /** Forgets earlier picks before a table rolls new offers. */
-  void clear(PlayerRef player) {
+  public void clear(PlayerRef player) {
     picks.remove(player.uuid());
     committed.remove(player.uuid());
   }
@@ -44,14 +56,14 @@ final class OfferPicks {
    * Writes the offers into the open table where offers are real, so the button grants the shown pick by itself and
    * nothing is rewritten on take.
    */
-  void commit(PrepareItemEnchantEvent e) {
+  public void commit(PrepareItemEnchantEvent e) {
     if (EnchantingCues.commit(e.player(), e.offers())) {
       committed.add(e.player().uuid());
     }
   }
 
   /** As {@link #commit(PrepareItemEnchantEvent)}, with {@code icon} drawn beside each picked row's clue. */
-  void commit(PrepareItemEnchantEvent e, Id icon) {
+  public void commit(PrepareItemEnchantEvent e, Id icon) {
     Map<Integer, Pick> shown = picks.get(e.player().uuid());
     Set<Integer> marked = shown == null ? Set.of() : Set.copyOf(shown.keySet());
     if (EnchantingCues.commit(e.player(), e.offers(), icon, marked)) {
@@ -60,7 +72,7 @@ final class OfferPicks {
   }
 
   /** Adds the remembered pick for the taken button, dropping enchantments it conflicts with; true when it did. */
-  boolean apply(EnchantItemEvent e) {
+  public boolean apply(EnchantItemEvent e) {
     Map<Integer, Pick> shown = picks.remove(e.player().uuid());
     if (committed.remove(e.player().uuid())) {
       return false;
@@ -79,7 +91,7 @@ final class OfferPicks {
     return true;
   }
 
-  void forget(UUID player) {
+  public void forget(UUID player) {
     picks.remove(player);
     committed.remove(player);
   }

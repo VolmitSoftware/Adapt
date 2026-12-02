@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.testkit.FakeFields;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -195,6 +197,45 @@ class SeaborneDepthRuntimeTest {
 
     assertThat(near.isCancelled()).isTrue();
     assertThat(far.isCancelled()).isFalse();
+  }
+
+  @Test
+  void theShrineDomeClosesWhenTheShrineBreaksOrTheOwnerLeavesAndReopensOnReturn() {
+    FakeFields fields = FakeFields.install();
+    mutate(profile);
+    Leviathan leviathan = learn(Leviathan.class, 1);
+    placedShrine(leviathan);
+    player.setSwimming(true);
+
+    tick(leviathan);
+    assertThat(fields.active()).hasSize(1);
+
+    player.moveTo(new Loc(platform.world(), 60.5D, 41D, 60.5D));
+    tick(leviathan);
+    assertThat(fields.active()).isEmpty();
+
+    player.moveTo(new Loc(platform.world(), 0.5D, 41D, 0.5D));
+    tick(leviathan);
+    assertThat(fields.active()).hasSize(1);
+
+    adapt.post(new BlockBreakEvent(player, platform.world().blockAt(0, 40, 2), true, 0));
+    assertThat(fields.active()).isEmpty();
+    assertThat(fields.opened()).hasSize(2);
+  }
+
+  @Test
+  void theShrineDomeClosesWhenItsOwnerQuits() {
+    FakeFields fields = FakeFields.install();
+    mutate(profile);
+    Leviathan leviathan = learn(Leviathan.class, 1);
+    placedShrine(leviathan);
+    player.setSwimming(true);
+    tick(leviathan);
+    assertThat(fields.active()).hasSize(1);
+
+    adapt.post(new PlayerQuitEvent(player));
+
+    assertThat(fields.active()).isEmpty();
   }
 
   @Test

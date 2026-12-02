@@ -5,13 +5,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxePact;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeRepair;
-import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -22,8 +20,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.concurrent.ThreadLocalRandom;
-
-import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 /**
  * Unbreakable Pact, Repair Rhythm and Stone Skin fused: the pickaxe stops at its last durability point, mined blocks
@@ -55,8 +51,7 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();
     BlockRef block = e.block();
-    if (!ItemKinds.isPickaxe(hand) || !block.isPreferredTool(hand) || BonusBreaks.isActive(player)
-        || VEIN_MINED.get(block) || Mutations.farmed(block)) {
+    if (!ItemKinds.isPickaxe(hand) || !block.isPreferredTool(hand) || PickaxeHardening.ignores(player, block)) {
       return;
     }
 

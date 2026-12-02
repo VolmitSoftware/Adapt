@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -72,6 +75,23 @@ class EnderCreelTest {
     sea.catchFish("cod", 3D, SignatureBench.Y, 0.5D);
 
     assertThat(sea.dropped("cod")).isEqualTo(1);
+  }
+
+  @Test
+  void aCatchTooBigForTheEnderChestMovesOnlyWhatFits() {
+    sea.ability(AbilitySlot.THIRD, 3, EnderCreel.class);
+    fill();
+    for (int slot = 0; slot < sea.bench.player.enderChest().size(); slot++) {
+      sea.bench.player.enderChest().setItem(slot, new FakeItem(Id.minecraft("dirt"), 64));
+    }
+    sea.bench.player.enderChest().setItem(0, new FakeItem(Id.minecraft("ink_sac"), 59));
+    ItemEntityRef caught = sea.bench.world.dropItem(new Vec3(3D, SignatureBench.Y, 0.5D), new FakeItem(Id.minecraft("ink_sac"), 10));
+
+    sea.bench.adapt.post(new PlayerFishEvent(sea.bench.player, caught, sea.bobber(3D, SignatureBench.Y, 0.5D, 200),
+        PlayerFishEvent.State.CAUGHT_FISH, 1));
+
+    assertThat(sea.bench.player.enderChest().item(0).amount()).isEqualTo(64);
+    assertThat(sea.dropped("ink_sac")).isEqualTo(5);
   }
 
   private void fill() {

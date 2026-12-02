@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,7 +23,9 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -30,6 +33,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Agility leading Chronos, first ability: while you hang latched on a wall, projectiles near you stop in the air as in
@@ -40,6 +44,7 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
   private static final Id CUE_CLOCK = Id.adapt("agility/stasis_clock");
   private final AgilityMoves.LatchSpotter latches = new AgilityMoves.LatchSpotter(
       this, this::watchesLatch, this::onLatch);
+  private final Map<UUID, Stasis> holding = new ConcurrentHashMap<>();
 
   public WallStasis(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone_wall"));
@@ -61,6 +66,27 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     latches.after(e);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    Stasis stasis = holding.get(e.player().uuid());
+    if (stasis != null) {
+      stasis.release();
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEntitiesEvent e) {
+    TemporalFreezeRegistry.thaw(e);
+  }
+
+  @Override
+  public void unregister() {
+    for (Stasis stasis : new ArrayList<>(holding.values())) {
+      stasis.release();
+    }
+    super.unregister();
+  }
+
   private boolean watchesLatch(PlayerRef player) {
     return getActiveLevel(player) > 0;
   }
@@ -73,7 +99,12 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
-    new Stasis(player, byLevel(getConfig().radiusByLevel, use.level()), ticks).step();
+    Stasis stasis = new Stasis(player, byLevel(getConfig().radiusByLevel, use.level()), ticks);
+    Stasis before = holding.put(player.uuid(), stasis);
+    if (before != null) {
+      before.release();
+    }
+    stasis.step();
     cue(player.location(), AgilityMoves.cue(CUE_STASIS, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
       double radius = byLevel(getConfig().radiusByLevel, use.level());
       Looks.waveRig(this, player.location().add(0D, 1D, 0D), 0.4D, radius, 12, Rgb.of(0xE8C878), FxKind.AESTHETIC, player);
@@ -111,6 +142,7 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
             continue;
           }
           frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity(), false));
+          TemporalFreezeRegistry.stamp(shot, shot.hasGravity());
           shot.setGravity(false);
         }
       }
@@ -119,21 +151,38 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
           held.shot().setVelocity(Vec3.ZERO);
         }
       }
-      AdaptApi.scheduler().runEntity(player, this::step, 1L);
+      AdaptApi.scheduler().runEntity(player, this::step, 1L, this::release);
     }
 
+    /** Lets every held shot fly on; runs when the hold ends, the player leaves or their tasks retire, or Adapt stops. */
     private void release() {
-      for (ProjectileRef shot : scaled) {
-        TimePort.current().clear(shot);
-      }
+      holding.remove(player.uuid(), this);
+      List<ProjectileRef> ticked = new ArrayList<>(scaled);
+      List<Frozen> held = new ArrayList<>(frozen.values());
       scaled.clear();
-      for (Frozen held : frozen.values()) {
-        if (held.shot().isValid() && !held.ticked()) {
-          held.shot().setGravity(held.gravity());
-          held.shot().setVelocity(held.velocity());
+      frozen.clear();
+      for (ProjectileRef shot : ticked) {
+        onShot(shot, () -> TimePort.current().clear(shot));
+      }
+      for (Frozen shot : held) {
+        if (!shot.ticked()) {
+          onShot(shot.shot(), () -> {
+            if (shot.shot().isValid()) {
+              TemporalFreezeRegistry.unstamp(shot.shot());
+              shot.shot().setGravity(shot.gravity());
+              shot.shot().setVelocity(shot.velocity());
+            }
+          });
         }
       }
-      frozen.clear();
+    }
+
+    private void onShot(ProjectileRef shot, Runnable action) {
+      if (AdaptApi.scheduler().owns(shot)) {
+        action.run();
+      } else {
+        AdaptApi.scheduler().runEntity(shot, action);
+      }
     }
   }
 

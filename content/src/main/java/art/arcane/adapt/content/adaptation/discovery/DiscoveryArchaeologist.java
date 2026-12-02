@@ -70,6 +70,8 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
   private static final Id BRUSH = Id.minecraft("brush");
   private static final Id SUSPICIOUS_SAND = Id.minecraft("suspicious_sand");
   private static final Id SUSPICIOUS_GRAVEL = Id.minecraft("suspicious_gravel");
+  private static final Id SAND = Id.minecraft("sand");
+  private static final Id GRAVEL = Id.minecraft("gravel");
   private static final long BRUSH_FALLBACK_WINDOW_MILLIS = 25000L;
   private static final long FALLBACK_CHECK_INTERVAL_MILLIS = 2300L;
   private static final int PENDING_CHECKS_PER_TICK = 16;
@@ -160,6 +162,12 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     withPlayerThread(p, () -> handleBrush(p, blockLocation, completedOriginalType, newStateType));
     if (newStateType != null && !isSuspiciousBlock(newStateType)) {
       removePending(p.uuid());
+      // This brush is credited to p; other players' clicks on the same block must not pay through the fallback.
+      for (Map.Entry<UUID, PendingBrush> entry : List.copyOf(pendingBrushes.entrySet())) {
+        if (entry.getValue().sameBlock(block)) {
+          removePending(entry.getKey());
+        }
+      }
     }
   }
 
@@ -260,6 +268,13 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     return AdaptApi.platform().host().items().create(Id.minecraft(type), amount);
   }
 
+  static Id brushedResult(Id suspicious) {
+    if (SUSPICIOUS_SAND.equals(suspicious)) {
+      return SAND;
+    }
+    return SUSPICIOUS_GRAVEL.equals(suspicious) ? GRAVEL : null;
+  }
+
   static boolean isSuspiciousBlock(Id type) {
     return SUSPICIOUS_SAND.equals(type) || SUSPICIOUS_GRAVEL.equals(type);
   }
@@ -338,6 +353,9 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     }
 
     pendingBrushes.remove(id, pending);
+    if (!currentType.equals(brushedResult(pending.originalType))) {
+      return;
+    }
     PlayerRef p = AdaptApi.platform().host().player(id);
     if (p == null) {
       return;

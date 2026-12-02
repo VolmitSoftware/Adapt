@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -190,7 +191,8 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
 
     PlayerRef p = attack.attacker();
     int level = attack.level();
-    if (wounds.mark(p, victim, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)) {
+    if (wounds.mark(p, victim, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)
+        && MobOrigin.paysKillReward(getSkill(), p, victim)) {
       xpSilent(p, getConfig().xpPerWound);
     }
   }

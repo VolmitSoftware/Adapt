@@ -1,6 +1,29 @@
 package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionListener;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionState;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.engine.data.WorldDataPort;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.AbilityHitLiving;
+import art.arcane.adapt.testkit.XpPaid;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
@@ -57,6 +80,8 @@ class SwordsRuntimeTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(MotionPort.class);
+    AdaptPorts.uninstall(WorldDataPort.class);
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -151,5 +176,156 @@ class SwordsRuntimeTest {
     assertThat(held.attributeModifierSlot(Id.adapt("heirloom_edge_damage"))).isEqualTo(EquipmentSlot.MAIN_HAND);
     assertThat(held.lore()).hasSize(1);
     assertThat(profile.getData().getStat("swords.heirloom-edge.banks")).isEqualTo(1D);
+  }
+
+  @Test
+  void lungeStrikeArmsItsKernelOnlyWithASwordInHand() {
+    Kernels kernels = new Kernels();
+    AdaptPorts.install(MotionPort.class, kernels);
+    SwordsLungeStrike lunge = learn(SwordsLungeStrike.class, 5);
+    player.holding(FakeItem.tool("diamond_axe", 1561));
+
+    lunge.onTick();
+
+    assertThat(kernels.granted(player)).isTrue();
+    assertThat(kernels.state(player, SwordsDeclarations.KERNEL_LUNGE).charges()).isZero();
+
+    player.holding(FakeItem.tool("iron_sword", 250));
+    adapt.post(new PlayerItemHeldEvent(player, 0, 1));
+    platform.scheduler().advance(2);
+
+    assertThat(kernels.state(player, SwordsDeclarations.KERNEL_LUNGE).charges()).isEqualTo(1);
+  }
+
+  @Test
+  void macheteCutsBonemealedGrassWithoutPayingXp() {
+    AdaptPorts.install(WorldDataPort.class, new Placements());
+    SwordsMachete machete = learn(SwordsMachete.class, machete().getMaxLevel());
+    platform.world().set(0, 62, 2, "tall_grass");
+    XpProvenance.recordBonemeal(platform.world().blockAt(0, 62, 2));
+
+    swing();
+
+    assertThat(XpPaid.by(profile, machete)).isZero();
+  }
+
+  @Test
+  void machetePaysXpForWildGrass() {
+    AdaptPorts.install(WorldDataPort.class, new Placements());
+    SwordsMachete machete = learn(SwordsMachete.class, machete().getMaxLevel());
+    platform.world().set(0, 62, 2, "tall_grass");
+
+    swing();
+
+    assertThat(XpPaid.by(profile, machete)).isPositive();
+  }
+
+  @Test
+  void poisonedBladeIgnoresAbilityDamageDealtWithASwordInHand() {
+    SwordsPoisonedBlade blade = learn(SwordsPoisonedBlade.class, 4);
+    AbilityHitLiving cow = platform.world().add(new AbilityHitLiving(adapt, blade, Id.minecraft("cow"),
+        new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+
+    AbilityDamage.deal(cow, 2D, player);
+
+    assertThat(cow.effect(Id.minecraft("poison"))).isNull();
+  }
+
+  @Test
+  void poisonedBladeLastsAsLongAsItsLoreSays() {
+    learn(SwordsPoisonedBlade.class, 4);
+    FakeLiving cow = platform.world().add(new FakeLiving(Id.minecraft("cow"), new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+
+    hit(cow, 2D);
+
+    assertThat(cow.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(SwordsPoisonedBlade.poisonTicks(4));
+  }
+
+  private SwordsMachete machete() {
+    return (SwordsMachete) AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("swords").getAdaptations().stream()
+        .filter(SwordsMachete.class::isInstance).findFirst().orElseThrow();
+  }
+
+  private void swing() {
+    ItemRef sword = player.inventory().mainHand();
+    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, sword, null, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+    platform.scheduler().advance(20);
+  }
+
+  private static final class Kernels implements MotionPort {
+    private final Map<UUID, MotionState> states = new ConcurrentHashMap<>();
+
+    @Override
+    public boolean available() {
+      return true;
+    }
+
+    @Override
+    public void grant(PlayerRef player, Id kernel, MotionTuning tuning) {
+      states.putIfAbsent(player.uuid(), MotionState.IDLE);
+    }
+
+    @Override
+    public void revoke(PlayerRef player, Id kernel) {
+      states.remove(player.uuid());
+    }
+
+    @Override
+    public MotionState state(PlayerRef player, Id kernel) {
+      return states.getOrDefault(player.uuid(), MotionState.IDLE);
+    }
+
+    @Override
+    public void charge(PlayerRef player, Id kernel, int charges, int cooldownTicks) {
+      states.computeIfPresent(player.uuid(), (UUID id, MotionState state) -> state.withCharges(charges).withCooldown(cooldownTicks));
+    }
+
+    @Override
+    public Subscription onAct(Id kernel, MotionListener listener) {
+      return Subscription.NONE;
+    }
+
+    boolean granted(PlayerRef player) {
+      return states.containsKey(player.uuid());
+    }
+  }
+
+  private static final class Placements implements WorldDataPort {
+    private final Map<BlockPos, Placement> placements = new ConcurrentHashMap<>();
+
+    @Override
+    public double reportEarnings(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public double getEarningsMultiplier(BlockRef block) {
+      return 1D;
+    }
+
+    @Override
+    public Placement placement(BlockRef block) {
+      return placements.get(block.pos());
+    }
+
+    @Override
+    public void setPlacement(BlockRef block, Placement placement) {
+      placements.put(block.pos(), placement);
+    }
+
+    @Override
+    public void clearPlacement(BlockRef block) {
+      placements.remove(block.pos());
+    }
+
+    @Override
+    public UUID blockOwner(BlockRef block) {
+      return null;
+    }
+
+    @Override
+    public void setBlockOwner(BlockRef block, UUID owner) {
+    }
   }
 }

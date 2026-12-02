@@ -1,6 +1,12 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.internal.DeclaredContent;
+import art.arcane.adapt.content.golem.GolemScale;
+import art.arcane.adapt.platform.entity.AttributeMod;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.AdaptScheduler;
@@ -368,6 +374,60 @@ class GolemStasisTest extends AdaptTestBase {
   }
 
   @Test
+  void anInterruptedPackingChannelLeavesTheGolemAtItsBoundSize() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    try {
+      Packable packable = packable();
+      List<AttributeMod> scale = scaled(packable.golem, -0.64D);
+      GolemStasis learned = learned(1);
+      learned.pack(player, packable.handle);
+      pulse(20);
+      assertThat(sum(scale)).isLessThan(-0.64D);
+
+      when(inventory.heldSlot()).thenReturn(4);
+      drain();
+
+      assertThat(scale).singleElement().satisfies((AttributeMod modifier) -> {
+        assertThat(modifier.key()).isEqualTo(GolemScale.MODIFIER_KEY);
+        assertThat(modifier.amount()).isEqualTo(-0.64D);
+      });
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
+  }
+
+  @Test
+  void aPackRefusedAfterTheFullChannelRestoresTheGolemsBoundSize() {
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    try {
+      Packable packable = packable();
+      when(registry.pack(packable.handle)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+      List<AttributeMod> scale = scaled(packable.golem, -0.64D);
+      learned(1).pack(player, packable.handle);
+
+      drain();
+
+      verify(registry).pack(packable.handle);
+      assertThat(scale).singleElement().satisfies((AttributeMod modifier) -> {
+        assertThat(modifier.key()).isEqualTo(GolemScale.MODIFIER_KEY);
+        assertThat(modifier.amount()).isEqualTo(-0.64D);
+      });
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
+  }
+
+  @Test
   void aSecondPackWhileChannelingIsRefused() {
     Packable first = packable();
     Packable second = packable();
@@ -672,6 +732,27 @@ class GolemStasisTest extends AdaptTestBase {
     lenient().doNothing().when(learned).rise(any(), any(), any());
     lenient().doNothing().when(learned).channelFx(any(), any());
     return learned;
+  }
+
+  private static List<AttributeMod> scaled(MobRef golem, double bound) {
+    List<AttributeMod> modifiers = new ArrayList<>();
+    modifiers.add(new AttributeMod(GolemScale.MODIFIER_KEY, bound, AttributeOperation.ADD_VALUE));
+    lenient().when(golem.type()).thenReturn(Id.minecraft("iron_golem"));
+    lenient().when(golem.hasAttribute(Attributes.SCALE)).thenReturn(true);
+    lenient().when(golem.modifiers(Attributes.SCALE)).thenAnswer(invocation -> List.copyOf(modifiers));
+    lenient().doAnswer(invocation -> modifiers.add(invocation.getArgument(1))).when(golem).setModifier(eq(Attributes.SCALE), any(AttributeMod.class));
+    lenient().doAnswer(invocation -> modifiers.add(invocation.getArgument(1))).when(golem).setTransientModifier(eq(Attributes.SCALE), any(AttributeMod.class));
+    lenient().doAnswer(invocation -> modifiers.removeIf((AttributeMod modifier) -> modifier.key().equals(invocation.<Id>getArgument(1))))
+        .when(golem).removeModifier(eq(Attributes.SCALE), any(Id.class));
+    return modifiers;
+  }
+
+  private static double sum(List<AttributeMod> modifiers) {
+    double total = 0D;
+    for (AttributeMod modifier : modifiers) {
+      total += modifier.amount();
+    }
+    return total;
   }
 
   private int drain() {

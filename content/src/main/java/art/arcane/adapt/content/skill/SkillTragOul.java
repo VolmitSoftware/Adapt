@@ -59,7 +59,9 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -72,6 +74,7 @@ import java.util.Set;
 
 public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   public static final Id ID = Id.adapt("tragoul");
+  private static final String LOW_HEALTH_LEDGER = "tragoul:low-health";
   private final XpSource damageReceived = xpSource("damage-received", Text.key("adapt.xp_guide.tragoul.damage"));
   private final XpSource lowHealth = xpSource("low-health", Text.key("adapt.xp_guide.tragoul.low_health"));
   private final Cooldowns cooldowns = cooldowns();
@@ -181,7 +184,10 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
           FxArgs.builder().vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, p,
           (FxEmitter fx) -> fx.particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03));
       if (p.health() - e.finalDamage() > 0 && p.health() - e.finalDamage() <= 8) {
-        lowHealth.award(a.player(), getConfig().lowHealthSurvivalXP);
+        EntityRef attacker = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+        if (CombatXp.claim(LOW_HEALTH_LEDGER, p, attacker.uuid(), 1D, 1D) > 0D) {
+          lowHealth.award(a.player(), getConfig().lowHealthSurvivalXP);
+        }
         playSecondWind(p);
       }
     });

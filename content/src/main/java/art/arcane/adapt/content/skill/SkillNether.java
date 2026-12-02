@@ -298,7 +298,9 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
       } else if (dead.type().equals(WITHER_SKELETON)) {
         addStat(p, "nether.kills", 1);
         addStat(p, "nether.skeleton.kills", 1);
-        kill.award(p, getConfig().getWitherSkeletonKillXp());
+        if (MobOrigin.paysKillReward(this, p, dead)) {
+          kill.award(p, getConfig().getWitherSkeletonKillXp());
+        }
       } else if (dead.type().equals(WITHER)) {
         addStat(p, "nether.kills", 1);
         addStat(p, "nether.boss.kills", 1);

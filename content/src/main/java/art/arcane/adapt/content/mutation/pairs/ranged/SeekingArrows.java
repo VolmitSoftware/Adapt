@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -17,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Arrows steered toward a chosen creature a little each tick, the way Heartseeker turns its arrows: the fired arrow
  * itself turns and faces along its flight. The owning ability ticks every 50 ms while {@link #isEmpty()} is false and
- * calls {@link #steer()}.
+ * calls {@link #steer()}. An arrow Trueflight flies is Trueflight's alone and is let go.
  */
 final class SeekingArrows {
   private static final int LIMIT = 64;
@@ -53,11 +55,12 @@ final class SeekingArrows {
 
   void steer() {
     long now = AdaptApi.clock().tick();
+    Trueflight trueflight = PairAbility.owned(Trueflight.ID, Trueflight.class);
     Iterator<Seek> it = seeking.values().iterator();
     while (it.hasNext()) {
       Seek seek = it.next();
       if (now > seek.untilTick() || !seek.arrow().isValid() || seek.arrow().isInBlock() || !seek.target().isValid()
-          || seek.target().isDead()) {
+          || seek.target().isDead() || (trueflight != null && trueflight.steers(seek.arrow()))) {
         it.remove();
         continue;
       }

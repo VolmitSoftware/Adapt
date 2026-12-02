@@ -94,16 +94,15 @@ public final class SawyersFill extends PairAbility<SawyersFill.Config> {
       return Outcome.MISSED;
     }
     int made = cut * yield;
-    int fits = Math.min(made, hand.maxStackSize() - hand.amount());
-    hand.setAmount(hand.amount() + fits);
-    ItemRef held = player.inventory().mainHand();
-    if (held != hand && held != null && held.isSimilar(hand)) {
-      held.setAmount(held.amount() + fits);
-      player.inventory().setMainHand(held);
-    }
-    if (made > fits) {
-      Erasing.give(player, AdaptApi.platform().host().items().create(wood, made - fits), e.block());
-    }
+    ItemRef template = hand.copyWithAmount(1);
+    BlockRef at = e.block();
+    HandTopUp.later(player, template, (int room) -> {
+      int fits = Math.min(made, room);
+      if (made > fits) {
+        Erasing.give(player, AdaptApi.platform().host().items().create(wood, made - fits), at);
+      }
+      return fits;
+    });
     fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ITEM_AXE_STRIP, 0.6F, 1.1F);
     splitInFlight(player, log, wood, face, cut);
     return Outcome.INSTANT;

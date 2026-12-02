@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,5 +59,22 @@ class SnatchAndPackTest {
     PairTests.move(bench, 0D);
 
     assertThat(bench.player.inventory().contains(Id.minecraft("hay_block"), 1)).isFalse();
+  }
+
+  @Test
+  void renamedIngotsAreNeverPacked() {
+    bench.ability("stealth", "crafting", AbilitySlot.SECOND, 1);
+    bench.handler("stealth", "crafting", AbilitySlot.SECOND, SnatchAndPack.class).getConfig().pulseMillis = 0L;
+    bench.player.setSneaking(true);
+    PairTests.move(bench, 0D);
+    ItemRef token = bench.platform.host().items().create(Id.minecraft("iron_ingot")).copyWithAmount(5);
+    token.setDisplayName("Token");
+    bench.player.inventory().addItem(token);
+    bench.player.inventory().addItem(bench.platform.host().items().create(Id.minecraft("iron_ingot")).copyWithAmount(5));
+
+    PairTests.move(bench, 0D);
+
+    assertThat(bench.player.inventory().contains(Id.minecraft("iron_block"), 1)).isFalse();
+    assertThat(bench.player.inventory().containsAtLeast(token, 5)).isTrue();
   }
 }

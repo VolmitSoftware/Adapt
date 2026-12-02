@@ -38,6 +38,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.BlockTagSet;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -155,7 +156,9 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
         return;
       }
 
-      xp(p, getConfig().reefPlaceXp);
+      if (XpProvenance.placeXpMultiplier(getSkill(), b) > 0D) {
+        xp(p, getConfig().reefPlaceXp);
+      }
       if (coral && preferenceEnabled(p, PRESERVATION)) {
         trackCoral(location, level);
         addStat(p, "seaborne.coral-gardener.coral-placed", 1);

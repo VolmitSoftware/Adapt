@@ -50,8 +50,14 @@ import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockBurnEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -133,6 +139,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef p = e.player();
+    forget(e.block());
     if (!buildingArmed(p)) {
       return;
     }
@@ -201,11 +208,47 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
+    forget(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPistonEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockExplodeEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityExplodeEvent e) {
+    forget(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityChangeBlockEvent e) {
+    forget(e.block());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBurnEvent e) {
+    forget(e.block());
+  }
+
+  private void forget(List<BlockRef> blocks) {
+    for (BlockRef block : blocks) {
+      forget(block);
+    }
+  }
+
+  /** Drops the scaffold mark here, once the block it was set on is broken, moved or replaced. */
+  private void forget(BlockRef block) {
     if (scaffolds.isEmpty()) {
       return;
     }
 
-    ArchitectDemolition.BlockKey key = ArchitectDemolition.BlockKey.of(e.block());
+    ArchitectDemolition.BlockKey key = ArchitectDemolition.BlockKey.of(block);
     ScaffoldMark mark = scaffolds.remove(key);
     if (mark == null) {
       return;
@@ -234,6 +277,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     }
 
     List<ItemRef> refunds = collectRestitution(block, mark.placed());
+    clearData(block);
     block.setType(AIR, true);
     PlayerRef owner = AdaptApi.platform().host().player(mark.owner());
     cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.SCAFFOLD_DISSOLVE),
@@ -251,6 +295,17 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
       for (ItemRef refund : refunds) {
         block.world().dropItemNaturally(block.location().position(), refund);
       }
+    }
+  }
+
+  /** Setting the block to air fires no break event, so nothing else clears custom data such as an elevator's. */
+  static void clearData(BlockRef block) {
+    if (!block.hasData()) {
+      return;
+    }
+    DataHolder data = block.data();
+    for (Id key : List.copyOf(data.keys())) {
+      data.remove(key);
     }
   }
 

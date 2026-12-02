@@ -68,7 +68,7 @@ class SpreadCounterTest {
   }
 
   @Test
-  void theLashTakesTheWholeCounterWhileGlobeOfPainSplitsIt() {
+  void globeOfPainLeavesTheCounterWholeAndOnlyTheLashSpreads() {
     hits.learn(AbilitySlot.SECOND, 1);
     MirrorGuard guard = hits.bench.upgrade("blocking", MirrorGuard.class, 1);
     FakeLiving attacker = hits.postingZombie(2.5D);
@@ -78,8 +78,8 @@ class SpreadCounterTest {
     hits.struckFlat(attacker, 6D);
 
     double counter = 6D * guard.getReflectShare(1);
-    assertThat(attacker.damageTaken()).isLessThan(counter);
-    assertThat(near.damageTaken()).isCloseTo(attacker.damageTaken() + counter * 0.5D, within(1.0E-9D));
+    assertThat(attacker.damageTaken()).isCloseTo(counter, within(1.0E-9D));
+    assertThat(near.damageTaken()).isCloseTo(counter * 0.5D, within(1.0E-9D));
   }
 
   @Test

@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.potion;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -116,6 +117,28 @@ class BrewingRuntimeTest {
     assertThat(completed.get().recipeId()).isEqualTo("adapt:brewing_test_1");
     assertThat(completed.get().brewerId()).isEqualTo(player.uuid());
     assertThat(completed.get().brewedPotions()).isEqualTo(1);
+  }
+
+  @Test
+  void heatAddedThroughBrewBoostShortensARunningAdaptBrew() {
+    BrewingRecipe slow = new BrewingRecipe(Id.adapt("brewing_test_slow"), Id.minecraft("gold_ingot"),
+        recipe.basePotion(), recipe.result(), 200, 16);
+    BrewingManager.registerRecipe(required.getId().toString(), slow);
+    try {
+      learn();
+      loadStand(FakeItem.of("gold_ingot"));
+      click(0, FakeItem.empty());
+      adapt.platform().scheduler().advance(3);
+
+      assertThat(BrewBoost.hasten(standBlock, 150)).isTrue();
+      adapt.platform().scheduler().advance(60);
+
+      assertThat(completed.get()).isNotNull();
+      assertThat(stand.bottle(0).isSimilar(recipe.result())).isTrue();
+      assertThat(BrewBoost.hasten(standBlock, 1)).isFalse();
+    } finally {
+      BrewingManager.unregisterRecipe(required.getId().toString(), slow);
+    }
   }
 
   @Test

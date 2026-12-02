@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -116,8 +117,7 @@ public final class SalvageSunder extends PairAbility<SalvageSunder.Config> {
   private static List<EquipmentSlot> worn(LivingRef target) {
     List<EquipmentSlot> worn = new ArrayList<>(4);
     for (EquipmentSlot slot : ARMOR) {
-      ItemRef piece = target.equipment(slot);
-      if (piece != null && !piece.isEmpty()) {
+      if (UnarmedDisarm.droppable(target, slot)) {
         worn.add(slot);
       }
     }

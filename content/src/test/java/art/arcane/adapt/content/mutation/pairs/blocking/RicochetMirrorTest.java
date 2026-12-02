@@ -78,6 +78,21 @@ class RicochetMirrorTest {
   }
 
   @Test
+  void aReflectedTridentKeepsItsThrower() {
+    shield.ability(AbilitySlot.SECOND, 1, RicochetMirror.class);
+    FakeLiving drowned = shield.zombie(0.5D, 8D);
+    FakeProjectile trident = shot("trident", drowned);
+    shield.shield();
+    shield.raise();
+
+    blockedShot(trident);
+    shield.bench.advance(2);
+
+    assertThat(trident.velocity().z()).isPositive();
+    assertThat(trident.shooter()).isSameAs(drowned);
+  }
+
+  @Test
   void aLateBlockSendsNothingBack() {
     shield.ability(AbilitySlot.SECOND, 3, RicochetMirror.class);
     FakeProjectile arrow = shot("arrow", shield.zombie(0.5D, 8D));

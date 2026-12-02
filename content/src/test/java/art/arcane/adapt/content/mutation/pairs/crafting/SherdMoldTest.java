@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -49,6 +50,16 @@ class SherdMoldTest {
   void theFirstLevelPressesOneCopyADay() {
     craft.ability(AbilitySlot.SECOND, 1, SherdMold.class);
     press();
+
+    assertThat(press().isCancelled()).isTrue();
+  }
+
+  @Test
+  void theDailyCopyOutlastsTheQuitSweep() {
+    craft.ability(AbilitySlot.SECOND, 1, SherdMold.class);
+    press();
+
+    PlayerStateRegistry.clearPlayer(craft.bench.player.uuid());
 
     assertThat(press().isCancelled()).isTrue();
   }

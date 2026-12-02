@@ -73,7 +73,13 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
   private final Cooldowns failCue = cooldowns();
   private Subscription clapKey = Subscription.NONE;
   private final UnarmedShockwave shockwave = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
-    xp(player, getConfig().xpPerTargetHit * hits.size());
+    int paying = 0;
+    for (LivingRef hit : hits) {
+      if (UnarmedXp.pays(this, player, hit)) {
+        paying++;
+      }
+    }
+    xp(player, getConfig().xpPerTargetHit * paying);
     addStat(player, "unarmed.shockwave-clap.mobs-clapped", hits.size());
   });
 

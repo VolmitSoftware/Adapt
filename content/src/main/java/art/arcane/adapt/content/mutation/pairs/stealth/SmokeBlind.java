@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,33 +7,39 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Stealth leading Architect, first ability: a Smoke Pellet cloud also raises a ring of tinted glass where it lands, as
- * Magic Foundation raises its blocks. Mobs outside cannot see in, and the glass melts away and drops nothing.
+ * Magic Foundation raises its blocks. Mobs outside cannot see in, and the glass cannot be mined, pushed or blown up
+ * before it melts away.
  */
 public final class SmokeBlind extends SmokeAbility<SmokeBlind.Config> {
-  private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
-
-  private final Map<String, BlockRef> placed = new ConcurrentHashMap<>();
+  private final ArchitectTemporaryBlocks glass = new ArchitectTemporaryBlocks(this, "stealth-smoke-blind",
+      (BlockRef block) -> {
+      });
 
   public SmokeBlind(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    glass.recoverLoadedChunks();
   }
 
   @Override
@@ -44,11 +49,28 @@ public final class SmokeBlind extends SmokeAbility<SmokeBlind.Config> {
   }
 
   @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockPistonEvent e) {
+    glass.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
-    if (placed.remove(key(e.block())) != null) {
-      e.setDropItems(false);
-      e.setExperience(0);
-    }
+    glass.on(e);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(BlockExplodeEvent e) {
+    glass.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityExplodeEvent e) {
+    glass.spare(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    glass.on(e);
   }
 
   @Override
@@ -66,47 +88,28 @@ public final class SmokeBlind extends SmokeAbility<SmokeBlind.Config> {
     }
     int radius = Math.max(2, (int) Math.round(cloud.radius()));
     int height = byLevel(getConfig().heightByLevel, use.level());
-    List<BlockRef> ring = new ArrayList<>();
-    for (int step = 0; step < radius * 8 && ring.size() < getConfig().maxBlocks; step++) {
+    int ticks = (int) (byLevel(getConfig().lastMillisByLevel, use.level()) / 50L);
+    int raised = 0;
+    for (int step = 0; step < radius * 8 && raised < getConfig().maxBlocks; step++) {
       double angle = (Math.PI * 2D * step) / (radius * 8D);
       int dx = (int) Math.round(Math.cos(angle) * radius);
       int dz = (int) Math.round(Math.sin(angle) * radius);
       for (int dy = 0; dy < height; dy++) {
         BlockRef block = ground.relative(dx, dy, dz);
-        if (block.isAir() && !placed.containsKey(key(block)) && canBlockPlace(player, block.location())) {
-          if (StealthDeclarations.SMOKE_WALL.place(block, (int) (byLevel(getConfig().lastMillisByLevel, use.level()) / 50L))) {
-            continue;
-          }
-          block.setType(TINTED_GLASS, false);
-          placed.put(key(block), block);
-          ring.add(block);
+        if (!block.isAir() || !canBlockPlace(player, block.location())) {
+          continue;
+        }
+        if (StealthDeclarations.SMOKE_WALL.place(block, ticks) || glass.raise(player, block, ticks)) {
+          raised++;
         }
       }
     }
-    if (ring.isEmpty()) {
-      return Outcome.MISSED;
-    }
-    int ticks = (int) (byLevel(getConfig().lastMillisByLevel, use.level()) / 50L);
-    AdaptApi.scheduler().runAt(cloud.center(), () -> melt(ring), ticks);
-    return Outcome.INSTANT;
-  }
-
-  private void melt(List<BlockRef> ring) {
-    for (BlockRef block : ring) {
-      if (placed.remove(key(block)) != null && TINTED_GLASS.equals(block.type())) {
-        block.setType(Id.minecraft("air"), false);
-      }
-    }
-  }
-
-  private static String key(BlockRef block) {
-    BlockPos pos = block.pos();
-    return block.world().uid() + ":" + pos.x() + ":" + pos.y() + ":" + pos.z();
+    return raised > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   @Override
   public void unregister() {
-    melt(List.copyOf(placed.values()));
+    glass.clear();
     super.unregister();
   }
 

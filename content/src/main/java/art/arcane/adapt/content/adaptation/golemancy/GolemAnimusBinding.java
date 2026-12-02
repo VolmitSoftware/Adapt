@@ -293,7 +293,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     FxAttach ribbon = Fx.attach(this, golem, new FxCue(GolemancyDeclarations.CUE_BIND, FxArgs.builder().integer("ticks", ticks)
         .number("height", golem.height()).entity("from", owner.uuid()).build()), FxKind.AESTHETIC, owner);
     if (ribbon != null && ribbon.active()) {
-      AdaptApi.scheduler().runEntity(golem, ribbon::end, ticks, ribbon::end);
+      ritual.attach(ribbon);
       FlyInPort.current().fly(core.copyWithAmount(1), owner.eyeLocation(), golem,
           new FlyInSpec(1, Math.max(4, ticks / 2), 0.4D, null));
     } else {
@@ -445,7 +445,12 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   private static void giveBack(PlayerRef owner, ItemRef core, Loc fallback) {
     AtomicBoolean settled = new AtomicBoolean();
     Runnable give = () -> {
-      if (settled.compareAndSet(false, true)) {
+      if (!settled.compareAndSet(false, true)) {
+        return;
+      }
+      if (owner.isDead()) {
+        dropBack(owner.uuid(), core, fallback);
+      } else {
         handBack(owner, core);
       }
     };

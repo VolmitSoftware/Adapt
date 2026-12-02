@@ -37,6 +37,8 @@ public final class MotionGrant {
   private final Map<UUID, MotionTuning> sent = new ConcurrentHashMap<>();
   private final Map<Id, MotionListener> listeners = new ConcurrentHashMap<>();
   private volatile Subscription subscription;
+  /** The port the subscription and the sent grants belong to; a new port (Adapt restarted) starts both over. */
+  private volatile MotionPort port;
 
   private MotionGrant(Id kernel) {
     this.kernel = kernel;
@@ -164,6 +166,20 @@ public final class MotionGrant {
   }
 
   private void subscribe() {
+    MotionPort current = MotionPort.current();
+    if (port != current) {
+      synchronized (this) {
+        if (port != current) {
+          Subscription stale = subscription;
+          subscription = null;
+          if (stale != null) {
+            stale.cancel();
+          }
+          sent.clear();
+          port = current;
+        }
+      }
+    }
     if (subscription != null || listeners.isEmpty()) {
       return;
     }

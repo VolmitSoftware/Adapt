@@ -11,6 +11,7 @@ import art.arcane.adapt.mod.registry.entity.AdaptHook;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -19,6 +20,8 @@ import java.util.Optional;
 
 /** Styled projectiles as the bolt entity. */
 public final class ModBoltPort implements BoltPort {
+    private static final Id TRIDENT = Id.minecraft("trident");
+
     private final ProjectileRuntime runtime = ProjectileRuntime.INSTANCE;
 
     public ModBoltPort() {
@@ -49,7 +52,7 @@ public final class ModBoltPort implements BoltPort {
 
     @Override
     public Optional<Bolt> adopt(ProjectileRef projectile, BoltSpec spec) {
-        if (!available() || projectile == null || !projectile.isValid()) {
+        if (!available() || projectile == null || !projectile.isValid() || refuses(projectile)) {
             return Optional.empty();
         }
         ItemRef look = spec.keepLook() ? projectile.item() : null;
@@ -62,6 +65,14 @@ public final class ModBoltPort implements BoltPort {
             projectile.remove();
         }
         return bolt;
+    }
+
+    /**
+     * A thrown trident is the thrower's own weapon and a bolt ends without dropping it, so it is never adopted; every
+     * caller then keeps the vanilla trident.
+     */
+    static boolean refuses(ProjectileRef projectile) {
+        return TRIDENT.equals(projectile.type());
     }
 
     @Override
@@ -78,7 +89,8 @@ public final class ModBoltPort implements BoltPort {
         double flat = Math.sqrt(back.x() * back.x() + back.z() * back.z());
         projectile.setRotation((float) Math.toDegrees(Math.atan2(back.x(), back.z())),
                 (float) Math.toDegrees(Math.atan2(back.y(), flat)));
-        if (newOwner != null) {
+        // A trident keeps its thrower, so its Loyalty return stays with them.
+        if (newOwner != null && !refuses(projectile)) {
             projectile.setShooter(newOwner);
         }
         return true;

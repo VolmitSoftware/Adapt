@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -32,13 +33,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 
 /** Crafting leading Discovery, third ability: taking apart gear a mob dropped counts toward its Field Notes. */
 public final class DissectedGear extends PairAbility<DissectedGear.Config> {
   private static final DataKey<String> SPECIES = DataKey.adapt("dropped_by_species", DataCodecs.STRING);
-  private final Map<UUID, Tally> tallies = playerState();
+  /** Kills credited today per player, kept through a quit so a relog does not reset the daily cap. */
+  private final Map<UUID, Tally> tallies = new ConcurrentHashMap<>();
 
   public DissectedGear(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
@@ -48,6 +51,18 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().killsByLevel, level)), 1);
     statLore(v, Format.f(getConfig().dailyCap), 2);
+  }
+
+  @Override
+  public void unregister() {
+    tallies.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    LocalDate today = LocalDate.now();
+    tallies.values().removeIf((Tally tally) -> !tally.counts(today));
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -79,8 +94,11 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
       return false;
     }
     ItemEntityRef drop = Salvage.lookedAt(player);
-    return drop != null && drop.item().data().get(SPECIES) != null && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop);
+    if (drop == null || drop.item().data().get(SPECIES) == null || !canSnatchItem(player, drop)) {
+      return false;
+    }
+    return Salvage.attempt(player, drop, () -> confirm(player, "salvage:" + drop.uuid(), drop.item()),
+        () -> fire(player, null, drop.location(), false, drop));
   }
 
   @Override
@@ -114,6 +132,10 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
   static final class Tally {
     private LocalDate day = LocalDate.now();
     private final Map<String, Integer> counted = new HashMap<>();
+
+    synchronized boolean counts(LocalDate today) {
+      return day.equals(today);
+    }
 
     synchronized int claim(String species, int wanted, int cap) {
       LocalDate today = LocalDate.now();

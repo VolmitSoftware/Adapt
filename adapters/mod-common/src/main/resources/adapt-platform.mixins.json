@@ -11,6 +11,7 @@
     "BaseContainerReachMixin",
     "BrewingStandDataAccess",
     "CampfireAccess",
+    "DropExperienceBlockAccess",
     "BiomeAccess",
     "BlockEntityDataMixin",
     "CopperGolemAccess",

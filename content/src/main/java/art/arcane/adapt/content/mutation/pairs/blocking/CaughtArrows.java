@@ -4,7 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -15,6 +17,15 @@ import art.arcane.adapt.platform.value.Loc;
 final class CaughtArrows {
   private static final int STICK_TICKS = 10;
   private CaughtArrows() {
+  }
+
+  /**
+   * Whether a blocked shot may become an item: never a trident, which stays its thrower's, nor a player's arrow that
+   * could not be picked up (Infinity, creative or a multishot extra).
+   */
+  static boolean catchable(ProjectileRef shot) {
+    return !RangedProjectiles.TRIDENT.equals(shot.type())
+        && (!(shot.shooter() instanceof PlayerRef) || shot.pickupRule() == ArrowPickup.ALLOWED);
   }
 
   /** The arrow item the shot carries, or a plain arrow when it carries none. */

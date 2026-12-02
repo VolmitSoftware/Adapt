@@ -1,21 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +97,43 @@ class SporeCloudTest {
     bench.advance(40);
 
     assertThat(zombie.hasEffect(POISON)).isFalse();
+  }
+
+  @Test
+  void aPlayerWhereFightingIsOffIsLeftAloneWhileMobsStillGetPoisoned() {
+    bench.ability("herbalism", "brewing", AbilitySlot.THIRD, 1);
+    FakePlayer bystander = bench.platform.player("Bystander", 2.5D, SignatureBench.Y, 1.5D);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 2.5D);
+    potionInOffHand();
+    Protector noPvp = new NoPvp();
+    AdaptApi.protection().register(noPvp);
+    try {
+      bloom();
+      bench.advance(2);
+    } finally {
+      AdaptApi.protection().unregister(noPvp);
+    }
+
+    assertThat(bystander.hasEffect(POISON)).isFalse();
+    assertThat(zombie.hasEffect(POISON)).isTrue();
+  }
+
+  /** A region where players may not hurt each other. */
+  private static final class NoPvp implements Protector {
+    @Override
+    public String name() {
+      return "claims";
+    }
+
+    @Override
+    public boolean enabledByDefault() {
+      return true;
+    }
+
+    @Override
+    public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
+      return check != ProtectionCheck.PVP;
+    }
   }
 
   private void potionInOffHand() {

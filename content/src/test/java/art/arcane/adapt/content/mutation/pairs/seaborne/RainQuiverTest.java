@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -54,9 +56,43 @@ class RainQuiverTest {
     assertThat(sea.bench.player.inventory().contains(Id.minecraft("arrow"), 1)).isFalse();
   }
 
+  @Test
+  void anArrowThatCannotBePickedUpReturnsNothing() {
+    RainQuiver ability = sea.ability(AbilitySlot.THIRD, 3, RainQuiver.class);
+    ability.getConfig().recoveryChance = 10D;
+    sea.rain();
+    FakeProjectile arrow = arrow();
+    arrow.setPickupRule(ArrowPickup.CREATIVE_ONLY);
+
+    hit(arrow);
+
+    assertThat(sea.bench.player.inventory().contains(Id.minecraft("arrow"), 1)).isFalse();
+  }
+
+  @Test
+  void aBouncedCopyReturnsNothing() {
+    RainQuiver ability = sea.ability(AbilitySlot.THIRD, 3, RainQuiver.class);
+    ability.getConfig().recoveryChance = 10D;
+    sea.rain();
+    FakeProjectile arrow = arrow();
+    RangedProjectiles.markCopy(arrow);
+
+    hit(arrow);
+
+    assertThat(sea.bench.player.inventory().contains(Id.minecraft("arrow"), 1)).isFalse();
+  }
+
   private void hit() {
+    hit(arrow());
+  }
+
+  private FakeProjectile arrow() {
     FakeProjectile arrow = sea.bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(sea.bench.world, 2.5D, SignatureBench.Y + 1D, 0.5D)));
     arrow.setShooter(sea.bench.player);
+    return arrow;
+  }
+
+  private void hit(FakeProjectile arrow) {
     sea.bench.adapt.post(new ProjectileHitEvent(arrow, sea.zombie(2D), null, null));
   }
 }

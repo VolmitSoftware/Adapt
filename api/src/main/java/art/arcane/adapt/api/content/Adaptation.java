@@ -119,6 +119,11 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
   /** Recipes only a player who learned this adaptation can craft. */
   List<RecipeSpec> getRecipes();
 
+  /** Whether a crafter block, which has no player to hold this adaptation, may still craft {@code recipe}. */
+  default boolean craftableByCrafters(Id recipe) {
+    return false;
+  }
+
   /** The brewing recipes this adaptation registered. */
   List<BrewingRecipe> getBrewingRecipes();
 

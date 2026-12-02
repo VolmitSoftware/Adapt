@@ -46,6 +46,8 @@ public final class WorldEmitter implements FxEmitter {
   private static final Id ENTITY_EFFECT = Id.minecraft("entity_effect");
   private static final Id FLASH = Id.minecraft("flash");
   private static final Id TINTED_LEAVES = Id.minecraft("tinted_leaves");
+  private static final float SIMPLE_DUST_SIZE = 0.8F;
+  private static final int SIMPLE_CAP = 8;
 
   private final FxHost host;
   private final WorldRef world;
@@ -63,6 +65,7 @@ public final class WorldEmitter implements FxEmitter {
   private int emittedParticles;
   private boolean restrictedAudience;
   private boolean forced;
+  private boolean simple;
   private Id skill;
   private Id partner;
   private Predicate<PlayerRef> skipped;
@@ -130,6 +133,7 @@ public final class WorldEmitter implements FxEmitter {
     rest.emittedParticles = world.emittedParticles;
     rest.restrictedAudience = world.restrictedAudience;
     rest.forced = world.forced;
+    rest.simple = world.simple;
     rest.skill = world.skill;
     rest.partner = world.partner;
     rest.skipped = world.skipped == null ? plays : world.skipped.or(plays);
@@ -226,7 +230,7 @@ public final class WorldEmitter implements FxEmitter {
     double px = x + ox;
     double py = y + oy;
     double pz = z + oz;
-    ParticleSpec spec = resolve(particle, data, color);
+    ParticleSpec spec = spec(particle, data);
     dispatch(emission(shaped(new FxShape.Point(spec, count, ox, oy, oz, spread, speed),
         player -> host.particle(player, spec, px, py, pz, allowed, spread, spread, spread, speed, forced))));
     return this;
@@ -251,7 +255,7 @@ public final class WorldEmitter implements FxEmitter {
     }
 
     double py = y + yOffset;
-    ParticleSpec spec = resolve(particle, data, color);
+    ParticleSpec spec = spec(particle, data);
     dispatch(emission(shaped(new FxShape.Ring(spec, radius, points, yOffset), player -> {
       for (int k = 0; k < allowed; k++) {
         int i = (int) (((long) k * total) / allowed);
@@ -276,7 +280,7 @@ public final class WorldEmitter implements FxEmitter {
     double cosYaw = Math.cos(yawRadians);
     double sinYaw = Math.sin(yawRadians);
     double py = y + yOffset;
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Arc(spec, radius, points, yawRadians, spanRadians, yOffset), player -> {
       int last = -1;
       for (int k = 0; k < allowed; k++) {
@@ -313,7 +317,7 @@ public final class WorldEmitter implements FxEmitter {
     int total = CIRCLE_32.length >> 1;
     double cosPhase = Math.cos(phaseRadians);
     double sinPhase = Math.sin(phaseRadians);
-    ParticleSpec spec = resolve(particle, data, color);
+    ParticleSpec spec = spec(particle, data);
     dispatch(emission(shaped(new FxShape.Helix(spec, radius, height, points, phaseRadians), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
@@ -342,7 +346,7 @@ public final class WorldEmitter implements FxEmitter {
     double stepCos = Math.cos(TWO_PI / arms);
     double stepSin = Math.sin(TWO_PI / arms);
     double py = y + yOffset;
-    ParticleSpec spec = resolve(particle, data, color);
+    ParticleSpec spec = spec(particle, data);
     dispatch(emission(shaped(new FxShape.Orbit(spec, arms, radius, angleRadians, yOffset), player -> {
       double armCos = startCos;
       double armSin = startSin;
@@ -370,7 +374,7 @@ public final class WorldEmitter implements FxEmitter {
     double dx = tx - x;
     double dy = ty - y;
     double dz = tz - z;
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Line(spec, dx, dy, dz, points), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
@@ -391,7 +395,7 @@ public final class WorldEmitter implements FxEmitter {
       return this;
     }
 
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Burst(spec, count, spread),
         player -> host.particle(player, spec, x, y, z, allowed, spread, spread, spread, 0, forced))));
     return this;
@@ -408,7 +412,7 @@ public final class WorldEmitter implements FxEmitter {
       return this;
     }
 
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Column(spec, count, height), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
@@ -430,7 +434,7 @@ public final class WorldEmitter implements FxEmitter {
       return this;
     }
 
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Dome(spec, radius, points), player -> {
       for (int k = 0; k < allowed; k++) {
         int base = ((int) (((long) k * total) / allowed)) * 3;
@@ -460,7 +464,7 @@ public final class WorldEmitter implements FxEmitter {
     double sx = dirX * scale;
     double sy = dirY * scale;
     double sz = dirZ * scale;
-    ParticleSpec spec = resolve(particle, null, color);
+    ParticleSpec spec = spec(particle, null);
     dispatch(emission(shaped(new FxShape.Trail(spec, dirX, dirY, dirZ, length, points), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = (double) (k + 1) / allowed;
@@ -606,6 +610,7 @@ public final class WorldEmitter implements FxEmitter {
         filtered.emittedParticles = emittedParticles;
         filtered.restrictedAudience = true;
         filtered.forced = forced;
+        filtered.simple = simple;
         filtered.skill = skill;
         filtered.partner = partner;
         filtered.skipped = skipped;
@@ -634,6 +639,7 @@ public final class WorldEmitter implements FxEmitter {
       filtered.emittedParticles = emittedParticles;
       filtered.restrictedAudience = true;
       filtered.forced = forced;
+      filtered.simple = simple;
       filtered.skill = skill;
       filtered.partner = partner;
       filtered.skipped = skipped;
@@ -650,10 +656,36 @@ public final class WorldEmitter implements FxEmitter {
     filtered.emittedParticles = emittedParticles;
     filtered.restrictedAudience = true;
     filtered.forced = forced;
+    filtered.simple = simple;
     filtered.skill = skill;
     filtered.partner = partner;
     filtered.skipped = skipped;
     return filtered;
+  }
+
+  /** Draws every later shape as a few small dust particles in its colour, sent flat to every client. */
+  void simplify() {
+    if (this != NO_OP) {
+      simple = true;
+    }
+  }
+
+  private ParticleSpec spec(ParticleSpec particle, ParticleData data) {
+    ParticleSpec resolved = resolve(particle, data, color);
+    return simple ? new ParticleSpec(DUST, new ParticleData.Dust(tint(resolved.data()), SIMPLE_DUST_SIZE)) : resolved;
+  }
+
+  private Rgb tint(ParticleData data) {
+    if (data instanceof ParticleData.Dust dust) {
+      return dust.color();
+    }
+    if (data instanceof ParticleData.DustTransition transition) {
+      return transition.from();
+    }
+    if (data instanceof ParticleData.Color tinted) {
+      return tinted.color();
+    }
+    return color;
   }
 
   private static ParticleSpec resolve(ParticleSpec particle, ParticleData data, Rgb fallbackColor) {
@@ -679,7 +711,7 @@ public final class WorldEmitter implements FxEmitter {
 
   /** Sends {@code shape} whole to a viewer whose client expands shapes, and runs {@code flat} for every other viewer. */
   private FxDispatch.Command shaped(FxShape shape, FxDispatch.Command flat) {
-    if (!FidelityCodec.encodable(shape.particle())) {
+    if (simple || !FidelityCodec.encodable(shape.particle())) {
       return flat;
     }
     return (PlayerRef player) -> {
@@ -716,6 +748,9 @@ public final class WorldEmitter implements FxEmitter {
   private int budget(int count) {
     if (!particlesOn || viewerCount <= 0 || count <= 0) {
       return 0;
+    }
+    if (simple) {
+      count = Math.min(count, SIMPLE_CAP);
     }
 
     double scalar = FxBudget.densityScalar(priority);

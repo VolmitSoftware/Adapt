@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -28,11 +29,13 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -48,7 +51,8 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
       "health_boost", "absorption", "saturation", "luck", "slow_falling", "conduit_power", "dolphins_grace");
   private static final List<EquipmentSlot> WORN = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET);
-  private final Map<UUID, long[]> ready = playerState();
+  /** When each worn piece may give its effect again, kept through a quit so a relog does not reset it. */
+  private final Map<UUID, long[]> ready = new ConcurrentHashMap<>();
 
   public SteepedLining(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
@@ -67,6 +71,18 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
+  }
+
+  @Override
+  public void unregister() {
+    ready.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    long now = System.currentTimeMillis();
+    ready.values().removeIf((long[] until) -> Arrays.stream(until).allMatch((long at) -> at <= now));
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

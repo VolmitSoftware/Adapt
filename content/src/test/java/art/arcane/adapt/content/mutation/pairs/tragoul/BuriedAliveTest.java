@@ -1,6 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -84,5 +91,68 @@ class BuriedAliveTest {
   private void ground(String type) {
     bench.world.set(new BlockPos(0, Y - 1, 0), FakeBlockState.of(type));
     bench.world.set(new BlockPos(0, Y - 2, 0), FakeBlockState.of(type));
+  }
+
+  @Test
+  void aSaveInsideLandYouMayNotBuildOnLeavesTheGroundAlone() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 1);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    ground("dirt");
+    Protector noBuilding = new NoBuilding();
+    AdaptApi.protection().register(noBuilding);
+    try {
+      RitesTestKit.lethal(bench);
+    } finally {
+      AdaptApi.protection().unregister(noBuilding);
+    }
+
+    assertThat(bench.player.location().blockY()).isEqualTo(Y);
+    assertThat(bench.world.blockAt(0, Y - 1, 0).type()).isEqualTo(DIRT);
+    assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
+  }
+
+  @Test
+  void theGroundComesBackWhenThePlayerCanNoLongerBeReached() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 1);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    ground("dirt");
+    bench.platform.scheduler().setRejectEntityTasks(true);
+
+    RitesTestKit.lethal(bench);
+    bench.advance(41);
+
+    assertThat(bench.world.blockAt(0, Y - 1, 0).type()).isEqualTo(DIRT);
+    assertThat(bench.world.blockAt(0, Y - 2, 0).type()).isEqualTo(DIRT);
+    assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
+  }
+
+  @Test
+  void miningTheEarthWhileBuriedDropsNothing() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 1);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    ground("dirt");
+    RitesTestKit.lethal(bench);
+
+    BlockBreakEvent mined = bench.breakBlock(bench.world.blockAt(0, Y, 0));
+
+    assertThat(mined.dropItems()).isFalse();
+  }
+
+  /** Land where the player may neither break nor place blocks. */
+  private static final class NoBuilding implements Protector {
+    @Override
+    public String name() {
+      return "claims";
+    }
+
+    @Override
+    public boolean enabledByDefault() {
+      return true;
+    }
+
+    @Override
+    public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
+      return check != ProtectionCheck.BLOCK_BREAK && check != ProtectionCheck.BLOCK_PLACE;
+    }
   }
 }

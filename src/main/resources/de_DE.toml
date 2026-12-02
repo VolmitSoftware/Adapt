@@ -3390,8 +3390,7 @@ name = "Blattfresser"
 description = "Baue ganze Laubbüschel auf einmal ab."
 lore1 = "Baut verbundenes Laub ab"
 lore2 = "Reichweite in Blöcken"
-lore3 = "So abgebautes Laub droppt nichts"
-lore = ["Baut verbundenes Laub ab", "Reichweite in Blöcken", "So abgebautes Laub droppt nichts"]
+lore = ["Baut verbundenes Laub ab", "Reichweite in Blöcken"]
 
 [adapt.axe.wood_miner]
 usage = "Schleichen und mit einer Axt einen Stamm abbauen"
@@ -8898,6 +8897,10 @@ description = ["Vom Server erlaubte Präferenzwerte.", "Auswirkung: Nur aufgefü
 [adapt.config.fields.core.effects]
 label = "Effekte"
 description = ["Steuert Effekte im Abschnitt core.effects."]
+
+[adapt.config.fields.core.effects.mode]
+label = "Effektmodus"
+description = ["Wie Effekte von Fähigkeiten und Anpassungen gezeichnet werden: FULL, SIMPLE oder PER_PLAYER.", "Auswirkung: FULL zeichnet jeden Effekt wie vorgesehen: Client-Modelle auf dem Mod-Client, sonst Display-Entity-Aufbauten. SIMPLE ersetzt Modelle und Aufbauten durch kleine Vanilla-Partikel in der Farbe der Fähigkeit samt den Klängen des Effekts, sichtbar für alle in der Nähe. PER_PLAYER zeichnet dieselben Partikel und spielt die Klänge nur für den Spieler, der den Effekt ausgelöst hat; Effekte ohne auslösenden Spieler sieht niemand. Funktionale Effekte wie Pings, Reichweitenmarkierungen und Vorwarnungen werden in jedem Modus wie bei FULL gezeichnet. Im laufenden Betrieb neu ladbar."]
 
 [adapt.config.fields.core.effects.aestheticParticles]
 label = "Ästhetische Partikel"
@@ -34507,6 +34510,7 @@ lore5 = "Salvenabklingzeit"
 name = "Köcher"
 arrows = "Pfeile"
 spectral_arrows = "Spektralpfeile"
+stacked = "Halte einen Köcher, keinen Stapel"
 
 [adapt.tool.ranged.snare_arrow]
 name = "Fangpfeil"
@@ -35063,6 +35067,7 @@ full = "Bandelier voll"
 nothing = "Kein Trank zum Laden"
 unreadable = "Tränke im Bandelier unlesbar"
 unstorable = "Dieser Trank kann nicht verstaut werden"
+stacked = "Halte ein Bandelier, keinen Stapel"
 
 [adapt.upgrade.discovery.omniscience]
 name = "Allwissenheit"

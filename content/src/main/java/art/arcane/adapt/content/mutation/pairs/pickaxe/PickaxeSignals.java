@@ -5,6 +5,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.FlyInPort;
@@ -24,10 +26,12 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -205,13 +209,28 @@ final class PickaxeSignals {
     });
   }
 
-  /** Shows each match to the player alone as a glowing block for {@code ticks}. */
+  /** Shows each match still there to the player alone as a glowing block for {@code ticks}. */
   static void show(Adaptation<?> owner, PlayerRef player, WorldRef world, List<BlockScan.Match> matches, int ticks,
                    Function<Id, Rgb> color) {
     for (BlockScan.Match match : matches) {
+      if (!match.supplied() && !world.blockAt(match.x(), match.y(), match.z()).type().equals(match.block())) {
+        continue;
+      }
       PickaxeQuarrySense.showOre(owner, player, new Loc(world, match.x(), match.y(), match.z()), match.block(),
           color.apply(match.block()), ticks);
     }
+  }
+
+  /**
+   * Takes down the outline {@code owner} showed the breaker at the block they broke, so a mined ore leaves no glowing
+   * ghost. Outlines show to one player, so only the breaker's is cleared.
+   */
+  static void clearShown(Adaptation<?> owner, BlockBreakEvent e) {
+    BlockRef block = e.block();
+    String key = "ore-" + block.x() + ":" + block.y() + ":" + block.z();
+    UUID viewer = e.player().uuid();
+    MarkPort.current().clearViewerKey(owner.getId().toString(), key, viewer);
+    ViewerDisplayPort.current().clearViewerKey(owner.getId().toString(), key, viewer);
   }
 
   /** Durability Repair Rhythm and Eternal Pick have restored for the player so far, from their stat counters. */

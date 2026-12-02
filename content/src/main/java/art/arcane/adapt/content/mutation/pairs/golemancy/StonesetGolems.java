@@ -23,9 +23,15 @@ import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -33,7 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
   private static final Id MODIFIER = Id.adapt("stoneset-golems");
   private final WorldArmor armor = new WorldArmor(this, new ConcurrentHashMap<>());
-  private final Map<UUID, MobRef> armored = new ConcurrentHashMap<>();
+  /** Armored golem bodies by owner. */
+  private final Map<UUID, Map<UUID, MobRef>> armored = new ConcurrentHashMap<>();
 
   public StonesetGolems(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("deepslate"));
@@ -57,11 +64,22 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
 
   @Override
   public void unregister() {
-    for (MobRef body : armored.values()) {
-      AdaptApi.scheduler().runEntity(body, () -> body.removeModifier(Attributes.ARMOR, MODIFIER));
+    for (UUID owner : List.copyOf(armored.keySet())) {
+      strip(owner);
     }
-    armored.clear();
     super.unregister();
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      strip(player.uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    strip(e.player().uuid());
   }
 
   @Override
@@ -85,26 +103,52 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
     PlayerRef owner = use.player();
     int worldArmor = Golems.level(DiscoveryArmor.ID, owner);
     double share = byLevel(getConfig().shareByLevel, use.level());
+    Map<UUID, MobRef> mine = armored.computeIfAbsent(owner.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    Set<UUID> seen = new HashSet<>();
     int count = 0;
     for (GolemHandle golem : Golems.near(owner, getConfig().radius, (GolemHandle h) -> true)) {
       if (count++ >= getConfig().maxGolems) {
         break;
       }
       MobRef body = golem.entity();
+      seen.add(body.uuid());
       double value = worldArmor <= 0 ? 0D : armor.armorAt(body.location(), worldArmor) * share;
       AdaptApi.scheduler().runEntity(body, () -> {
+        if (armored.get(owner.uuid()) != mine) {
+          return;
+        }
         if (value > 0D) {
           body.setTransientModifier(Attributes.ARMOR, new AttributeMod(MODIFIER, value, AttributeOperation.ADD_VALUE));
-          if (armored.put(body.uuid(), body) == null) {
+          if (mine.put(body.uuid(), body) == null) {
             cue(body, FxCue.of(GolemancyDeclarations.CUE_STONE_DRAW), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
             });
           }
-        } else if (armored.remove(body.uuid()) != null) {
+        } else if (mine.remove(body.uuid()) != null) {
           body.removeModifier(Attributes.ARMOR, MODIFIER);
         }
       });
     }
+    for (Map.Entry<UUID, MobRef> left : List.copyOf(mine.entrySet())) {
+      if (!seen.contains(left.getKey()) && mine.remove(left.getKey(), left.getValue())) {
+        MobRef body = left.getValue();
+        AdaptApi.scheduler().runEntity(body, () -> body.removeModifier(Attributes.ARMOR, MODIFIER));
+      }
+    }
+    if (mine.isEmpty() && seen.isEmpty()) {
+      armored.remove(owner.uuid(), mine);
+    }
     return Outcome.MISSED;
+  }
+
+  /** Takes the armor off every golem armored for {@code owner}. */
+  private void strip(UUID owner) {
+    Map<UUID, MobRef> mine = armored.remove(owner);
+    if (mine == null) {
+      return;
+    }
+    for (MobRef body : mine.values()) {
+      AdaptApi.scheduler().runEntity(body, () -> body.removeModifier(Attributes.ARMOR, MODIFIER));
+    }
   }
 
   @ConfigDescription("Golems standing among stone and deepslate gain World Armor from the blocks around them.")
