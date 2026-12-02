@@ -26,7 +26,6 @@ import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -51,6 +50,7 @@ import art.arcane.adapt.content.adaptation.hunter.blocks.HunterFuel;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -191,14 +191,15 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
   }
 
   private void bossCelebration(PlayerRef cause, Loc center) {
+    Looks.wave(this, center, 1.0D, 5.0D, 12, new Rgb(242, 193, 78), FxKind.AESTHETIC, cause);
+    Looks.wave(this, center.add(0D, 0.2D, 0D), 0.6D, 4.0D, 14, new Rgb(90, 210, 220), FxKind.AESTHETIC, cause);
     timeline(center, FxKind.AESTHETIC, cause)
         .duration(12)
         .priority(FxPriority.TRANSITION)
         .cullRadius(48)
         .frame((f, tick, progress) -> {
-          f.dustRing(1.0D + (4.0D * progress), 24, 1.4F);
-          f.ring(Particles.SOUL, 1.0D + (4.0D * progress), 16, 0.2D);
           if (tick == 0) {
+
             f.chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.8F, 0.6F, Sounds.ITEM_TOTEM_USE, 0.6F, 0.8F);
           }
           if (tick == 6) {

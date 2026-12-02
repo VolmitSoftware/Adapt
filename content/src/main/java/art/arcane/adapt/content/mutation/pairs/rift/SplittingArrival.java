@@ -86,10 +86,10 @@ public final class SplittingArrival extends PairAbility<SplittingArrival.Config>
     }
     smash.smash(player, at, radius, damage, damage * getConfig().edgeShare, getConfig().force, false);
     cue(at, new FxCue(CUE, RiftCues.radius(radius)), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CRIT, radius, 16, 0.2D)
-        .burst(Particles.REVERSE_PORTAL, 12, 0.5D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 0.6F));
+        (FxEmitter cueFx) -> {
+          cueFx.burst(Particles.REVERSE_PORTAL, 12, 0.5D).sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 0.6F);
+          RiftCues.crackRig(this, at, player, radius, 6, 30);
+        });
     return Outcome.INSTANT;
   }
 

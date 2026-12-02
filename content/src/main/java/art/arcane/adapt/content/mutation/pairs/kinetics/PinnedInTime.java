@@ -13,12 +13,12 @@ import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -95,8 +96,8 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
     target.setAi(false);
     target.setVelocity(STILL);
     TimePort.current().scale(target, 0.0D, ticks);
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FREEZE, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .ring(Particles.END_ROD, 0.6D, 10, 0.2D));
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FREEZE, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.waveRig(this, target.location().add(0D, target.height() * 0.5D, 0D), 0.7D, 0.7D, 14,
+        Rgb.of(0xE8C878), FxKind.AESTHETIC, p));
     AdaptApi.scheduler().runEntity(target, () -> thaw(p, target, held, bonus), ticks,
         () -> frozen.remove(target.uuid()));
     return Outcome.lasting(target, ticks);

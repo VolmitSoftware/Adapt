@@ -5,11 +5,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
@@ -23,6 +23,8 @@ import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,14 +48,15 @@ public final class BankedCombo extends PairAbility<BankedCombo.Config> {
     PlayerRef player = e.player();
     ItemRef next = player.inventory().item(e.newSlot());
     int stacks = UnarmedKit.stacks(player);
-    if (next != null && ItemKinds.isRanged(next) && stacks > 0 && getActiveLevel(player) > 0) {
+    if (ShotFilter.launcher(getConfig().launchers, next) && stacks > 0 && getActiveLevel(player) > 0) {
       banks.put(player.uuid(), new Bank(stacks, System.currentTimeMillis() + getConfig().holdMillis));
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.projectile() == null) {
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.projectile() == null
+        || !ShotFilter.launcher(getConfig().launchers, e.bow())) {
       return;
     }
     Bank bank = banks.remove(player.uuid());
@@ -102,5 +105,7 @@ public final class BankedCombo extends PairAbility<BankedCombo.Config> {
     long holdMillis = 5000L;
     @ConfigDoc(value = "Most banked shots remembered before old ones are dropped.", impact = "Higher values keep more shots in flight.")
     int maxTrackedShots = 64;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOWS);
   }
 }

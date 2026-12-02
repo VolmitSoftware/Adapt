@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,8 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -47,7 +50,7 @@ public final class SteadyAim extends PairAbility<SteadyAim.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef archer = ArrowShots.archer(e);
+    PlayerRef archer = ArrowShots.archer(e, getConfig().projectiles);
     if (archer != null && e.entity() instanceof LivingRef target && getActiveLevel(archer) > 0) {
       fire(archer, target, target.location(), false, e);
       return;
@@ -89,6 +92,8 @@ public final class SteadyAim extends PairAbility<SteadyAim.Config> {
 
   @ConfigDescription("Arrow hits on the same mob build Predator Focus stacks that your melee picks up.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Arrow hits needed per stack at levels 1, 2 and 3.", impact = "Lower values build stacks faster.")
     int[] hitsPerStackByLevel = {3, 2, 2};
     @ConfigDoc(value = "Most stacks arrows build at levels 1, 2 and 3.", impact = "Higher values ramp further.")

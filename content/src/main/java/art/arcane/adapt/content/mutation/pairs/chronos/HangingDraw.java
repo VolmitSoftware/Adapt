@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.UseTimePort;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,13 +24,15 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Chronos leading Ranged, second ability: while Pocket Watch slows your fall your bow draws faster, so a partly drawn
  * shot leaves with the strength of a longer draw, up to a full one.
  */
 public final class HangingDraw extends PairAbility<HangingDraw.Config> {
   private static final Id CUE = Id.adapt("chronos/hanging_draw");
-  private static final Id BOW = Id.minecraft("bow");
   /** How long a draw begun in the drift stays fast; an unhurried full draw takes 20 ticks. */
   private static final int DRAW_TICKS = 40;
 
@@ -50,18 +53,20 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || item == null || !BOW.equals(item.type()) || !UseTimePort.current().available()) {
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item)
+        || !UseTimePort.current().available()) {
       return;
     }
     int level = getActiveLevel(player);
     if (level > 0 && WatchKit.drifting(player)) {
-      UseTimePort.current().scale(player, BOW, 1D + byLevel(getConfig().fasterByLevel, level), DRAW_TICKS);
+      UseTimePort.current().scale(player, item.type(), 1D + byLevel(getConfig().fasterByLevel, level), DRAW_TICKS);
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityShootBowEvent e) {
     if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.force() >= 1F
+        || !ShotFilter.launcher(getConfig().launchers, e.bow())
         || getActiveLevel(player) <= 0 || !WatchKit.drifting(player)) {
       return;
     }
@@ -74,7 +79,7 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
     if (e == null || e.force() <= 0F) {
       return Outcome.MISSED;
     }
-    if (UseTimePort.current().factor(use.player(), BOW) <= 1D) {
+    if (UseTimePort.current().factor(use.player(), e.bow().type()) <= 1D) {
       double scale = Math.min(1D + byLevel(getConfig().fasterByLevel, use.level()), 1D / e.force());
       if (scale <= 1D) {
         return Outcome.MISSED;
@@ -92,5 +97,7 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much faster the bow draws at levels 1, 2 and 3.", impact = "Higher values give fuller shots from short draws.")
     double[] fasterByLevel = {0.25D, 0.4D, 0.6D};
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
   }
 }

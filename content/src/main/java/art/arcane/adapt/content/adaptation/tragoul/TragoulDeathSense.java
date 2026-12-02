@@ -45,6 +45,7 @@ import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.AuraBeam;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -86,6 +87,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
   private final DeathSenseSpatialIndex spatialIndex = new DeathSenseSpatialIndex();
   private final DeathSenseWorkBudget markBudget = new DeathSenseWorkBudget(50L, System::currentTimeMillis);
   private final Map<UUID, OwnerRuntime> ownerRuntimes = new ConcurrentHashMap<>();
+  private final AuraBeam beam = new AuraBeam(this, Rgb.of(0xB01818), 4000L);
   private final Map<UUID, LivingRef> trackedTargets = new ConcurrentHashMap<>();
   private final Map<UUID, Map<UUID, SensedGlow>> ownerGlows = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextOwnerRefreshAt = new ConcurrentHashMap<>();
@@ -251,6 +253,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
       expireOwnerGlowsOwned(player, System.currentTimeMillis());
       Loc location = player.location();
       double radius = getRadius(level);
+      beam.hold(player, radius);
       DeathSenseSpatialIndex.OwnerPoint point = new DeathSenseSpatialIndex.OwnerPoint(
           playerId,
           location.world().uid(),

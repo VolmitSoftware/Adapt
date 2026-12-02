@@ -4,7 +4,7 @@ import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -49,9 +49,9 @@ class ArchitectChalkLineGuideSpotsTest {
 
   @Test
   void aWandWithoutAGuideIsSkippedForTheNextWandThatHasOne() {
-    player.inventory().setOffHand(ChalkWandItem.create(Tool.STRAIGHTEDGE));
-    player.inventory().setItem(0, ChalkWandItem.create(Tool.STRAIGHTEDGE));
-    ItemRef guided = ChalkWandItem.create(Tool.STRAIGHTEDGE);
+    player.inventory().setOffHand(ChalkWandItem.create(Mode.LINE));
+    player.inventory().setItem(0, ChalkWandItem.create(Mode.LINE));
+    ItemRef guided = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(guided, new Plan(platform.world().uid(), List.of(new Point(2, Y, 3), new Point(6, Y, 3)), Plane.XZ));
     player.inventory().setItem(4, guided);
 

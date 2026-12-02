@@ -121,7 +121,7 @@ class PackTooltipInkTest {
   @Test
   void keptAndToolTooltipsAreInked() {
     String mutated = "adapt:agility+adapt:rift";
-    AdaptationView own = new AdaptationView("adapt:mutated/agility/adapt/rift/graft", mutated, "Graft", "Grafted.", ScreenFixtures.PLAIN,
+    AdaptationView own = new AdaptationView("adapt:mutated/agility/adapt/rift/graft", mutated, "Graft", "Grafted.", "", ScreenFixtures.PLAIN,
         true, 3, false, List.of(1, 2, 3), List.of(1, 2, 3), List.of(0, 0, 0), List.of(), List.of(List.of("+1"), List.of("+2"), List.of("+3")),
         List.of(), List.of());
     List<List<String>> rows = List.of(List.of("adapt:agility/super_jump"), List.of("adapt:rift/gate"), List.of(own.id()));

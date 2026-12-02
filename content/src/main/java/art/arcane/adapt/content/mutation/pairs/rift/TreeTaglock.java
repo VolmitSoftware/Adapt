@@ -153,10 +153,11 @@ public final class TreeTaglock extends PairAbility<TreeTaglock.Config> {
     Loc chest = player.location().add(0D, 1.1D, 0D);
     int column = Math.min(24, 4 + felled);
     cue(origin.center(), new FxCue(CUE, RiftCues.path(origin.center(), chest)), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .column(Particles.REVERSE_PORTAL, column, 3D)
-        .line(Particles.PORTAL, chest.x(), chest.y(), chest.z(), 12)
-        .sound(Sounds.BLOCK_WOOD_BREAK, 0.9F, 0.7F));
+        FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_WOOD_BREAK, 0.9F, 0.7F);
+          RiftCues.riseRig(this, origin.center(), player, Math.min(6D, 1.5D + (column * 0.2D)));
+          RiftCues.threadRig(this, origin.center(), chest, player);
+        });
     fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.4F);
     return Outcome.INSTANT;
   }

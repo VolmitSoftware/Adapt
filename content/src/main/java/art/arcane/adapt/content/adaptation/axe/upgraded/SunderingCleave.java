@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.axe.upgraded;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -43,7 +45,8 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "upgraded-axes-sundering-cleave"),
       (LivingRef target) -> cue(target.location().add(0D, target.height() * 0.6D, 0D),
           new FxCue(AxesDeclarations.CUE_SUNDER_SHRED, FxArgs.builder().color("color", RUST).number("radius", 0.8D).build()),
-          FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> fallback.dustRing(RUST, 0.8D, 12, 1.1F)),
+          FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> GearRigs.halo(this, target.location()
+              .add(0D, target.height() * 0.6D, 0D), Vec3.UP, 0.9D, 0.35D, GearRigs.glass(RUST), 8, FxKind.FUNCTIONAL, null, GearRigs.FALLBACK)),
       (PlayerRef attacker) -> addStat(attacker, "axes.sundering-cleave.stacks-applied", 1));
 
   public SunderingCleave() {

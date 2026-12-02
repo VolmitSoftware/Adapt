@@ -14,7 +14,7 @@ final class SwordsHitCues {
 
     static void register(CueSet cues) {
         cues.cue("hit_pulse", 2, SwordsHitCues::hitPulse);
-        cues.cue("bleed_pulse", 1, SwordsHitCues::bleedPulse);
+        cues.cue("bleed_pulse", 30, SwordsHitCues::bleedPulse);
         cues.cue("cyclone_nick", 1, SwordsHitCues::cycloneNick);
         cues.cue("verdict_lunge", 3, SwordsHitCues::verdictLunge);
         cues.cue("grind_set", 8, SwordsHitCues::grindSet);
@@ -46,7 +46,15 @@ final class SwordsHitCues {
     }
 
     /** Two or three drops well out of the wound in turn and run down the body, thinning as they go. */
+    /** One bleed beat: a drop runs off the wound and leaves a small stain at the feet that soaks away. */
     private static void bleedPulse(CueKit k) {
+        Vec3 ground = k.at(0.0D, -0.78D, 0.0D);
+        double turn = GearMeshes.lay(ground.add(k.number("seed", 0.0D), 0.0D, 0.0D));
+        Vec3 spot = ground.add(Math.cos(turn) * 0.3D, 0.0D, Math.sin(turn) * 0.3D);
+        GearMeshes.splat(k, 0, 0xA01818, spot, 0.22D, turn, 2, 28);
+        if (k.at(0)) {
+            k.point(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), k.at(0.0D, 0.2D, 0.0D), new Vec3(0.0D, -0.08D, 0.0D));
+        }
     }
 
     /** The cyclone grazes a body: a short crimson arc on its flank, curving with the spin, and a spatter flung outward. */

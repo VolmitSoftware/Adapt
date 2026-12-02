@@ -43,6 +43,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -154,9 +156,11 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
     if (auraCd.isReady(p.uuid(), 250)) {
       auraCd.mark(p.uuid());
       cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.STEADY_CHALK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-          (FxEmitter fallback) -> fallback
-              .dustRing(new Rgb(255, 225, 120), 0.5D, 12, 0.8F)
-              .sound(Sounds.BLOCK_WOOL_STEP, 0.3f, 1.2f));
+          (FxEmitter fallback) -> {
+            TradeLooks.frameRig(this, p.location(), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.75D, 0.45D, 0D, 8,
+                new Rgb(255, 225, 120), FxKind.AESTHETIC, p);
+            fallback.sound(Sounds.BLOCK_WOOL_STEP, 0.3f, 1.2f);
+          });
     }
   }
 

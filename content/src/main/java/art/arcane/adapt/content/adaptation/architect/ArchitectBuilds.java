@@ -26,8 +26,16 @@ public final class ArchitectBuilds {
 
   /** The planned points that are inside the build height, in a loaded chunk, and empty or replaceable now. */
   public static List<BlockRef> openSpots(WorldRef world, List<Point> points) {
-    List<BlockRef> open = new ArrayList<>(points.size());
+    return openSpots(world, points, Integer.MAX_VALUE);
+  }
+
+  /** The first {@code limit} of {@link #openSpots(WorldRef, List)}, looking no further once that many are found. */
+  public static List<BlockRef> openSpots(WorldRef world, List<Point> points, int limit) {
+    List<BlockRef> open = new ArrayList<>(Math.min(points.size(), Math.max(0, limit)));
     for (Point point : points) {
+      if (open.size() >= limit) {
+        break;
+      }
       if (point.y() < world.minHeight() || point.y() >= world.maxHeight()
           || !world.isChunkLoaded(point.x() >> 4, point.z() >> 4)) {
         continue;
@@ -42,7 +50,7 @@ public final class ArchitectBuilds {
 
   /** The single block state the stack places, or null for an item that is not a block or places something else. */
   public static @Nullable BlockStateRef placedState(@Nullable ItemRef stack) {
-    if (stack == null || stack.isEmpty() || Mutations.isTool(stack) || ChalkWandItem.read(stack) != null) {
+    if (stack == null || stack.isEmpty() || Mutations.isTool(stack) || ChalkWandItem.isChalkItem(stack)) {
       return null;
     }
     ItemOps items = AdaptApi.platform().host().items();

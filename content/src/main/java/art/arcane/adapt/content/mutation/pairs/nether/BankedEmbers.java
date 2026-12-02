@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -135,7 +136,9 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     int charges = bank.charges;
     cue(player.location().add(0D, 0.2D, 0D), new FxCue(NetherDeclarations.Cues.EMBER_BANK, FxArgs.builder()
             .integer("charges", charges).build()), FxPriority.TRAIL, FxKind.FUNCTIONAL, player,
-        (FxEmitter fallback) -> fallback.ring(Particles.FLAME, 0.5D, 4 + charges, 0D));
+        (FxEmitter fallback) -> ElementLooks.flamesRig(this, player.location(), 0.45D, 0.2D + 0.05D * Math.min(6, charges), false, 8,
+            FxKind.FUNCTIONAL, player));
+
   }
 
   private static final class Bank {

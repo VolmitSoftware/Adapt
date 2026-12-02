@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.viewer.MarkStyle;
@@ -15,7 +16,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -99,10 +99,11 @@ public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
                 MarkStyle.outline(BLOOD), getConfig().threadTicks);
           }
           Vec3 toDasher = player.location().position().subtract(target.location().position());
-          cue(target.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", toDasher.x()).number("dy", toDasher.y() + 1D).number("dz", toDasher.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-              .line(Particles.DAMAGE_INDICATOR, player.location().x() - target.location().x(),
-                  1D, player.location().z() - target.location().z(), 5)
-              .sound(Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F));
+          cue(target.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", toDasher.x()).number("dy", toDasher.y() + 1D).number("dz", toDasher.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+            Looks.tetherRig(this, target.location().add(0D, 1D, 0D), player.location().add(0D, 1D, 0D), 9, BLOOD, FxKind.AESTHETIC,
+                player);
+            fx.sound(Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
+          });
           int needed = byLevel(getConfig().refillAfterByLevel, level);
           showPips(player, Math.min(++drained[0], needed), needed);
           if (drained[0] == needed) {

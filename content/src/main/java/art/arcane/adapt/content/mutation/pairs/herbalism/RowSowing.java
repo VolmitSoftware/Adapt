@@ -83,7 +83,7 @@ public final class RowSowing extends PairAbility<RowSowing.Config> {
     WorldRef world = player.world();
     int planted = 0;
     BlockRef previous = null;
-    for (Point point : ArchitectChalkFill.path(wand.tool(), wand.plan(), chalk.arcRadiusLimit())) {
+    for (Point point : ArchitectChalkFill.path(wand.mode(), wand.plan(), chalk.arcRadiusLimit())) {
       if (planted >= most || !player.inventory().contains(seedType, 1)) {
         break;
       }

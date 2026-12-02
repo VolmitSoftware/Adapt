@@ -6,8 +6,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.RecordingFx;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
@@ -58,7 +56,7 @@ class TailoredStrideTest {
     bench.player.inventory().setArmor(EquipmentSlot.CHEST, piece);
     bench.player.setSprinting(true);
     AgilityParents.move(bench);
-    int first = wax();
+    int first = plates();
     bench.player.setSprinting(false);
     AgilityParents.move(bench);
     bench.advance(20);
@@ -67,7 +65,7 @@ class TailoredStrideTest {
     AgilityParents.move(bench);
 
     assertThat(first).isPositive();
-    assertThat(wax()).isGreaterThan(first);
+    assertThat(plates()).isGreaterThan(first);
   }
 
   @Test
@@ -85,12 +83,8 @@ class TailoredStrideTest {
     assertThat(mod).isNull();
   }
 
-  private int wax() {
-    int count = 0;
-    for (RecordingFx.Particle particle : bench.platform.fx().particles()) {
-      count += particle.spec().equals(Particles.WAX_ON) ? 1 : 0;
-    }
-    return count;
+  private int plates() {
+    return bench.world.blockDisplays().size();
   }
 
   private void learn(int level) {

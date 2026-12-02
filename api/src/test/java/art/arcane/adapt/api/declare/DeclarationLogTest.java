@@ -2,6 +2,8 @@ package art.arcane.adapt.api.declare;
 
 import art.arcane.adapt.api.addon.AdaptAddon;
 import art.arcane.adapt.api.addon.ContentRegistrar;
+import art.arcane.adapt.api.input.Binding;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,29 @@ class DeclarationLogTest {
     assertThatThrownBy(() -> DeclarationLog.declare(new Counting("declares_wrong", "someone_else")))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("someone_else:spark");
+  }
+
+  @Test
+  void aBindingMarksOnlyItsOwnersAsBound() {
+    Id owner = Id.of("bound_owner", "skill/ability");
+    DeclarationLog.declare(new AdaptAddon() {
+      @Override
+      public String namespace() {
+        return "bound_owner";
+      }
+
+      @Override
+      public void register(ContentRegistrar registrar) {
+      }
+
+      @Override
+      public void declare(Declarations declarations) {
+        declarations.binding(Binding.builder(Id.of("bound_owner", "press"), VanillaAction.SNEAK).owner(owner).build());
+      }
+    });
+
+    assertThat(DeclarationLog.bound(owner)).isTrue();
+    assertThat(DeclarationLog.bound(Id.of("bound_owner", "skill/other"))).isFalse();
   }
 
   private static final class Counting implements AdaptAddon {

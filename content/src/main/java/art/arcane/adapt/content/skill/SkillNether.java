@@ -52,6 +52,7 @@ import art.arcane.adapt.content.adaptation.nether.blocks.NetherFuel;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Brimstone;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.adaptation.nether.upgraded.WitherKing;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -302,9 +303,10 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
         addStat(p, "nether.kills", 1);
         addStat(p, "nether.boss.kills", 1);
         kill.award(p, getConfig().getWitherKillXp());
+        ElementLooks.flames(this, dead.location(), 2.2D, 0.9D, true, 30, FxKind.AESTHETIC, p);
         fx(dead.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .ring(Particles.SOUL, 2.2D, 20, 0.3D)
-            .column(Particles.END_ROD, 8, 2.4D)
+            .column(
+Particles.END_ROD, 8, 2.4D)
             .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.ENTITY_WITHER_HURT, 0.4F, 0.7F);
       }
     });

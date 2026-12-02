@@ -28,7 +28,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
-import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.List;
@@ -38,8 +37,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Golemancy leading Nether, second ability: your Breaker golems clear Nether rock faster in the Nether. Walking and
- * pickups take most of a Breaker's time, so a shorter swing barely shows; instead each block one breaks there banks a
+ * Golemancy leading Nether, second ability: your Breaker golems clear Nether rock faster. Walking and
+ * pickups take most of a Breaker's time, so a shorter swing barely shows; instead each block one breaks banks a
  * share of one more break, and each whole one brings down the nearest basalt, blackstone or netherrack its node lists.
  */
 public final class BasaltBreakers extends PairAbility<BasaltBreakers.Config> {
@@ -67,7 +66,7 @@ public final class BasaltBreakers extends PairAbility<BasaltBreakers.Config> {
   public void on(GolemTaskDoneEvent e) {
     WorldRef world = e.at().world();
     if (GolemWork.BREAK.equals(e.task().type()) && Golems.runs(e.golem(), GolemCoreType.BREAKER) && world != null
-        && world.environment() == Environment.NETHER && getActiveLevel(e.owner()) > 0) {
+        && getActiveLevel(e.owner()) > 0) {
       fire(e.owner(), null, e.at(), false, e);
     }
   }
@@ -131,9 +130,9 @@ public final class BasaltBreakers extends PairAbility<BasaltBreakers.Config> {
     return true;
   }
 
-  @ConfigDescription("Your Breaker golems break basalt, blackstone and netherrack faster in the Nether.")
+  @ConfigDescription("Your Breaker golems break basalt, blackstone and netherrack faster.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How much faster Breakers clear Nether rock in the Nether at levels 1, 2 and 3: each block they break there banks this share of one more basalt, blackstone or netherrack break. 0.25 is 25% faster.", impact = "Higher values clear Nether rock faster.")
+    @ConfigDoc(value = "How much faster Breakers clear Nether rock at levels 1, 2 and 3: each block they break there banks this share of one more basalt, blackstone or netherrack break. 0.25 is 25% faster.", impact = "Higher values clear Nether rock faster.")
     double[] fasterByLevel = {0.25D, 0.5D, 0.75D};
     @ConfigDoc(value = "How far from the golem a banked break reaches, in blocks.", impact = "Higher values let it bring down rock farther away.")
     double reach = 3D;

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -48,8 +49,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -94,6 +95,7 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(projectile)
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)
         || !(projectile.shooter() instanceof PlayerRef player)) {
       return;
     }
@@ -136,10 +138,12 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     int amp = getAmplifier(level);
     PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     cue(target, FxCue.of(RangedFidelity.CUE_FLOATERS), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter
-        .dustRing(new Rgb(230, 245, 255), 0.7D + (amp * 0.2D), 12, 1.0F)
-        .column(Particles.END_ROD, Math.min(16, 10 + (amp * 3)), 2.2D)
-        .chord(Sounds.ENTITY_SHULKER_SHOOT, 0.6F, 1.45F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.2F));
+        (FxEmitter emitter) -> {
+          GearRigs.crown(this, target.location(), 0.3D, 0.7D + (amp * 0.2D), 1.2D, Id.minecraft("white_stained_glass"), 12, FxKind.AESTHETIC, owner,
+              GearRigs.FALLBACK);
+          emitter.column(Particles.END_ROD, 4, 2.2D)
+              .chord(Sounds.ENTITY_SHULKER_SHOOT, 0.6F, 1.45F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.2F);
+        });
     rewardProc(authorization.ownerId());
   }
 
@@ -197,6 +201,8 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
 
   @ConfigDescription("Projectiles have a chance to apply levitation to targets.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = "Controls Chance Base for the Ranged Floaters adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double chanceBase = 0.12;
     @ConfigDoc(value = "Controls Chance Factor for the Ranged Floaters adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

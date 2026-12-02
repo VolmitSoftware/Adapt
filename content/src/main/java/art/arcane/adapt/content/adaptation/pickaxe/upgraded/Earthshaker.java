@@ -30,6 +30,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeObsidianRush;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -216,7 +217,8 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     Vec3 facing = player.location().direction();
     cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_BORE_START, FxArgs.builder().vector("direction", facing)
             .number("radius", 1.4D).flag("quiet", true).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.ring(Particles.CLOUD, 1.4D, 16, 0.1D));
+        (FxEmitter fallback) -> TradeLooks.fractureRig(this, origin.center().add(facing.multiply(-0.5D)),
+            facing.multiply(-1D), 1.4D, originType, 7, 14, FxKind.AESTHETIC, player));
     List<BlockRef> bored = new ArrayList<>(targets.size());
     PickaxeBore.breakTargets(this, player, targets, (Id type) -> boreable(type, tool),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {

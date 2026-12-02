@@ -209,6 +209,7 @@ final class FrameSamples {
         "agility",
         "Wall Jump",
         "Jump off walls.",
+        "Sneak against a wall in the air",
         ICON,
         true,
         2,

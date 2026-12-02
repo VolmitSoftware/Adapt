@@ -79,7 +79,10 @@ public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
       Loc start = RiftMoves.from(e);
       cue(start.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(start, landing)), FxPriority.TRANSITION,
           FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx.line(Particles.GUST, landing.x(), landing.y() + 1D, landing.z(), 6));
+          (FxEmitter cueFx) -> {
+            cueFx.particle(Particles.GUST, 1, 0D, 0D, 0D, 0D, 0D);
+            RiftCues.threadRig(this, start.add(0D, 1D, 0D), landing.add(0D, 1D, 0D), player);
+          });
       return Outcome.INSTANT;
     }
     double extra = Math.min(byLevel(getConfig().maxExtraBlocksByLevel, use.level()),
@@ -89,8 +92,10 @@ public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
       Loc landing = e.to();
       cue(landing.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(landing, further)), FxPriority.TRANSITION,
           FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx
-          .line(Particles.GUST, further.x(), further.y() + 1D, further.z(), 6));
+          (FxEmitter cueFx) -> {
+            cueFx.particle(Particles.GUST, 1, 0D, 0D, 0D, 0D, 0D);
+            RiftCues.threadRig(this, landing.add(0D, 1D, 0D), further.add(0D, 1D, 0D), player);
+          });
       RiftBlinkShifts.redirect(e, further);
     }
     double kept = Math.min(speed, Math.max(0D, getConfig().maxCarriedSpeed));

@@ -7,13 +7,13 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -80,7 +80,8 @@ public final class FedSpring extends PairAbility<FedSpring.Config> {
     player.addEffect(EffectInstance.of(JUMP_BOOST, ticks, amplifier).withParticles(false));
     springs.put(player.uuid(), System.currentTimeMillis() + (ticks * 50L));
     HerbalismFidelity.cue(this, player.location(), "spring_coil", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC,
-        player, (FxEmitter fx) -> fx.ring(Particles.CLOUD, 0.6D, 8, 0.1D));
+        player, (FxEmitter fx) -> NatureLooks.sproutsRig(this, player.location(), 0.2D, 0.6D, 12, NatureLooks.GRASS,
+            FxKind.AESTHETIC, player));
     return Outcome.lasting(player, ticks);
   }
 

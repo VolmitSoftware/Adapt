@@ -4,8 +4,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,6 +14,7 @@ import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -78,7 +77,8 @@ public final class RunnerGolem extends PairAbility<RunnerGolem.Config> {
       }
       Vec3 path = player.location().position().subtract(golem.entity().location().position());
       if (!flown) {
-        fx(golem.entity().location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).line(Particles.END_ROD, path.x(), path.y(), path.z(), 12);
+        GolemRigs.beam(this, golem.entity().location().add(0, 1, 0), path, GolemRigs.ANIMUS_GLASS, 0.06D, 6, FxKind.AESTHETIC,
+            player, GolemRigs::everyone);
       }
       return Outcome.INSTANT;
     }

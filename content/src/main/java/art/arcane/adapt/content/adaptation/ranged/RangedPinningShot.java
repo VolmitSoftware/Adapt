@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -32,7 +34,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -55,6 +56,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -101,6 +103,7 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(projectile)
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)
         || !(projectile.shooter() instanceof PlayerRef player)) {
       return;
     }
@@ -163,12 +166,12 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     Loc center = target.location();
     double ringRadius = 0.6D + Math.min(0.4D, durationTicks / 300.0D);
     cue(center, new FxCue(RangedFidelity.CUE_PIN_TETHER, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter
-        .column(Particles.CRIT, 6, 1.6D)
-        .dustRing(new Rgb(120, 120, 140), ringRadius, 12, 1.0F)
-        .particle(Particles.ENCHANT, 8, 0, 1.0D, 0, 0.35D, 0.0D)
-        .chord(Sounds.BLOCK_BELL_USE, 1.1F, 0.48F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F, 0.55F)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 0.6F));
+        (FxEmitter emitter) -> {
+          GearRigs.halo(this, center.add(0D, 0.05D, 0D), Vec3.UP, ringRadius * 1.5D, ringRadius, Id.minecraft("iron_bars"), 10, FxKind.AESTHETIC, owner,
+              GearRigs.FALLBACK);
+          emitter.chord(Sounds.BLOCK_BELL_USE, 1.1F, 0.48F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F, 0.55F)
+              .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 0.6F);
+        });
     rewardProc(authorization.ownerId());
   }
 
@@ -238,6 +241,8 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
 
   @ConfigDescription("Projectiles can pin targets with heavy slowness.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = "Controls Dampen Velocity On Proc for the Ranged Pinning Shot adaptation.", impact = "True enables this behavior and false disables it.")
     boolean dampenVelocityOnProc = true;
     @ConfigDoc(value = "Controls Proc Chance Base for the Ranged Pinning Shot adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

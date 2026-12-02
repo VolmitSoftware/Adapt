@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -16,6 +17,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Golemancy, first ability: your arrows seek the mob your nearest golem is fighting, as Heartseeker
@@ -47,7 +51,7 @@ public final class SpotterShot extends PairAbility<SpotterShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player != null && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, e);
     }
@@ -55,7 +59,7 @@ public final class SpotterShot extends PairAbility<SpotterShot.Config> {
 
   @Handle(priority = EventPriority.LOW)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = e.hitEntity() == null ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = e.hitEntity() == null ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player != null && getActiveLevel(player) > 0 && OwnedGolems.ownedBy(e.hitEntity(), player.uuid())) {
       e.setCancelled(true);
     }
@@ -81,6 +85,10 @@ public final class SpotterShot extends PairAbility<SpotterShot.Config> {
 
   @ConfigDescription("Arrows seek the mob your nearest golem is fighting and pass through your golems.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks from you within which a fighting golem guides your arrows, at levels 1, 2 and 3.", impact = "Higher values follow golems farther away.")
     double[] golemRangeByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Share of Heartseeker's turn the arrows get at levels 1, 2 and 3.", impact = "Higher values bend arrows harder toward the mob.")

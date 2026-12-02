@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.axe.upgraded;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -136,8 +137,8 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
     if (caught.count() > 0 && !caught.flown()) {
       cue(e.block().location().add(0.5D, 0.5D, 0.5D), new FxCue(AxesDeclarations.CUE_DROP_FLY, FxArgs.builder().vector("from", e.block().location().add(0.5D, 0.5D, 0.5D).position())
           .vector("to", p.location().add(0.0D, 1.0D, 0.0D).position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
-          (FxEmitter fallback) -> fallback
-              .line(Particles.ENCHANT, p.location().x(), p.location().y() + 1.0D, p.location().z(), 6));
+          (FxEmitter fallback) -> GearRigs.streak(this, e.block().location().add(0.5D, 0.5D, 0.5D), p.location().add(0.0D, 1.0D, 0.0D).position(),
+              GearRigs.VOID, 0.08D, 8, FxKind.AESTHETIC, p, GearRigs.FALLBACK));
     }
   }
 

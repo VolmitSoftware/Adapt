@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -135,8 +136,8 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
       if (emitter.viewerCount() == 0) {
         return;
       }
+      NatureLooks.pawsRig(owner, safe, 0.3D, 1.0D, 16, FxKind.AESTHETIC, p);
       Fx.now(owner, safe, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dome(Particles.PORTAL, 0.6D, 8)
           .particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
           .chord(Sounds.ITEM_LEAD_BREAK, 0.6F, 1.2F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);
     });

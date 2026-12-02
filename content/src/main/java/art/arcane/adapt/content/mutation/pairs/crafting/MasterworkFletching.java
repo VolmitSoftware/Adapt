@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -77,6 +78,7 @@ public final class MasterworkFletching extends PairAbility<MasterworkFletching.C
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityShootBowEvent e) {
     if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef)
+        || !ShotFilter.launcher(getConfig().launchers, e.bow())
         || !Forging.isMasterwork(e.consumable()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -104,5 +106,7 @@ public final class MasterworkFletching extends PairAbility<MasterworkFletching.C
     double[] speedByLevel = {0.1D, 0.2D, 0.3D};
     @ConfigDoc(value = "Extra mobs a Masterwork arrow pierces at levels 1, 2 and 3.", impact = "Higher values let arrows pass through more mobs.")
     int[] pierceByLevel = {0, 0, 1};
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
   }
 }

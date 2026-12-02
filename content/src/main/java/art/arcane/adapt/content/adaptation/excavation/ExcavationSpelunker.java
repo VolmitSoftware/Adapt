@@ -55,6 +55,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.content.fx.TradeLooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -221,8 +222,8 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
               .priority(FxPriority.GAMEPLAY)
               .cullRadius(24)
               .frame((fx, tick, progress) -> {
-                fx.ring(Particles.END_ROD, 0.5D + (2.0D * progress), 16, 1.0D);
                 if (tick == 0) {
+                  TradeLooks.pingRig(this, origin, 0.5D, 3.0D, 14, fx.color(), FxKind.AESTHETIC, p);
                   fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.6f, 1.0f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f);
                 }
               })

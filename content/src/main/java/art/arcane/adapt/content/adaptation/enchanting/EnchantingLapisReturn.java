@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -43,7 +44,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
-import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -174,18 +174,10 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
   private void lapisRefundFx(EnchantItemEvent e, Loc drop) {
     Rgb lapis = new Rgb(38, 97, 156);
     ItemRef fragment = AdaptApi.platform().host().items().create(LAPIS_LAZULI);
-    timeline(drop, FxKind.AESTHETIC, e.player())
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(16.0D)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.DUST, (0.6D * (1.0D - progress)) + 0.15D, 10, 0.1D + (0.8D * progress), new ParticleData.Dust(lapis, 1.0F));
-          if (tick == 0) {
-            f.particle(Particles.itemCrack(fragment), 5, 0, 0.2D, 0, 0.25D, 0.05D)
-                .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.7F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.3F);
-          }
-        })
-        .start();
+    TradeLooks.glyphs(this, drop, 0.8D, 0.25D, 0.9D, false, 12, lapis, FxKind.AESTHETIC, e.player());
+    fx(drop.add(0D, 0.2D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, e.player())
+        .particle(Particles.itemCrack(fragment), 5, 0, 0, 0, 0.25D, 0.05D)
+        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.7F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.3F);
     fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, e.player())
         .particle(Particles.GLOW, 3, 0, 0, 0, 0.1D, 0.02D);
   }

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Nether leading Discovery, second ability: Nether stone you break in the Nether can turn up an Archaeologist reward:
+ * Nether leading Discovery, second ability: Nether stone you break can turn up an Archaeologist reward:
  * mostly gold nuggets and quartz, now and then a pottery sherd or a gold ingot.
  */
 public final class RubbleFinds extends MasonAbility<RubbleFinds.Config> {
@@ -69,7 +69,7 @@ public final class RubbleFinds extends MasonAbility<RubbleFinds.Config> {
         : NetherKit.item(Id.minecraft("quartz"), 2 + random.nextInt(3));
   }
 
-  @ConfigDescription("Nether stone you break in the Nether can turn up archaeology finds.")
+  @ConfigDescription("Nether stone you break can turn up archaeology finds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "One find per this many Nether stone breaks on average, at levels 1, 2 and 3.", impact = "Lower values find things more often.")
     double[] blocksPerFindByLevel = {200D, 150D, 100D};

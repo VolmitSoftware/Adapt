@@ -43,10 +43,11 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.platform.EngineFeature;
@@ -92,8 +93,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Config> {
   private static final long MIN_INTERVAL_MILLIS = 50L;
   public static final CustomItem.Definition<CustomItem.Plain> ITEM = CustomItem.builder(Id.adapt("chalk"), ChalkWandItem.MATERIAL)
-      .recognisedBy((ItemRef item) -> ChalkWandItem.read(item) != null)
+      .recognisedBy(ChalkWandItem::isChalkItem)
       .allow(VanillaUse.USE)
+      .claimsGestures((ItemRef item) -> true)
       .build();
   public static final Id ID = Id.adapt("architect/chalk_line");
   public static final PlayerPreference<GuideColor> COLOR = PlayerPreference.of("color", GuideColor.class, GuideColor.SHAPE, List.of(
@@ -103,7 +105,11 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
           new PlayerPreference.Choice<>(GuideColor.PURPLE, Text.key("adapt.architectchalkline.preferences.preference_color_purple"), Id.minecraft("purple_stained_glass"), 1))).labelled(Text.key("adapt.architectchalkline.preferences.preference_color"));
   public static final PlayerPreference<CommonPreferences.Scale> DENSITY = CommonPreferences.scale("density", Text.key("adapt.architectchalkline.preferences.preference_density"));
 
-  private static final int CHALK_LEVELS = 4;
+  private static final int CHALK_LEVELS = 2;
+  private static final int TAPE_LEVEL = 1;
+  private static final String WAND_RECIPE = "architect-chalk-wand";
+  private static final String TAPE_RECIPE = "architect-measuring-tape";
+  private static final Set<String> RECIPES = Set.of(WAND_RECIPE, TAPE_RECIPE);
   private static final int HOTBAR_SLOTS = 9;
   private static final int MAX_PLAYERS_PER_TICK = 32;
   private static final int MARKERS_PER_RECONCILIATION = 8;
@@ -121,6 +127,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   private List<UUID> scanPlayers = List.of();
   private int scanIndex;
   private long nextScanAt;
+  private Subscription modeKey = Subscription.NONE;
 
   public ArchitectChalkLine() {
     super(ID);
@@ -130,10 +137,14 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     setIcon(Id.minecraft("string"));
     setInterval(IDLE_SCAN_MILLIS);
     nextScanAt = System.currentTimeMillis() + HELD_WAND_SCAN_MILLIS;
-    registerToolRecipe(Tool.STRAIGHTEDGE, List.of("S", "T"));
-    registerToolRecipe(Tool.POLYLINE, List.of("S ", " T"));
-    registerToolRecipe(Tool.COMPASS, List.of("T", "S"));
-    registerToolRecipe(Tool.ARC_BOW, List.of("TS"));
+    registerRecipe(RecipeSpec.shaped(Id.adapt(WAND_RECIPE), List.of("S", "T"),
+        Map.of('S', Ingredient.of(Id.minecraft("string")), 'T', Ingredient.of(Id.minecraft("stick"))),
+        ChalkWandItem.create(Mode.LINE)).withRequiredLevel(Mode.LINE.requiredLevel()));
+    registerRecipe(RecipeSpec.shaped(Id.adapt(TAPE_RECIPE), List.of("S", "P"),
+        Map.of('S', Ingredient.of(Id.minecraft("string")), 'P', Ingredient.of(Id.minecraft("paper"))),
+        ChalkWandItem.createTape()).withRequiredLevel(TAPE_LEVEL));
+    registerGiveItem(Id.adapt("architect/chalk/wand"), () -> ChalkWandItem.create(Mode.LINE));
+    registerGiveItem(Id.adapt("architect/chalk/measuring_tape"), ChalkWandItem::createTape);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("string"))
         .key("challenge_architect_chalk_line_50")
@@ -164,6 +175,11 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
   @Override
   protected void onRuntimeActivated() {
+    modeKey = BindingRoute.on(this, ArchitectDeclarations.BIND_CHALK_MODE, (PlayerRef player) -> {
+      if (ChalkWandItem.read(player.inventory().mainHand()) != null) {
+        cycleMode(player, 1);
+      }
+    });
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       withPlayerThread(player, () -> refreshHeldState(player));
     }
@@ -171,10 +187,13 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
   @Override
   public void addStats(int level, StatLines v) {
-    for (Tool tool : Tool.values()) {
-      if (level >= tool.requiredLevel()) {
-        v.addLore(TextFormat.GREEN + "+ " + tool.nameKey().resolve());
+    for (Mode mode : Mode.values()) {
+      if (mode.requiredLevel() == level) {
+        v.addLore(TextFormat.GREEN + "+ " + mode.nameKey().resolve());
       }
+    }
+    if (level == TAPE_LEVEL) {
+      v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.architect.chalk_line.tool.tape.name").resolve());
     }
   }
 
@@ -192,14 +211,13 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       return;
     }
 
-    Tool tool = Tool.fromRecipeKey(recipeKey.path());
-    if (tool == null || getLevel(player) >= tool.requiredLevel()) {
+    if (!RECIPES.contains(recipeKey.path()) || getLevel(player) >= TAPE_LEVEL) {
       return;
     }
 
     event.setCancelled(true);
     HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.requires_level").resolve()
-        + " " + tool.requiredLevel());
+        + " " + TAPE_LEVEL);
     fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.45F, 0.7F);
   }
@@ -208,7 +226,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   public void on(CrafterCraftEvent event) {
     Id recipeKey = event.recipeKey();
     if (recipeKey != null && "adapt".equals(recipeKey.namespace())
-        && Tool.fromRecipeKey(recipeKey.path()) != null) {
+        && RECIPES.contains(recipeKey.path())) {
       event.setCancelled(true);
     }
   }
@@ -222,16 +240,25 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
     PlayerRef player = event.player();
     ItemRef hand = player.inventory().mainHand();
+    if (ChalkWandItem.isTape(hand)) {
+      measure(event, player, hand);
+      return;
+    }
     WandData wand = ChalkWandItem.read(hand);
     if (wand == null) {
       return;
     }
+    if (wand.legacy()) {
+      hand = ChalkWandItem.upgrade(hand);
+      player.inventory().setMainHand(hand);
+      wand = ChalkWandItem.read(hand);
+    }
     InteractAction action = event.action();
-    if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_CLEAR) ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_CLEAR) : player.isSneaking()) && (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR)) {
+    if (clearing(player) && (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR)) {
       event.setUseItem(UseResult.DENY);
       ChalkWandItem.writePlan(hand, Plan.empty());
       player.inventory().setMainHand(hand);
-      replacePreview(player, wand.tool(), Plan.empty(), settings(player));
+      replacePreview(player, new Guide(wand.mode(), Plan.empty(), false), settings(player));
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.architect.chalk_line.cleared").resolve());
       fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.4F, 0.9F);
@@ -254,11 +281,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     BlockRef target = clicked.relative(face);
     Loc targetLocation = target.location();
     int activeLevel = getActiveInteractLevel(player, targetLocation);
-    if (activeLevel < wand.tool().requiredLevel()) {
-      HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.requires_level").resolve()
-          + " " + wand.tool().requiredLevel());
-      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.45F, 0.7F);
+    if (activeLevel < wand.mode().requiredLevel()) {
+      refuseLevel(player, wand.mode().requiredLevel());
       return;
     }
 
@@ -270,8 +294,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     Point point = new Point(target.x(), target.y(), target.z());
     PreviewSettings previewSettings = settings(player);
     SelectionResult result = action == InteractAction.LEFT_CLICK_BLOCK
-        ? selectStart(wand.tool(), world.uid(), point, Plane.fromFace(face))
-        : selectNext(wand.tool(), wand.plan(), world, point, previewSettings);
+        ? selectStart(world.uid(), point, Plane.fromFace(face))
+        : selectNext(wand.mode(), wand.plan(), world, point, previewSettings);
     if (!result.accepted()) {
       HudStatus.show(player, TextFormat.RED + result.messageKey().resolve());
       fx(targetLocation.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
@@ -285,8 +309,10 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
     player.inventory().setMainHand(hand);
 
-    replacePreview(player, wand.tool(), result.plan(), previewSettings);
-    HudStatus.show(player, TextFormat.AQUA + result.messageKey().resolve());
+    replacePreview(player, new Guide(wand.mode(), result.plan(), false), previewSettings);
+    Text size = result.completed() ? ArchitectChalkMeasure.guide(wand.mode(), result.plan(), arcRadiusLimit()) : null;
+    HudStatus.show(player, TextFormat.AQUA + result.messageKey().resolve()
+        + (size == null ? "" : TextFormat.GRAY + "  " + size.resolve()));
     fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.45F, result.completed() ? 1.7F : 1.2F);
     if (result.completed()) {
@@ -294,6 +320,142 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       Mutations.landed(this, player);
       xp(player, getConfig().xpPerGuide);
     }
+  }
+
+  /**
+   * Swapping hands with a chalk wand held steps its mode forward, or back while sneaking, instead of swapping, unless
+   * the player's client binds that to a key of its own.
+   */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void onModeSwap(PlayerSwapHandItemsEvent event) {
+    PlayerRef player = event.player();
+    if (ChalkWandItem.read(player.inventory().mainHand()) == null || getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_MODE)) {
+      if (BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_MODE)) {
+        event.setCancelled(true);
+      }
+      return;
+    }
+    event.setCancelled(true);
+    cycleMode(player, player.isSneaking() ? -1 : 1);
+  }
+
+  private boolean clearing(PlayerRef player) {
+    return !BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_CLEAR)
+        ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_CLEAR)
+        : player.isSneaking();
+  }
+
+  private void refuseLevel(PlayerRef player, int level) {
+    HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.requires_level").resolve()
+        + " " + level);
+    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.45F, 0.7F);
+  }
+
+  /** Steps the held wand's mode, keeping as much of its guide as the new mode can draw. */
+  private void cycleMode(PlayerRef player, int step) {
+    ItemRef hand = player.inventory().mainHand();
+    WandData wand = ChalkWandItem.read(hand);
+    if (wand == null) {
+      return;
+    }
+    if (wand.legacy()) {
+      hand = ChalkWandItem.upgrade(hand);
+      wand = ChalkWandItem.read(hand);
+    }
+    Mode mode = wand.mode().cycle(step, getActiveLevel(player));
+    PreviewSettings previewSettings = settings(player);
+    Plan plan = carryPlan(mode, wand.plan(), previewSettings);
+    ChalkWandItem.setMode(hand, mode);
+    ChalkWandItem.writePlan(hand, plan);
+    player.inventory().setMainHand(hand);
+    replacePreview(player, new Guide(mode, plan, false), previewSettings);
+    Text size = ArchitectChalkMeasure.guide(mode, plan, arcRadiusLimit());
+    HudStatus.show(player, TextFormat.AQUA + mode.nameKey().resolve()
+        + (size == null ? "" : TextFormat.GRAY + "  " + size.resolve()));
+    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .sound(Sounds.UI_BUTTON_CLICK, 0.3F, step < 0 ? 1.2F : 1.5F);
+  }
+
+  /** The guide a wand keeps on turning to {@code mode}: its leading points while they still draw, else its start. */
+  private Plan carryPlan(Mode mode, Plan plan, PreviewSettings settings) {
+    if (plan == null || plan.isEmpty()) {
+      return Plan.empty();
+    }
+    int keep = mode == Mode.POLYLINE ? settings.maxPolylineVertices() : mode.maxPoints();
+    List<Point> points = plan.points();
+    Plan carried = new Plan(plan.worldId(), points.subList(0, Math.min(keep, points.size())), plan.plane());
+    if (carried.points().size() == 1) {
+      return carried;
+    }
+    List<Point> geometry = buildGeometry(mode, carried, settings);
+    WorldRef world = AdaptApi.platform().host().world(plan.worldId());
+    if (geometry.isEmpty() || geometry.size() > settings.maxGuideBlocks() || world == null
+        || !isWithinBuildHeight(geometry, world.minHeight(), world.maxHeight())) {
+      return new Plan(plan.worldId(), List.of(points.getFirst()), plan.plane());
+    }
+    return carried;
+  }
+
+  /**
+   * The measuring tape: a click on a block starts a measure, the next one reads it out and lays a guide between them,
+   * and the one after starts over. Right-clicking the air reads out the chalk guide the player carries.
+   */
+  private void measure(PlayerInteractEvent event, PlayerRef player, ItemRef tape) {
+    InteractAction action = event.action();
+    if (getActiveInteractLevel(player, player.location()) < TAPE_LEVEL) {
+      if (action == InteractAction.LEFT_CLICK_BLOCK || action == InteractAction.RIGHT_CLICK_BLOCK) {
+        event.setCancelled(true);
+        refuseLevel(player, TAPE_LEVEL);
+      }
+      return;
+    }
+    if (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR) {
+      event.setUseItem(UseResult.DENY);
+      if (clearing(player)) {
+        ChalkWandItem.writePlan(tape, Plan.empty());
+        player.inventory().setMainHand(tape);
+        hidePreview(player.uuid());
+        HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.architect.chalk_line.cleared").resolve());
+        return;
+      }
+      if (action == InteractAction.RIGHT_CLICK_AIR) {
+        WandData wand = plannedWand(player);
+        Text size = wand == null ? null : ArchitectChalkMeasure.guide(wand.mode(), wand.plan(), arcRadiusLimit());
+        HudStatus.show(player, size == null
+            ? TextFormat.GRAY + Text.key("adapt.architect.chalk_line.no_guide").resolve()
+            : TextFormat.AQUA + wand.mode().nameKey().resolve() + TextFormat.GRAY + "  " + size.resolve());
+      }
+      return;
+    }
+    if (action != InteractAction.LEFT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_BLOCK) {
+      return;
+    }
+    event.setUseItem(UseResult.DENY);
+    event.setUseBlock(UseResult.DENY);
+    event.setCancelled(true);
+    BlockRef clicked = event.clickedBlock();
+    if (clicked == null) {
+      return;
+    }
+    UUID worldId = clicked.world().uid();
+    Point point = new Point(clicked.x(), clicked.y(), clicked.z());
+    Plan current = ChalkWandItem.readTape(tape);
+    boolean finishing = current != null && current.points().size() == 1 && worldId.equals(current.worldId());
+    Plan plan = finishing
+        ? new Plan(worldId, List.of(current.points().getFirst(), point), Plane.XZ)
+        : new Plan(worldId, List.of(point), Plane.XZ);
+    ChalkWandItem.writePlan(tape, plan);
+    player.inventory().setMainHand(tape);
+    replacePreview(player, new Guide(Mode.LINE, plan, true), settings(player));
+    HudStatus.show(player, finishing
+        ? TextFormat.AQUA + ArchitectChalkMeasure.tape(plan.points().getFirst(), point).resolve()
+        : TextFormat.AQUA + Text.key("adapt.architect.chalk_line.tape_start").resolve());
+    fx(clicked.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .sound(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.4F, finishing ? 1.6F : 1.2F);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -306,7 +468,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       VisiblePreview preview = entry.getValue();
       if (preview.points().contains(placed)) {
         preview.renderedPoints().remove(placed);
-        clearMarker(entry.getKey(), preview.tool(), placed);
+        clearMarker(entry.getKey(), preview.guide(), placed);
       }
     }
   }
@@ -347,7 +509,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerSwapHandItemsEvent event) {
+  public void onSwapped(PlayerSwapHandItemsEvent event) {
     refreshSoon(event.player());
   }
 
@@ -464,7 +626,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       return List.of();
     }
     PreviewSettings settings = settings(player);
-    List<Point> geometry = buildGeometry(wand.tool(), wand.plan(), settings);
+    List<Point> geometry = buildGeometry(wand.mode(), wand.plan(), settings);
     WorldRef world = player.world();
     if (geometry.size() > settings.maxGuideBlocks() || !isWithinBuildHeight(geometry, world.minHeight(), world.maxHeight())) {
       return List.of();
@@ -508,17 +670,12 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return true;
   }
 
-  private void registerToolRecipe(Tool tool, List<String> shapes) {
-    registerRecipe(RecipeSpec.shaped(Id.adapt(tool.recipeKey()), shapes, Map.of('S', Ingredient.of(Id.minecraft("string")), 'T', Ingredient.of(Id.minecraft("stick"))), ChalkWandItem.create(tool)).withRequiredLevel(tool.requiredLevel()));
-    registerGiveItem(Id.adapt("architect/chalk/" + tool.id()), () -> ChalkWandItem.create(tool));
-  }
-
-  private SelectionResult selectStart(Tool tool, UUID worldId, Point point, Plane plane) {
-    Plan plan = new Plan(worldId, List.of(point), tool == Tool.COMPASS ? plane : Plane.XZ);
+  private SelectionResult selectStart(UUID worldId, Point point, Plane plane) {
+    Plan plan = new Plan(worldId, List.of(point), plane);
     return SelectionResult.accepted(plan, false, Text.key("adapt.architect.chalk_line.start_set"));
   }
 
-  private SelectionResult selectNext(Tool tool, Plan current, WorldRef world, Point point,
+  private SelectionResult selectNext(Mode mode, Plan current, WorldRef world, Point point,
                                      PreviewSettings settings) {
     UUID worldId = world.uid();
     if (current == null || current.isEmpty() || !worldId.equals(current.worldId())) {
@@ -526,7 +683,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
 
     List<Point> controlPoints = current.points();
-    Point distanceOrigin = tool == Tool.POLYLINE
+    Point distanceOrigin = mode == Mode.POLYLINE
         ? controlPoints.getLast()
         : controlPoints.getFirst();
     if (ArchitectChalkGeometry.squaredDistance(distanceOrigin, point) > settings.selectionDistanceSquared()) {
@@ -539,8 +696,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     Plan candidate;
     boolean completed;
     Text messageKey;
-    switch (tool) {
-      case STRAIGHTEDGE -> {
+    switch (mode) {
+      case LINE, CUBE -> {
         candidate = new Plan(worldId, List.of(controlPoints.getFirst(), point), current.plane());
         completed = true;
         messageKey = Text.key("adapt.architect.chalk_line.guide_ready");
@@ -555,8 +712,10 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         completed = true;
         messageKey = Text.key("adapt.architect.chalk_line.vertex_added");
       }
-      case COMPASS -> {
-        double radiusSquared = circleRadiusSquared(controlPoints.getFirst(), point, current.plane());
+      case CIRCLE, SPHERE -> {
+        double radiusSquared = mode == Mode.CIRCLE
+            ? circleRadiusSquared(controlPoints.getFirst(), point, current.plane())
+            : ArchitectChalkGeometry.squaredDistance(controlPoints.getFirst(), point);
         if (radiusSquared < 1D || radiusSquared > settings.circleRadiusSquared()) {
           return SelectionResult.rejected(Text.key("adapt.architect.chalk_line.invalid_radius"));
         }
@@ -564,7 +723,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         completed = true;
         messageKey = Text.key("adapt.architect.chalk_line.guide_ready");
       }
-      case ARC_BOW -> {
+      case ARC -> {
         List<Point> arcPoints = new ArrayList<>(controlPoints.subList(0, Math.min(2, controlPoints.size())));
         arcPoints.add(point);
         candidate = new Plan(worldId, arcPoints, current.plane());
@@ -573,10 +732,10 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
             ? Text.key("adapt.architect.chalk_line.guide_ready")
             : Text.key("adapt.architect.chalk_line.through_point_set");
       }
-      default -> throw new IllegalStateException("Unsupported chalk tool " + tool);
+      default -> throw new IllegalStateException("Unsupported chalk mode " + mode);
     }
 
-    List<Point> geometry = buildGeometry(tool, candidate, settings);
+    List<Point> geometry = buildGeometry(mode, candidate, settings);
     if (geometry.isEmpty()) {
       return SelectionResult.rejected(Text.key("adapt.architect.chalk_line.invalid_shape"));
     }
@@ -612,9 +771,18 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   }
 
   private void refreshHeldState(PlayerRef player) {
-    WandData wand = ChalkWandItem.read(player.inventory().mainHand());
+    ItemRef hand = player.inventory().mainHand();
     UUID playerId = player.uuid();
-    if (wand == null || wand.plan() == null || wand.plan().isEmpty()) {
+    WandData wand = ChalkWandItem.read(hand);
+    if (wand != null && wand.legacy()) {
+      hand = ChalkWandItem.upgrade(hand);
+      player.inventory().setMainHand(hand);
+      wand = ChalkWandItem.read(hand);
+    }
+    Plan tape = wand == null ? ChalkWandItem.readTape(hand) : null;
+    Guide guide = wand != null ? new Guide(wand.mode(), wand.plan(), false)
+        : tape != null ? new Guide(Mode.LINE, tape, true) : null;
+    if (guide == null || guide.plan() == null || guide.plan().isEmpty()) {
       heldPlannedWands.remove(playerId);
       hidePreview(playerId);
       return;
@@ -622,23 +790,24 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
     heldPlannedWands.add(playerId);
     wakePreviewRuntime();
-    if (getActiveLevel(player) < wand.tool().requiredLevel()) {
+    if (getActiveLevel(player) < (guide.tape() ? TAPE_LEVEL : guide.mode().requiredLevel())) {
       hidePreview(player.uuid());
       return;
     }
 
     PreviewSettings previewSettings = settings(player);
     VisiblePreview current = visiblePreviews.get(player.uuid());
-    if (current == null || !current.matches(wand, previewSettings)) {
-      replacePreview(player, wand.tool(), wand.plan(), previewSettings);
+    if (current == null || !current.matches(guide, previewSettings)) {
+      replacePreview(player, guide, previewSettings);
       return;
     }
     reconcilePreviewBatch(player, current);
   }
 
-  private void replacePreview(PlayerRef player, Tool tool, Plan plan, PreviewSettings settings) {
+  private void replacePreview(PlayerRef player, Guide guide, PreviewSettings settings) {
     UUID playerId = player.uuid();
-    List<Point> geometry = buildGeometry(tool, plan, settings);
+    Plan plan = guide.plan();
+    List<Point> geometry = buildGeometry(guide.mode(), plan, settings);
     if (geometry.size() > settings.maxGuideBlocks()) {
       geometry = List.of();
     }
@@ -652,7 +821,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       hidePreview(playerId);
       return;
     }
-    VisiblePreview preview = VisiblePreview.create(tool, plan, guidePoints, settings);
+    VisiblePreview preview = VisiblePreview.create(guide, guidePoints, settings);
     visiblePreviews.put(playerId, preview);
     markerCursors.put(playerId, 0);
     wakePreviewRuntime();
@@ -687,12 +856,12 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     int stride = (int) Math.round(1D / preference(player, DENSITY).multiplier());
     if (Math.floorMod(point.x() + point.y() + point.z(), stride) != 0) {
       if (preview.renderedPoints().remove(point)) {
-        clearMarker(playerId, preview.tool(), point);
+        clearMarker(playerId, preview.guide(), point);
       }
       return;
     }
     Rgb color = switch (preference(player, COLOR)) {
-      case SHAPE -> displayColor(preview.tool());
+      case SHAPE -> displayColor(preview.guide());
       case AQUA -> new Rgb(0, 255, 255);
       case GOLD -> new Rgb(255, 255, 0);
       case PURPLE -> new Rgb(128, 0, 128);
@@ -702,7 +871,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         || !world.equals(viewerLocation.world())
         || distanceSquared(viewerLocation, point) > preview.settings().renderRangeSquared()) {
       if (preview.renderedPoints().remove(point)) {
-        clearMarker(playerId, preview.tool(), point);
+        clearMarker(playerId, preview.guide(), point);
       }
       return;
     }
@@ -715,19 +884,19 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       }
       if (!world.isChunkLoaded(point.x() >> 4, point.z() >> 4)) {
         if (preview.renderedPoints().remove(point)) {
-          clearMarker(playerId, preview.tool(), point);
+          clearMarker(playerId, preview.guide(), point);
         }
         return;
       }
       if (!isGuideSpaceDrawable(world.blockAt(markerLocation))) {
         if (preview.renderedPoints().remove(point)) {
-          clearMarker(playerId, preview.tool(), point);
+          clearMarker(playerId, preview.guide(), point);
         }
         return;
       }
       if (preview.renderedPoints().contains(point)
           && ArchitectMarks.renders(player) || preview.renderedPoints().contains(point) && displays().isShowing(
-              getId().toString(), point.key(preview.tool()), playerId, markerLocation)) {
+              getId().toString(), point.key(preview.guide()), playerId, markerLocation)) {
         return;
       }
       preview.renderedPoints().remove(point);
@@ -735,13 +904,13 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         return;
       }
 
-      if (ArchitectMarks.decal(player, getId().toString(), point.key(preview.tool()), markerLocation, color)) {
+      if (ArchitectMarks.decal(player, getId().toString(), point.key(preview.guide()), markerLocation, color)) {
         return;
       }
-      BlockStateRef displayData = AdaptApi.platform().host().items().blockState(displayMaterial(preview.tool()));
+      BlockStateRef displayData = AdaptApi.platform().host().items().blockState(displayMaterial(preview.guide()));
       boolean scheduled = displays().showPersistentBlock(
           getId().toString(),
-          point.key(preview.tool()),
+          point.key(preview.guide()),
           player,
           markerLocation,
           displayData,
@@ -757,9 +926,9 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return ViewerDisplayPort.current();
   }
 
-  private void clearMarker(UUID playerId, Tool tool, GuidePoint point) {
-    MarkPort.current().clearViewerKey(getId().toString(), point.key(tool), playerId);
-    displays().clearViewerKey(getId().toString(), point.key(tool), playerId);
+  private void clearMarker(UUID playerId, Guide guide, GuidePoint point) {
+    MarkPort.current().clearViewerKey(getId().toString(), point.key(guide), playerId);
+    displays().clearViewerKey(getId().toString(), point.key(guide), playerId);
   }
 
   private void hidePreview(UUID playerId) {
@@ -767,8 +936,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     markerCursors.remove(playerId);
     if (removed != null) {
       MarkPort.current().clearViewer(getId().toString(), playerId);
-      MarkPort.current().clearViewer(getId().toString(), playerId);
-    displays().clearViewer(getId().toString(), playerId);
+      displays().clearViewer(getId().toString(), playerId);
     }
     parkPreviewRuntime();
   }
@@ -804,58 +972,45 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return !heldPlannedWands.isEmpty() || !visiblePreviews.isEmpty();
   }
 
-  private List<Point> buildGeometry(Tool tool, Plan plan, PreviewSettings settings) {
-    if (plan == null || plan.isEmpty() || !isPlanWithinLimits(tool, plan, settings)) {
+  private List<Point> buildGeometry(Mode mode, Plan plan, PreviewSettings settings) {
+    if (plan == null || plan.isEmpty() || !isPlanWithinLimits(mode, plan, settings)) {
       return List.of();
     }
 
     List<Point> points = plan.points();
-    List<Point> geometry = switch (tool) {
-      case STRAIGHTEDGE -> points.size() == 1
-          ? List.of(points.getFirst())
-          : ArchitectChalkGeometry.line(points.getFirst(), points.get(1));
+    if (points.size() == 1) {
+      return List.of(points.getFirst());
+    }
+    return switch (mode) {
+      case LINE -> ArchitectChalkGeometry.line(points.getFirst(), points.get(1));
       case POLYLINE -> ArchitectChalkGeometry.polyline(points);
-      case COMPASS -> points.size() == 1
-          ? List.of(points.getFirst())
-          : circleWithCenter(points.getFirst(), points.get(1), plan.plane());
-      case ARC_BOW -> {
-        if (points.size() == 1) {
-          yield List.of(points.getFirst());
-        }
-        if (points.size() == 2) {
-          yield ArchitectChalkGeometry.line(points.getFirst(), points.get(1));
-        }
-        yield ArchitectChalkGeometry.arc(
-            points.getFirst(),
-            points.get(1),
-            points.get(2),
-            settings.maxArcRadius()
-        );
-      }
+      case CIRCLE -> circleWithCenter(points.getFirst(), points.get(1), plan.plane());
+      case ARC -> points.size() == 2
+          ? ArchitectChalkGeometry.line(points.getFirst(), points.get(1))
+          : ArchitectChalkGeometry.arc(points.getFirst(), points.get(1), points.get(2), settings.maxArcRadius());
+      case SPHERE -> ArchitectChalkGeometry.sphere(points.getFirst(), points.get(1));
+      case CUBE -> ArchitectChalkGeometry.boxEdges(points.getFirst(), points.get(1));
     };
-    return geometry;
   }
 
-  private boolean isPlanWithinLimits(Tool tool, Plan plan, PreviewSettings settings) {
+  private boolean isPlanWithinLimits(Mode mode, Plan plan, PreviewSettings settings) {
     List<Point> points = plan.points();
-    int maximumPoints = switch (tool) {
-      case STRAIGHTEDGE, COMPASS -> 2;
-      case ARC_BOW -> 3;
-      case POLYLINE -> settings.maxPolylineVertices();
-    };
+    int maximumPoints = mode == Mode.POLYLINE ? settings.maxPolylineVertices() : mode.maxPoints();
     if (points.isEmpty() || points.size() > maximumPoints) {
       return false;
     }
 
     for (int index = 1; index < points.size(); index++) {
-      Point origin = tool == Tool.POLYLINE ? points.get(index - 1) : points.getFirst();
+      Point origin = mode == Mode.POLYLINE ? points.get(index - 1) : points.getFirst();
       if (ArchitectChalkGeometry.squaredDistance(origin, points.get(index))
           > settings.selectionDistanceSquared()) {
         return false;
       }
     }
-    if (tool == Tool.COMPASS && points.size() == 2) {
-      double radiusSquared = circleRadiusSquared(points.getFirst(), points.get(1), plan.plane());
+    if (points.size() == 2 && (mode == Mode.CIRCLE || mode == Mode.SPHERE)) {
+      double radiusSquared = mode == Mode.CIRCLE
+          ? circleRadiusSquared(points.getFirst(), points.get(1), plan.plane())
+          : ArchitectChalkGeometry.squaredDistance(points.getFirst(), points.get(1));
       return radiusSquared >= 1D && radiusSquared <= settings.circleRadiusSquared();
     }
     return true;
@@ -907,21 +1062,31 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
   }
 
-  private Id displayMaterial(Tool tool) {
-    return switch (tool) {
-      case STRAIGHTEDGE -> Id.minecraft("white_stained_glass");
+  private Id displayMaterial(Guide guide) {
+    if (guide.tape()) {
+      return Id.minecraft("yellow_stained_glass");
+    }
+    return switch (guide.mode()) {
+      case LINE -> Id.minecraft("white_stained_glass");
       case POLYLINE -> Id.minecraft("lime_stained_glass");
-      case COMPASS -> Id.minecraft("light_blue_stained_glass");
-      case ARC_BOW -> Id.minecraft("magenta_stained_glass");
+      case CIRCLE -> Id.minecraft("light_blue_stained_glass");
+      case ARC -> Id.minecraft("magenta_stained_glass");
+      case SPHERE -> Id.minecraft("orange_stained_glass");
+      case CUBE -> Id.minecraft("blue_stained_glass");
     };
   }
 
-  private Rgb displayColor(Tool tool) {
-    return switch (tool) {
-      case STRAIGHTEDGE -> new Rgb(245, 245, 245);
+  private Rgb displayColor(Guide guide) {
+    if (guide.tape()) {
+      return new Rgb(255, 215, 40);
+    }
+    return switch (guide.mode()) {
+      case LINE -> new Rgb(245, 245, 245);
       case POLYLINE -> new Rgb(100, 255, 100);
-      case COMPASS -> new Rgb(100, 210, 255);
-      case ARC_BOW -> new Rgb(255, 100, 220);
+      case CIRCLE -> new Rgb(100, 210, 255);
+      case ARC -> new Rgb(255, 100, 220);
+      case SPHERE -> new Rgb(255, 160, 60);
+      case CUBE -> new Rgb(120, 140, 255);
     };
   }
 
@@ -948,6 +1113,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
   @Override
   public void unregister() {
+    modeKey.cancel();
+    modeKey = Subscription.NONE;
     super.unregister();
     MarkPort.current().clearChannel(getId().toString());
     displays().clearChannel(getId().toString());
@@ -964,8 +1131,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       return new GuidePoint(block.world().uid(), block.x(), block.y(), block.z());
     }
 
-    private String key(Tool tool) {
-      return tool.id() + ":" + worldId + ":" + x + ":" + y + ":" + z;
+    private String key(Guide guide) {
+      return (guide.tape() ? "tape" : guide.mode().id()) + ":" + worldId + ":" + x + ":" + y + ":" + z;
     }
   }
 
@@ -974,14 +1141,16 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
                                  int maxGuideBlocks, double renderRangeSquared) {
   }
 
-  private record VisiblePreview(Tool tool, Plan plan, List<GuidePoint> orderedPoints,
+  /** What a preview draws: a wand's guide in its mode, or the line a measuring tape spans. */
+  private record Guide(Mode mode, Plan plan, boolean tape) {
+  }
+
+  private record VisiblePreview(Guide guide, List<GuidePoint> orderedPoints,
                                 Set<GuidePoint> points, Set<GuidePoint> renderedPoints,
                                 PreviewSettings settings) {
-    private static VisiblePreview create(Tool tool, Plan plan, List<GuidePoint> points,
-                                         PreviewSettings settings) {
+    private static VisiblePreview create(Guide guide, List<GuidePoint> points, PreviewSettings settings) {
       return new VisiblePreview(
-          tool,
-          plan,
+          guide,
           points,
           Set.copyOf(points),
           ConcurrentHashMap.newKeySet(),
@@ -989,8 +1158,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       );
     }
 
-    private boolean matches(WandData wand, PreviewSettings previewSettings) {
-      return tool == wand.tool() && plan.equals(wand.plan()) && settings.equals(previewSettings);
+    private boolean matches(Guide other, PreviewSettings previewSettings) {
+      return guide.equals(other) && settings.equals(previewSettings);
     }
   }
 
@@ -1004,13 +1173,13 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
   }
 
-  @ConfigDescription("Craft persistent chalk guide wands for straight lines, polylines, circles, and arcs.")
+  @ConfigDescription("Craft a chalk wand that draws lines, polylines, circles, arcs, spheres and boxes, and a measuring tape.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Maximum distance in blocks between selected control points.", impact = "Higher values permit larger guide segments but increase potential display work.")
     double maxSelectionDistance = 96D;
     @ConfigDoc(value = "Maximum number of control vertices stored by a polyline wand.", impact = "Higher values permit more complex polylines before a new guide is required.")
     int maxPolylineVertices = 12;
-    @ConfigDoc(value = "Maximum circle radius in blocks.", impact = "Higher values permit larger circle guides and may create more markers.")
+    @ConfigDoc(value = "Maximum circle and sphere radius in blocks.", impact = "Higher values permit larger circle and sphere guides and may create more markers.")
     double maxCircleRadius = 15D;
     @ConfigDoc(value = "Maximum computed radius in blocks for a three-point arc.", impact = "Higher values accept broader arcs whose centers may lie farther from their selected points.")
     double maxArcRadius = 64D;
@@ -1018,7 +1187,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     int maxGuideBlocks = 96;
     @ConfigDoc(value = "Maximum distance in blocks at which the held wand renders its private guide.", impact = "Higher values keep more distant markers active for the owner.")
     double renderRangeBlocks = 64D;
-    @ConfigDoc(value = "Adaptation xp granted whenever a complete chalk guide is drafted or extended.", impact = "Higher values speed up progression while using chalk wands.")
+    @ConfigDoc(value = "Adaptation xp granted whenever a complete chalk guide is drafted or extended.", impact = "Higher values speed up progression while using the chalk wand.")
     double xpPerGuide = 3D;
 
     public Config() {

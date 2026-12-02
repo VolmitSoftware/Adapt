@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -292,22 +293,26 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     Loc center = block.location().add(0.5, 0.5, 0.5);
     RiftFidelity.tether(player, "access-bind", RiftFidelity.hand(player), center, 30);
     RiftFidelity.outlineBlock(player, "access-bound", block.location(), RiftFidelity.TEAR, 40);
-    RiftCues.playOr(this, center, new FxCue(RiftCues.ACCESS_BIND, RiftCues.path(center, RiftFidelity.hand(player))),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, player, () -> timeline(center, FxKind.AESTHETIC, player)
-            .duration(10)
-            .priority(FxPriority.TRANSITION)
-            .cullRadius(24)
-            .frame((fx, tick, progress) -> {
-              fx.ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0);
-              fx.particle(Particles.END_ROD, 1, 0, 1.0 - progress, 0, 0.02, 0);
-              if (tick == 0) {
-                fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, 1.6f);
-              }
-              if (tick == 9) {
-                fx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 0.8f);
-              }
-            })
-            .start());
+    cue(center, new FxCue(RiftCues.ACCESS_BIND, RiftCues.path(center, RiftFidelity.hand(player))),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter unused) -> {
+          RiftCues.ringRig(this, center.add(0D, 0.5D, 0D), player, 1.1D, 0.5D);
+          timeline(center, FxKind.AESTHETIC, player)
+              .duration(10)
+              .priority(FxPriority.TRANSITION)
+              .cullRadius(24)
+              .frame((fx, tick, progress) -> {
+                if (tick % 3 == 0) {
+                  fx.particle(Particles.END_ROD, 1, 0, 1.0 - progress, 0, 0.02, 0);
+                }
+                if (tick == 0) {
+                  fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, 1.6f);
+                }
+                if (tick == 9) {
+                  fx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 0.8f);
+                }
+              })
+              .start();
+        });
   }
 
   static boolean shouldReplaceBoundPearl(boolean defaultConsumed, boolean handEmpty) {
@@ -329,17 +334,11 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
 
 
   private void opened(PlayerRef player) {
-    RiftCues.playOr(this, player, FxCue.of(RiftCues.ACCESS_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        () -> timeline(player, FxKind.AESTHETIC, player)
-            .duration(6)
-            .priority(FxPriority.TRANSITION)
-            .frame((fx, tick, progress) -> {
-              fx.helix(Particles.PORTAL, 0.5, 1.4, 8, progress * Math.PI * 2.0);
-              if (tick == 0) {
-                fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f);
-              }
-            })
-            .start());
+    cue(player, FxCue.of(RiftCues.ACCESS_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+          fallback.chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f);
+          RiftCues.coilRig(this, player.location(), player, 0.5D, 1.4D);
+        });
     addStat(player, "rift.access.remote-opens", 1);
   }
 

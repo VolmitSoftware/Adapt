@@ -20,6 +20,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -45,6 +46,8 @@ import static org.assertj.core.api.Assertions.within;
 class NetherRuntimeTest {
   @TempDir
   Path data;
+
+  private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
 
   private TestPlatform platform;
   private FakeWorld world;
@@ -77,6 +80,23 @@ class NetherRuntimeTest {
       }
     }
     throw new AssertionError("No adaptation " + type.getSimpleName());
+  }
+
+  @Test
+  void lavaWalkerStridesOverOverworldLava() {
+    world.environment(Environment.NORMAL, 1L);
+    world.set(0, 60, 0, "lava");
+    player.setGameMode(GameMode.SURVIVAL);
+    player.setFoodLevel(20);
+    learn(NetherLavaWalker.class, 1);
+    Loc from = player.location();
+
+    adapt.post(new PlayerMoveEvent(player, from, from.add(0.2D, 0D, 0D)));
+
+    double horizontal = Math.hypot(player.velocity().x(), player.velocity().z());
+    assertThat(horizontal).isGreaterThan(0D);
+    assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
+    assertThat(player.foodLevel()).isLessThan(20);
   }
 
   @Test

@@ -111,7 +111,7 @@ lore1 = "Rare drop chance"
 
 [mutated.signature.hunter.nether.third]
 name = "Ember Snare"
-description = "Your snares in the Nether set fire to whatever trips them."
+description = "Your snares set fire to whatever trips them."
 lore1 = "Burns for"
 
 [mutated.signature.hunter.swords.first]

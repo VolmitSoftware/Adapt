@@ -1,9 +1,7 @@
 agility/tool/grappling_line
 architect/bound_redstone_torch
-architect/chalk/arc_bow
-architect/chalk/compass
-architect/chalk/polyline
-architect/chalk/straightedge
+architect/chalk/measuring_tape
+architect/chalk/wand
 architect/elevator
 architect/tool/masons_template
 blocking/armored_elytra

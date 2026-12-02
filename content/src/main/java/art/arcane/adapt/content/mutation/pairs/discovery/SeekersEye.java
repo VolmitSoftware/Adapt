@@ -5,8 +5,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -17,6 +15,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +25,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -99,7 +99,7 @@ public final class SeekersEye extends PairAbility<SeekersEye.Config> {
     Vec3 throwing = end.position().subtract(eye.position()).normalize().multiply(getConfig().eyeSpeed);
     if (BoltPort.current().fire(player, eye, throwing, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).gravity(0D)
         .trail(AdaptParticles.MAP_INK.type()).lifetimeTicks(getConfig().eyeHangTicks).build()).isEmpty()) {
-      fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, player).line(Particles.PORTAL, end.x(), end.y(), end.z(), 24);
+      Looks.tether(this, eye, end, 20, new Rgb(170, 110, 230), FxKind.AESTHETIC, player);
     }
     long distance = Math.round(Math.sqrt(Math.pow(found.x() - eye.x(), 2) + Math.pow(found.z() - eye.z(), 2)));
     HudStatus.ambient(player, this, TextFormat.LIGHT_PURPLE + DiscoverySixthSense.structureName(null, type) + " "

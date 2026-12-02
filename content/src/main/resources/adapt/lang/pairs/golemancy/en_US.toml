@@ -244,7 +244,7 @@ lore3 = "Wait per golem"
 
 [mutated.signature.golemancy.nether.second]
 name = "Basalt Breakers"
-description = "Your Breaker golems break basalt, blackstone and netherrack faster in the Nether."
+description = "Your Breaker golems break basalt, blackstone and netherrack faster."
 lore1 = "Faster Nether rock clearing"
 
 [mutated.signature.golemancy.discovery.second]

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -7,7 +8,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -112,8 +112,7 @@ public final class HangingMoment extends PairAbility<HangingMoment.Config> {
     }
     target.setGravity(false);
     target.setVelocity(new Vec3(0D, 0D, 0D));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.REVERSE_PORTAL, 0.7D, 10, 0D);
+    GearRigs.clock(this, target.location().add(0D, target.height() * 0.5D, 0D), 0.7D, Math.max(10, hold), FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     AdaptApi.scheduler().runEntity(target, () -> target.setGravity(true), hold, () -> target.setGravity(true));
   }
 

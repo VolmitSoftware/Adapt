@@ -35,6 +35,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -48,7 +50,6 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
 
 public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Config> {
   public static final Id ID = Id.adapt("unarmed/sucker_punch");
@@ -107,23 +108,19 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
 
     e.setDamage(e.damage() + (UnarmedStrike.fist(e, p) * getDamage(factor)));
     Loc impact = e.entity().location().add(0, 1.0D, 0);
-    Vec3 look = p.location().direction();
     cue(impact, new FxCue(UnarmedDeclarations.cue("sucker_punch"), starArgs(factor).entity("victim", e.entity().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.particle(Particles.CRIT, 12, 0, 0, 0, 0.2D, 0.1D)
-            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-            .trail(Particles.CRIT, look.x(), look.y(), look.z(), 1.2D, 6)
-            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F));
+        (FxEmitter fx) -> {
+          MotionRigs.impact(this, impact, 1.3D, Rgb.of(0xFFE680), 7, FxKind.AESTHETIC, p);
+          fx.particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.1D)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F);
+        });
     xp(p, 6.221 * e.damage(), "sucker-punch");
     addStat(p, "unarmed.sucker-punch.sucker-punches", 1);
     if (e.damage() > 5) {
       xp(p, 0.42 * e.damage(), "bonus-damage");
     }
     if (e.damage() > 5 && !UnarmedFx.registered()) {
-      timeline(e.entity().location().add(0, 1.0D, 0), FxKind.AESTHETIC, p)
-          .duration(4)
-          .priority(FxPriority.COMBAT)
-          .frame((fx, tick, progress) -> fx.ring(Particles.ELECTRIC_SPARK, 1.2D - (0.9D * progress), 10, 0))
-          .start();
+      Looks.waveRig(this, e.entity().location(), 1.2D, 0.3D, 5, Rgb.of(0xFFE680), FxKind.AESTHETIC, p);
     }
   }
 
@@ -147,11 +144,8 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
         if (UnarmedFx.registered()) {
           return;
         }
-        timeline(victim.location(), FxKind.AESTHETIC, p)
-            .duration(6)
-            .priority(FxPriority.TRANSITION)
-            .frame((fx, tick, progress) -> fx.dustRing(KNOCKOUT_COLOR, 2.5D * progress, 24, 1.1F))
-            .start();
+        MotionRigs.gust(this, victim.location(), 0.3D, 2.5D, 9, KNOCKOUT_COLOR, FxKind.AESTHETIC, p);
+        MotionRigs.impact(this, ko, 1.6D, KNOCKOUT_COLOR, 7, FxKind.AESTHETIC, p);
       }
     }
   }

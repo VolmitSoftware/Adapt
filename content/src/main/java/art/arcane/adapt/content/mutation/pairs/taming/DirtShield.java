@@ -6,14 +6,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Taming leading Excavation, third ability: when Guardian Instinct sends a pet to take a shot for you, the pet kicks a
@@ -69,8 +69,7 @@ public final class DirtShield extends PairAbility<DirtShield.Config> {
     }
     shooter.damage(clod, pet);
     Loc to = shooter.location().add(0, shooter.height() * 0.5D, 0);
-    fx(pet.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .line(Particles.ASH, to.x(), to.y(), to.z(), 12);
+    Looks.tether(this, pet.location().add(0, 0.5D, 0), to, 6, Rgb.of(0x7A5A3A), FxKind.AESTHETIC, use.player());
     return Outcome.INSTANT;
   }
 

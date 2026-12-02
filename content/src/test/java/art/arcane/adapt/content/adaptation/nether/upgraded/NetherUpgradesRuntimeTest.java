@@ -138,7 +138,7 @@ class NetherUpgradesRuntimeTest {
   void hellwalkerDescribesStridesRatherThanWalkingOnLava() {
     Hellwalker hellwalker = upgrade(Hellwalker.class);
 
-    assertThat(hellwalker.getDescription()).startsWith("Stride over Nether lava").doesNotContainIgnoringCase("walk on lava");
+    assertThat(hellwalker.getDescription()).startsWith("Stride over lava").doesNotContain("Nether").doesNotContainIgnoringCase("walk on lava");
   }
 
   @Test

@@ -72,9 +72,8 @@ class ContentItemLooksTest {
           items.put(definition.id().toString(), definition.create(1));
         }
       }
-      for (ChalkWandItem.Tool wand : ChalkWandItem.Tool.values()) {
-        items.put("chalk " + wand.id(), ChalkWandItem.create(wand));
-      }
+      items.put("chalk wand", ChalkWandItem.create(ChalkWandItem.Mode.LINE));
+      items.put("measuring tape", ChalkWandItem.createTape());
       // The orbs and the snare line are built by their own factories, which replace the bare definition stacks.
       items.put(KnowledgeOrb.ITEM.id().toString(), KnowledgeOrb.with("agility", 1));
       items.put(ExperienceOrb.ITEM.id().toString(), ExperienceOrb.with("agility", 1D));

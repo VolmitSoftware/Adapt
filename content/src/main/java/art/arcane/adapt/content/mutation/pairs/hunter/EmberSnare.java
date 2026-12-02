@@ -20,12 +20,11 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.Environment;
 
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 
-/** Hunter leading Nether, third ability: your snares in the Nether set fire to whatever trips them. */
+/** Hunter leading Nether, third ability: your snares set fire to whatever trips them. */
 public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   private final BiConsumer<PlayerRef, LivingRef> listener = this::caught;
   private final BiPredicate<PlayerRef, Loc> ember = this::lit;
@@ -37,7 +36,7 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   }
 
   private boolean lit(PlayerRef owner, Loc at) {
-    return getActiveLevel(owner) > 0 && at.world() != null && at.world().environment() == Environment.NETHER;
+    return getActiveLevel(owner) > 0 && at.world() != null;
   }
 
   @Override
@@ -46,7 +45,7 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   }
 
   private void caught(PlayerRef owner, LivingRef caught) {
-    if (getActiveLevel(owner) > 0 && caught.world() != null && caught.world().environment() == Environment.NETHER) {
+    if (getActiveLevel(owner) > 0 && caught.world() != null) {
       fire(owner, caught, null, false);
     }
   }
@@ -73,7 +72,7 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
     super.unregister();
   }
 
-  @ConfigDescription("Snares in the Nether set fire to whatever trips them.")
+  @ConfigDescription("Snares set fire to whatever trips them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the caught mob burns at levels 1, 2 and 3, in ticks.", impact = "Higher values burn snared mobs longer.")
     int[] fireTicksByLevel = {40, 60, 80};

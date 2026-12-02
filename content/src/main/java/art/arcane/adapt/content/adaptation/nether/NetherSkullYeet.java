@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -164,13 +165,13 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     Loc at = dead.location().add(0D, 0.5D, 0D);
     cue(at, new FxCue(NetherDeclarations.Cues.SKULL_KILL, FxArgs.builder().number("radius", longBomb ? 2.5D : 1.5D)
             .flag("long", longBomb).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          ElementLooks.flamesRig(this, dead.location(), longBomb ? 2.5D : 1.5D, 0.45D, true, 12, FxKind.AESTHETIC, p);
           FxEmitter emit = fallback
               .particle(Particles.SMOKE, 8, 0D, 0D, 0D, 0.4D, 0.02D)
-              .ring(Particles.SOUL, longBomb ? 2.5D : 1.5D, longBomb ? 20 : 12, 0.2D)
               .sound(Sounds.ENTITY_WITHER_HURT, 0.6F, 1.1F);
           if (longBomb) {
-            emit.ring(Particles.FLAME, 1.5D, 14, 0.2D)
-                .particle(Particles.FLASH, 1, 0D, 0.5D, 0D, 0D, 0.0D)
+            ElementLooks.flamesRig(this, dead.location(), 1.5D, 0.6D, false, 12, FxKind.AESTHETIC, p);
+            emit.particle(Particles.FLASH, 1, 0D, 0.5D, 0D, 0D, 0.0D)
                 .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.8F);
           }
         });
@@ -200,8 +201,9 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
   static void tossFx(Adaptation<?> owner, PlayerRef p, Loc spawn, Vec3 dir, EntityRef skull) {
     Fx.now(owner, spawn, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .trail(Particles.FLAME, dir.x(), dir.y(), dir.z(), 1.4D, 6)
-        .trail(Particles.SMOKE, dir.x(), dir.y(), dir.z(), 1.1D, 6)
+        .particle(Particles.FLAME, 3, 0D, 0D, 0D, 0.15D, 0.02D)
+        .particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.15D, 0.01D)
+
         .particle(Particles.SOUL, 4, 0D, 0D, 0D, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_WITHER_SHOOT, 1.0F, 1.0F, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4F, 1.3F);
     if (skull != null) {

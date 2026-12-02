@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,6 +23,9 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Stealth, second ability: an arrow into a tripwire, pressure plate or sculk sensor, the traps Trap
@@ -40,7 +44,7 @@ public final class TripShot extends PairAbility<TripShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || !trap(e.hitBlock().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -95,6 +99,8 @@ public final class TripShot extends PairAbility<TripShot.Config> {
 
   @ConfigDescription("An arrow into a tripwire, pressure plate or sculk sensor sets it off, or breaks it silently from level 2.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Farthest a trap may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values disarm traps from farther.")
     double[] rangeByLevel = {16D, 24D, 32D};
     @ConfigDoc(value = "Level from which the arrow breaks traps silently instead of setting them off.", impact = "Lower values unlock the silent break sooner.")

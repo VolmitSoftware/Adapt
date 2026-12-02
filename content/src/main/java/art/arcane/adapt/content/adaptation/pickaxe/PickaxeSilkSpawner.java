@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -49,6 +50,7 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -58,6 +60,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Config> {
+  private static final Rgb SPAWNER_SOUL = new Rgb(94, 200, 208);
   public static final Id ID = Id.adapt("pickaxe/silk_spawner");
   public static final Id SPAWNER = Id.minecraft("spawner");
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
@@ -151,16 +154,18 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
             .priority(FxPriority.TRANSITION)
             .cullRadius(32)
             .frame((fxE, tick, progress) -> {
-              fxE.ring(Particles.SOUL, 1.4D - (1.2D * progress), 16, 0.4D);
               fxE.particle(Particles.PORTAL, 4, 0, 0.5, 0, 0.8, 0.1);
               if (tick == 0) {
+                Looks.gatherRig(this, plan.center().add(0, -0.5D, 0), 1.4D, 1.6D, 18, SPAWNER_SOUL, FxKind.AESTHETIC,
+                    plan.player());
                 fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 0.8f);
               } else if ((tick & 3) == 0) {
                 fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, (float) (1.0D + (progress * 0.8D)));
               }
               if (tick == 17) {
+                Looks.waveRig(this, plan.center().add(0, -0.5D, 0), 0.4D, 1.8D, 8, SPAWNER_SOUL, FxKind.AESTHETIC,
+                    plan.player());
                 fxE.particle(Particles.FLASH, 1, 0, 0.5, 0, 0, 0)
-                    .ring(Particles.SOUL, 1.6D, 20, 0.4D)
                     .chord(Sounds.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.9f, 1.2f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.0f);
               }
             })

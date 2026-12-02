@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -89,12 +91,12 @@ public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Conf
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
     cue(loc, FxCue.of(BrewingDeclarations.Cues.HEALTH_HEARTS), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
+        GearRigs.halo(this, loc, Vec3.UP, 0.4D, 0.8D, GearRigs.glass(Rgb.of(0xFF0000)), 8, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(4)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)
           .frame((f, tick, progress) -> {
-            f.dustRing(Rgb.of(0xFF0000), 0.4D + (0.4D * progress), 8, 1.0F);
             if (tick == 0) {
               f.particle(Particles.HEART, 4, 0, 0.4D, 0, 0.25D, 0.02D)
                   .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.25F, 1.8F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F);

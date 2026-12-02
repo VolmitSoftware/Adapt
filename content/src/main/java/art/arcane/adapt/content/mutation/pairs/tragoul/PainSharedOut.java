@@ -7,14 +7,15 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -139,7 +141,9 @@ public final class PainSharedOut extends PairAbility<PainSharedOut.Config> {
       TragoulCues.play(this, chest, TragOulDeclarations.CUE_PET_LINK,
           TragoulCues.toward(chest, at.add(0, mob.height() * 0.6D, 0)).number("px", from.x() - chest.x())
               .number("py", from.y() - chest.y()).number("pz", from.z() - chest.z()).build(),
-          FxPriority.COMBAT, player, (FxEmitter tether) -> tether.line(Particles.SOUL, at.x(), at.y() + 1D, at.z(), 3));
+          FxPriority.COMBAT, player, (FxEmitter tether) -> Looks.tetherRig(this, chest, at.add(0D, 1D, 0D), 8, new Rgb(94, 200, 208),
+              FxKind.AESTHETIC, player));
+
       shared++;
     }
     return shared > 0 ? Outcome.INSTANT : Outcome.MISSED;

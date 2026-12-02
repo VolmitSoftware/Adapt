@@ -40,6 +40,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -171,9 +172,11 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     Vec3 facing = player.location().direction();
     cue(center, new FxCue(PickaxesDeclarations.CUE_BORE_START, FxArgs.builder().vector("direction", facing)
             .number("radius", 0.9D).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-        .ring(Particles.CRIT, 0.9D, 12, 0.1D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.5f, 0.7f));
+        (FxEmitter fallback) -> {
+          TradeLooks.fractureRig(this, center.add(facing.multiply(-0.5D)), facing.multiply(-1D), 0.9D, originType, 5, 12,
+              FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.BLOCK_STONE_BREAK, 0.5f, 0.7f);
+        });
     if (boreWidth * boreHeight >= 9) {
       cue(center, new FxCue(PickaxesDeclarations.CUE_BORE_HEAVE, FxArgs.builder().vector("direction", facing).build()),
           FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback

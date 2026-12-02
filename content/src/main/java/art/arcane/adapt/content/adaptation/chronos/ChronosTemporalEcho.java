@@ -218,9 +218,10 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
           .ifPresent((Decoy ghost) -> replayPose(ghost, type));
     }
     cue(spawnAt, new FxCue(ChronosCues.ECHO, flight(velocity)), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.6D, 6, 0.0D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.1F));
+        (FxEmitter cueFx) -> {
+          cueFx.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.1F);
+          ChronosCues.marksRig(this, spawnAt, FxKind.AESTHETIC, p, 0.3D, 0.7D);
+        });
     FxAttach trail = Fx.attach(this, echo, FxCue.of(ChronosCues.ECHO_TRAIL), FxKind.AESTHETIC, p);
     if (trail.active()) {
       if (!AdaptApi.scheduler().runEntity(echo, trail::end, ECHO_TRAIL_TICKS, trail::end)) {

@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -177,12 +179,13 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
       FidelityKit.screen(defender, new ScreenFx(EDGE_TINT, 0.35F, 3, Math.max(0, windowTicks - 3), 3, GOLD));
       return;
     }
+    GearRigs.halo(this, defender.location().add(0D, 0.1D, 0D), Vec3.UP, 1.2D, 0.3D, GearRigs.glass(GOLD), windowTicks, FxKind.FUNCTIONAL, defender,
+        GearRigs.EVERYONE);
     timeline(defender, FxKind.FUNCTIONAL, defender)
         .duration(windowTicks)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20D)
         .frame((fx, tick, progress) -> {
-          fx.dustRing(GOLD, 1.2D - (0.9D * progress), 8, 0.9F);
           if (tick == 0) {
             fx.chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 0.9F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.2F);
           }

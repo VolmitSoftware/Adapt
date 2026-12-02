@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -47,6 +48,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -103,13 +105,14 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     if (mark.active()) {
       AdaptApi.scheduler().runEntity(killer, mark::end, 8);
     } else {
+      Looks.gatherRig(this, corpse.add(0, -0.4D, 0), 0.6D, 0.8D, 6, new Rgb(242, 193, 78), FxKind.AESTHETIC, killer);
       timeline(corpse, FxKind.AESTHETIC, killer)
           .duration(2)
           .priority(FxPriority.COMBAT)
           .cullRadius(32)
           .frame((f, tick, progress) -> {
-            f.ring(Particles.CRIT, 0.6D - (0.5D * progress), 6, 0.0D);
             if (tick == 0) {
+
               f.chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, markPitch, Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4F, 1.9F);
             }
           })

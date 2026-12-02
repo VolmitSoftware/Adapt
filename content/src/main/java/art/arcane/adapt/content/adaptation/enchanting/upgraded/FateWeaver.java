@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -16,6 +17,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,6 +28,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -35,6 +38,7 @@ import java.util.List;
  * shown in full, and a sneak-right-click on the table rerolls the offers, which come back at that raised power.
  */
 public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
+  private static final Rgb FATE = new Rgb(120, 70, 210);
   public static final Id ID = Id.adapt("enchanting/upgrade/fate_weaver");
 
   private final Cooldowns revealThrottle = cooldowns();
@@ -129,9 +133,10 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
     addStat(p, "enchanting.fate-weaver.rerolls", 1);
     cue(p, MutationCue.WORK);
-    EnchantingCues.reroll(this, tableTop, AdaptParticles.LAPIS_MOTE.type(), p, (FxEmitter fx) -> fx
-        .dome(Particles.ENCHANT, 1.4D, 12 + (getShelfPower(level) * 2))
-        .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.6D, 0.1D));
+    EnchantingCues.reroll(this, tableTop, AdaptParticles.LAPIS_MOTE.type(), p, (FxEmitter fx) -> {
+      TradeLooks.glyphsRig(this, tableTop.add(0D, -0.2D, 0D), 1.3D, 0.55D, 0.3D, false, 12, FATE, FxKind.AESTHETIC, p);
+      fx.particle(Particles.PORTAL, 4, 0, 0.4D, 0, 0.4D, 0.1D);
+    });
     return true;
   }
 

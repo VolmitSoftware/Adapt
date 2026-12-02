@@ -7,8 +7,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -16,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.CueTimelines;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -28,6 +27,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -38,6 +38,7 @@ import java.util.UUID;
  * holds you in a drifting hang, as Terminal Toggle's, until you land.
  */
 public final class PulseLeap extends PairAbility<PulseLeap.Config> {
+  private static final Rgb DUST = new Rgb(236, 232, 222);
 
   private static final String SLOT = "hang";
   private final StatWatch pulses = new StatWatch();
@@ -116,14 +117,14 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
           "maxHangTicks", (double) getConfig().maxHangTicks)));
       motion.charge(player, DiscoveryDeclarations.KERNEL_PULSE_LEAP, 1, 0);
       CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_INK_LINE, FxKind.AESTHETIC, player, getConfig().maxHangTicks,
-          () -> fx(from, FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 0.8D, 12, 0.1D));
+          () -> Looks.waveRig(this, from, 0.2D, 1.1D, 8, DUST, FxKind.AESTHETIC, player));
       return Outcome.lasting(player, getConfig().maxHangTicks);
     }
     player.setVelocity(flat.normalize().multiply(speed).withY(getConfig().lift));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.GRAVITY, -getConfig().gravityCut,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().maxHangTicks);
     hanging.put(player.uuid(), true);
-    fx(from, FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 0.8D, 12, 0.1D);
+    Looks.wave(this, from, 0.2D, 1.1D, 8, DUST, FxKind.AESTHETIC, player);
     return Outcome.lasting(player, getConfig().maxHangTicks);
   }
 

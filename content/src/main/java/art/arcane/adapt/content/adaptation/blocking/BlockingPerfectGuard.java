@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -178,10 +179,12 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     Vec3 look = defender.eyeLocation().direction();
     Loc shield = defender.eyeLocation().add(look.x() * 0.6D, look.y() * 0.6D, look.z() * 0.6D);
     FxArgs args = FxArgs.builder().integer("hitstop", 3).entity("defender", defender.uuid()).vector("dir", look).build();
-    GuardFx.cue(owner, shield, BlockingDeclarations.CUE_PARRY, args, FxPriority.COMBAT, defender, (FxEmitter emitter) -> emitter
-        .burst(Particles.END_ROD, 8, 0.25D)
-        .ring(Particles.CRIT, 0.6D, 8, 0)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F));
+    GuardFx.cue(owner, shield, BlockingDeclarations.CUE_PARRY, args, FxPriority.COMBAT, defender, (FxEmitter emitter) -> {
+      GearRigs.pop(owner, shield, look, GearRigs.SHIELD, 0.9D, 8, FxKind.AESTHETIC, defender, GearRigs.FALLBACK);
+      GearRigs.halo(owner, shield, look, 0.3D, 0.75D, GearRigs.WARD, 6, FxKind.AESTHETIC, defender, GearRigs.FALLBACK);
+      emitter.burst(Particles.END_ROD, 3, 0.25D)
+          .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F);
+    });
   }
 
   public long getWindowMillis(int level) {

@@ -40,6 +40,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.RedstonePort;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.BoundRedstoneTorch;
 import art.arcane.adapt.content.item.RegisteredItems;
@@ -84,6 +86,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWirelessRedstone.Config> {
+  private static final Rgb SIGNAL_RED = new Rgb(255, 40, 40);
   public static final Id ID = Id.adapt("architect/wireless_redstone");
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.architectwirelessredstone.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
 
@@ -338,11 +341,13 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     Loc targetCenter = targetLocation.add(0.5D, 0.5D, 0.5D);
     Vec3 eye = player.eyeLocation().position();
     cue(targetCenter, new FxCue(ArchitectDeclarations.Cues.SIGNAL_BIND, towards(targetCenter.position(), eye).build()),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-            .line(Particles.ELECTRIC_SPARK, eye.x(), eye.y(), eye.z(), 16)
-            .dustRing(new Rgb(255, 40, 40), 0.6D, 16, 1.0F)
-            .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.2F, 0.48F,
-                Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F));
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          Looks.tetherRig(this, player.eyeLocation().add(0D, -0.3D, 0D), targetCenter, 12, SIGNAL_RED, FxKind.AESTHETIC,
+              player);
+          TradeLooks.frameRig(this, targetCenter, Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.8D, 0.55D, 0D, 12, SIGNAL_RED,
+              FxKind.AESTHETIC, player);
+          fallback.chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.2F, 0.48F, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F);
+        });
   }
 
   /** The offset from {@code at} to {@code from} as cue arguments {@code dx}, {@code dy} and {@code dz}. */
@@ -792,9 +797,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
         : player.eyeLocation().position();
     FxCue arc = new FxCue(ArchitectDeclarations.Cues.SIGNAL_ARC, towards(targetCenter.position(), from).build());
     AdaptApi.scheduler().runAt(targetCenter, () -> cue(targetCenter, arc, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .dustRing(new Rgb(255, 40, 40), 0.5D, 12, 1.0F)
-            .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F)));
+        (FxEmitter fallback) -> {
+          TradeLooks.frameRig(this, targetCenter, Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.75D, 0.5D, 0D, 10, SIGNAL_RED,
+              FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F);
+        }));
     AdaptApi.scheduler().runEntity(player, () -> {
       cue(player.eyeLocation(), FxCue.of(ArchitectDeclarations.Cues.REMOTE_SPARK), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .burst(Particles.ELECTRIC_SPARK, 4, 0.15D)

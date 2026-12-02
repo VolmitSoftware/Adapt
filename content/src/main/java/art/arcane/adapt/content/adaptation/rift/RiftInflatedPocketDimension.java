@@ -160,9 +160,10 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     Loc from = target.location().add(0.5, 0.5, 0.5);
     RiftFidelity.outOfTear(this, p, AdaptApi.platform().host().items().create(requested, moved));
     Vec3 toHand = p.eyeLocation().position().subtract(from.position());
-    cue(from, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-        .trail(Particles.PORTAL, toHand.x(), toHand.y(), toHand.z(), Math.max(0.5, toHand.length()), 6)
-        .chord(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4f, 1.7f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 1.6f));
+    cue(from, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+      cueFx.chord(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4f, 1.7f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 1.6f);
+      RiftCues.threadRig(this, from, from.add(toHand.x(), toHand.y() - 0.4D, toHand.z()), p);
+    });
     addStat(p, "rift.inflated-pocket.items-pulled", moved);
   }
 

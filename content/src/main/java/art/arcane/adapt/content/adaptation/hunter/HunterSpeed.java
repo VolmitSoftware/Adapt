@@ -37,12 +37,15 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -141,14 +144,16 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
 
   static void startedFx(Adaptation<?> owner, PlayerRef ref) {
     Vec3 back = ref.location().direction().multiply(-1);
+    Loc waist = ref.location().add(0, 0.6D, 0);
+    Looks.tether(owner, waist, waist.add(back.multiply(1.4D)), 8, new Rgb(235, 238, 242), FxKind.AESTHETIC, ref);
     Fx.now(owner, ref.location().add(0, 0.5D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, ref)
-        .trail(Particles.CLOUD, back.x(), back.y(), back.z(), 1.4D, 8)
         .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 0.5F, 1.5F, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.4F);
   }
 
   static void trailFx(Adaptation<?> owner, PlayerRef ref, Vec3 horizontal) {
     Fx.now(owner, ref.location().add(0, 0.1D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, ref)
-        .trail(Particles.CLOUD, -horizontal.x(), 0, -horizontal.z(), 0.8D, 3);
+        .particle(Particles.CLOUD, 1, -horizontal.x() * 0.4D, 0D, -horizontal.z() * 0.4D, 0.1D, 0D);
+
   }
 
   static void brakedFx(Adaptation<?> owner, PlayerRef ref) {

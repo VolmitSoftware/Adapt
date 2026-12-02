@@ -164,8 +164,8 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
     budget.healed += healed;
     TragoulCues.play(this, victim.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_BLOOD_KNUCKLES,
         TragoulCues.toward(victim.location().add(0D, 1D, 0D), p.location().add(0D, 1D, 0D)).entity("to", p.uuid())
-            .number("healed", healed).build(), FxPriority.COMBAT, p, (FxEmitter fx) -> fx
-            .line(Particles.DAMAGE_INDICATOR, p.location().x(), p.location().y() + 1D, p.location().z(), 4));
+            .number("healed", healed).build(), FxPriority.COMBAT, p, (FxEmitter fx) ->
+            SignatureRigs.bloodBeads(this, victim.location().add(0D, 1D, 0D), p.location().add(0D, 1D, 0D), p));
   }
 
   private static double heal(PlayerRef p, double amount) {

@@ -17,9 +17,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.Environment;
 
-/** Enchanting leading Nether, third ability: experience gained in the Nether charges the enchanted book in your hand. */
+/** Enchanting leading Nether, third ability: experience you gain charges the enchanted book in your hand. */
 public final class HellfireStudy extends PairAbility<HellfireStudy.Config> {
   public HellfireStudy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glowstone_dust"));
@@ -38,7 +37,7 @@ public final class HellfireStudy extends PairAbility<HellfireStudy.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerExpChangeEvent e) {
     PlayerRef player = e.player();
-    if (e.amount() <= 0 || player.world().environment() != Environment.NETHER || getActiveLevel(player) <= 0
+    if (e.amount() <= 0 || getActiveLevel(player) <= 0
         || EnchantingPairKit.bookHand(player, true, false) == null) {
       return;
     }
@@ -61,11 +60,11 @@ public final class HellfireStudy extends PairAbility<HellfireStudy.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Experience gained in the Nether charges the enchanted book in your main hand.")
+  @ConfigDescription("Experience you gain charges the enchanted book in your main hand.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Charge each point of experience gives before the level multiplier; 120 charge raises one enchantment a level.", impact = "Higher values fill books faster.")
     double chargePerExperience = 2D;
-    @ConfigDoc(value = "Multiplier on Nether experience charge at levels 1, 2 and 3.", impact = "Higher values fill books faster.")
+    @ConfigDoc(value = "Multiplier on experience charge at levels 1, 2 and 3.", impact = "Higher values fill books faster.")
     double[] multiplierByLevel = {1.25D, 1.5D, 2D};
   }
 }

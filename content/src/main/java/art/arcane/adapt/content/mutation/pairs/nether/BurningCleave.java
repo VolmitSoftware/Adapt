@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -19,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +27,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 
@@ -91,10 +93,14 @@ public final class BurningCleave extends PairAbility<BurningCleave.Config> {
         .number("radius", getConfig().radius)
         .number("arc", getConfig().halfArcDegrees * 2D)
         .build());
-    cue(primary.location().add(0D, 1D, 0D), sweep, FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .arc(Particles.FLAME, getConfig().radius, 12, Math.toRadians(player.location().yaw() + 90D),
-            Math.toRadians(getConfig().halfArcDegrees * 2D), 0D)
-        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.2F));
+    double yaw = Math.toRadians(player.location().yaw());
+    Vec3 facing = new Vec3(-Math.sin(yaw), 0D, Math.cos(yaw));
+    cue(primary.location().add(0D, 1D, 0D), sweep, FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      ElementLooks.slashRig(this, primary.location().add(0D, 1D, 0D), facing, Vec3.UP, getConfig().radius,
+          getConfig().halfArcDegrees * 0.6D, 8, new Rgb(255, 154, 60), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.2F);
+    });
+
     return Outcome.INSTANT;
   }
 

@@ -166,7 +166,9 @@ public class ModProjectileRef extends ModEntityRef implements ProjectileRef {
 
     @Override
     public void setRotation(float yaw, float pitch) {
-        projectile().absSnapRotationTo(yaw, pitch);
+        Projectile current = projectile();
+        current.absSnapRotationTo(yaw, pitch);
+        current.needsSync = true;
     }
 
     @Override

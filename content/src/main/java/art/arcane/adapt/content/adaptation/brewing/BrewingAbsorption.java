@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -90,12 +92,12 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
     cue(loc, FxCue.of(BrewingDeclarations.Cues.ABSORPTION_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
+        GearRigs.halo(this, loc, Vec3.UP, 0.9D, 0.4D, GearRigs.glass(gold), 10, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(5)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)
           .frame((f, tick, progress) -> {
-            f.dustRing(gold, 0.9D - (0.5D * progress), 12, 0.9F);
             if (tick == 0) {
               f.particle(Particles.END_ROD, 4, 0, 0.3D, 0, 0.15D, 0.02D)
                   .chord(Sounds.BLOCK_BREWING_STAND_BREW, 0.7F, 1.4F, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F);

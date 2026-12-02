@@ -41,6 +41,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -52,6 +54,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -140,8 +143,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
         (FxEmitter fx) -> fx.particle(Particles.CRIT, 6, 0, 1, 0, 0.3D, 0.05D)
             .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.4F, 0.8F));
     if (!HoldPort.current().available()) {
-      Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-          .line(Particles.CRIT, mob.x(), mob.y(), mob.z(), 8);
+      Looks.tether(owner, p.eyeLocation().add(0, -0.4D, 0), mob, 10, Rgb.of(0x8B5A2B), FxKind.FUNCTIONAL, p);
     }
   }
 
@@ -155,9 +157,13 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   static void hurlFx(Adaptation<?> owner, PlayerRef cause, LivingRef target, Vec3 velocity) {
     FxArgs args = FxArgs.builder().vector("velocity", velocity).build();
     Fx.cue(owner, target, new FxCue(UnarmedDeclarations.cue("hurl"), args), FxPriority.COMBAT, FxKind.AESTHETIC, cause,
-        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0, 0.8D, 0, 0.25D, 0.05D)
-            .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 1.6D, 6)
-            .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F));
+        (FxEmitter fx) -> {
+          Loc chest = target.location().add(0, 0.8D, 0);
+          Vec3 behind = velocity.lengthSquared() < 1.0E-6D ? Vec3.ZERO : velocity.normalize().multiply(-1.6D);
+          MotionRigs.gust(owner, target.location(), 0.3D, 1.2D, 7, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, cause);
+          Looks.tetherRig(owner, chest.add(behind.x(), behind.y(), behind.z()), chest, 8, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, cause);
+          fx.particle(Particles.CLOUD, 4, 0, 0.8D, 0, 0.25D, 0.05D).sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F);
+        });
     if (HoldPort.current().available()) {
       return;
     }

@@ -2622,11 +2622,11 @@ description = "Sytytä 2 500 lähitaisteluhyökkääjää palaessasi"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Netherin muurari"
-description = "Louhi Netherissä 1 000 netherrack-, basaltti- tai mustakivilohkoa"
+description = "Louhi 1 000 netherrack-, basaltti- tai mustakivilohkoa"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Basaltinmurtaja"
-description = "Louhi Netherissä 25 000 netherrack-, basaltti- tai mustakivilohkoa"
+description = "Louhi 25 000 netherrack-, basaltti- tai mustakivilohkoa"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Striderin ratsastaja"
@@ -3270,6 +3270,7 @@ lore2 = "Täyttöjä minuutissa"
 lore = ["Käsi täyttyy automaattisesti shulkereista ja nyyteistä", "Täyttöjä minuutissa"]
 
 [adapt.architect.steady_hands]
+usage = "Hiivi asettaessasi kuutioita tyhjän ilman ylle"
 name = "Vakaat kädet"
 description = "Siltojen rakentaminen tyhjän ilman yllä ei aiheuta tönäisyä, putoamiset ovat pehmeämpiä ja rytmi tasaisempi."
 lore1 = "Ei tönäisyä siltaa rakentaessa"
@@ -3277,9 +3278,9 @@ lore2 = "Lisälohkoja turvallista putoamiskorkeutta"
 lore = ["Ei tönäisyä siltaa rakentaessa", "Lisälohkoja turvallista putoamiskorkeutta"]
 
 [adapt.architect.chalk_line]
-usage = "Napsauta ilmaa hiipien tyhjentääksesi kädessä olevan sauvan oppaan"
+usage = "Vaihda kättä sauvalla vaihtaaksesi tilaa, hiipien taaksepäin; napsauta ilmaa hiipien tyhjentääksesi"
 name = "Liituviiva"
-description = "Valmista Liitusauvoja, jotka piirtävät viivoja, murtoviivoja, ympyröitä ja kaaria lohko-oppaiksi. Taso 1 avaa suorat viivat, taso 2 murtoviivat, taso 3 ympyrät ja taso 4 kaaret."
+description = "Valmista liitusauva, joka piirtää palikkaoppaita viivoina, murtoviivoina, ympyröinä, kaarina, palloina ja laatikoina, sekä mittanauha, joka näyttää kahden palikan välisen etäisyyden ja koon. Taso 1 avaa sauvan viiva- ja murtoviivatilat sekä mittanauhan, taso 2 ympyrät, kaaret, pallot ja kuutiot."
 lore1 = "Uudet sauvareseptit näkyvät vanilla-reseptikirjassasi"
 lore = ["Uudet sauvareseptit näkyvät vanilla-reseptikirjassasi"]
 requires_level = "Vaatii Liituviivan tason"
@@ -3297,26 +3298,45 @@ invalid_shape = "Näistä pisteistä ei voi muodostaa tätä apuviivaa"
 guide_too_large = "Tämä apuviiva loisi liikaa merkkejä"
 guide_out_of_bounds = "Tämä apuviiva ulottuisi tämän maailman rakennuskorkeuden yli"
 invalid_plan = "Tämä sauva ei voinut tallentaa valittua apuviivaa"
+length = "{length} palikkaa"
+radius = "Säde {radius}"
+size = "{size}, {volume} palikkaa"
+measure = "{distance} palikkaa  dx {dx} dy {dy} dz {dz}  {size}, {volume} palikkaa"
+tape_start = "Mittanauhan alku asetettu"
+no_guide = "Ei mitattavaa liituopasta"
 
 [adapt.architect.chalk_line.tool]
 clear = "Napsauta ilmaa hiipien tyhjentääksesi tämän sauvan"
-persistent = "Tallennetulla apuviivalla ei ole ajastinta"
+modes = "Vaihda kättä seuraavaan tilaan, hiipien taaksepäin"
+wand_name = "Liitusauva ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Liituviivain"
+[adapt.architect.chalk_line.tool.tape]
+name = "Mittanauha"
+usage = "Napsauta kahta palikkaa; napsauta ilmaa oikealla mitataksesi liituoppaasi"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Viiva"
 usage = "Napsauta alkua hiiren vasemmalla ja loppua hiiren oikealla painikkeella"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Liitumurtoviivasauva"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Murtoviiva"
 usage = "Aloita hiiren vasemmalla painikkeella ja lisää taitepisteitä oikealla"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Liituympyräharppi"
+[adapt.architect.chalk_line.mode.circle]
+name = "Ympyrä"
 usage = "Napsauta keskipisteen pintaa vasemmalla ja sädettä oikealla painikkeella"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Liitukaarijousi"
+[adapt.architect.chalk_line.mode.arc]
+name = "Kaari"
 usage = "Napsauta alkua hiiren vasemmalla sekä väli- ja loppupisteitä oikealla painikkeella"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Pallo"
+usage = "Napsauta keskipistettä vasemmalla ja sädettä oikealla painikkeella"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Kuutio"
+usage = "Napsauta kulmaa vasemmalla ja vastakkaista kulmaa oikealla painikkeella"
 
 [adapt.architect.demolition]
 name = "Muurarin pyyhekumi"
@@ -3873,6 +3893,7 @@ name = "Malmin jälleenrakennus"
 description = "Valmista malmit uudelleen niiden perusosista!"
 
 [adapt.crafting.leather]
+usage = "Napsauta nuotiota oikealla mätä liha kädessä"
 name = "Valmistettava nahka"
 description = "Valmista nahkaa mädästä lihasta"
 
@@ -5652,15 +5673,16 @@ lore1 = "Mahdollisuus perua tulivahinko"
 lore = ["Mahdollisuus perua tulivahinko"]
 
 [adapt.nether.lava_walker]
+usage = "Kävele laavan päälle; hiivi upotaksesi"
 name = "Laavakulkija"
-description = "Astele laavan yli Netherissä nälän hinnalla."
+description = "Astele laavan yli nälän hinnalla."
 lore1 = "Laavalla kulkemisen nopeus"
 lore2 = "Nälkäkustannus työntöä kohden"
 lore = ["Laavalla kulkemisen nopeus", "Nälkäkustannus työntöä kohden"]
 
 [adapt.nether.ghast_ward]
 name = "Ghast-suoja"
-description = "Kestä ghastien räjähdyksiä ja wither-luurankojen kaukohyökkäyksiä Netherissä."
+description = "Kestä ghastien räjähdyksiä ja wither-luurankojen kaukohyökkäyksiä."
 lore1 = "Ghast-ammusten vähennys"
 lore2 = "Räjähdysvahingon vähennys"
 lore3 = "Wither-luurankojen nuolivahingon vähennys"
@@ -5697,7 +5719,7 @@ lore = ["Hyökkääjän sytytyksen kesto", "Lisätulivahinko palaessa"]
 
 [adapt.nether.netherrack_mason]
 name = "Netherrack-muurari"
-description = "Louhi hornakiveä, basalttia ja mustakiveä nopeammin Netherissä toisinaan lisäpudotusten kera."
+description = "Louhi hornakiveä, basalttia ja mustakiveä nopeammin, toisinaan lisäpudotusten kera."
 lore1 = "Kaivunopeuden taso"
 lore2 = "Lisäpudotuksen mahdollisuus"
 lore = ["Kaivunopeuden taso", "Lisäpudotuksen mahdollisuus"]
@@ -5711,11 +5733,11 @@ lore = ["Striderin nopeustaso", "Laavalla satulasta noustessa käytettävä pela
 
 [adapt.nether.crimson_feast]
 name = "Karmiinijuhla"
-description = "Syö nethersieniä ja vääntyneitä kasveja, ja saa tulenkestävyyttä mistä tahansa ateriasta Netherissä."
+description = "Syö nethersieniä ja vääntyneitä kasveja, ja saa tulenkestävyyttä mistä tahansa ateriasta."
 lore1 = "Palautuva ruoka kasvia kohden"
 lore2 = "Kylläisyys kasvia kohden"
-lore3 = "Nether-aterian tulenkestävyys"
-lore = ["Palautuva ruoka kasvia kohden", "Kylläisyys kasvia kohden", "Nether-aterian tulenkestävyys"]
+lore3 = "Tulenkestävyys ateriaa kohden"
+lore = ["Palautuva ruoka kasvia kohden", "Kylläisyys kasvia kohden", "Tulenkestävyys ateriaa kohden"]
 
 [adapt.nether.ashwalker]
 name = "Tuhkakulkija"
@@ -5831,6 +5853,15 @@ description = "Kiven rikkominen kerryttää lyhytikäistä kasautuvaa vahingonke
 lore1 = "Louhi kiveä kerryttääksesi Kivinahka-kertymiä"
 lore2 = "Korkein Vastustustaso"
 lore = ["Louhi kiveä kerryttääksesi Kivinahka-kertymiä", "Korkein Vastustustaso"]
+
+[adapt.pickaxe.glow_miner]
+name = "Hehkukaivaja"
+description = "Lähellä olevat malmit hehkuvat valolla, jonka vain sinä näet, kun käytät kultakypärää."
+usage = "Pue kultakypärä"
+lore1 = "Hehkun kantama lohkoina, Hakku-tason mukaan"
+lore2 = "Kantama Hakku-tasoa kohti"
+lore3 = "Hiili ja kupari hehkuvat himmeästi, rauta keskitasoisesti, kulta kirkkaasti, timantti kirkkaimmin"
+lore = ["Hehkun kantama lohkoina, Hakku-tason mukaan", "Kantama Hakku-tasoa kohti", "Hiili ja kupari hehkuvat himmeästi, rauta keskitasoisesti, kulta kirkkaasti, timantti kirkkaimmin"]
 
 [adapt.ranged.arrow_recovery]
 name = "Nuolen palautus"
@@ -6315,6 +6346,12 @@ quip = "Kääpiöt olisivat ylpeitä. Melkein."
 unlock_quip_1 = "Kalliota ja kiveä, luihin asti"
 unlock_quip_2 = "Hyvä, että jatkoit kaivamista"
 
+[adapt.skill.pickaxe.group]
+mining = "Louhinta"
+yield = "Saalis"
+senses = "Aistit"
+upkeep = "Huolto"
+
 [adapt.skill.ranged]
 name = "Kaukotaistelu"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Hiipimisnopeuden lisäys"
 lore = ["Hiipimisnopeuden lisäys"]
 
 [adapt.stealth.ender_veil]
+usage = "Hiivi katsoessasi Endermania"
 name = "Enderverho"
 description = "Katso endermiehiä suututtamatta niitä, ilman kurpitsaa."
 lore1 = "Endermanit eivät huomioi sinua hiipiessäsi"
@@ -15766,6 +15804,10 @@ description = ["XP-kertymän säätö mukautukselle ”Aikapommi”."]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP tasoa kohden"
 description = ["XP-kertymän säätö mukautukselle ”Aikapommi”."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Heittonopeus"
+description = ["Nopeus lohkoina tikissä, jolla pommi lähtee kädestä; 1,5 on lumipallon nopeus."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -26115,6 +26157,82 @@ description = ["Sovelletun vastustuskykyefektin kesto tikkeinä.", "Vaikutus: Su
 label = "Enimmäisvoimakkuus"
 description = ["Suurin vastustuskyvyn voimakkuus, jonka tämä mukautus voi saavuttaa.", "Vaikutus: Suuremmat arvot sallivat voimakkaamman vahingonvähennyksen enimmäispinoilla."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Pelaaja-asetukset"
+description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Käytössä"
+description = ["Ottaa tämän ominaisuuden käyttöön tai poistaa sen käytöstä.", "Vaikutus: Aseta arvoksi false poistaaksesi toiminnon käytöstä poistamatta tiedostoja."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Pysyvä"
+description = ["Estää tavallisen poisoppimisen, kun tämä mukautus on ostettu.", "Vaikutus: Ensimmäinen osto käyttää silti määritettyä hintaa ja vahvistusta; ylläpidon ohitus voi laskea sitä ilman palautusta."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Näytä partikkelit"
+description = ["Näyttää tämän mukautuksen partikkeliefektit."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Näytä äänet"
+description = ["Toistaa tämän mukautuksen äänitehosteet."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Perushinta"
+description = ["Tämän mukautuksen oppimisessa käytettävä perustietokustannus.", "Vaikutus: Suuremmat arvot tekevät jokaisesta tasosta kalliimman tiedossa."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Hintakerroin"
+description = ["Skaalauskerroin, jota sovelletaan korkeampiin mukautustasoihin.", "Vaikutus: Suuremmat arvot kasvattavat hinnan nousua tasolta toiselle."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Enimmäistaso"
+description = ["Enimmäistaso, jonka pelaaja voi saavuttaa tässä mukautuksessa.", "Vaikutus: Suuremmat arvot sallivat useampia tasoja; pienemmät arvot rajoittavat etenemistä aiemmin."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Alkuhinta"
+description = ["Tietokustannus, joka vaaditaan tason 1 ostamiseen.", "Vaikutus: Suuremmat arvot tekevät ensimmäisen tason avaamisesta kalliimpaa."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Vaatii"
+description = ["Mukautukset, jotka pelaajan on jo täytynyt oppia, kukin muodossa adaptationId:level.", "Vaikutus: Tämän mukautuksen oppiminen tai tasottaminen evätään, kunnes jokainen lueteltu mukautus on opittu kyseiselle tasolle, eikä niitä voi unohtaa sen alle, kun tämä on opittu."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Kantaman perusarvo"
+description = ["Hehkun kantama lohkoina Hakku-tasolla 0.", "Vaikutus: Suuremmat arvot valaisevat kauempana olevia malmeja alusta asti."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Kantama taitotasoa kohti"
+description = ["Kantamaan lisättävät lohkot Hakku-taidon tasoa kohti.", "Vaikutus: Suuremmat arvot kasvattavat kantamaa nopeammin taidon myötä."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Enimmäiskantama"
+description = ["Suurin hehkun kantama lohkoina; yli 24:n arvot lasketaan 24:ksi.", "Vaikutus: Suuremmat arvot valaisevat kauempana olevia malmeja, mutta jokainen skannaus lukee enemmän lohkoja."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Valojen enimmäismäärä"
+description = ["Yksityisten valolohkojen enimmäismäärä, jonka yksi pelaaja näkee kerralla; yli 256:n arvot lasketaan 256:ksi.", "Vaikutus: Suuremmat arvot valaisevat useampia malmipintoja, mutta lähettävät enemmän lohkopäivityksiä."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Lohkolukuja tikkiä kohti"
+description = ["Maailman lohkojen enimmäismäärä, joka luetaan tikkiä kohti yhden pelaajan skannauksessa; yli 8192:n arvot lasketaan 8192:ksi.", "Vaikutus: Suuremmat arvot saavat skannaukset valmiiksi nopeammin, mutta vievät enemmän palvelinaikaa tikkiä kohti."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Himmeä valo"
+description = ["Hiili-, kupari- ja Nether-kvartsimalmin valotaso.", "Vaikutus: Suuremmat arvot saavat yleiset malmit hehkumaan kirkkaammin."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Keskitason valo"
+description = ["Rauta-, punakivi- ja lasuurimalmin valotaso.", "Vaikutus: Suuremmat arvot saavat keskitason malmit hehkumaan kirkkaammin."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Kirkas valo"
+description = ["Kulta- ja Nether-kultamalmin valotaso.", "Vaikutus: Suuremmat arvot saavat kultamalmit hehkumaan kirkkaammin."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Loistava valo"
+description = ["Timantti- ja smaragdimalmin sekä muinaisen romun valotaso.", "Vaikutus: Suuremmat arvot saavat harvinaisimmat malmit hehkumaan kirkkaammin."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26299,6 +26417,14 @@ description = ["Mukautukset, jotka pelaajan on jo täytynyt oppia, kukin muodoss
 label = "Osumatodennäköisyys"
 description = ["Todennäköisyys, että mukautus ”Nuolen palautus” laukeaa.", "Vaikutus: Lisää tai poista merkintöjä hallitaksesi, mitkä arvot otetaan mukaan."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Laukaisimet"
+description = ["Jousien, varsijousien ja muiden laukaisimien esine-ID:t tai #tagit, joiden kanssa se toimii, modien omat mukaan lukien; * kaikille.", "Vaikutus: Vain listatun laukaisimen laukaukset laukaisevat sen; Pyörteen atrain ei koskaan."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26362,6 +26488,10 @@ description = ["Pudonneiden esineolioiden enimmäismäärä, joka siirretään y
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Kohde-efektien enimmäismäärä aktivointia kohden"
 description = ["Onnistuneiden noutojen enimmäismäärä, jotka saavat yksilölliset jälkiefektit.", "Vaikutus: Pienemmät arvot vähentävät partikkelien ja äänten lähetystä; arvot rajoitetaan ehdottomaan enimmäismäärään 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -26431,6 +26561,10 @@ description = ["Enimmäisraja, jota sovelletaan mukautukseen ”Kellujat”."]
 label = "Taito-XP laukeamisesta"
 description = ["XP-kertymän säätö mukautukselle ”Kellujat”."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26479,6 +26613,10 @@ description = ["Säätää mukautuksen ”Voimalaukaus” pitkän laukauksen haa
 label = "Nopeuden kerroin"
 description = ["Skaalaus, jota sovelletaan mukautukseen ”Voimalaukaus”."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26523,9 +26661,13 @@ description = ["Mukautukset, jotka pelaajan on jo täytynyt oppia, kukin muodoss
 label = "Ohita passiiviset olennot"
 description = ["Sulkee passiiviset ja neutraalit olennot pois kohdelukituksista, automaattisista ketjuista ja hakeutuvan nuolen vahingosta.", "Vaikutus: Kun tämä on käytössä, tavalliset avustamattomat nuoliosumat eivät muutu."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Lukituskantama"
-description = ["Suurin etäisyys, jolta jousen vetäminen voi lukittua olentoon.", "Vaikutus: Suuremmat arvot sallivat kohteiden lukitsemisen kauempaa."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Lukituskantaman alkuarvo"
+description = ["Etäisyys, jolta jousen vetäminen voi lukittua olentoon tasolla 1.", "Vaikutus: Suuremmat arvot sallivat kohteiden lukitsemisen kauempaa matalilla tasoilla."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Lukituskantaman loppuarvo"
+description = ["Etäisyys, jolta jousen vetäminen voi lukittua olentoon enimmäistasolla.", "Vaikutus: Suuremmat arvot sallivat kohteiden lukitsemisen kauempaa korkeilla tasoilla."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Lukituksen aikakatkaisu (ms)"
@@ -26635,6 +26777,14 @@ description = ["XP, joka annetaan, kun hakeutuva laukaus hyväksytään.", "Vaik
 label = "XP osumaa kohden"
 description = ["XP, joka annetaan jokaisesta hakeutuvan nuolen osumasta.", "Vaikutus: Suuremmat arvot palkitsevat osuneet hakeutuvat laukaukset enemmän."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Laukaisimet"
+description = ["Jousien, varsijousien ja muiden laukaisimien esine-ID:t tai #tagit, joiden kanssa se toimii, modien omat mukaan lukien; * kaikille.", "Vaikutus: Vain listatun laukaisimen laukaukset laukaisevat sen; Pyörteen atrain ei koskaan."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26695,6 +26845,10 @@ description = ["Bonusvahingon osuus enimmäistasolla Raskas veto -mukautukselle.
 label = "XP raskasta osumaa kohden"
 description = ["XP-kertymän säätö mukautukselle ”Raskas veto”."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26739,6 +26893,10 @@ description = ["Mukautukset, jotka pelaajan on jo täytynyt oppia, kukin muodoss
 label = "Kerroin"
 description = ["Skaalaus, jota sovelletaan mukautukseen ”Syöksylaukaus”."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -26778,6 +26936,10 @@ description = ["Tietokustannus, joka vaaditaan tason 1 ostamiseen.", "Vaikutus: 
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Vaatii"
 description = ["Mukautukset, jotka pelaajan on jo täytynyt oppia, kukin muodossa adaptationId:level.", "Vaikutus: Tämän mukautuksen oppiminen tai tasottaminen evätään, kunnes jokainen lueteltu mukautus on opittu kyseiselle tasolle, eikä niitä voi unohtaa sen alle, kun tämä on opittu."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -26874,6 +27036,10 @@ description = ["Kesto tai ajoitus, jota mukautus ”Naulitseva laukaus” käytt
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP laukeamisesta"
 description = ["XP-kertymän säätö mukautukselle ”Naulitseva laukaus”."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -27010,6 +27176,10 @@ description = ["XP-kertymän säätö mukautukselle ”Kimmokepultti”."]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Sovella kaikkiin ammuksiin"
 description = ["Antaa kimmokkeen koskea heitettäviä esineitä (lumipallot, munat, helmet, taikajuomat, kokemuspullot), jotta kaikki tuetut pelaajan ammukset voivat kimmota.", "Vaikutus: True ottaa käyttöön yleisen kimmokkeen useimmille pelaajan heittämille ammuksille."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Ammukset"
+description = ["Niiden ammusten olio- tai esine-ID:t tai #tagit, joiden kanssa se toimii, kuten minecraft:trident tai #minecraft:arrows; * kaikille.", "Vaikutus: Vain listattuja ammuksia muutetaan; kärjitetyt ja spektrinuolet säilyttävät tehosteensa."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -27190,6 +27360,10 @@ description = ["Tikittimen kuormaprosentti, jolla lentoradan segmenttejä pienen
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Esikatselun korkean kuorman segmenttiskaala"
 description = ["Segmenttiskaala, jota sovelletaan, kun korkean kuorman keventäminen on käynnissä.", "Vaikutus: Pienemmät arvot vähentävät lentoradan laskentakustannusta voimakkaammin kuormapiikkien aikana."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Laukaisimet"
+description = ["Jousien, varsijousien ja muiden laukaisimien esine-ID:t tai #tagit, joiden kanssa se toimii, modien omat mukaan lukien; * kaikille.", "Vaikutus: Vain listatun laukaisimen laukaukset laukaisevat sen; Pyörteen atrain ei koskaan."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -34245,6 +34419,7 @@ weighted = "Painotettu"
 keen = "Terävä"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Hiivi ja riko tukki kirveellä"
 name = "Puunkaato"
 description = "Yksi heilautus kaataa koko puun lehtineen suoraan tavaraluetteloosi."
 lore1 = "Kaadettuja tukkeja lyöntiä kohden"
@@ -34259,6 +34434,7 @@ lore2 = "Kaaren vahinko, osuus iskustasi"
 lore3 = "Panssarin repiminen pinoa kohden"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Napsauta ilmaa vasemmalla kirves kädessä"
 name = "Maailmanhalkaisija"
 description = "Heitetty kirves murskaa maan siinä, mihin se osuu, ja lentää sitten takaisin kaiken tiellään olevan läpi."
 lore1 = "Heiton vahinko, x lähitaistelun vahinko"
@@ -34312,6 +34488,7 @@ lore2 = "Leijumisen taso"
 lore3 = "Uudelleenvangitsemisen jäähyaika kohdetta kohden"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Jännitä jousi katsoessasi olentoa"
 name = "Varma lento"
 description = "Lukitut nuolet kaartuvat kohteeseen, Kimmokenuolet pomppivat eteenpäin ja yhteislaukaus lukitsee useita."
 lore1 = "Lukitusetäisyys"
@@ -34332,6 +34509,7 @@ name = "Ansanuoli"
 name = "Kimmokenuoli"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Nosta kilpesi juuri ennen kuin osuma osuu"
 name = "Peilisuoja"
 description = "Ajoitettu torjunta mitätöi osuman ja heijastaa sen, oli se lähitaistelua tai ammus."
 lore1 = "Ajoitusikkuna nostamisen jälkeen"
@@ -34347,6 +34525,7 @@ lore3 = "Muurin kesto"
 lore4 = "Muurin latausaika"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Nosta kilpi juoksuhypyn aikana"
 name = "Karaistu aegis"
 description = "Oikeilta vihollisilta torjutut osumat korjaavat kilpeä ja panssaria, kirveet eivät voi poistaa kilpeäsi käytöstä, ja juoksuhyppyisku kaataa vihollisen."
 lore1 = "Kilven korjaus torjuttua osumaa kohden"
@@ -34435,6 +34614,7 @@ lore2 = "Ruton leviämissäde"
 lore3 = "Ruumiin terveys lisätään novan vahinkoon"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Hiivi ja napsauta oikealla luut kädessä nostaaksesi palvelijan; hiivi ja napsauta palvelijaa oikealla luulla vaihtaaksesi sen roolin"
 name = "Kuolematon"
 description = "Luut vaimentavat osumia, kuoleman torjunta jättää sinulle 1 terveyspisteen ja luurankopalvelijat nousevat puolestasi."
 lore1 = "Luuta kohden imetty isku"
@@ -34571,6 +34751,7 @@ lore4 = "Viivästetty osuus jokaisesta osumasta"
 lore5 = "Terveysraja pelastuksen jälkeen"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Hiivi + napsauta räjähdyskuoppaa oikealla kello kädessä"
 name = "Ajan herra"
 description = "Pullo varastoi enemmän, aura nopeuttaa satoja ja työasemia, vahvistukset kestävät pidempään ja kello palauttaa räjähdysvahingon."
 lore1 = "Pullon kapasiteetti"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Osa pudonneista esineistä puuttuu"
 restore_protected = "Et voi rakentaa tähän"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Hiivi + napsauta oikealla ametistinsirpale kädessä."
 name = "Jäätynyt hetki"
 description = "Heitettävä pysähdyskenttä; osumasi sen sisällä juurruttavat kohteet paikalleen."
 lore1 = "Kentän säde"
@@ -34596,6 +34778,7 @@ lore4 = "Heiton jäähyaika"
 lore5 = "Tauko kentän jälkeen"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Hiivi ja louhi malmia"
 name = "Emäsuoni"
 description = "Kokonaiset suonet rikkoutuvat kerralla sulatettuina ja lisämalmin kera, ja synnyttäjät putoavat olentoineen."
 lore1 = "Suonen ulottuvuus"
@@ -34632,6 +34815,7 @@ worn = "Hakku kulunut loppuun"
 protected = "Pysähtyi suojattuun maahan"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Hiivi kaivaessasi upottaaksesi kuilun; hiivi + napsauta maata oikealla lapio kädessä iskeäksesi"
 name = "Maanmuokkaaja"
 description = "Kaiverra tasoja tai kuiluja pehmeään maahan, iske maahan linja ja tasoita maata Tasauspaaluilla."
 lore1 = "Kaiverrettuja lohkoja jokaisen kaivun ympärillä"
@@ -34676,6 +34860,7 @@ lore2 = "Kylvössä istutetut siemenet"
 lore3 = "Nälkää kasvuvaihetta kohden"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Napsauta satoa oikealla kuokka kädessä."
 name = "Sadonkorjuukuu"
 description = "Korjaa ja istuttaa uudelleen koko pellon kerralla, ja Linnunpelättimet hoitavat satoja ollessasi lähellä."
 lore1 = "Pellon säde"
@@ -34702,11 +34887,11 @@ lore1 = "Rakentajan sauvan sivun koko"
 lore2 = "Kuutioita liitutäyttöä kohden"
 lore3 = "Suurin liituympyrän säde"
 lore4 = "Liitumuurin korkeus"
-lore5 = "Avatut umpinaisen kiekon täytöt"
+lore5 = "Avatut umpinaiset täytöt"
 overcharge = "Kuutioita Täyttöä Kohden"
 shape = "Liitutäytön muoto"
 shape_outline = "Ääriviiva"
-shape_disc = "Täysi kiekko"
+shape_disc = "Umpinainen"
 shape_wall = "Muuri"
 built = "{placed} asetettu"
 stopped_protected = "{placed} asetettu, pysähtyi suojattuun kuutioon"
@@ -34814,6 +34999,7 @@ lore5 = "Kokemustasoja tahkokivikirjaa kohden"
 library_needs = "Tarvitset kirjan ja {levels} tasoa"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Hiivi + napsauta lumouspöytää oikealla"
 name = "Kohtalonkutoja"
 description = "Näe jokainen tarjous ja arvo uudelleen korkeammalla hyllyvoimalla."
 lore1 = "Tarjousten voimalisä"
@@ -34821,6 +35007,7 @@ lore2 = "Lasuuria uudelleenarvontaa kohden"
 lore3 = "Uudelleenarvonnan jäähyaika"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Hiivi + napsauta alasinta oikealla esine kädessä linkittääksesi sen; hiivi + napsauta lumouspöytää vasemmalla nostaaksesi sen tasoa"
 name = "Sielutaottu"
 description = "Sidottu varuste säilyy kuolemassa, kasvaa kokemuksen myötä, karistaa kiroukset ja nousee enimmäistasonsa yli."
 lore1 = "Kuollessa säilytettävät kokemustasot"
@@ -35023,7 +35210,7 @@ protected = "Et voi rakentaa tähän"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Helvetinkulkija"
-description = "Astele Netherin laavan yli, ui missä tahansa laavassa selvällä näkyvyydellä, älä välitä tulesta ja pidä pudotetut esineet turvassa."
+description = "Astele laavan yli, ui siinä selvällä näkyvyydellä, älä välitä tulesta ja pidä pudotetut esineet turvassa."
 lore1 = "Laava-askeleen voima"
 lore2 = "Nopeusbonus sieluhiekalla"
 lore3 = "Nälkä laava-askelta kohden"
@@ -35032,6 +35219,7 @@ lore5 = "Aika laavassa nälkäpistettä kohden"
 lore6 = "Pudotettujen esineiden kelluntaaika"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Napsauta oikealla wither-luurangon kallo kädessä"
 name = "Wither-kuningas"
 description = "Heitä wither-kalloja, karista Wither ja saa enemmän wither-luurangoista."
 lore1 = "Kallonheiton jäähyaika"
@@ -35417,7 +35605,7 @@ lore1 = "Ylimääräinen osa Ajan herran pidennyksestä"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Pitkä hehku"
-description = "Netherissä Ylityö antaa Tulenkestävyydelle kaksinkertaisen tavallisen lisäajan, ja ruoasta tai juomasta saatu Tulenkestävyys, kuten Karmiinijuhlan, kestää vielä pidempään."
+description = "Ylityö antaa Tulenkestävyydelle kaksinkertaisen tavallisen lisäajan, ja ruoasta tai juomasta saatu Tulenkestävyys, kuten Karmiinijuhlan, kestää vielä pidempään."
 lore1 = "Pidempi Tulenkestävyys"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Odotus golemia kohti"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Basalttimurtajat"
-description = "Murtajagolemisi rikkovat basalttia, mustakiveä ja hornakiveä nopeammin Netherissä."
+description = "Murtajagolemisi rikkovat basalttia, mustakiveä ja hornakiveä nopeammin."
 lore1 = "Nopeampi Netherin kiven raivaus"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "Nimet ja tasot"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Hiilloksen silmä"
-description = "Netherissä Tarkka silmä piirtää ääriviivat myös muinaisjäänteille, kullatulle mustakivelle ja arkuille ympärilläsi olevan kiven läpi hitaalla pulssilla."
+description = "Tarkka silmä piirtää ääriviivat myös muinaisjäänteille, kullatulle mustakivelle ja arkuille ympärilläsi olevan kiven läpi hitaalla pulssilla."
 lore1 = "Kantama kallion läpi"
 lore2 = "Aika pulssien välillä"
 
@@ -39325,7 +39513,7 @@ lore1 = "Katettuja esineitä minuutissa"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Helvetintulen tutkimus"
-description = "Netherissä saamasi kokemus lataa pääkätesi lumotun kirjan, nopeammin korkeammilla tasoilla."
+description = "Saamasi kokemus lataa pääkätesi lumotun kirjan, nopeammin korkeammilla tasoilla."
 lore1 = "Netherin latauskerroin"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "Harvinaisen saaliin todennäköisyys"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Hiilosansa"
-description = "Ansasi Netherissä sytyttävät tuleen kaiken, mikä laukaisee ne."
+description = "Ansasi sytyttävät tuleen kaiken, mikä laukaisee ne."
 lore1 = "Palaa"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "Harvinaisen pokaalin todennäköisyys"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Poltettu louhos"
-description = "Passiivinen: kun kaivat netherrackia, basalttia tai mustakiveä Netherissä, lohko voi pudota jo työstettynä: netherrack Netherin tiilinä, basaltti kiillotettuna basalttina ja mustakivi kiillotettuina mustakivitiilinä."
+description = "Passiivinen: kun kaivat netherrackia, basalttia tai mustakiveä, lohko voi pudota jo työstettynä: netherrack Netherin tiilinä, basaltti kiillotettuna basalttina ja mustakivi kiillotettuina mustakivitiilinä."
 lore1 = "Pudotukset työstettyinä"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "Suurempi todennäköisyys Tutkijan onnella"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Raunioiden löydöt"
-description = "Passiivinen: Netherin kivi, jonka rikot Netherissä (netherrack, basaltti, mustakivi ja niiden kiillotetut muodot), paljastaa silloin tällöin löydön: yleensä kultahippuja tai kvartsia, joskus saviruukun sirpaleen tai kultaharkon."
+description = "Passiivinen: Netherin kivi, jonka rikot (netherrack, basaltti, mustakivi ja niiden kiillotetut muodot), paljastaa silloin tällöin löydön: yleensä kultahippuja tai kvartsia, joskus saviruukun sirpaleen tai kultaharkon."
 lore1 = "Rikkomisia keskimäärin löytöä kohden"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "Kirjan todennäköisyys kauppaa kohden"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Tuhka-aarre"
-description = "Passiivinen: Netherin kivi, jonka rikot Netherissä (netherrack, basaltti, mustakivi ja niiden kiillotetut muodot), voi paljastaa löydön: kultahippuja, kvartsia tai Blaze-jauhetta, ja harvoin muinaisia jäänteitä."
+description = "Passiivinen: Netherin kivi, jonka rikot (netherrack, basaltti, mustakivi ja niiden kiillotetut muodot), voi paljastaa löydön: kultahippuja, kvartsia tai Blaze-jauhetta, ja harvoin muinaisia jäänteitä."
 lore1 = "Löydön todennäköisyys rikkomista kohden"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "Sulatettu malmi"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Tulikivinahka"
-description = "Passiivinen: jokainen Netherissä rikkomasi Netherin kivilohko lisää pinon, ja muutaman pinon välein Vastustuskykysi nousee tasolla, ylärajaan asti. Pinot hälvenevät muutaman sekunnin kuluttua viimeisestä rikkomisesta."
+description = "Passiivinen: jokainen rikkomasi Netherin kivilohko lisää pinon, ja muutaman pinon välein Vastustuskykysi nousee tasolla, ylärajaan asti. Pinot hälvenevät muutaman sekunnin kuluttua viimeisestä rikkomisesta."
 lore1 = "Rikkomisia Vastustuskyvyn tasoa kohden"
 lore2 = "Vastustuskyvyn korkein taso"
 
@@ -40540,7 +40728,7 @@ lore1 = "Golemien kantama"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Helvetin koirat"
-description = "Passiivinen: kun olet Netherissä tai palat, lähelläsi olevat lemmikkisi eivät ota tuli-, laava- tai magmavahinkoa, ja niiden lähitaisteluiskut voivat sytyttää kohteen palamaan."
+description = "Passiivinen: lähelläsi olevat lemmikkisi eivät ota tuli-, laava- tai magmavahinkoa, ja niiden lähitaisteluiskut voivat sytyttää kohteen palamaan."
 lore1 = "Lemmikkien kantama"
 lore2 = "Puremasytytyksen todennäköisyys"
 
@@ -40669,7 +40857,7 @@ lore1 = "Jäässä"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Ghast-laukaisu"
-description = "Passiivinen: Netherissä ghastin tulipallo tai räjähdys, joka vahingoittaa sinua, heittää sinut katsomaasi suuntaan tyrmäyksen sijaan. Sen jälkeinen alastulo ei tee putoamisvahinkoa, tiettyyn korkeuteen asti."
+description = "Passiivinen: ghastin tulipallo tai räjähdys, joka vahingoittaa sinua, heittää sinut katsomaasi suuntaan tyrmäyksen sijaan. Sen jälkeinen alastulo ei tee putoamisvahinkoa, tiettyyn korkeuteen asti."
 lore1 = "Laukaisun etäisyys"
 lore2 = "Turvallinen putoamiskorkeus"
 
@@ -40735,7 +40923,7 @@ lore1 = "Tulenkestävyys kasvia kohden"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Sienijuoksija"
-description = "Passiivinen: kun olet syönyt Netherin kasvin Karmiinijuhlalla, juokseminen Netherissä ei maksa hetkeen nälkää, ja juokset nopeammin hornakivellä, basaltilla, sieluhiekalla ja sielumullalla."
+description = "Passiivinen: kun olet syönyt Netherin kasvin Karmiinijuhlalla, juokseminen ei maksa hetkeen nälkää, ja juokset nopeammin hornakivellä, basaltilla, sieluhiekalla ja sielumullalla."
 lore1 = "Aika jokaisen kasviaterian jälkeen"
 lore2 = "Nopeus Netherin kivellä"
 
@@ -40746,19 +40934,19 @@ lore1 = "Välähdyksen etäisyys"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Laavahihna"
-description = "Passiivinen: kun kuljet laavan yli Netherissä Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki), muutama lähelläsi oleva lemmikkisi vedetään perässäsi, eivätkä ne ota tuli- tai laavavahinkoa."
+description = "Passiivinen: kun kuljet laavan yli Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki), muutama lähelläsi oleva lemmikkisi vedetään perässäsi, eivätkä ne ota tuli- tai laavavahinkoa."
 lore1 = "Kannettavat lemmikit"
 lore2 = "Lemmikkien kantama"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Laavaaura"
-description = "Nosta kilpesi kulkiessasi laavan yli Netherissä Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki) työntääksesi edellesi aallon, joka sytyttää edessäsi olevat olennot palamaan ja heittää ne taaksepäin. Jokainen osuva aalto maksaa nälkäpisteen (puolikas koipi)."
+description = "Nosta kilpesi kulkiessasi laavan yli Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki) työntääksesi edellesi aallon, joka sytyttää edessäsi olevat olennot palamaan ja heittää ne taaksepäin. Jokainen osuva aalto maksaa nälkäpisteen (puolikas koipi)."
 lore1 = "Aallon pituus"
 lore2 = "Palamisaika"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Laavaluistelija"
-description = "Passiivinen: kun kuljet laavan yli Netherissä Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki), spurttaaminen luistattaa sinua lähes spurttinopeudella, ja hyppääminen kimmottaa sinut ylös laavasta."
+description = "Passiivinen: kun kuljet laavan yli Helvetinkulkijalla (laavalla liikkuminen työntää sinua sen poikki), spurttaaminen luistattaa sinua lähes spurttinopeudella, ja hyppääminen kimmottaa sinut ylös laavasta."
 lore1 = "Spurttinopeudesta"
 lore2 = "Kimmokorkeus"
 
@@ -41741,7 +41929,7 @@ lore2 = "Juoksu tarvitaan ensin"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Oikotie helvetin läpi"
-description = "Netherissä aloittamasi Repeämäportin kanavointi vie vähemmän aikaa, eikä ylimmällä tasolla jätä Sokeutta saapuessasi."
+description = "Repeämäportin kanavointi vie vähemmän aikaa, eikä ylimmällä tasolla jätä Sokeutta saapuessasi."
 lore1 = "Tavallisesta kanavointiajasta"
 lore2 = "Sokeus saapumisen jälkeen"
 

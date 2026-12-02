@@ -11,7 +11,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -200,9 +199,10 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     RiftFidelity.outline(p, "phase-tag", target, RiftFidelity.RIFT, (int) Math.max(1L, getConfig().tagMillis / 50L),
         true);
     cue(target.location().add(0D, 1D, 0D), FxCue.of(RiftCues.BLINK), FxPriority.COMBAT, FxKind.FUNCTIONAL, p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.PORTAL, 0.8, 10, 1.0)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+          RiftCues.ringRig(this, target.location().add(0D, 1D, 0D), p, 1.1D, 0.3D);
+        });
     addStat(p, "rift.phase-step.tags", 1);
   }
 

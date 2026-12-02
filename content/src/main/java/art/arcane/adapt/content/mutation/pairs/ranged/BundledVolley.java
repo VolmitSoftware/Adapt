@@ -14,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -47,7 +49,7 @@ public final class BundledVolley extends PairAbility<BundledVolley.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0 || bundled(player.inventory().offHand()) <= 0) {
       return;
     }
@@ -73,6 +75,7 @@ public final class BundledVolley extends PairAbility<BundledVolley.Config> {
     ProjectileRef arrow = ArrowShots.arrow(shot);
     Vec3 velocity = arrow.velocity();
     double damage = arrow.damage() * getConfig().extraDamageShare;
+    ArrowPickup pickup = arrow.pickupRule();
     for (int i = 0; i < extra; i++) {
       double yaw = Math.toRadians(getConfig().spreadDegrees * ((i / 2) + 1) * (i % 2 == 0 ? 1 : -1));
       Vec3 split = rotateYaw(velocity, yaw);
@@ -80,6 +83,7 @@ public final class BundledVolley extends PairAbility<BundledVolley.Config> {
         launched.setVelocity(split);
         launched.setDamage(damage);
         launched.setCritical(arrow.isCritical());
+        launched.setPickupRule(pickup);
       });
     }
     cue(player.eyeLocation(), new FxCue(RangedPairCues.BUNDLED_VOLLEY, FxArgs.builder().integer("arrows", extra).vector("direction", velocity).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
@@ -127,6 +131,10 @@ public final class BundledVolley extends PairAbility<BundledVolley.Config> {
 
   @ConfigDescription("A bow shot with a bundle of arrows in the off hand splits, spending extra arrows from the bundle.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Extra arrows a split shot spends from the bundle at levels 1, 2 and 3.", impact = "Higher values fire wider volleys.")
     int[] extraArrowsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Share of the shot's damage each extra arrow deals.", impact = "Higher values make the extra arrows hit harder.")

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
@@ -14,7 +15,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -50,6 +50,7 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   private static final Id CUE = Id.adapt("chronos/shield_bubble");
 
   private static final int PULSE_TICKS = 2;
+  private static final int RIG_EVERY = 8;
   private static final int SLOWNESS = 4;
   private static final int JUMP_LOCK = -6;
   private static final double SHIELD_REACH = 0.8D;
@@ -153,7 +154,11 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
       catchAround(center);
       cue(center, new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.TRAIL, FxKind.AESTHETIC,
           player,
-          (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, radius, 8, 0D));
+          (FxEmitter cueFx) -> {
+            if (ticksLeft % RIG_EVERY < PULSE_TICKS) {
+              ChronosCues.marksRig(ShieldBubble.this, center.add(0D, -0.9D, 0D), FxKind.AESTHETIC, player, radius, radius);
+            }
+          });
     }
 
     private void catchAround(Loc center) {

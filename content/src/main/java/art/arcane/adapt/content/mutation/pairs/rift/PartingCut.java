@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -110,10 +111,14 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
     attacker.damage(damage, player);
     Loc at = attacker.location();
     cue(image, new FxCue(CUE, RiftCues.path(image, at.add(0D, 1D, 0D))), FxPriority.TRANSITION, FxKind.AESTHETIC,
-        player, (FxEmitter cueFx) -> cueFx
-        .column(Particles.SQUID_INK, 10, 1.8D)
-        .line(Particles.SWEEP_ATTACK, at.x() - image.x(), at.y() + 1D - image.y(), at.z() - image.z(), 4)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F));
+        player, (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F);
+          Loc chest = at.add(0D, 1D, 0D);
+          Vec3 toward = new Vec3(chest.x() - image.x(), 0D, chest.z() - image.z());
+          RiftCues.tearRig(this, image.add(0D, 1D, 0D), toward, player, 1.9D, 0.7D, 12);
+          RiftCues.threadRig(this, image.add(0D, 1.1D, 0D), chest, player);
+          fx(chest, FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D);
+        });
     return Outcome.INSTANT;
   }
 

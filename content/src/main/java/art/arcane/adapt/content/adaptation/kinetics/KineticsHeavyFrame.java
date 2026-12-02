@@ -16,7 +16,6 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -27,6 +26,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,6 +35,7 @@ import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -191,9 +192,10 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     if (entering) {
       HudStatus.toggle(p.uuid(), this, true);
       LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_CRACKS));
-      cue(p, FxCue.of(KineticsMotionIds.CUE_PLANTED), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-          .ring(Particles.CLOUD, 0.55D, 8, 0.05D)
-          .sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F));
+      cue(p, FxCue.of(KineticsMotionIds.CUE_PLANTED), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        MotionRigs.crack(this, p.location(), 0.8D, 16, FxKind.AESTHETIC, p);
+        fx.sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F);
+      });
     }
   }
 
@@ -203,9 +205,10 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
       LayerPort.current().hide(p, KineticsMotionIds.LAYER_CRACKS);
       cue(p, new FxCue(KineticsMotionIds.CUE_PLANTED, FxArgs.builder().flag("release", true).build()), FxPriority.TRANSITION,
-          FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-              .ring(Particles.CLOUD, 0.55D, 6, 0.05D)
-              .sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F));
+          FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+            MotionRigs.gust(this, p.location(), 0.3D, 1.0D, 7, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, p);
+            fx.sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F);
+          });
     }
   }
 

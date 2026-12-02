@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -11,7 +12,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -36,6 +37,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -66,7 +68,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !ArrowShots.fullDraw(e) || !HunterSnares.isSnareItem(player.inventory().offHand())
         || getActiveLevel(player) <= 0) {
       return;
@@ -77,7 +79,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     Integer level = CARRIED.get(e.projectile());
-    PlayerRef player = level == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = level == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null) {
       return;
     }
@@ -96,7 +98,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
           && HunterFidelity.SNARE.place(landing, getConfig().armedTicks)) {
         return;
       }
-      fx(e.projectile().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.CRIT, 0.8D, 8, 0D);
+      GearRigs.halo(this, e.projectile().location(), Vec3.UP, 1.0D, 0.6D, Id.minecraft("brown_wool"), 8, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     }
   }
 
@@ -150,7 +152,8 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     target.setVelocity(Vec3.ZERO);
     cue(target, new FxCue(HunterFidelity.CUE_SNARE_SNAP, FxArgs.builder().integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.7D, 10, 0.1D));
+        (FxEmitter emitter) -> GearRigs.halo(this, target.location().add(0D, 0.2D, 0D), Vec3.UP, 0.9D, 0.45D, Id.minecraft("brown_wool"), 10,
+            FxKind.AESTHETIC, owner, GearRigs.FALLBACK));
   }
 
   private record Armed(Loc at, PlayerRef owner, int holdTicks, long untilTick) {
@@ -158,6 +161,10 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
 
   @ConfigDescription("A fully drawn arrow carries the snare in your off hand, holding what it hits or arming where it lands.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks a snared mob is held at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
     int[] holdTicksByLevel = {20, 30, 40};
     @ConfigDoc(value = "Ticks an armed snare waits for a mob.", impact = "Higher values keep missed snares set longer.")

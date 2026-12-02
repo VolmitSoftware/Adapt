@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -118,8 +119,8 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.ENCHANT, (0.7D * (1.0D - progress)) + 0.1D, 1.4D, 2, progress * Math.PI * 2.0D);
           if (tick == 0) {
+            Looks.gatherRig(this, p.location(), 0.8D, 1.4D, 6, f.color(), FxKind.AESTHETIC, p);
             f.particle(Particles.VILLAGER_HAPPY, 4, 0, 1.0D, 0, 0.3D, 0)
                 .column(Particles.END_ROD, rods, 1.2D)
                 .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.4F);

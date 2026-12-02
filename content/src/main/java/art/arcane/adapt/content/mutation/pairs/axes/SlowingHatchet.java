@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -83,8 +83,7 @@ public final class SlowingHatchet extends PairAbility<SlowingHatchet.Config> {
     Loc middle = target.location().add(0D, target.height() * 0.5D, 0D);
     AxesKit.cue(this, target, AxesDeclarations.CUE_SLOWING_CLOCK, FxArgs.builder().number("stacks", next)
             .number("rooted", rooted ? 1 : 0).number("ticks", ticks).build(), FxPriority.COMBAT, use.player(),
-        () -> fx(middle, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-            .ring(Particles.REVERSE_PORTAL, 0.6D, rooted ? 16 : 8, 0D));
+        () -> GearRigs.clock(this, target.location().add(0D, 0.05D, 0D), 0.5D + next * 0.1D, 20, FxKind.AESTHETIC, use.player(), GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

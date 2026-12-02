@@ -6,19 +6,41 @@ import java.util.List;
 /** Records draw calls as text, one line each; text is 6 units per character and 9 units tall. */
 public final class RecordingDraw implements UiDraw {
     private final List<String> calls = new ArrayList<>();
+    private final List<Integer> layers = new ArrayList<>();
+    private final int width;
+    private final int height;
+
+    public RecordingDraw() {
+        this(320, 240);
+    }
+
+    public RecordingDraw(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
 
     public List<String> calls() {
         return calls;
     }
 
+    /** How many calls had been recorded at each layer break. */
+    public List<Integer> layers() {
+        return layers;
+    }
+
+    @Override
+    public void nextLayer() {
+        layers.add(calls.size());
+    }
+
     @Override
     public int width() {
-        return 320;
+        return width;
     }
 
     @Override
     public int height() {
-        return 240;
+        return height;
     }
 
     @Override

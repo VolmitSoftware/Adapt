@@ -150,7 +150,7 @@ public final class GuideSamples {
             powers.add(level == 1 ? 1 : 0);
             stats.add(List.of("§a+ " + level + " §7golems"));
         }
-        return new AdaptationView(id, SKILL, name, description, IconRef.item(icon), true, maxLevel, false, costs, costs, powers, List.of(),
+        return new AdaptationView(id, SKILL, name, description, "", IconRef.item(icon), true, maxLevel, false, costs, costs, powers, List.of(),
                 stats, List.of(new PreferenceView("enabled", "Adaptation enabled", "ON", List.of(
                         new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_dye"), 0),
                         new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:gray_dye"), 0)), true)), List.of());

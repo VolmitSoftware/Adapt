@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -12,7 +13,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -97,9 +97,10 @@ public final class BearingDash extends PairAbility<BearingDash.Config> {
       MarkPort.current().line(getId().toString(), "bearing", player, from, from.add(bearing.multiply(6D)),
           MarkStyle.outline(new Rgb(126, 196, 228)), getConfig().needleTicks);
     }
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", bearing.x()).number("dz", bearing.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .trail(Particles.END_ROD, bearing.x(), 0.05D, bearing.z(), 1.5D, 8)
-        .sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.6F, 1.4F));
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", bearing.x()).number("dz", bearing.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      Looks.tetherRig(this, from, from.add(bearing.x() * 3D, 0D, bearing.z() * 3D), 10, new Rgb(126, 196, 228), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.6F, 1.4F);
+    });
     return Outcome.INSTANT;
   }
 

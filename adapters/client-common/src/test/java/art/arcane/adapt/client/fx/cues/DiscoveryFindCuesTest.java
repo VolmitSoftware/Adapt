@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -25,6 +26,12 @@ class DiscoveryFindCuesTest {
     private static final class Recorder implements CueKit.Sink {
         private final List<Drawn> drawn = new ArrayList<>();
         private boolean firstPerson;
+        private int meshes;
+
+        @Override
+        public void mesh(Object key, WorldMeshes.Mesh mesh) {
+            meshes++;
+        }
 
         @Override
         public void particle(ParticleSpec spec, boolean forced, double x, double y, double z, double vx, double vy, double vz) {
@@ -94,26 +101,17 @@ class DiscoveryFindCuesTest {
     }
 
     @Test
-    void heartIsUprightInItsPlaneAndPointsDown() {
-        Vec3 side = new Vec3(1, 0, 0);
-        double lowest = Double.MAX_VALUE;
-        double widest = 0.0D;
-        for (int index = 0; index < DiscoveryFindCues.HEART_POINTS; index++) {
-            Vec3 offset = DiscoveryFindCues.heart(ANCHOR, side, index).subtract(ANCHOR);
-            assertEquals(0.0D, offset.z(), 1.0E-9D);
-            lowest = Math.min(lowest, offset.y());
-            widest = Math.max(widest, Math.abs(offset.x()));
-        }
-        Vec3 tip = DiscoveryFindCues.heart(ANCHOR, side, 0).subtract(ANCHOR);
-        assertEquals(lowest, tip.y(), 1.0E-9D);
-        assertEquals(0.0D, tip.x(), 1.0E-9D);
-        assertTrue(widest <= 0.33D);
+    void heartIsOneInkedSurfaceHeldOverTheHeadWithNoParticles() {
+        Recorder sink = play(DiscoveryFindCues::inkedHeart, 10, FxArgs.EMPTY);
+        assertTrue(sink.drawn.isEmpty());
+        assertEquals(10, sink.meshes);
     }
 
     @Test
-    void heartIsDrawnOnceRoundOverItsStrokes() {
-        Recorder sink = play(DiscoveryFindCues::inkedHeart, 10, FxArgs.EMPTY);
-        assertEquals(DiscoveryFindCues.HEART_POINTS, sink.drawn.size());
+    void armorPlatesCloseAsSurfacesNotMoteRings() {
+        Recorder sink = play(DiscoveryFindCues::armorMotes, 8, FxArgs.builder().number("snap", 1.0D).build());
+        assertTrue(sink.drawn.isEmpty());
+        assertEquals(16, sink.meshes);
     }
 
     @Test

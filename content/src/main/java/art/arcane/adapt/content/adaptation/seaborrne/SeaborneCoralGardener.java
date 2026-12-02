@@ -38,6 +38,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.BlockTagSet;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -56,6 +57,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -269,9 +271,11 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     }
 
     trackCoral(target.location(), level);
-    cue(target.location().add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.CORAL_SET, FxArgs.builder().id("block", coral).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .ring(Particles.HAPPY_VILLAGER, 0.5D, 8, 0.2D)
-        .sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F));
+    cue(target.location().add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.CORAL_SET, FxArgs.builder().id("block", coral).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+      Looks.waveRig(this, target.location().add(0.5D, 0D, 0.5D), 0.7D, 0.2D, 10, new Rgb(240, 136, 158), FxKind.AESTHETIC, p);
+      fallback.sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F);
+    });
+
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!p.isOnline()) {
         return;

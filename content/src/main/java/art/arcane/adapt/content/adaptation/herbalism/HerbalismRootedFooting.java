@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -159,8 +160,8 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
       e.setCancelled(true);
     }
     roots(this, p, p.location(), null, null, FxPriority.COMBAT, (FxEmitter landing) -> {
-      landing.dustRing(new Rgb(120, 180, 90), ringRadius, 16, 1.0F)
-          .dome(Particles.COMPOSTER, ringRadius, count)
+      Looks.waveRig(this, p.location(), 0.3D, ringRadius, 8, new Rgb(120, 180, 90), FxKind.AESTHETIC, p);
+      landing.particle(Particles.COMPOSTER, count, 0, 0.3D, 0, ringRadius * 0.4D, 0.02D)
           .chord(Sounds.BLOCK_GRASS_BREAK, 0.6F, 0.8F, Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 1.1F);
       if (whole) {
         landing.particle(Particles.HAPPY_VILLAGER, 4, 0, 0.4D, 0, 0.4D, 0.02D)

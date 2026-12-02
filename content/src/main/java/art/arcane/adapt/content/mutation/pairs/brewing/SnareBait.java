@@ -1,13 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -157,7 +156,7 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
       }
     }
     if (clouds.open(at, radius, 40, Rgb.of(0xA070C0), false).isEmpty()) {
-      fx(at.add(0D, 0.3D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.WITCH, radius, 16, 0D);
+      GearRigs.crown(this, at, 0.4D, radius, 0.6D, GearRigs.WITCH, 12, FxKind.AESTHETIC, use.player(), GearRigs.EVERYONE);
     }
     return Outcome.INSTANT;
   }

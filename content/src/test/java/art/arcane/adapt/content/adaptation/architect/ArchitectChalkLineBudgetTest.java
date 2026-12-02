@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -39,9 +39,9 @@ class ArchitectChalkLineBudgetTest {
   }
 
   @Test
-  void eachLevelUnlocksExactlyOneAdditionalTool() {
-    assertThat(Arrays.stream(Tool.values()).map(Tool::requiredLevel))
-        .containsExactly(1, 2, 3, 4);
+  void lineAndPolylineComeAtLevelOneAndEveryOtherModeAtLevelTwo() {
+    assertThat(Arrays.stream(Mode.values()).map(Mode::requiredLevel))
+        .containsExactly(1, 1, 2, 2, 2, 2);
   }
 
   @Test

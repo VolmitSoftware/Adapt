@@ -5,6 +5,7 @@ import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -55,4 +56,14 @@ public interface ViewerHost {
 
   /** Players whose clients have the chunk loaded. */
   Collection<PlayerRef> chunkViewers(WorldRef world, int chunkX, int chunkZ);
+
+  /**
+   * Shows {@code state} at the block {@code at} to {@code viewer}'s client only; the world keeps its real block.
+   * The fake block lasts until the server next sends that position, so send the real state back to undo it.
+   * Returns false when the platform cannot send one.
+   */
+  @ApiStatus.Experimental
+  default boolean sendBlockState(PlayerRef viewer, Loc at, BlockStateRef state) {
+    return false;
+  }
 }

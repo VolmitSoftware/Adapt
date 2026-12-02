@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -51,7 +52,7 @@ public final class FellingArrow extends PairAbility<FellingArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player != null && ArrowShots.fullDraw(e) && getActiveLevel(player) > 0) {
       FULL.set(ArrowShots.arrow(e), true);
     }
@@ -59,7 +60,7 @@ public final class FellingArrow extends PairAbility<FellingArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || !FULL.has(e.projectile()) || !log(e.hitBlock().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -112,6 +113,10 @@ public final class FellingArrow extends PairAbility<FellingArrow.Config> {
 
   @ConfigDescription("A fully drawn arrow into a natural log knocks the top logs off the tree and brings them to you.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Logs knocked off per arrow at levels 1, 2 and 3.", impact = "Higher values fell more of the tree.")
     int[] logsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Most trunk blocks climbed to find the top.", impact = "Higher values reach the top of taller trees.")

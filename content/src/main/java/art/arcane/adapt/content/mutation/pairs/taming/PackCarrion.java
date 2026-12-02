@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -17,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -106,7 +106,8 @@ public final class PackCarrion extends PairAbility<PackCarrion.Config> {
     cue(center.add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_CARRION_FEAST,
             FxArgs.builder().number("radius", radius).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter fallback) -> fallback.dome(Particles.DAMAGE_INDICATOR, radius * 0.5D, 16));
+        (FxEmitter fallback) -> NatureLooks.creepRig(this, center, 0.3D, radius * 0.6D, 20, Id.minecraft("red_carpet"),
+            FxKind.AESTHETIC, owner));
     return Outcome.INSTANT;
   }
 

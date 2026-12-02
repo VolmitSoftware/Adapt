@@ -1,12 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.projectile.BoltSpec;
-import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,9 +15,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Arrows steered toward a chosen creature a little each tick, the way Heartseeker turns its arrows. The owning ability
- * ticks every 50 ms while {@link #isEmpty()} is false and calls {@link #steer()}. Where bolts exist the arrow becomes
- * one that homes by itself on both sides, and nothing is left to steer here.
+ * Arrows steered toward a chosen creature a little each tick, the way Heartseeker turns its arrows: the fired arrow
+ * itself turns and faces along its flight. The owning ability ticks every 50 ms while {@link #isEmpty()} is false and
+ * calls {@link #steer()}.
  */
 final class SeekingArrows {
   private static final int LIMIT = 64;
@@ -26,23 +25,18 @@ final class SeekingArrows {
 
   /** Steers {@code arrow} toward {@code target} by up to {@code turnRadians} a tick for {@code ticks}, within {@code range}. */
   void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range) {
-    track(arrow, target, turnRadians, ticks, range, null);
+    track(arrow, target, turnRadians, ticks, range, null, null);
   }
 
-  /** As {@link #track(ProjectileRef, LivingRef, double, int, double)}; a bolt draws {@code trail} behind it. */
-  void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range, @Nullable Id trail) {
-    BoltSpec.Builder spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
-        .damage(arrow.damage())
-        .pierce(arrow.pierceLevel())
-        .lifetimeTicks(Math.max(ticks, 200));
-    if (trail != null) {
-      spec.trail(trail);
-    }
-    if (RangedFidelity.seek(arrow, target, spec.build(), Math.toDegrees(turnRadians)).isPresent()) {
-      return;
-    }
+  /**
+   * As {@link #track(ProjectileRef, LivingRef, double, int, double)}; {@code accent} marks the arrow's path for
+   * {@code owner}.
+   */
+  void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range,
+             @Nullable ContentComponent owner, @Nullable ParticleSpec accent) {
     if (seeking.size() < LIMIT) {
-      seeking.put(arrow.uuid(), new Seek(arrow, target, turnRadians, AdaptApi.clock().tick() + ticks, range * range));
+      seeking.put(arrow.uuid(), new Seek(arrow, target, turnRadians, AdaptApi.clock().tick() + ticks, range * range,
+          arrow.velocity().length(), owner, accent));
     }
   }
 
@@ -78,10 +72,17 @@ final class SeekingArrows {
     }
     Vec3 velocity = arrow.velocity();
     double speed = velocity.length();
+    if (HeartseekerGuidance.struck(speed, seek.launchSpeed())) {
+      seeking.remove(arrow.uuid());
+      return;
+    }
     if (speed < 1.0E-3D || aim.lengthSquared() < 1.0E-6D) {
       return;
     }
-    arrow.setVelocity(turn(velocity.normalize(), aim.normalize(), seek.turnRadians()).multiply(speed));
+    HeartseekerGuidance.fly(arrow, turn(velocity.normalize(), aim.normalize(), seek.turnRadians()), speed);
+    if (seek.owner() != null) {
+      HeartseekerGuidance.accent(seek.owner(), arrow, seek.accent());
+    }
   }
 
   /** {@code from} turned toward {@code to} by at most {@code maxRadians}; both are unit vectors. */
@@ -95,6 +96,7 @@ final class SeekingArrows {
     return blended.lengthSquared() < 1.0E-9D ? to : blended.normalize();
   }
 
-  private record Seek(ProjectileRef arrow, LivingRef target, double turnRadians, long untilTick, double rangeSquared) {
+  private record Seek(ProjectileRef arrow, LivingRef target, double turnRadians, long untilTick, double rangeSquared,
+                      double launchSpeed, @Nullable ContentComponent owner, @Nullable ParticleSpec accent) {
   }
 }

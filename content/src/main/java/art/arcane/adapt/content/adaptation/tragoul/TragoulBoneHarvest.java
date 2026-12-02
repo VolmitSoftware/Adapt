@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -55,7 +56,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryPickupItemEvent;
-import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -278,18 +278,10 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   }
 
   private void playBloodPickup(PlayerRef p) {
-    ParticleData.DustTransition trans = new ParticleData.DustTransition(new Rgb(200, 0, 20), new Rgb(255, 120, 150), 1.0F);
-    timeline(p, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.DUST_COLOR_TRANSITION, 1.2 - (1.0 * progress), 8, 1.0, trans);
-          if (tick == 0) {
-            fx.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.7F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F);
-          }
-        })
-        .start();
+    Looks.gatherRig(this, p.location(), 1.2D, 1.4D, 8, new Rgb(230, 60, 90), FxKind.AESTHETIC, p);
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+        .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.7F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F);
+
   }
 
   private void applyRandomBoneBuffs(PlayerRef p, int level) {

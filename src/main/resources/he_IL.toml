@@ -2622,11 +2622,11 @@ description = "הצת 2,500 תוקפי קרב קרוב בזמן שאתה בוע�
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "בנאי הנתר"
-description = "כרה 1,000 בלוקי נתרק, בזלת או אבן שחורה בנתר"
+description = "כרה 1,000 בלוקי נתרק, בזלת או אבן שחורה"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "שובר בזלת"
-description = "כרה 25,000 בלוקי נתרק, בזלת או אבן שחורה בנתר"
+description = "כרה 25,000 בלוקי נתרק, בזלת או אבן שחורה"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "רוכב סטריידר"
@@ -3270,6 +3270,7 @@ lore2 = "מילויים לדקה"
 lore = ["היד מתמלאת אוטומטית מתיבות שולקר ומצרורות", "מילויים לדקה"]
 
 [adapt.architect.steady_hands]
+usage = "התגנב בזמן הנחת בלוקים מעל אוויר פתוח"
 name = "ידיים יציבות"
 description = "בניית גשר מעל אוויר פתוח לא נותנת הדיפה, מרככת נפילות ומייצבת את הקצב."
 lore1 = "אין הדיפה בזמן גישור"
@@ -3277,9 +3278,9 @@ lore2 = "בלוקים של גובה נפילה בטוח נוסף"
 lore = ["אין הדיפה בזמן גישור", "בלוקים של גובה נפילה בטוח נוסף"]
 
 [adapt.architect.chalk_line]
-usage = "התגנב ולחץ באוויר כדי לנקות את המדריך של השרביט שבידך"
+usage = "החלף ידיים עם השרביט כדי לשנות מצב, בהתגנבות כדי לחזור; התגנב ולחץ באוויר כדי לנקות"
 name = "קו גיר"
-description = "צור שרביטי גיר שמשרטטים קווים, קווים שבורים, מעגלים וקשתות כמדריכי בלוקים. רמה 1 פותחת קווים ישרים, רמה 2 קווים שבורים, רמה 3 מעגלים, רמה 4 קשתות."
+description = "צור שרביט גיר שמשרטט מדריכי בלוקים כקווים, קווים שבורים, מעגלים, קשתות, כדורים ותיבות, וסרט מדידה שמציג את המרחק והגודל בין שני בלוקים. רמה 1 פותחת את מצבי הקו והקו השבור של השרביט ואת סרט המדידה, רמה 2 מעגלים, קשתות, כדורים וקוביות."
 lore1 = "מתכוני שרביט חדשים מופיעים בספר המתכונים הרגיל שלך"
 lore = ["מתכוני שרביט חדשים מופיעים בספר המתכונים הרגיל שלך"]
 requires_level = "נדרשת רמת קו גיר"
@@ -3297,26 +3298,45 @@ invalid_shape = "נקודות אלה אינן יכולות ליצור קו הנ�
 guide_too_large = "קו הנחיה זה ייצור יותר מדי סמנים"
 guide_out_of_bounds = "קו הנחיה זה יחרוג מגובה הבנייה של העולם"
 invalid_plan = "שרביט זה לא הצליח לשמור את קו ההנחיה שנבחר"
+length = "{length} בלוקים"
+radius = "רדיוס {radius}"
+size = "{size}, {volume} בלוקים"
+measure = "{distance} בלוקים  dx {dx} dy {dy} dz {dz}  {size}, {volume} בלוקים"
+tape_start = "נקודת ההתחלה של הסרט נקבעה"
+no_guide = "אין מדריך גיר למדידה"
 
 [adapt.architect.chalk_line.tool]
 clear = "התגנב ולחץ באוויר כדי לנקות את השרביט הזה"
-persistent = "לקו ההנחיה השמור אין מגבלת זמן"
+modes = "החלף ידיים למצב הבא, בהתגנבות כדי לחזור"
+wand_name = "שרביט גיר ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "סרגל גיר"
+[adapt.architect.chalk_line.tool.tape]
+name = "סרט מדידה"
+usage = "לחץ על שני בלוקים; לחץ לחיצה ימנית באוויר כדי למדוד את מדריך הגיר שלך"
+
+[adapt.architect.chalk_line.mode.line]
+name = "קו"
 usage = "לחץ לחיצה שמאלית על ההתחלה ולחיצה ימנית על הסוף"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "שרביט קו שבור מגיר"
+[adapt.architect.chalk_line.mode.polyline]
+name = "קו שבור"
 usage = "לחץ לחיצה שמאלית כדי להתחיל ולחיצה ימנית כדי להוסיף קודקודים"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "מחוגת מעגל מגיר"
+[adapt.architect.chalk_line.mode.circle]
+name = "מעגל"
 usage = "לחץ לחיצה שמאלית על הצד המרכזי ולחיצה ימנית כדי לקבוע את הרדיוס"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "קשת גיר לקשתות"
+[adapt.architect.chalk_line.mode.arc]
+name = "קשת"
 usage = "לחץ לחיצה שמאלית על ההתחלה ולחיצה ימנית על נקודות המעבר והסוף"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "כדור"
+usage = "לחץ לחיצה שמאלית על מרכז ולחיצה ימנית כדי לקבוע את הרדיוס"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "קובייה"
+usage = "לחץ לחיצה שמאלית על פינה ולחיצה ימנית על הפינה הנגדית"
 
 [adapt.architect.demolition]
 name = "המחק של הבנאי"
@@ -3873,6 +3893,7 @@ name = "שחזור עפרות"
 description = "צור מחדש עפרות מרכיבי הבסיס שלהן!"
 
 [adapt.crafting.leather]
+usage = "לחיצה ימנית על מדורה עם בשר רקוב"
 name = "עור בר-יצירה"
 description = "צור עור מבשר רקוב"
 
@@ -5652,15 +5673,16 @@ lore1 = "סיכוי לבטל נזק אש"
 lore = ["סיכוי לבטל נזק אש"]
 
 [adapt.nether.lava_walker]
+usage = "הלך על לבה; התגנב כדי לשקוע"
 name = "הולך על לבה"
-description = "צעד על פני לבה בנתר במחיר של רעב."
+description = "צעד על פני לבה במחיר של רעב."
 lore1 = "מהירות צעידה על לבה"
 lore2 = "עלות רעב לדחיפה"
 lore = ["מהירות צעידה על לבה", "עלות רעב לדחיפה"]
 
 [adapt.nether.ghast_ward]
 name = "מגן גאסט"
-description = "התחשל נגד פיצוצי גאסטים ולחץ הירי של שלדי ויתר בנתר."
+description = "התחשל נגד פיצוצי גאסטים ולחץ הירי של שלדי ויתר."
 lore1 = "הפחתת קליעי גאסט"
 lore2 = "הפחתת פיצוצים"
 lore3 = "הפחתת חיצי שלד ויתר"
@@ -5697,7 +5719,7 @@ lore = ["משך הצתת התוקף", "נזק אש בונוס בזמן בעיר�
 
 [adapt.nether.netherrack_mason]
 name = "בנאי הנתרק"
-description = "כרה נתרק, בזלת ואבן שחורה מהר יותר בנתר, עם שלל בונוס מדי פעם."
+description = "כרה נתרק, בזלת ואבן שחורה מהר יותר, עם שלל בונוס מדי פעם."
 lore1 = "דרגת מהירות כרייה"
 lore2 = "סיכוי לשלל בונוס"
 lore = ["דרגת מהירות כרייה", "סיכוי לשלל בונוס"]
@@ -5711,11 +5733,11 @@ lore = ["דרגת מהירות סטריידר", "רדיוס החילוץ ביר�
 
 [adapt.nether.crimson_feast]
 name = "משתה ארגמן"
-description = "אכול פטריות נתר וצמחייה מעוותת, וקבל עמידות לאש מכל ארוחה בנתר."
+description = "אכול פטריות נתר וצמחייה מעוותת, וקבל עמידות לאש מכל ארוחה."
 lore1 = "אוכל שמוחזר לצמח"
 lore2 = "שובע לצמח"
-lore3 = "התנגדות לאש מארוחה בנתר"
-lore = ["אוכל שמוחזר לצמח", "שובע לצמח", "התנגדות לאש מארוחה בנתר"]
+lore3 = "התנגדות לאש לארוחה"
+lore = ["אוכל שמוחזר לצמח", "שובע לצמח", "התנגדות לאש לארוחה"]
 
 [adapt.nether.ashwalker]
 name = "הולך האפר"
@@ -5831,6 +5853,15 @@ description = "שבירת אבן צוברת עמידות לנזק קצרת מו�
 lore1 = "כרה אבן כדי לצבור ערימות של עור אבן"
 lore2 = "רמת ההתנגדות הגבוהה ביותר"
 lore = ["כרה אבן כדי לצבור ערימות של עור אבן", "רמת ההתנגדות הגבוהה ביותר"]
+
+[adapt.pickaxe.glow_miner]
+name = "כורה זוהר"
+description = "עפרות קרובות זוהרות באור שרק אתה רואה כל עוד אתה חובש קסדת זהב."
+usage = "חבוש קסדת זהב"
+lore1 = "טווח הזוהר בבלוקים, לפי רמת מכוש"
+lore2 = "טווח לכל רמת מכוש"
+lore3 = "פחם ונחושת זוהרים חלש, ברזל בינוני, זהב בהיר, יהלום הכי בהיר"
+lore = ["טווח הזוהר בבלוקים, לפי רמת מכוש", "טווח לכל רמת מכוש", "פחם ונחושת זוהרים חלש, ברזל בינוני, זהב בהיר, יהלום הכי בהיר"]
 
 [adapt.ranged.arrow_recovery]
 name = "שחזור חצים"
@@ -6315,6 +6346,12 @@ quip = "הגמדים היו גאים. בערך."
 unlock_quip_1 = "סלע ואבן, עד העצם"
 unlock_quip_2 = "טוב שהמשכת לחפור"
 
+[adapt.skill.pickaxe.group]
+mining = "כרייה"
+yield = "תפוקה"
+senses = "חושים"
+upkeep = "תחזוקה"
+
 [adapt.skill.ranged]
 name = "טווח"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "בונוס מהירות התגנבות"
 lore = ["בונוס מהירות התגנבות"]
 
 [adapt.stealth.ender_veil]
+usage = "התגנב בזמן שאתה מביט באנדרמן"
 name = "צעיף אנדר"
 description = "הבט באנדרמנים בלי להרגיז אותם, בלי צורך בדלעת."
 lore1 = "אנדרמנים מתעלמים ממך בזמן שאתה מתגנב"
@@ -15766,6 +15804,10 @@ description = ["כוונון צבירת XP עבור ההסתגלות “פצצת
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP לכל רמה"
 description = ["כוונון צבירת XP עבור ההסתגלות “פצצת זמן”."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "מהירות זריקה"
+description = ["המהירות בבלוקים לטיק שבה הפצצה עוזבת את היד; 1.5 היא מהירות של כדור שלג."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "העדפות שחקן"
@@ -26115,6 +26157,82 @@ description = ["המשך בטיקים של השפעת ההתנגדות המוח�
 label = "מגבר מרבי"
 description = ["מגבר ההתנגדות המרבי שההסתגלות הזו יכולה להגיע אליו.", "השפעה: ערכים גבוהים יותר מאפשרים הפחתת נזק חזקה יותר בערימות מרביות."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "העדפות שחקן"
+description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "מופעל"
+description = ["מפעיל או משבית תכונה זו.", "השפעה: הגדר ל-false כדי להשבית את ההתנהגות בלי להסיר קבצים."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "קבוע"
+description = ["מונע ביטול למידה רגיל על ידי השחקן לאחר שהסתגלות זו נרכשה.", "השפעה: הרכישה הראשונה עדיין משתמשת בעלות ובאישור שהוגדרו; עקיפה מנהלית יכולה להוריד אותה ללא החזר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "הצג חלקיקים"
+description = ["מציג את אפקטי החלקיקים של הסתגלות זו."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "הצג צלילים"
+description = ["משמיע את אפקטי הקול של הסתגלות זו."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "עלות בסיס"
+description = ["עלות הידע הבסיסית המשמשת בעת למידת הסתגלות זו.", "השפעה: ערכים גבוהים יותר הופכים כל רמה ליקרה יותר בידע."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "מקדם עלות"
+description = ["מקדם קנה המידה המוחל על רמות הסתגלות גבוהות יותר.", "השפעה: ערכים גבוהים יותר מגדילים את צמיחת העלות מרמה לרמה."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "רמה מרבית"
+description = ["הרמה המרבית ששחקן יכול להגיע אליה בהסתגלות זו.", "השפעה: ערכים גבוהים יותר מאפשרים יותר רמות; ערכים נמוכים יותר מגבילים את ההתקדמות מוקדם יותר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "עלות התחלתית"
+description = ["עלות הידע הנדרשת לרכישת רמה 1.", "השפעה: ערכים גבוהים יותר הופכים את פתיחת הרמה הראשונה ליקרה יותר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "דורש"
+description = ["הסתגלויות שהשחקן חייב כבר ללמוד, כל אחת נכתבת כ-adaptationId:level.", "השפעה: למידה או העלאת רמה של הסתגלות זו נדחית עד שכל הסתגלות ברשימה נלמדה ברמה זו, ולא ניתן לבטל את למידת ההסתגלויות האלה מתחת לרמה זו כל עוד הסתגלות זו נלמדת."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "בסיס טווח"
+description = ["טווח הזוהר בבלוקים ברמת מכוש 0.", "השפעה: ערכים גבוהים יותר מאירים עפרות רחוקות יותר כבר מההתחלה."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "טווח לכל רמת מיומנות"
+description = ["בלוקי טווח שנוספים לכל רמה של מיומנות מכוש.", "השפעה: ערכים גבוהים יותר גורמים לטווח לגדול מהר יותר עם המיומנות."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "טווח מרבי"
+description = ["טווח הזוהר הגדול ביותר בבלוקים; ערכים מעל 24 נחשבים כ-24.", "השפעה: ערכים גבוהים יותר מאירים עפרות רחוקות יותר, אך כל סריקה קוראת יותר בלוקים."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "מספר אורות מרבי"
+description = ["מספר בלוקי האור הפרטיים המרבי ששחקן אחד רואה בבת אחת; ערכים מעל 256 נחשבים כ-256.", "השפעה: ערכים גבוהים יותר מאירים יותר פאות של עפרות, אך שולחים יותר עדכוני בלוקים."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "קריאות בלוקים לכל טיק"
+description = ["מספר בלוקי העולם המרבי שנקראים בכל טיק לסריקה של שחקן אחד; ערכים מעל 8192 נחשבים כ-8192.", "השפעה: ערכים גבוהים יותר מסיימים סריקות מהר יותר, אך עולים יותר זמן שרת בכל טיק."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "אור עמום"
+description = ["רמת האור של עפרות פחם, נחושת וקוורץ הנת'ר.", "השפעה: ערכים גבוהים יותר גורמים לעפרות נפוצות לזהור חזק יותר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "אור בינוני"
+description = ["רמת האור של עפרות ברזל, רדסטון ולאפיס לזולי.", "השפעה: ערכים גבוהים יותר גורמים לעפרות בדרג הביניים לזהור חזק יותר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "אור בהיר"
+description = ["רמת האור של עפרות זהב ועפרות זהב של הנת'ר.", "השפעה: ערכים גבוהים יותר גורמים לעפרות זהב לזהור חזק יותר."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "אור מבריק"
+description = ["רמת האור של עפרות יהלום ואזמרגד ושל שרידים עתיקים.", "השפעה: ערכים גבוהים יותר גורמים לעפרות הנדירות ביותר לזהור חזק יותר."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26299,6 +26417,14 @@ description = ["הסתגלויות שהשחקן חייב כבר ללמוד, כל
 label = "סיכוי פגיעה"
 description = ["הסיכוי שההסתגלות “שחזור חצים” תופעל.", "השפעה: הוסף או הסר רשומות כדי לקבוע אילו ערכים נכללים."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "משגרים"
+description = ["מזהי פריטים או #תגיות של הקשתות, הרובי-קשת ומשגרים אחרים שאיתם היא פועלת, כולל של מודים; * לכולם.", "השפעה: רק יריות ממשגר ברשימה מפעילות אותה; קלשון עם מערבולת לעולם לא."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26362,6 +26488,10 @@ description = ["המספר המרבי של ישויות פריטים שנפלו 
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "מקסימום אפקטי מטרה להפעלה"
 description = ["המספר המרבי של הבאות מוצלחות המקבלות אפקטי שובל נפרדים.", "השפעה: ערכים נמוכים יותר מפחיתים שליחת חלקיקים וצלילים; הערכים מוגבלים למקסימום מוחלט של 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "העדפות שחקן"
@@ -26431,6 +26561,10 @@ description = ["תקרה מרבית המוחלת על ההסתגלות “מרח
 label = "XP מיומנות בהפעלה"
 description = ["כוונון צבירת XP עבור ההסתגלות “מרחפים”."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26479,6 +26613,10 @@ description = ["קובע את תגמול אתגר הירייה הארוכה עב
 label = "מקדם מהירות"
 description = ["קנה מידה המוחל על ההסתגלות “יריית כוח”."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26523,9 +26661,13 @@ description = ["הסתגלויות שהשחקן חייב כבר ללמוד, כל
 label = "התעלם ממובים פסיביים"
 description = ["מחריג מובים פסיביים וניטרליים מנעילות מטרה, משרשראות אוטומטיות ומנזק חיצים מחפשים.", "השפעה: כשהאפשרות מופעלת, פגיעות חץ רגילות ללא סיוע אינן משתנות."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "טווח נעילה"
-description = ["המרחק המרבי שבו מתיחת קשת יכולה להינעל על יצור.", "השפעה: ערכים גבוהים יותר מאפשרים לנעול מטרות ממרחק רב יותר."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "טווח נעילה בהתחלה"
+description = ["המרחק שבו מתיחת קשת יכולה להינעל על יצור ברמה 1.", "השפעה: ערכים גבוהים יותר מאפשרים לנעול מטרות ממרחק רב יותר ברמות נמוכות."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "טווח נעילה בסוף"
+description = ["המרחק שבו מתיחת קשת יכולה להינעל על יצור ברמה המרבית.", "השפעה: ערכים גבוהים יותר מאפשרים לנעול מטרות ממרחק רב יותר ברמות גבוהות."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "מילישניות זמן קצוב לנעילה"
@@ -26635,6 +26777,14 @@ description = ["XP הניתן כשירייה מחפשת מתקבלת.", "השפ�
 label = "XP לכל פגיעה"
 description = ["XP הניתן לכל פגיעה של חץ מחפש.", "השפעה: ערכים גבוהים יותר מתגמלים יותר פגיעות של יריות מחפשות."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "משגרים"
+description = ["מזהי פריטים או #תגיות של הקשתות, הרובי-קשת ומשגרים אחרים שאיתם היא פועלת, כולל של מודים; * לכולם.", "השפעה: רק יריות ממשגר ברשימה מפעילות אותה; קלשון עם מערבולת לעולם לא."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26695,6 +26845,10 @@ description = ["חלק נזק הבונוס ברמה המרבית עבור ההס
 label = "XP לכל פגיעה כבדה"
 description = ["כוונון צבירת XP עבור ההסתגלות “מתיחה כבדה”."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26739,6 +26893,10 @@ description = ["הסתגלויות שהשחקן חייב כבר ללמוד, כל
 label = "מקדם"
 description = ["קנה מידה המוחל על ההסתגלות “יריית זינוק”."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "העדפות שחקן"
 description = ["ברירות המחדל של השרת והבחירות המותרות עבור העדפות השחקן של הסתגלות זו.", "השפעה: ניתן לנעול או להגביל כל פקד רשום בלי לשנות את הבחירות השמורות של שחקן אחר."]
@@ -26778,6 +26936,10 @@ description = ["עלות הידע הנדרשת לרכישת רמה 1.", "השפ�
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "דורש"
 description = ["הסתגלויות שהשחקן חייב כבר ללמוד, כל אחת נכתבת כ-adaptationId:level.", "השפעה: למידה או העלאת רמה של הסתגלות זו נדחית עד שכל הסתגלות ברשימה נלמדה ברמה זו, ולא ניתן לבטל את למידת ההסתגלויות האלה מתחת לרמה זו כל עוד הסתגלות זו נלמדת."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "העדפות שחקן"
@@ -26874,6 +27036,10 @@ description = ["משך או תזמון המשמשים את ההסתגלות “�
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP בהפעלה"
 description = ["כוונון צבירת XP עבור ההסתגלות “יריית הצמדה”."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "העדפות שחקן"
@@ -27010,6 +27176,10 @@ description = ["כוונון צבירת XP עבור ההסתגלות “קליע
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "החל על כל הקליעים"
 description = ["מאפשר להתנהגות הריקושט לחול על פריטים נזרקים (כדורי שלג, ביצים, פנינים, שיקויים, בקבוקי ניסיון) כך שכל קליעי השחקן הנתמכים יכולים לנתר.", "השפעה: true מפעיל ריקושט אוניברסלי ברוב הקליעים שהשחקן זורק."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "קליעים"
+description = ["מזהי ישויות או פריטים או #תגיות של הקליעים שאיתם היא פועלת, כמו minecraft:trident או #minecraft:arrows; * לכולם.", "השפעה: רק קליעים ברשימה משתנים; חצים טבולים וחצים ספקטרליים שומרים על השפעותיהם."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "העדפות שחקן"
@@ -27190,6 +27360,10 @@ description = ["אחוז עומס הטיקר שבו מקטעי המסלול מו
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "קנה מידה של מקטעים בעומס גבוה"
 description = ["קנה המידה של המקטעים המוחל לאחר שהקלת עומס גבוה פעילה.", "השפעה: ערכים נמוכים יותר מפחיתים את עלות חישוב המסלול באגרסיביות רבה יותר בזמן זינוקי עומס."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "משגרים"
+description = ["מזהי פריטים או #תגיות של הקשתות, הרובי-קשת ומשגרים אחרים שאיתם היא פועלת, כולל של מודים; * לכולם.", "השפעה: רק יריות ממשגר ברשימה מפעילות אותה; קלשון עם מערבולת לעולם לא."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "העדפות שחקן"
@@ -34245,6 +34419,7 @@ weighted = "משוקלל"
 keen = "חד"
 
 [adapt.upgrade.axes.timberfall]
+usage = "התגנב ושבור בול עץ בגרזן"
 name = "מפולת עצים"
 description = "הנפה אחת מפילה את כל העץ, כולל העלים, ישר למלאי שלך."
 lore1 = "בולי עץ שנופלים בכל הנפה"
@@ -34259,6 +34434,7 @@ lore2 = "נזק קשת, חלק מהמכה שלך"
 lore3 = "קריעת שריון לכל ערימה"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "לחיצה שמאלית באוויר עם גרזן"
 name = "מבקע העולמות"
 description = "גרזן זרוק מרסק את הקרקע במקום שבו הוא נוחת, ואז עף בחזרה דרך כל מה שבדרכו."
 lore1 = "נזק זריקה, מכפיל נזק קרב מגע"
@@ -34312,6 +34488,7 @@ lore2 = "רמת ריחוף"
 lore3 = "זמן המתנה לכליאה חוזרת לכל מטרה"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "משוך קשת בזמן שאתה מביט ביצור"
 name = "מעוף אמת"
 description = "חצים נעולים מתעקלים אל המטרה, חצי ריקושט ממשיכים לנתר, ומטח נועל על כמה מטרות."
 lore1 = "טווח נעילה"
@@ -34332,6 +34509,7 @@ name = "חץ מלכודת"
 name = "חץ ניתור"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "הרם את המגן רגע לפני שהמכה נוחתת"
 name = "משמר המראה"
 description = "חסימה מתוזמנת מבטלת את המכה ומחזירה אותה, בקרב מגע או בקליע."
 lore1 = "חלון תזמון אחרי הרמה"
@@ -34347,6 +34525,7 @@ lore3 = "משך החומה"
 lore4 = "זמן טעינת החומה"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "הרם את המגן במהלך קפיצה בריצה"
 name = "מגן מחושל"
 description = "מכות חסומות מאויבים אמיתיים מתקנות מגן ושריון, גרזנים לא יכולים להשבית את המגן שלך, והתנגשות בקפיצת ריצה מטיחה אויב."
 lore1 = "תיקון מגן לכל מכה שנחסמה"
@@ -34435,6 +34614,7 @@ lore2 = "רדיוס הפצת המגפה"
 lore3 = "בריאות הגופה שמתווספת לנזק הנובה"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "התגנב ולחץ לחיצה ימנית עם עצמות כדי להקים משרת; התגנב ולחץ לחיצה ימנית על משרת עם עצם כדי להחליף את תפקידו"
 name = "נצחי"
 description = "עצמות סופגות מכות, הצלה ממוות משאירה אותך עם נקודת חיים אחת, ומשרתי שלד קמים למענך."
 lore1 = "מכה שנספגת לכל עצם"
@@ -34571,6 +34751,7 @@ lore4 = "חלק מכל מכה שנדחה"
 lore5 = "תקרת חיים אחרי הצלה"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "התגנבות + לחיצה ימנית עם שעון על מכתש פיצוץ"
 name = "אדון הזמן"
 description = "הבקבוק אוגר יותר, ההילה מאיצה יבולים ותחנות עבודה, חיזוקים נמשכים יותר, ושעון משחזר נזקי פיצוץ."
 lore1 = "קיבולת הבקבוק"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "חלק מהפריטים שנפלו חסרים"
 restore_protected = "אי אפשר לבנות כאן"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "התגנבות + לחיצה ימנית עם רסיס אמטיסט."
 name = "רגע קפוא"
 description = "שדה קיפאון שאפשר לזרוק; המכות שלך בתוכו מקבעות מטרות במקומן."
 lore1 = "רדיוס השדה"
@@ -34596,6 +34778,7 @@ lore4 = "זמן המתנה לזריקה"
 lore5 = "הפסקה אחרי שדה"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "התגנב וכרה עפרה"
 name = "עורק האם"
 description = "ורידים שלמים נשברים בבת אחת, מותכים, עם עפרה נוספת, ומשריצים נופלים עם היצור שלהם."
 lore1 = "טווח ורידים"
@@ -34632,6 +34815,7 @@ worn = "המכוש נשחק"
 protected = "נעצר בקרקע מוגנת"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "התגנב בזמן חפירה כדי לחפור פיר; התגנבות + לחיצה ימנית על הקרקע עם את כדי להטיח"
 name = "מעצב הקרקע"
 description = "חצוב מישורים או פירים באדמה רכה, הטח קו של אדמה ויישר קרקע עם יתדות פילוס."
 lore1 = "בלוקים שנחצבים סביב כל חפירה"
@@ -34676,6 +34860,7 @@ lore2 = "זרעים שנזרעים לכל זריעה"
 lore3 = "רעב לכל שלב צמיחה"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "לחץ לחיצה ימנית על יבול עם מעדר."
 name = "ירח הקציר"
 description = "קוצר ושותל מחדש שדה שלם בבת אחת, ודחלילים מטפלים ביבולים כשאתה קרוב."
 lore1 = "רדיוס השדה"
@@ -34702,11 +34887,11 @@ lore1 = "גודל פאה של שרביט הבנאי"
 lore2 = "בלוקים לכל מילוי גיר"
 lore3 = "רדיוס מעגל הגיר הגדול ביותר"
 lore4 = "גובה חומת הגיר"
-lore5 = "מילויי דיסק מלא שנפתחו"
+lore5 = "מילויים מלאים שנפתחו"
 overcharge = "בלוקים לכל מילוי"
 shape = "צורת מילוי הגיר"
 shape_outline = "קו מתאר"
-shape_disc = "דיסקה מלאה"
+shape_disc = "מלא"
 shape_wall = "חומה"
 built = "{placed} הונחו"
 stopped_protected = "{placed} הונחו, נעצר בבלוק מוגן"
@@ -34814,6 +34999,7 @@ lore5 = "רמות ניסיון לספר מאבן משחזת"
 library_needs = "צריך ספר ו-{levels} רמות"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "התגנבות + לחיצה ימנית על שולחן קסמים"
 name = "אורג הגורל"
 description = "ראה כל הצעה והגרל מחדש בעוצמת מדפים גבוהה יותר."
 lore1 = "תוספת עוצמת הצעות"
@@ -34821,6 +35007,7 @@ lore2 = "לאפיס לכל הגרלה מחדש"
 lore3 = "זמן המתנה להגרלה מחדש"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "התגנבות + לחיצה ימנית על סדן כשהפריט ביד כדי לקשר אותו; התגנבות + לחיצה שמאלית על שולחן כישוף כדי להעלות אותו"
 name = "מחושל בנשמה"
 description = "ציוד קשור שורד מוות, גדל ככל שאתה צובר XP, משיל קללות ועולה מעבר למקסימום שלו."
 lore1 = "רמות ניסיון לשמירה במוות"
@@ -35023,7 +35210,7 @@ protected = "אינך יכול לבנות כאן"
 
 [adapt.upgrade.nether.hellwalker]
 name = "הולך השאול"
-description = "צעד מעל לבה בנת'ר, שחה בכל לבה עם ראייה ברורה, התעלם מאש ושמור על פריטים שנפלו."
+description = "צעד מעל לבה, שחה בה עם ראייה ברורה, התעלם מאש ושמור על פריטים שנפלו."
 lore1 = "עוצמת צעידה על לבה"
 lore2 = "תוספת מהירות על חול נשמות"
 lore3 = "רעב לכל צעד על לבה"
@@ -35032,6 +35219,7 @@ lore5 = "זמן בלבה לכל נקודת רעב"
 lore6 = "זמן ציפת פריט שנזרק"
 
 [adapt.upgrade.nether.wither_king]
+usage = "לחץ לחיצה ימנית כשגולגולת שלד ויתר ביד"
 name = "מלך הכמישה"
 description = "זרוק גולגולות ווית'ר, התעלם מווית'ר, וקבל יותר משלדי ווית'ר."
 lore1 = "זמן המתנה לזריקת גולגולת"
@@ -35417,7 +35605,7 @@ lore1 = "חלק נוסף מההארכה של אדון הזמן"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "גחלת ארוכה"
-description = "בנתר, שעות נוספות נותנות להתנגדות לאש פי שניים מהזמן הנוסף הרגיל, והתנגדות לאש ממזון או משקה, כמו של משתה ארגמן, נמשכת עוד יותר."
+description = "שעות נוספות נותנות להתנגדות לאש פי שניים מהזמן הנוסף הרגיל, והתנגדות לאש ממזון או משקה, כמו של משתה ארגמן, נמשכת עוד יותר."
 lore1 = "התנגדות לאש ארוכה יותר"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "המתנה לגולם"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "שוברי בזלת"
-description = "גולמי השובר שלך שוברים בזלת, אבן שחורה ונתרק מהר יותר בנתר."
+description = "גולמי השובר שלך שוברים בזלת, אבן שחורה ונתרק מהר יותר."
 lore1 = "פינוי מהיר יותר של סלע נדר"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "שמות ורמות"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "עין הגחלת"
-description = "בנתר, עין חדה מסמנת גם שרידים עתיקים, אבן שחורה מוזהבת ותיבות דרך הסלע סביבך, בפעימה איטית."
+description = "עין חדה מסמנת גם שרידים עתיקים, אבן שחורה מוזהבת ותיבות דרך הסלע סביבך, בפעימה איטית."
 lore1 = "טווח דרך סלע"
 lore2 = "זמן בין פולסים"
 
@@ -39325,7 +39513,7 @@ lore1 = "פריטים מכוסים בדקה"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "לימוד אש הגיהינום"
-description = "ניסיון שאתה צובר בנתר טוען את הספר המכושף ביד הראשית שלך, מהר יותר ברמות גבוהות."
+description = "ניסיון שאתה צובר טוען את הספר המכושף ביד הראשית שלך, מהר יותר ברמות גבוהות."
 lore1 = "מכפיל מטען נתר"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "סיכוי לשלל נדיר"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "מלכודת גחלים"
-description = "המלכודות שלך בנתר מציתות כל מה שנלכד בהן."
+description = "המלכודות שלך מציתות כל מה שנלכד בהן."
 lore1 = "בוער למשך"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "סיכוי לגביע נדיר"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "מחצבה צרובה"
-description = "פסיבי: כשאתה כורה נתרק, בזלת או אבן שחורה בנתר, הבלוק עשוי ליפול כבר מעובד: נתרק כלבנת נתר, בזלת כבזלת מלוטשת ואבן שחורה כלבני אבן שחורה מלוטשות."
+description = "פסיבי: כשאתה כורה נתרק, בזלת או אבן שחורה, הבלוק עשוי ליפול כבר מעובד: נתרק כלבנת נתר, בזלת כבזלת מלוטשת ואבן שחורה כלבני אבן שחורה מלוטשות."
 lore1 = "שלל מעובד"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "יותר סיכוי עם מזל החוקר"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "ממצאי הריסות"
-description = "פסיבי: אבן נתר ששברת בנתר (נתרק, בזלת, אבן שחורה וצורותיהן המלוטשות) חושפת מדי פעם ממצא: בדרך כלל גושי זהב או קוורץ, לפעמים שבר חרס או מטיל זהב."
+description = "פסיבי: אבן נתר ששברת (נתרק, בזלת, אבן שחורה וצורותיהן המלוטשות) חושפת מדי פעם ממצא: בדרך כלל גושי זהב או קוורץ, לפעמים שבר חרס או מטיל זהב."
 lore1 = "שבירות בממוצע לממצא"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "סיכוי לספר לכל סחר"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "אוצר אפר"
-description = "פסיבי: אבן נתר ששברת בנתר (נתרק, בזלת, אבן שחורה וצורותיהן המלוטשות) עשויה לחשוף ממצא: גושי זהב, קוורץ או אבקת להבה, ולעיתים נדירות שברי עתיק."
+description = "פסיבי: אבן נתר ששברת (נתרק, בזלת, אבן שחורה וצורותיהן המלוטשות) עשויה לחשוף ממצא: גושי זהב, קוורץ או אבקת להבה, ולעיתים נדירות שברי עתיק."
 lore1 = "סיכוי לממצא לשבירה"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "עפרה שנתמזגה"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "עור גופרית"
-description = "פסיבי: כל בלוק אבן נתר ששברת בנתר מוסיף מטען, וכל כמה מטענים מעלים את העמידות שלך ברמה, עד תקרה. המטענים דועכים כמה שניות אחרי השבירה האחרונה שלך."
+description = "פסיבי: כל בלוק אבן נתר ששברת מוסיף מטען, וכל כמה מטענים מעלים את העמידות שלך ברמה, עד תקרה. המטענים דועכים כמה שניות אחרי השבירה האחרונה שלך."
 lore1 = "שבירות לרמת עמידות"
 lore2 = "רמת העמידות הגבוהה ביותר"
 
@@ -40540,7 +40728,7 @@ lore1 = "טווח גולמים"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "כלבי התופת"
-description = "פסיבי: כשאתה בנתר או בוער, חיות המחמד שלך לידך לא סופגות נזק אש, לבה או מאגמה, ומכות המגע שלהן עשויות להצית את המטרה."
+description = "פסיבי: חיות המחמד שלך לידך לא סופגות נזק אש, לבה או מאגמה, ומכות המגע שלהן עשויות להצית את המטרה."
 lore1 = "טווח חיות מחמד"
 lore2 = "סיכוי הצתה בנשיכה"
 
@@ -40669,7 +40857,7 @@ lore1 = "קפוא למשך"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "שיגור גאסט"
-description = "פסיבי: בנתר, כדור אש של גאסט או פיצוץ שפוגע בך זורק אותך לאן שאתה מביט במקום להדוף אותך אחורה. הנחיתה אחריו לא גורמת נזק נפילה, עד גובה מוגדר."
+description = "פסיבי: כדור אש של גאסט או פיצוץ שפוגע בך זורק אותך לאן שאתה מביט במקום להדוף אותך אחורה. הנחיתה אחריו לא גורמת נזק נפילה, עד גובה מוגדר."
 lore1 = "מרחק שיגור"
 lore2 = "גובה נפילה בטוח"
 
@@ -40735,7 +40923,7 @@ lore1 = "עמידות לאש לצמח"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "רץ הפטריות"
-description = "פסיבי: אחרי שאתה אוכל צמח נתר עם משתה ארגמן, לזמן מה ריצה בנתר לא עולה רעב, ואתה רץ מהר יותר על נתרק, בזלת, חול נשמות ואדמת נשמות."
+description = "פסיבי: אחרי שאתה אוכל צמח נתר עם משתה ארגמן, לזמן מה ריצה לא עולה רעב, ואתה רץ מהר יותר על נתרק, בזלת, חול נשמות ואדמת נשמות."
 lore1 = "זמן אחרי כל ארוחת צמח"
 lore2 = "מהירות על אבן נתר"
 
@@ -40746,19 +40934,19 @@ lore1 = "מרחק הבזק"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "רצועת לבה"
-description = "פסיבי: כשאתה צועד על לבה בנתר עם הולך השאול (תנועה על לבה דוחפת אותך מעליה), כמה מחיות המחמד הקרובות אליך נמשכות אחריך ולא סופגות נזק אש או לבה."
+description = "פסיבי: כשאתה צועד על לבה עם הולך השאול (תנועה על לבה דוחפת אותך מעליה), כמה מחיות המחמד הקרובות אליך נמשכות אחריך ולא סופגות נזק אש או לבה."
 lore1 = "חיות מחמד נישאות"
 lore2 = "טווח חיות מחמד"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "מחרשת לבה"
-description = "הרם את המגן בזמן שאתה צועד על לבה בנתר עם הולך השאול (תנועה על לבה דוחפת אותך מעליה) כדי לדחוף גל לפניך שמצית יצורים שלפניך וזורק אותם אחורה. כל גל שפוגע עולה נקודת רעב אחת (חצי שוק עוף)."
+description = "הרם את המגן בזמן שאתה צועד על לבה עם הולך השאול (תנועה על לבה דוחפת אותך מעליה) כדי לדחוף גל לפניך שמצית יצורים שלפניך וזורק אותם אחורה. כל גל שפוגע עולה נקודת רעב אחת (חצי שוק עוף)."
 lore1 = "אורך הגל"
 lore2 = "זמן בעירה"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "מחליק הלבה"
-description = "פסיבי: כשאתה צועד על לבה בנתר עם הולך השאול (תנועה על לבה דוחפת אותך מעליה), ריצה מחליקה אותך במהירות קרובה למהירות ריצה, וקפיצה מקפיצה אותך מעל הלבה."
+description = "פסיבי: כשאתה צועד על לבה עם הולך השאול (תנועה על לבה דוחפת אותך מעליה), ריצה מחליקה אותך במהירות קרובה למהירות ריצה, וקפיצה מקפיצה אותך מעל הלבה."
 lore1 = "ממהירות הריצה"
 lore2 = "גובה הקפיצה"
 
@@ -41741,7 +41929,7 @@ lore2 = "ריצה נדרשת קודם"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "קיצור דרך בגיהינום"
-description = "תיעול של שער קרע שאתה מתחיל בנתר לוקח פחות זמן, וברמה העליונה לא משאיר עיוורון כשאתה מגיע."
+description = "תיעול של שער קרע לוקח פחות זמן, וברמה העליונה לא משאיר עיוורון כשאתה מגיע."
 lore1 = "מזמן התיעול הרגיל"
 lore2 = "עיוורון אחרי הגעה"
 

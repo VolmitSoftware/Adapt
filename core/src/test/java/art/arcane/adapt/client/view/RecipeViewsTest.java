@@ -232,7 +232,8 @@ class RecipeViewsTest {
       }
       assertThat(views).extracting(RecipeView::result).extracting(RecipeView.Item::icon).as(tool.item().id().toString()).contains(ToolViews.icon(tool));
     }
-    assertThat(RecipeViews.look("architect-chalk-polyline")).isEqualTo("chalk-polyline");
+    assertThat(RecipeViews.look("architect-chalk-wand")).isEqualTo("chalk-wand");
+    assertThat(RecipeViews.look("architect-measuring-tape")).isEqualTo("measuring-tape");
     assertThat(RecipeViews.look("elevator")).isEmpty();
   }
 

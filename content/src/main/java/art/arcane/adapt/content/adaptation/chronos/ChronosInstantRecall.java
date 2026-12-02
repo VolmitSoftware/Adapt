@@ -543,15 +543,15 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       return animationPath;
     }
 
+    List<Vec3> way = new ArrayList<>(rawPath.size());
+    for (Snapshot point : rawPath) {
+      way.add(new Vec3(point.x(), point.y(), point.z()));
+    }
     for (int step = 0; step < animationTicks; step++) {
-      double progress = step / (double) (animationTicks - 1);
-      double scaled = progress * (rawPath.size() - 1);
-      int lower = (int) Math.floor(scaled);
+      double[] place = ChronosTraceKernel.pace(way, step / (double) (animationTicks - 1));
+      int lower = (int) place[0];
       int upper = Math.min(rawPath.size() - 1, lower + 1);
-      double alpha = scaled - lower;
-      Snapshot a = rawPath.get(lower);
-      Snapshot b = rawPath.get(upper);
-      animationPath.add(interpolateSnapshot(a, b, alpha));
+      animationPath.add(interpolateSnapshot(rawPath.get(lower), rawPath.get(upper), place[1]));
     }
 
     Snapshot anchor = rawPath.get(rawPath.size() - 1);
@@ -1053,9 +1053,10 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if (getConfig().showRewindTraceParticles && lastLoc[0].world() != null && lastLoc[0].sameWorld(destination)) {
         Loc traceFrom = lastLoc[0].add(0, 1, 0);
         Loc traceTo = destination.add(0, 1, 0);
-        cue(traceFrom, FxCue.of(ChronosCues.RECALL), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-            .line(Particles.REVERSE_PORTAL, traceTo.x(), traceTo.y(), traceTo.z(), Math.max(4, getConfig().rewindTracePoints))
-            .particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0));
+        cue(traceFrom, FxCue.of(ChronosCues.RECALL), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0);
+          ChronosCues.threadRig(this, traceFrom, traceTo, p);
+        });
       }
 
       boolean movedClient = false;

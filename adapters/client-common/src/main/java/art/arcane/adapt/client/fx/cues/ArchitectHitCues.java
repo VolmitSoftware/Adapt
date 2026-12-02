@@ -1,13 +1,9 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
 
 /** Architect's small cues: scaffold warnings, refusals, lift departures and calls. */
 final class ArchitectHitCues {
-    private static final String MORTAR = "adapt:architect/mortar";
-    private static final Rgb STONE_DUST = new Rgb(216, 208, 192);
 
     private ArchitectHitCues() {
     }
@@ -44,8 +40,9 @@ final class ArchitectHitCues {
 
     /** Hairline cracks run across the scaffold's top: it will not hold long. */
     private static void scaffoldWarn(CueKit k) {
+        TradeArt.fracture(k, 0, k.at(0, 0.5D, 0), 0.25D + 0.25D * Shells.ease((k.age() + 1.0D) / 4.0D),
+                Shells.ease((k.lifetime() - k.age()) / 4.0D));
         if (k.at(0)) {
-            CueMotifs.star(k, k.brush(MORTAR, "minecraft:ash").tint(STONE_DUST), k.at(0, 0.5D, 0), Vec3.UP, 5, 0.45D, 3);
             k.sound("minecraft:block.sand.step", 0.3D, 1.4D);
         }
         if (k.at(3)) {

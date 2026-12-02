@@ -61,7 +61,7 @@ public final class NetherWitherWard {
     AxeFidelity.cue(owner, p, NetherDeclarations.Cues.WITHER_WARD,
         FxArgs.builder().integer("pieces", netheritePieces(p))
             .flag("mastery", mastery).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        () -> NetherWitherResist.wardFx(fx.at(center, FxPriority.COMBAT, FxKind.AESTHETIC, p), mastery));
+        () -> NetherWitherResist.wardFx(owner, fx.at(center, FxPriority.COMBAT, FxKind.AESTHETIC, p), center, p, mastery));
     return true;
   }
 }

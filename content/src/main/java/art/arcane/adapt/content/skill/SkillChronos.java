@@ -396,10 +396,10 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
         getConfig().sleepStreakBonusCap, streak);
     sleep.award(p, location, amount * getClockXpMultiplier(p));
     cue(location.add(0, 1, 0), new FxCue(ChronosCues.SLEEP_DAWN, FxArgs.builder().vector("direction", location.direction()).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .arc(Particles.END_ROD, 1.4D, 10, 0, Math.PI, 0.4D)
-            .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.1F,
-                Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          fx.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.1F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+          ChronosCues.clockRig(this, location, p, 1.0D, 18);
+        });
   }
 
   static long sleepDay(long fullTime) {

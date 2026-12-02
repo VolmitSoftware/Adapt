@@ -20,6 +20,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -166,10 +168,11 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
     shell(player, ward.points);
     if (before <= 0D && ward.points > 0D) {
-      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.WARD_RAISE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .ring(Particles.BUBBLE, 0.7D, 12, 0.0D)
-          .dustRing(0.7D, 8, 1.0F)
-          .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F));
+      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.WARD_RAISE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+        Looks.shellRig(this, player.location().add(0D, 1.0D, 0D), 0.85D, false, 14, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+        fallback.sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F);
+      });
+
     }
   }
 

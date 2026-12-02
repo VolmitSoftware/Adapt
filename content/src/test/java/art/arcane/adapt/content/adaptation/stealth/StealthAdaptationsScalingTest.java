@@ -31,9 +31,15 @@ class StealthAdaptationsScalingTest {
 
   @Test
   void shadowmeldRequiresSneakingAndAnUndetectedCoreSample() {
-    assertThat(StealthShadowmeld.canRemainEligible(true, true)).isTrue();
-    assertThat(StealthShadowmeld.canRemainEligible(true, false)).isFalse();
-    assertThat(StealthShadowmeld.canRemainEligible(false, true)).isFalse();
+    assertThat(StealthShadowmeld.canRemainEligible(true, true, false)).isTrue();
+    assertThat(StealthShadowmeld.canRemainEligible(true, false, false)).isFalse();
+    assertThat(StealthShadowmeld.canRemainEligible(false, true, false)).isFalse();
+  }
+
+  @Test
+  void meldedPlayerSeenByAMobStaysMelded() {
+    assertThat(StealthShadowmeld.canRemainEligible(true, false, true)).isTrue();
+    assertThat(StealthShadowmeld.canRemainEligible(false, false, true)).isFalse();
   }
 
   @Test

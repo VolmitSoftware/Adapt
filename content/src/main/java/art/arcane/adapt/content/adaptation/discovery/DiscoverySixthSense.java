@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -44,6 +43,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -65,6 +65,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Config> {
+  private static final Rgb SENSE_GLOW = new Rgb(236, 226, 200);
   public static final Id ID = Id.adapt("discovery/sixth_sense");
   public static final PlayerPreference<DiscoveryPreferences.Structures> STRUCTURES = DiscoveryPreferences.structures("structures", Text.key("adapt.discovery.preferences.discoverysixthsense.structures"));
   public static final PlayerPreference<CommonPreferences.Toggle> HUD = CommonPreferences.toggle("hud", Text.key("adapt.discovery.preferences.discoverysixthsense.hud"), CommonPreferences.Toggle.ON);
@@ -357,9 +358,10 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     pointTowards(this, player, ux, uz, horizontal);
     cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_SENSE_PULSE,
             FxArgs.builder().vector("direction", new Vec3(ux, 0D, uz)).number("distance", horizontal).build()),
-        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-            .ring(Particles.END_ROD, 1.1D, 8, 0.1D)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F));
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          TradeLooks.roseRig(this, player.location(), 0.9D, Math.atan2(-ux, uz), 16, SENSE_GLOW, FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F);
+        });
   }
 
   /** A compass pin on the bearing {@code (ux, uz)}; where marks are not drawn, a short glowing line from the eyes instead. */

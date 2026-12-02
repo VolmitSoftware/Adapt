@@ -6,7 +6,7 @@ import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -89,7 +89,7 @@ class RowSowingTest {
   private void learn(int level) {
     bench.ability("herbalism", "architect", AbilitySlot.SECOND, level);
     bench.upgrade("herbalism", Wildgrowth.class, 1);
-    ItemRef wand = ChalkWandItem.create(Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(bench.world.uid(), List.of(new Point(2, 61, 3), new Point(40, 61, 3)), Plane.XZ));
     bench.player.inventory().setItem(2, wand);
     bench.player.holding(new FakeItem(Id.minecraft("wheat_seeds"), 64));

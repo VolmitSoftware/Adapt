@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -48,6 +49,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -126,11 +128,13 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
       addStat(p, "pickaxe.unbreakable-pact.saves", 1);
       cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_PACT_SNAP, FxArgs.builder()
               .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-          (FxEmitter fallback) -> fallback
-          .particle(Particles.CRIT, 10, 0, 0.2, 0, 0.3, 0.1)
-          .particle(Particles.CRIT, 6, 0, 0.2, 0, 0.3, 0.05)
-          .ring(Particles.WAX_ON, 0.5D, 12, 0.1D)
-          .chord(Sounds.BLOCK_ANVIL_PLACE, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 0.8f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.0f));
+          (FxEmitter fallback) -> {
+            TradeLooks.frameRig(this, p.location().add(0D, 0.9D, 0D), Vec3.UP, TradeLooks.Frame.BAND, 0.35D, 0.8D, 0D,
+                10, null, FxKind.AESTHETIC, p);
+            fallback.particle(Particles.CRIT, 6, 0, 0.2, 0, 0.3, 0.1)
+                .chord(Sounds.BLOCK_ANVIL_PLACE, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 0.8f,
+                    Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.0f);
+          });
     }
   }
 

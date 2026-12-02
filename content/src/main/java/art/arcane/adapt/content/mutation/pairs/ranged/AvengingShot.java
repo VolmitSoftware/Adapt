@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +27,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -73,7 +76,7 @@ public final class AvengingShot extends PairAbility<AvengingShot.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void avenge(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !grudges.containsKey(new Grudge(player.uuid(), e.entity().uuid())) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -105,6 +108,8 @@ public final class AvengingShot extends PairAbility<AvengingShot.Config> {
 
   @ConfigDescription("Your next arrow into a mob that hit one of your golems strikes with Force Shot doubled.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks after the golem is hit in which the arrow avenges it, at levels 1, 2 and 3.", impact = "Higher values give more time to answer.")
     int[] windowTicksByLevel = {60, 80, 100};
     @ConfigDoc(value = "Extra damage of the avenging arrow, Force Shot's push doubled.", impact = "Higher values make the avenging arrow hit harder.")

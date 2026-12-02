@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -31,7 +32,6 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -203,12 +203,13 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   }
 
   private void ritualTimeline(PlayerRef p, int sparks) {
+    GearRigs.orbit(this, p.location().add(0D, 0.3D, 0D), Id.minecraft("flint"), 3, 0.7D, 0.2D, 1.4D, 0.3D, 12, FxKind.AESTHETIC, p,
+        GearRigs.EVERYONE);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(9)
         .priority(FxPriority.TRANSITION)
         .cullRadius(18D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.CRIT, (0.5D * (1D - progress)) + 0.2D, 1.5D, 3, progress * Math.PI * 2D);
           if (tick == 0) {
             f.chord(Sounds.BLOCK_GRINDSTONE_USE, 0.9F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.5F, 1.5F);
           }

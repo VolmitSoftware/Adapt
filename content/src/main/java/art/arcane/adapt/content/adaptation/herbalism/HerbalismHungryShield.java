@@ -38,6 +38,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -153,10 +154,11 @@ public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShiel
   public static void absorbFx(Adaptation<?> owner, PlayerRef p, double ringRadius, int intensity) {
     hudFlash(p, SHANK_AMBER);
     HerbalismFidelity.cue(owner, p.location().add(0, 1, 0), "hunger_guard", FxArgs.builder().number("radius", ringRadius)
-        .integer("intensity", intensity).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .dustRing(new Rgb(210, 140, 40), ringRadius, 16, 1.0F)
-        .burst(Particles.CRIT, intensity, 0.5D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F));
+        .integer("intensity", intensity).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          Looks.waveRig(owner, p.location(), 0.3D, ringRadius, 8, new Rgb(210, 140, 40), FxKind.AESTHETIC, p);
+          fx.burst(Particles.CRIT, intensity, 0.5D)
+              .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F);
+        });
   }
 
   /** The hunger shanks that pay flash on the HUD of a player whose client draws screen effects. */

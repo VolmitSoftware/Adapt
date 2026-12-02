@@ -35,6 +35,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -46,6 +47,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> {
   public static final Id ID = Id.adapt("pickaxe/gem_polish");
@@ -135,18 +137,10 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
           fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
               .column(Particles.END_ROD, 4, 0.8D)
               .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
-          timeline(drop, FxKind.AESTHETIC, p)
-              .duration(5)
-              .priority(FxPriority.TRANSITION)
-              .frame((fxE, tick, progress) -> {
-                double radius = 0.7D - (0.5D * progress);
-                fxE.ring(Particles.END_ROD, radius, 4, 0.4D);
-                fxE.dustRing(trophyColor, radius, 6, 1.0F);
-                if (tick == 0) {
-                  fxE.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f);
-                }
-              })
-              .start();
+          TradeLooks.frameRig(this, drop.add(0D, 0.4D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.7D, 0.2D, 0.3D, 10,
+              trophyColor, FxKind.AESTHETIC, p);
+          fx(drop, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+              .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f);
         });
   }
 

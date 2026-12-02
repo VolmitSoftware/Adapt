@@ -13,10 +13,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -24,6 +26,8 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,7 +48,8 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.projectile() == null
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef shot)
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, shot)
         || getActiveLevel(player) <= 0 || !onStone(player)) {
       return;
     }
@@ -53,7 +58,7 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
       if (arrows.size() >= MAX_TRACKED) {
         arrows.clear();
       }
-      arrows.put(e.projectile().uuid(), stacks);
+      arrows.put(shot.uuid(), stacks);
     }
   }
 
@@ -96,5 +101,9 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra arrow damage per Stone Skin stack at levels 1, 2 and 3.", impact = "Higher values make mine archery hit harder.")
     double[] damagePerStackByLevel = {0.03D, 0.04D, 0.05D};
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
   }
 }

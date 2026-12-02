@@ -51,6 +51,7 @@ import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedFuel;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -243,9 +244,9 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
           kill.award(p, victim.location(), getConfig().killXp);
         }
         if (victim.has(EntityTrait.BOSS)) {
+          Looks.gather(this, victim.location(), 1.2D, 2.4D, 14, null, FxKind.AESTHETIC, p);
           fx(victim.location().add(0, 1.2D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
               .burst(Particles.TOTEM, 16, 0.5D)
-              .dustHelix(1.0D, 2.4D, 12, 0D, 1.0F)
               .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.1F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.4F);
         }
       }

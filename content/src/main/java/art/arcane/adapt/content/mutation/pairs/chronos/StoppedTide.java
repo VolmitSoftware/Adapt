@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -101,8 +102,10 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     FxArgs size = FxArgs.builder().number("radius", radius).number("inner", radius * 0.35D)
         .number("mid", radius * 0.6D).number("outer", radius * 0.82D).number("edge", radius * 0.95D).build();
     cue(field.center(), new FxCue(CUE, size), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.BUBBLE, field.radius(), 16, 0.05D));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.BUBBLE, 6, radius * 0.3D, 0.1D, radius * 0.3D, 0D, 0D);
+          ChronosCues.tideRig(this, field.center(), use.player(), radius);
+        });
     return Outcome.lasting(use.player(), heldTicks);
   }
 

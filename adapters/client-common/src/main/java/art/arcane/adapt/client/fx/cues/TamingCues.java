@@ -29,8 +29,9 @@ public final class TamingCues {
     private static void bonds(CueSet cues) {
         cues.cue("recall", 16, (CueKit k) -> {
             if (k.flag("arrive")) {
-                if (k.at(0) || k.at(4)) {
-                    k.ring(k.brush("paw").tint(BOND), k.at(0.0D, 0.1D, 0.0D), k.at(0) ? 0.8D : 0.4D, 6, 0.0D, 0.0D);
+                if (k.age() < 12) {
+                    double spread = Shells.ease((k.age() + 1.0D) / 8.0D);
+                    NatureLooks.paws(k, 0, k.at(0.0D, 0.02D, 0.0D), 0.6D + 0.5D * spread, Looks.strength(k, 2.0D, 4.0D), BOND.packed());
                 }
                 if (k.at(4)) {
                     k.sound("minecraft:entity.wolf.ambient", 0.6D, 1.2D);
@@ -38,31 +39,37 @@ public final class TamingCues {
                 }
                 return;
             }
+            if (k.age() < 10) {
+                NatureLooks.paws(k, 0, k.at(0.0D, 0.02D, 0.0D), 0.7D, Math.min(Shells.ease((k.age() + 1.0D) / 2.0D),
+                        Shells.ease((10.0D - k.age()) / 4.0D)), BOND.packed());
+            }
             if (k.at(0)) {
-                k.ring(k.brush("paw").tint(BOND), k.at(0.0D, 0.05D, 0.0D), 0.5D, 5, 0.0D, 0.0D);
-                k.sphere(k.brush("bond").tint(BOND), k.at(0.0D, 0.6D, 0.0D), 0.3D, 6, 0.1D, false);
+                k.scatter(k.brush("bond").tint(BOND), k.at(0.0D, 0.6D, 0.0D), 4, 0.2D, 0.04D);
                 k.sound("minecraft:entity.wolf.whine", 0.6D, 1.4D);
             }
             Vec3 to = k.vector("to", null);
-            if (to != null && k.at(4)) {
-                k.line(k.brush("bond").tint(WARM), k.anchor(), to.add(0.0D, 0.6D, 0.0D), 8, Vec3.ZERO);
+            if (to != null && k.age() >= 3) {
+                double strength = Math.min(Shells.ease((k.age() - 2.0D) / 2.0D), Shells.ease((16.0D - k.age()) / 6.0D));
+                NatureLooks.leash(k, 2, k.anchor().add(0.0D, 0.6D, 0.0D), to.add(0.0D, 0.6D, 0.0D), strength);
             }
         });
         cues.cue("tether", 10, (CueKit k) -> {
             Vec3 to = target(k);
-            Rgb tint = k.color("tint", BOND);
+            Rgb tint = k.color("tint", null);
+            Vec3 from = k.anchor().add(0.0D, 0.6D, 0.0D);
+            Vec3 end = to.add(0.0D, 0.6D, 0.0D);
+            NatureLooks.leash(k, 0, from, from.add(end.subtract(from).multiply(Shells.ease((k.age() + 1.0D) / 3.0D))),
+                    Looks.strength(k, 1.0D, 4.0D), tint == null ? 0xFFFFFF : tint.packed());
             if (k.at(0)) {
-                k.line(k.brush("bond").tint(tint), k.anchor().add(0.0D, 0.6D, 0.0D), to.add(0.0D, 0.6D, 0.0D), 8, Vec3.ZERO);
                 k.sound("minecraft:entity.wolf.hurt", 0.4D, 1.4D);
             }
-            if (k.at(4)) {
-                k.disc(k.brush("bond").tint(tint), to.add(0.0D, 0.6D, 0.0D), to.subtract(k.anchor()), 0.25D, 6, 0.05D, 0.0D);
+            if (k.at(3)) {
+                k.scatter(k.brush("bond").tint(tint == null ? BOND : tint), end, 3, 0.15D, 0.03D);
             }
         });
-        cues.cue("bond_flare", 6, (CueKit k) -> {
-            if (k.at(0)) {
-                k.ring(k.brush("bond").tint(WARM), k.at(0.0D, 0.6D, 0.0D), 0.4D, 6, 0.05D, 0.0D);
-            }
+        cues.cue("bond_flare", 10, (CueKit k) -> {
+            double cinch = Shells.ease((k.age() + 1.0D) / 4.0D);
+            NatureLooks.collar(k, 0, k.at(0.0D, 0.6D, 0.0D), 0.5D - 0.15D * cinch, Looks.strength(k, 1.0D, 4.0D), WARM.packed());
         });
         cues.cue("intercept", 8, (CueKit k) -> {
             Vec3 to = target(k);
@@ -77,12 +84,10 @@ public final class TamingCues {
         });
         cues.cue("totem", 14, (CueKit k) -> {
             if (k.at(0)) {
-                k.sphere(k.brush("bond").tint(TOTEM), k.anchor(), 0.3D, 12, 0.25D, false);
+                k.scatter(k.brush("bond").tint(TOTEM), k.anchor(), 6, 0.3D, 0.1D);
                 k.sound("minecraft:item.totem.use", 0.6D, 1.3D);
             }
-            if (k.at(4) || k.at(8)) {
-                k.spiral(k.brush("bond").tint(TOTEM), k.at(0.0D, -1.0D, 0.0D), Vec3.UP, 0.6D, 2.0D, 1.5D, 6, k.age() * 40.0D, 0.06D, 0.0D);
-            }
+            Looks.gather(k, 0, k.at(0.0D, -1.0D, 0.0D), 0.8D, 2.0D, TOTEM.packed());
         });
         cues.cue("mend", 1, (CueKit k) -> {
         });
@@ -118,8 +123,9 @@ public final class TamingCues {
                     k.cone(k.brush("paw").tint(BOND), k.at(0.0D, 2.4D, 0.0D), new Vec3(0.0D, -1.0D, 0.0D), 5.0D, 4, 0.1D, 0.15D);
                     k.sound("minecraft:entity.wolf.ambient", 0.5D, 1.6D);
                 }
-                if (k.at(4) || k.at(8)) {
-                    k.ring(k.brush("paw").tint(BOND), k.at(0.0D, 0.05D, 0.0D), 0.4D + k.age() * 0.08D, 8, 0.0D, 0.0D);
+                if (k.age() >= 3) {
+                    double spread = Shells.ease((k.age() - 2.0D) / 7.0D);
+                    NatureLooks.paws(k, 0, k.at(0.0D, 0.02D, 0.0D), 0.6D + 0.6D * spread, Looks.strength(k, 4.0D, 4.0D), BOND.packed());
                 }
                 return;
             }
@@ -135,8 +141,10 @@ public final class TamingCues {
                 k.cone(k.brush("paw").tint(new Rgb(230, 80, 60)), head, toward, 25.0D, 5, 0.1D, 0.2D);
                 k.sound("minecraft:entity.wolf.growl", 0.8D, 0.9D);
             }
-            if (k.at(4)) {
-                k.disc(k.brush("instinct").tint(new Rgb(230, 80, 60)), head.add(CueKit.flat(toward).normalize().multiply(0.4D)), toward, 0.2D, 6, 0.08D, 0.0D);
+            if (k.age() >= 2) {
+                double push = Shells.ease((k.age() - 1.0D) / 6.0D);
+                NatureLooks.crescentWall(k, 0, head.add(0.0D, -0.15D, 0.0D), 0.35D + 0.5D * push, 0.0D, 0.3D,
+                        NatureLooks.angle(toward) - Math.PI / 4.0D, Looks.strength(k, 3.0D, 4.0D), 0xE6503C);
             }
         });
         cues.cue("pack_of_iron", 1, (CueKit k) -> {
@@ -157,27 +165,24 @@ public final class TamingCues {
         });
         cues.cue("splat", 40, (CueKit k) -> {
             if (k.at(0)) {
-                k.sphere(k.brush("mud").tint(MUD), k.at(0.0D, 1.0D, 0.0D), 0.2D, 8, 0.15D, false);
+                k.scatter(k.brush("mud").tint(MUD), k.at(0.0D, 1.0D, 0.0D), 6, 0.2D, 0.08D);
                 k.sound("minecraft:entity.llama.spit", 0.8D, 0.8D);
                 k.sound("minecraft:block.slime_block.place", 0.6D, 0.8D);
             }
-            double strength = k.envelope(2, 10);
-            if (k.every(8) && k.age() > 0) {
-                k.ring(k.brush("mud").tint(MUD), k.at(0.0D, 0.05D, 0.0D), 0.45D, k.count(6, strength), 0.0D, 0.0D);
-            }
+            NatureLooks.creep(k, 0, k.anchor(), 0.2D + 0.35D * Shells.ease((k.age() + 1.0D) / 6.0D), Looks.strength(k, 2.0D, 10.0D),
+                    MUD.packed());
         });
         cues.cue("assemble", 16, (CueKit k) -> {
             Vec3 servant = k.entity("servant");
             Vec3 into = servant != null ? servant.add(0.0D, 0.6D, 0.0D) : k.anchor();
             if (k.at(0)) {
-                k.sphere(k.brush("bone_shard"), k.anchor(), 0.3D, 8, 0.12D, false);
+                k.scatter(k.brush("bone_shard"), k.anchor(), 5, 0.3D, 0.06D);
                 k.sound("minecraft:entity.skeleton.death", 0.4D, 1.4D);
             }
             if (k.at(6) || k.at(12)) {
-                double t = (k.age() - 4) / 12.0D;
                 Vec3 from = k.anchor().add(k.gauss(0.6D), 0.4D, k.gauss(0.6D));
-                k.line(k.brush("bone_shard"), from, into.add(0.0D, t * 0.8D, 0.0D), 3, Vec3.ZERO);
-                k.sound("minecraft:entity.skeleton.step", 0.4D, 1.2D + t * 0.4D);
+                k.point(k.brush("bone_shard"), from, into.subtract(from).multiply(0.15D));
+                k.sound("minecraft:entity.skeleton.step", 0.4D, 1.2D + (k.age() - 4) / 30.0D);
             }
         });
         cues.cue("sharpen", 6, (CueKit k) -> {
@@ -196,26 +201,23 @@ public final class TamingCues {
         });
         cues.cue("stone_back", 1, (CueKit k) -> {
         });
-        cues.cue("ward_glyph", 8, (CueKit k) -> {
+        cues.cue("ward_glyph", 10, (CueKit k) -> {
             int protection = Math.max(1, Math.min(16, k.integer("protection", 4)));
             double radius = 0.45D + protection * 0.025D;
+            Looks.gather(k, 0, k.at(0.0D, 0.3D, 0.0D), radius, 0.7D, WARD.packed());
             if (k.at(0)) {
-                k.ring(k.brush("glyph").tint(WARD), k.at(0.0D, 0.5D, 0.0D), radius, k.count(4 + protection), -0.02D, 0.03D);
                 k.sound("minecraft:block.enchantment_table.use", 0.4D, 1.6D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
-            }
-            if (k.at(4)) {
-                k.ring(k.brush("glyph").tint(WARD), k.at(0.0D, 0.8D, 0.0D), radius * 0.8D, k.count(2 + protection / 2), -0.02D, 0.02D);
             }
         });
         cues.cue("blade_streak", 6, (CueKit k) -> {
             Vec3 bite = Vec3.fromRotation((float) k.number("yaw", 0.0D), 0.0F);
-            if (k.during(0, 2)) {
-                Vec3 side = CueKit.side(bite);
-                double t = k.age() / 2.0D;
-                k.line(k.brush("steel_spark").tint(STEEL), k.anchor().add(side.multiply(0.4D - t * 0.4D)).add(0.0D, 0.3D, 0.0D),
-                        k.anchor().add(side.multiply(-t * 0.4D)).add(0.0D, -0.1D, 0.0D), 3, bite.multiply(0.05D));
-            }
+            Vec3 side = CueKit.side(bite);
+            Vec3 start = k.anchor().add(side.multiply(0.4D)).add(0.0D, 0.3D, 0.0D);
+            Vec3 end = k.anchor().add(side.multiply(-0.4D)).add(0.0D, -0.1D, 0.0D);
+            double reach = Shells.ease((k.age() + 1.0D) / 2.0D);
+            Looks.tether(k, 0, start, start.add(end.subtract(start).multiply(reach)), 0.025D, Looks.strength(k, 1.0D, 3.0D),
+                    STEEL.packed());
             if (k.at(0)) {
                 k.sound("minecraft:entity.player.attack.sweep", 0.5D, 1.6D);
             }

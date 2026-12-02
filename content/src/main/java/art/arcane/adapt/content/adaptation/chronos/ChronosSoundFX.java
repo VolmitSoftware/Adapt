@@ -180,6 +180,12 @@ public final class ChronosSoundFX {
     playLater(owner, FxKind.FUNCTIONAL, cause, center, Sounds.BLOCK_BELL_RESONATE, 0.55f, 1.05f, 2);
   }
 
+  /** A field runs out: a last tock and a struck bell. */
+  public static void playTimeFieldEnd(ContentComponent owner, PlayerRef cause, Loc center) {
+    play(owner, FxKind.FUNCTIONAL, cause, center, Sounds.BLOCK_LEVER_CLICK, 0.6f, 0.7f);
+    play(owner, FxKind.FUNCTIONAL, cause, center, Sounds.BLOCK_BELL_USE, 0.35f, 0.6f);
+  }
+
   public static void playTimeFieldTick(ContentComponent owner, PlayerRef cause, Loc center, float pitch) {
     float clamped = Math.max(0.35f, Math.min(2f, pitch));
     play(owner, FxKind.AESTHETIC, cause, center, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.14f, Math.max(0.3f, Math.min(2f, clamped * 0.78f)));

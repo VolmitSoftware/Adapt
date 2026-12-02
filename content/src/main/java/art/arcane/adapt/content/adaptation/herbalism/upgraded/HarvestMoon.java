@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -29,6 +28,7 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuckyDrops;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismScarecrows;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -255,9 +255,10 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
   private void sweepFx(PlayerRef p, BlockRef target, double radius, int crops) {
     HerbalismFidelity.cue(this, target.center(), "harvest_sweep", FxArgs.builder().number("radius", radius)
             .integer("crops", crops).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.dustRing(HARVEST, radius, Math.min(40, (int) Math.round(radius * 6)), 1.1F)
-            .ring(Particles.COMPOSTER, radius * 0.5D, 16, 0.3D)
-            .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.8F));
+        (FxEmitter fx) -> {
+          Looks.waveRig(this, target.center().add(0, -0.5D, 0), 0.5D, radius, 12, HARVEST, FxKind.AESTHETIC, p);
+          fx.sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.8F);
+        });
   }
 
   /**

@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -159,16 +160,8 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
       if (UnarmedFx.registered()) {
         return;
       }
-      FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
-          .duration(8)
-          .priority(FxPriority.COMBAT)
-          .frame((fx, tick, progress) -> {
-            fx.helix(Particles.WAX_ON, 0.8D, 2.2D, 4, progress * Math.PI * 2.0D);
-            if (tick == 0) {
-              fx.sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.9F);
-            }
-          })
-          .start();
+      Looks.gatherRig(owner, center.add(0, -1, 0), 0.8D, 2.2D, 10, Rgb.of(0xF2C14E), FxKind.FUNCTIONAL, cause);
+      Fx.now(owner, center, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause).sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.9F);
       return;
     }
 

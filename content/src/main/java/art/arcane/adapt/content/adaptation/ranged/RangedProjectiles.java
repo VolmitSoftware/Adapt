@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.RegistryKind;
+import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
@@ -15,14 +17,22 @@ public final class RangedProjectiles {
   public static final Id TRIDENT = Id.minecraft("trident");
   public static final Id SNOWBALL = Id.minecraft("snowball");
   public static final Id EGG = Id.minecraft("egg");
+  private static final Id ARROWS_TAG = Id.minecraft("arrows");
 
   private RangedProjectiles() {
   }
 
-  /** Arrows, spectral arrows and tridents (Bukkit's AbstractArrow). */
+  /** Arrows, spectral arrows, tridents, and modded arrows in the {@code #minecraft:arrows} entity tag. */
   public static boolean isArrowLike(ProjectileRef projectile) {
     Id type = projectile.type();
-    return type.equals(ARROW) || type.equals(SPECTRAL_ARROW) || type.equals(TRIDENT);
+    if (type.equals(ARROW) || type.equals(SPECTRAL_ARROW) || type.equals(TRIDENT)) {
+      return true;
+    }
+    if (type.isMinecraft()) {
+      return false;
+    }
+    RegistryLookup registries = AdaptApi.platform().host().registries();
+    return registries != null && registries.isTagged(RegistryKind.ENTITY_TYPE, ARROWS_TAG, type);
   }
 
   /**

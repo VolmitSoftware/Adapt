@@ -35,7 +35,7 @@ class ChalkedBoreTest {
     PickaxeKit.pickaxe(bench);
     PickaxeKit.learn(bench, "pickaxe", Earthshaker.class, 1);
     PickaxeKit.learn(bench, "architect", MasterBuilder.class, 1);
-    ItemRef wand = ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(ChalkWandItem.Mode.LINE);
     ChalkWandItem.writePlan(wand, new ChalkWandItem.Plan(bench.world.uid(),
         List.of(new ChalkWandItem.Point(0, 60, 3), new ChalkWandItem.Point(9, 60, 3)), ChalkWandItem.Plane.XZ));
     bench.player.inventory().setOffHand(wand);

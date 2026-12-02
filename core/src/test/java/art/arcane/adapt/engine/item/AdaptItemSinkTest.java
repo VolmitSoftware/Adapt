@@ -248,9 +248,8 @@ class AdaptItemSinkTest {
       stack.data().set(DataKey.of(stored.dataKey(), DataCodecs.STRING), "{}");
       items.put("bound " + stored.id(), stack);
     }
-    for (ChalkWandItem.Tool chalk : ChalkWandItem.Tool.values()) {
-      items.put("chalk " + chalk.name(), ChalkWandItem.create(chalk));
-    }
+    items.put("chalk wand", ChalkWandItem.create(ChalkWandItem.Mode.LINE));
+    items.put("measuring tape", ChalkWandItem.createTape());
     items.put("snare line", HunterSnares.buildSnareItem(1));
     return items;
   }

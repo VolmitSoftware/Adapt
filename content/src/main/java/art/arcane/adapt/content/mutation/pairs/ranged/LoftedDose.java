@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -49,7 +50,7 @@ public final class LoftedDose extends PairAbility<LoftedDose.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || target.hasEffect(LEVITATION)
         || getActiveLevel(player) <= 0) {
       return;
@@ -97,6 +98,8 @@ public final class LoftedDose extends PairAbility<LoftedDose.Config> {
 
   @ConfigDescription("A Floaters lift on a creature stretches the harmful potion effects on it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "How many times their remaining time harmful effects last after the lift, at levels 1, 2 and 3.", impact = "Higher values keep the dose on longer.")
     double[] stretchByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Ticks before the same creature can be stretched again.", impact = "Lower values stretch the same creature more often.")

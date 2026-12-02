@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -107,10 +108,12 @@ public final class WhirlpoolCyclone extends PairAbility<WhirlpoolCyclone.Config>
     if (pulled == 0 && (wet.isEmpty() || pulses == 0)) {
       return Outcome.MISSED;
     }
-    cue(player.location(), SwordsCrimsonCyclone.cycloneCue(byLevel(getConfig().pullRadiusByLevel, level), 2), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.SPLASH, byLevel(getConfig().pullRadiusByLevel, level), 18, 0.2D)
-        .burst(Particles.BUBBLE, 12, 0.6D)
-        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 0.9F));
+    cue(player.location(), SwordsCrimsonCyclone.cycloneCue(byLevel(getConfig().pullRadiusByLevel, level), 2), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      GearRigs.crown(this, player.location(), byLevel(getConfig().pullRadiusByLevel, level), 0.5D, 1.0D, GearRigs.WATER, 12, FxKind.AESTHETIC, player,
+          GearRigs.FALLBACK);
+      fx.burst(Particles.BUBBLE, 6, 0.6D)
+        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 0.9F);
+    });
     return Outcome.INSTANT;
   }
 

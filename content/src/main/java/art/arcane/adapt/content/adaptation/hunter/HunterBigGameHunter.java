@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -52,6 +53,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Set;
@@ -181,13 +183,14 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     if (fall.active()) {
       AdaptApi.scheduler().runEntity(killer, fall::end, 14);
     } else {
+      Looks.waveRig(this, center, 1.0D, 3.5D, 8, new Rgb(242, 193, 78), FxKind.AESTHETIC, killer);
       timeline(center, FxKind.AESTHETIC, killer)
           .duration(6)
           .priority(FxPriority.TRANSITION)
           .cullRadius(40)
           .frame((f, tick, progress) -> {
-            f.dustRing(1.0D + (2.5D * progress), 16, 1.3F);
-            f.particle(Particles.GLOW, 4, 0, 0.5D, 0, 0.4D, 0);
+            f.particle(Particles.GLOW, 2, 0, 0.5D, 0, 0.4D, 0);
+
             if (tick == 0) {
               f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.4F);
             }

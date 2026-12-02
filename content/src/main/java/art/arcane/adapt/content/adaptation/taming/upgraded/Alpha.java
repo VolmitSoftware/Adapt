@@ -15,7 +15,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -31,6 +30,8 @@ import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
 import art.arcane.adapt.content.adaptation.taming.TamingPetSweep;
 import art.arcane.adapt.content.adaptation.taming.TamingPreferences;
 import art.arcane.adapt.content.adaptation.taming.TamingStableHand;
+import art.arcane.adapt.content.fx.AuraBeam;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -65,6 +66,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
   private static final String GROWTH_HEALTH = "bond-health";
   private static final String GROWTH_SCALE = "bond-scale";
   private final Map<UUID, Field> rings = new ConcurrentHashMap<>();
+  private final AuraBeam beam = new AuraBeam(this, Rgb.of(0xF2C14E), 4000L);
   private static final long GROWTH_TICKS = 40L;
   private final Map<UUID, Loc> lastRidden = playerState();
   private final TamingPetSweep sweep = new TamingPetSweep("upgraded-taming-alpha");
@@ -252,9 +254,11 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
       leaders.remove(owner.uuid());
       lastRidden.remove(owner.uuid());
       PetFx.closeRing(rings, owner.uuid());
+      beam.release(owner.uuid());
       return;
     }
     PetFx.ring(rings, owner, getAuraRadius(level), TamingDeclarations.CUE_AURA);
+    beam.hold(owner, getAuraRadius(level));
     ride(owner, level);
     leaders.put(owner.uuid(), new Leader(level, owner.location(), now,
         preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN)));
@@ -282,9 +286,8 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     UUID ownerId = pet.tameOwner();
     cue(pet, new FxCue(TamingDeclarations.CUE_ALPHA_BOOST, FxArgs.EMPTY),
         FxPriority.TRANSITION, FxKind.AESTHETIC, ownerId == null ? null : AdaptApi.platform().host().player(ownerId),
-        (FxEmitter fallback) -> fallback
-        .ring(Particles.CRIT, 0.4D, 6, 0.6D)
-        .dustBurst(Rgb.of(0xE8E0C8), 3, 0.3D, 1.0F));
+        (FxEmitter fallback) -> NatureLooks.collarRig(this, pet, 16, Rgb.of(0xF2C14E), FxKind.AESTHETIC,
+            ownerId == null ? null : AdaptApi.platform().host().player(ownerId)));
   }
 
   double getDamageBoost(int level) {

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,6 +23,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,7 +34,6 @@ import java.util.UUID;
  */
 public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
   private static final Id CUE_LOOSE = Id.adapt("agility/sliding_draw");
-  private static final Id BOW = Id.minecraft("bow");
   private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
       this, this::watchesSlide, this::onSlide);
   private final Map<UUID, Boolean> loosed = playerState();
@@ -108,9 +110,9 @@ public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
     AdaptApi.scheduler().runEntity(player, () -> hold(player, direction, speed, nextExtra, ticksLeft - 1), 1L);
   }
 
-  private static boolean drawing(PlayerRef player) {
+  private boolean drawing(PlayerRef player) {
     ItemRef using = player.activeItem();
-    return using != null && BOW.equals(using.type());
+    return ShotFilter.launcher(getConfig().launchers, using);
   }
 
   @ConfigDescription("Drawing a bow during a slide keeps its speed and stretches it a little.")
@@ -121,5 +123,7 @@ public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
     double keepShare = 0.8D;
     @ConfigDoc(value = "Ticks a slide is followed at most.", impact = "Higher values allow longer slides.")
     int maxTicks = 120;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
   }
 }

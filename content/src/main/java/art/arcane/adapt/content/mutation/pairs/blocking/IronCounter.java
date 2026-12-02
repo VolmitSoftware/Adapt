@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -9,7 +11,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -72,9 +73,10 @@ public final class IronCounter extends ShieldAbility<IronCounter.Config> {
     Loc to = attacker.location().add(0, 1D, 0);
     GuardFx.cue(this, body.location().add(0, 1.5D, 0), BlockingDeclarations.CUE_PUNCH,
         FxArgs.builder().vector("to", to.position()).integer("pips", spend.stacks()).build(), FxPriority.COMBAT, defender,
-        (FxEmitter emitter) -> emitter
-            .line(Particles.CRIT, to.x(), to.y(), to.z(), 8)
-            .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 1F));
+        (FxEmitter emitter) -> {
+          GearRigs.streak(this, body.location().add(0, 1.5D, 0), to.position(), GearRigs.IRON, 0.1D, 7, FxKind.AESTHETIC, defender, GearRigs.FALLBACK);
+          emitter.sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 1F);
+        });
     return Outcome.INSTANT;
   }
 

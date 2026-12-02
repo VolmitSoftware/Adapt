@@ -16,6 +16,7 @@ import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -33,6 +34,8 @@ import java.util.List;
  * Shockwave Clap does.
  */
 public final class GolemClap extends PairAbility<GolemClap.Config> {
+  private static final Id CLAP_GLASS = Id.minecraft("white_stained_glass");
+
   public GolemClap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sticky_piston"));
     setInterval(1000);
@@ -82,8 +85,9 @@ public final class GolemClap extends PairAbility<GolemClap.Config> {
       AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(push));
     }
     if (!ShockPort.current().shock(from, new ShockSpec(getConfig().swarmRadius, getConfig().force, 8, owner))) {
-      fx(from.add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SWEEP_ATTACK, 3, 0.6D)
-          .ring(Particles.CLOUD, getConfig().swarmRadius, 16, 0.2D);
+      fx(from.add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SWEEP_ATTACK, 3, 0.6D);
+      GolemRigs.wave(this, from, 0.2D, CLAP_GLASS, 20, 0.6D, getConfig().swarmRadius, 8, FxKind.AESTHETIC, owner,
+          GolemRigs::everyone);
     }
     return Outcome.INSTANT;
   }

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -144,7 +145,11 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
     }
     cue(at.add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.KELP_GARDEN, FxArgs.builder()
             .number("radius", radius).flag("harvest", true).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
-        (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius, 24, 0D));
+        (FxEmitter fx) -> {
+          NatureLooks.sproutsRig(this, at.add(0.5D, 0D, 0.5D), radius * 0.4D, radius, 26, Id.minecraft("kelp_plant"),
+              FxKind.FUNCTIONAL, p);
+          fx.particle(Particles.BUBBLE, 6, 0, 0.5D, 0, radius * 0.4D, 0.02D);
+        });
     return Outcome.INSTANT;
   }
 

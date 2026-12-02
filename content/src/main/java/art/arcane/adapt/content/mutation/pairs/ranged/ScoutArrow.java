@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,6 +19,8 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -41,7 +44,7 @@ public final class ScoutArrow extends PairAbility<ScoutArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0) {
       return;
     }
@@ -80,6 +83,8 @@ public final class ScoutArrow extends PairAbility<ScoutArrow.Config> {
 
   @ConfigDescription("An arrow stuck in a block outlines the chests and spawners near it, and ores at the top level.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks around the arrow searched at levels 1, 2 and 3.", impact = "Higher values reveal more but search more blocks.")
     int[] radiusByLevel = {3, 5, 6};
     @ConfigDoc(value = "Ticks the outlines stay at levels 1, 2 and 3.", impact = "Higher values keep the outlines up longer.")

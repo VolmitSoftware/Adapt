@@ -11,9 +11,9 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.AfterEach;
@@ -64,7 +64,7 @@ class QuarryArcherTest {
   }
 
   private double shootAndHit() {
-    FakeEntity arrow = bench.world.add(new FakeEntity(Id.minecraft("arrow"), new Loc(bench.world, 0.5D, 62D, 1.5D)));
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(bench.world, 0.5D, 62D, 1.5D)));
     bench.adapt.post(new EntityShootBowEvent(bench.player, FakeItem.of("bow"), FakeItem.of("arrow"), arrow, Hand.MAIN_HAND,
         1F, true));
     return bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, bench.player, DamageCause.PROJECTILE,

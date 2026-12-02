@@ -160,9 +160,9 @@ public final class BrewingCues {
                 k.sound("minecraft:block.beacon.power_select", 0.3D, 1.8D);
             }
         });
-        cues.cue("blindness_ink", 4, (CueKit k) -> {
+        cues.cue("blindness_ink", 10, (CueKit k) -> {
+            GearMeshes.shock(k, 0, GearMeshes.VEIL, 0x1C1A2A, k.anchor(), 0.2D, 1.2D, 0, 10);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:ink"), k.at(0.0D, 0.1D, 0.0D), 0.2D, 16, 0.18D, 0.02D);
                 k.sound("minecraft:entity.glow_squid.squirt", 0.6D, 0.7D);
             }
         });
@@ -240,19 +240,14 @@ public final class BrewingCues {
     }
 
     private static void mutationCues(CueSet cues) {
-        cues.cue("splash_ring", 8, (CueKit k) -> {
+        cues.cue("splash_ring", 12, (CueKit k) -> {
             double radius = Math.max(0.5D, k.number("radius", 2.0D));
             Rgb color = k.color("color", WITCH);
             if (k.at(0)) {
                 k.sound("minecraft:entity.splash_potion.break", 0.6D, 0.8D);
             }
-            if (k.during(0, 4)) {
-                double front = radius * (k.age() + 1) / 5.0D;
-                k.ring(k.brush("adapt:brewing/drip").tint(color), k.at(0.0D, 0.1D, 0.0D), front, (int) Math.round(8 + 5 * front), 0.03D, 0.02D);
-            }
-            if (k.at(5)) {
-                k.ring(k.dust(color, 1.2F), k.at(0.0D, 0.15D, 0.0D), radius, (int) Math.round(8 * radius), 0.0D, 0.0D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, color.packed(), k.anchor(), 0.3D, radius, 0, 12);
+            GearMeshes.crown(k, 1, GearMeshes.SPLASH, color.packed() | 0x404040, k.anchor(), 0.2D, radius * 0.6D, 0.6D, 0, 8);
         });
         cues.cue("mix_pour", 7, (CueKit k) -> {
             if (k.at(0)) {
@@ -265,26 +260,25 @@ public final class BrewingCues {
         cues.cue("rift_seam", 16, (CueKit k) -> {
             Vec3 target = k.vector("to", null);
             Vec3 destination = target == null ? null : target.add(0.0D, 1.0D, 0.0D);
+            GearMeshes.streak(k, 0, GearMeshes.STRAND, 0xB070F0, k.at(0.0D, -0.9D, 0.0D), k.at(0.0D, 0.9D, 0.0D), 0.1D, 0, 12);
             if (k.at(0)) {
-                k.line(k.brush("adapt:tear_edge"), k.at(0.0D, -0.9D, 0.0D), k.at(0.0D, 0.9D, 0.0D), 14, Vec3.ZERO);
                 k.cone(k.brush("minecraft:reverse_portal"), k.anchor(), Vec3.UP, 90.0D, 10, 0.02D, 0.06D);
                 k.sound("minecraft:entity.enderman.teleport", 0.5D, 1.3D);
             }
             if (destination != null) {
                 Vec3 path = destination.subtract(k.anchor());
                 Vec3 along = path.lengthSquared() > 1.0E-6D ? path.normalize() : Vec3.UP;
-                if (k.at(1)) {
-                    k.line(k.brush("adapt:pocket_rift"), k.anchor(), destination, 24, along.multiply(0.15D));
-                }
-                if (k.at(2)) {
-                    k.line(k.brush("adapt:tear_edge"), destination.add(0.0D, -0.9D, 0.0D), destination.add(0.0D, 0.9D, 0.0D), 14, Vec3.ZERO);
-                }
+                GearMeshes.streak(k, 1, GearMeshes.STRAND, 0x8A4FD0, k.anchor(), destination, 0.06D, 1, 8);
+                GearMeshes.streak(k, 2, GearMeshes.STRAND, 0xB070F0, destination.add(0.0D, -0.9D, 0.0D), destination.add(0.0D, 0.9D, 0.0D), 0.1D, 2, 12);
                 if (k.at(8)) {
-                    k.sphere(k.brush("adapt:pocket_rift"), destination, 0.4D, 8, -0.05D, false);
+                    k.scatter(k.brush("adapt:pocket_rift"), destination, 6, 0.4D, 0.03D);
+                }
+                if (k.at(1)) {
+                    k.point(k.brush("adapt:pocket_rift"), k.anchor(), along.multiply(0.3D));
                 }
             }
             if (k.at(8)) {
-                k.sphere(k.brush("adapt:pocket_rift"), k.anchor(), 0.4D, 8, -0.05D, false);
+                k.scatter(k.brush("adapt:pocket_rift"), k.anchor(), 6, 0.4D, 0.03D);
                 k.sound("minecraft:block.respawn_anchor.deplete", 0.25D, 1.8D);
             }
         });
@@ -295,10 +289,11 @@ public final class BrewingCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.enchantment_table.use", 0.4D, 0.7D);
             }
+            Vec3 burn = k.at(0.0D, 0.85D, 0.0D);
+            GearMeshes.face(k, 0, GearMeshes.RUNES, CURSE.packed(), burn, Vec3.UP, 0.1D + 0.2D * Math.max(0.0D, GearMeshes.window(k, 10, 8)), 0.35D,
+                    k.age() * 0.2D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 10, 8))));
+            GearMeshes.glint(k, 1, 0xFFFFFF, burn, 0.4D, 10, 5);
             if (k.at(10)) {
-                Vec3 burn = k.at(0.0D, 0.85D, 0.0D);
-                k.sphere(k.brush("adapt:glyph").tint(WHITE), burn, 0.15D, 6, 0.08D, false);
-                k.ring(k.dust(WHITE, 0.7F), burn, 0.2D, 10, 0.06D, 0.0D);
                 k.sound("minecraft:block.fire.extinguish", 0.4D, 1.6D);
             }
         });
@@ -306,20 +301,15 @@ public final class BrewingCues {
             double radius = k.number("radius", 1.0D);
             int delay = Math.max(1, k.integer("delay", 40));
             if (!k.flag("echo")) {
-                if (k.every(8)) {
-                    double fade = Math.max(0.15D, 1.0D - (double) k.age() / delay);
-                    k.ring(k.brush("adapt:brewing/drip"), k.at(0.0D, 0.1D, 0.0D), radius, k.count(16, fade), 0.0D, 0.01D);
-                }
+                double fade = Math.max(0.15D, 1.0D - (double) k.age() / delay);
+                k.mesh(0, Shells.ring(GearMeshes.RIPPLE, k.at(0.0D, 0.06D, 0.0D), radius).tint(0x9A7AC8).alpha(0.7D * fade * Shells.ease((k.age() + 1.0D) / 6.0D)));
                 if (k.at(0)) {
                     k.sound("minecraft:block.bell.resonate", 0.15D, 1.8D);
                 }
                 return;
             }
             int since = Math.max(0, k.age() - delay);
-            if (since <= 6 && since % 2 == 0) {
-                double front = radius * (1.0D - since / 6.0D) + 0.2D;
-                k.ring(k.brush("adapt:chrono_ring"), k.at(0.0D, 0.2D, 0.0D), front, (int) Math.round(8 + 8 * front), -0.1D, 0.01D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xE8C878, k.anchor(), radius + 0.2D, 0.2D, delay, 8);
             if (since == 0) {
                 k.sound("minecraft:block.bell.resonate", 0.3D, 1.4D);
             }
@@ -332,9 +322,7 @@ public final class BrewingCues {
                 double closing = k.age() / 10.0D;
                 Vec3 top = k.at(0.0D, 0.4D - 0.7D * closing, 0.0D);
                 Vec3 bottom = k.at(0.0D, -1.0D + 0.7D * closing, 0.0D);
-                k.point(k.dust(SALVE, 1.1F), top, new Vec3(0.0D, -0.02D, 0.0D));
-                k.point(k.dust(SALVE, 1.1F), bottom, new Vec3(0.0D, 0.02D, 0.0D));
-                k.line(k.dust(SALVE, 0.6F), top, bottom, 4, Vec3.ZERO);
+                GearMeshes.strand(k, 0, GearMeshes.STRAND, SALVE.packed(), bottom, top, 0.07D, Math.sin(Math.PI * Math.min(1.0D, closing + 0.1D)), k.age() * 0.1D);
             }
             if (k.at(0)) {
                 k.sound("minecraft:item.honey_bottle.drink", 0.3D, 1.4D);
@@ -344,9 +332,10 @@ public final class BrewingCues {
                 k.sound("minecraft:block.amethyst_block.resonate", 0.3D, 1.6D);
             }
         });
-        cues.cue("ward_ring", 6, (CueKit k) -> {
-            if (k.during(0, 5)) {
-                k.ring(k.dust(WARD, 0.9F), k.at(0.0D, 0.2D * k.age(), 0.0D), 0.7D, 14, -0.01D, 0.03D);
+        cues.cue("ward_ring", 8, (CueKit k) -> {
+            double rise = GearMeshes.window(k, 0, 8);
+            if (rise >= 0.0D) {
+                GearMeshes.fence(k, 0, GearMeshes.RUNES, WARD.packed(), k.at(0.0D, 1.6D * rise, 0.0D), 0.7D, 0.25D, 2.0D, rise * 0.3D, GearMeshes.flare(rise));
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.beacon.activate", 0.25D, 2.0D);
@@ -367,12 +356,9 @@ public final class BrewingCues {
             }
             Vec3 face = k.at(0.0D, 0.52D, 0.0D);
             if (since == 0) {
-                k.ring(k.brush("adapt:brewing/drip").tint(WET), face, 0.15D, 6, 0.04D, 0.0D);
                 k.sound("minecraft:block.pointed_dripstone.drip_water", 0.25D, 1.2D);
             }
-            if (since >= 1 && since <= 10 && since % 2 == 0) {
-                k.ring(k.dust(WET, 1.2F), face, 0.15D + 0.03D * since, k.count(10, 1.0D - since / 14.0D), 0.01D, 0.0D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, WET.packed(), face, 0.1D, 0.5D, k.age() - since, 14);
         });
         cues.cue("cleave_wedge", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -390,8 +376,10 @@ public final class BrewingCues {
             }
         });
         cues.cue("haste_wave", 10, (CueKit k) -> {
-            if (k.during(0, 3)) {
-                k.ring(k.brush("adapt:speedline").tint(AMETHYST), k.at(0.0D, 0.5D, 0.0D), 0.6D + 0.5D * k.age(), 10 + 4 * k.age(), 0.25D, 0.0D);
+            double share = GearMeshes.window(k, 0, 8);
+            if (share >= 0.0D) {
+                GearMeshes.swirl(k, 0, GearMeshes.SWIRL, AMETHYST.packed(), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 0.6D + 2.2D * share, 0.5D, share * 2.0D,
+                        GearMeshes.flare(share));
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.8D);
@@ -414,15 +402,14 @@ public final class BrewingCues {
             }
         });
         cues.cue("shackle", 10, (CueKit k) -> {
-            if (k.age() <= 4 && k.every(2)) {
-                int step = k.age() / 2;
-                k.ring(k.brush("adapt:web_strand"), k.at(0.0D, 0.15D, 0.0D), 0.7D - 0.17D * step, 10, -0.06D, 0.0D);
-            }
+            double close = Shells.ease((k.age() + 1.0D) / 6.0D);
+            GearMeshes.fence(k, 0, GearMeshes.ROPE, 0x9A9A9A, k.at(0.0D, 0.1D, 0.0D), 0.7D - 0.35D * close, 0.12D, 0.5D, 0.0D, GearMeshes.life(k, 2, 3));
+            GearMeshes.fence(k, 1, GearMeshes.ROPE, CHAIN.packed() | 0x404040, k.at(0.0D, 0.3D, 0.0D), 0.7D - 0.35D * close, 0.08D, 0.5D, 0.5D,
+                    GearMeshes.life(k, 4, 3));
             if (k.at(0)) {
                 k.sound("minecraft:block.chain.place", 0.5D, 1.0D);
             }
             if (k.at(6)) {
-                k.ring(k.dust(CHAIN, 1.3F), k.at(0.0D, 0.15D, 0.0D), 0.35D, 12, 0.0D, 0.0D);
                 k.sound("minecraft:block.chain.hit", 0.4D, 0.8D);
             }
         });
@@ -442,9 +429,10 @@ public final class BrewingCues {
     }
 
     private static void actionCues(CueSet cues) {
-        cues.cue("knuckle_sparks", 2, (CueKit k) -> {
+        cues.cue("knuckle_sparks", 6, (CueKit k) -> {
+            GearMeshes.slash(k, 0, 0xFFE0B0, k.anchor(), Vec3.UP, k.heading(), 0.4D, 120.0D, 40.0D, 0, 6);
             if (k.at(0)) {
-                k.arc(k.brush("adapt:steel_spark"), k.anchor(), k.heading(), 0.3D, 120.0D, 6, 0.12D, 0.04D);
+                k.cone(k.brush("adapt:steel_spark"), k.anchor(), k.heading(), 50.0D, 3, 0.1D, 0.15D);
                 k.sound("minecraft:block.anvil.land", 0.25D, 1.9D);
             }
         });
@@ -468,10 +456,11 @@ public final class BrewingCues {
             }
         });
         cues.cue("decoy_smoke", 18, (CueKit k) -> {
-            if (k.during(0, 12) && k.every(3)) {
-                int step = k.age() / 3;
-                k.spiral(k.brush("adapt:smoke_volume").tint(SHADOW), k.anchor(), Vec3.UP, 0.8D - 0.12D * step, 0.6D + 0.26D * step, 1.25D,
-                        12, k.age() * 24.0D, 0.02D, -0.04D);
+            double coil = Math.min(1.0D, k.age() / 12.0D);
+            GearMeshes.swirl(k, 0, GearMeshes.VEIL, SHADOW.packed(), k.anchor(), Vec3.UP, 0.8D - 0.4D * coil, 0.6D + 1.0D * coil, k.age() * 0.4D,
+                    0.85D * GearMeshes.life(k, 3, 6));
+            if (k.every(4)) {
+                k.scatter(k.brush("adapt:smoke_volume").tint(SHADOW), k.at(0.0D, 0.6D, 0.0D), 2, 0.4D, 0.02D);
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.fire.extinguish", 0.3D, 0.6D);
@@ -496,7 +485,7 @@ public final class BrewingCues {
         });
         cues.cue("bottle_shatter", 10, (CueKit k) -> {
             if (k.at(0)) {
-                k.sphere(k.dust(GLASS, 0.6F), k.at(0.0D, 0.4D, 0.0D), 0.1D, 12, 0.2D, false);
+                k.scatter(k.dust(GLASS, 0.6F), k.at(0.0D, 0.4D, 0.0D), 8, 0.1D, 0.15D);
                 k.sound("minecraft:block.glass.break", 0.6D, 1.4D);
             }
             if (k.at(1)) {

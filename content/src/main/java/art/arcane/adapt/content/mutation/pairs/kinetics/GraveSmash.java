@@ -10,7 +10,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -19,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -179,7 +180,10 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
     }
     ShockPort.current().shock(at, new ShockSpec(radius, 0.6D, 6, p));
     cue(at, new FxCue(CUE_BLAST, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.DAMAGE_INDICATOR, radius, 32, 0.5D));
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          MotionRigs.gust(this, at, 0.4D, radius, 10, Rgb.of(0x8A2A2A), FxKind.AESTHETIC, p);
+          MotionRigs.crack(this, at, Math.min(1.6D, radius * 0.5D), 18, FxKind.AESTHETIC, p);
+        });
   }
 
   /** The widest nova the player's own Corpse Explosion or Plague Nova sets off on a kill; 0 when neither is held. */

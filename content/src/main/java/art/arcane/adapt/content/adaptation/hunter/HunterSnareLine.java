@@ -42,6 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -134,14 +135,16 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
 
   static void snarePlacedFx(Adaptation<?> owner, Loc location, double radius) {
     Fx.cue(owner, location, new FxCue(HunterFidelity.CUE_SNARE_SET, FxArgs.builder().number("radius", radius).build()),
-        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> fallback
-            .dustRing(SNARE_GREEN, radius, 14, 1.0F)
-            .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.2D, 0, 0.3D, 0.05D)
-            .chord(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.7F, 1.1F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.3F));
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> {
+          ElementLooks.spikesRig(owner, location, ElementLooks.Spike.TEETH, radius, 0.3D, false, 16, FxKind.FUNCTIONAL, null);
+          fallback.particle(Particles.VILLAGER_HAPPY, 6, 0, 0.2D, 0, 0.3D, 0.05D)
+              .chord(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.7F, 1.1F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.3F);
+        });
   }
 
   static void snareArmedFx(Adaptation<?> owner, Loc location, double radius) {
-    Fx.now(owner, location, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null).dustRing(SNARE_GREEN, radius, 10, 0.8F);
+    Fx.now(owner, location, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null).dustBurst(SNARE_GREEN, 3, radius * 0.6D, 0.8F);
+
   }
 
   static void snaredFx(Adaptation<?> owner, LivingRef monster) {

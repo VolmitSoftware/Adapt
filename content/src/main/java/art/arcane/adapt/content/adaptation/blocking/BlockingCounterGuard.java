@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -182,15 +184,17 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
     Loc chest = defender.location().add(0, 1.0D, 0);
     int points = Math.min(8, Math.max(1, stacks));
     if (maxed) {
-      cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).flag("maxed", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> fallback
-          .ring(Particles.END_ROD, 0.5D, points, 0)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
+      cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).flag("maxed", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> {
+        GearRigs.halo(this, chest, Vec3.UP, 0.2D, 0.7D, GearRigs.WARD, 8, FxKind.FUNCTIONAL, defender, GearRigs.FALLBACK);
+        fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+      });
       return;
     }
     float pitch = (float) (0.8D + (0.6D * ((double) stacks / maxStacks)));
-    cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).number("pitch", pitch).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> fallback
-        .ring(Particles.CRIT, 0.5D, points, 0)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, pitch));
+    cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).number("pitch", pitch).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> {
+      GearRigs.orbit(this, chest, Id.minecraft("iron_nugget"), points, 0.6D, 0.4D, 0.3D, 0.25D, 10, FxKind.FUNCTIONAL, defender, GearRigs.FALLBACK);
+      fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, pitch);
+    });
   }
 
   private void completeReflectionOnDefender(
@@ -268,8 +272,7 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
     FxArgs args = FxArgs.builder().vector("to", to.position()).build();
     GuardFx.cue(owner, from, BlockingDeclarations.CUE_COUNTER, args, FxPriority.COMBAT, defender, (FxEmitter emitter) -> {
       if (from.sameWorld(to)) {
-        int points = (int) Math.min(8, Math.max(3, from.distance(to) * 2));
-        emitter.line(Particles.CRIT, to.x(), to.y(), to.z(), points);
+        GearRigs.streak(owner, from, to.position(), GearRigs.STEEL, 0.08D, 6, FxKind.AESTHETIC, defender, GearRigs.FALLBACK);
       } else {
         emitter.burst(Particles.CRIT, 3, 0.2D);
       }

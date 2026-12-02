@@ -10,7 +10,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 final class ScreenOverlay {
     static final float EDGE_SHARE = 0.75F;
-    private static final int MAX_STEPS = 160;
+    private static final int MAX_STEPS = 48;
     private static final int VIGNETTE_COLOR = 0x000000;
     private static final int EDGE_TINT_COLOR = 0xB01818;
     private static final int VEIL_COLOR = 0x1A1428;

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntFunction;
 
 /**
  * Textured surfaces drawn in the world: shells, discs, bands and camera-facing sprites. A caller shows a mesh under a key
@@ -21,6 +22,7 @@ public final class WorldMeshes {
     public static final int STRIDE = 5;
     private static final double TAU = Math.PI * 2.0D;
     private static final Map<Object, Entry> ENTRIES = new ConcurrentHashMap<>();
+    private static final Map<Object, Played> PLAYED = new ConcurrentHashMap<>();
     private static volatile long clock;
 
     private WorldMeshes() {
@@ -48,8 +50,14 @@ public final class WorldMeshes {
         private double u;
         private double v;
         private double turn;
+        private boolean upright;
         private int rgb = 0xFFFFFF;
         private double alpha = 1.0D;
+        private double climb;
+        private double sweepFrom;
+        private double sweepTo = TAU;
+        private double fadeIn;
+        private double fadeOut;
 
         private Mesh(Id texture, boolean sprite, Vec3 center, double[] radii, double[] heights, double[] vs) {
             this.texture = Objects.requireNonNull(texture, "texture");
@@ -91,11 +99,23 @@ public final class WorldMeshes {
             return this;
         }
 
+        /** Keeps a sprite standing: it turns only round the vertical to face the camera. */
+        public Mesh upright() {
+            this.upright = true;
+            return this;
+        }
+
         public Mesh axis(Vec3 direction) {
             double length = Math.sqrt(direction.x() * direction.x() + direction.y() * direction.y() + direction.z() * direction.z());
             if (length > 1.0E-9D) {
                 this.axis = new Vec3(direction.x() / length, direction.y() / length, direction.z() / length);
             }
+            return this;
+        }
+
+        /** Blocks a lathe rises along its axis over its {@link #sweep}; a sweep past a full turn winds it into a coil. */
+        public Mesh climb(double blocks) {
+            this.climb = blocks;
             return this;
         }
 
@@ -112,6 +132,38 @@ public final class WorldMeshes {
             return this;
         }
 
+        /** Turns a {@link #card} so its width runs along {@code direction}, read against the axis already set. */
+        public Mesh across(Vec3 direction) {
+            Vec3 up = axis;
+            Vec3 side = Math.abs(up.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(up.z(), 0.0D, -up.x()));
+            Vec3 front = new Vec3(up.y() * side.z() - up.z() * side.y(), up.z() * side.x() - up.x() * side.z(),
+                    up.x() * side.y() - up.y() * side.x());
+            double onSide = direction.x() * side.x() + direction.y() * side.y() + direction.z() * side.z();
+            double onFront = direction.x() * front.x() + direction.y() * front.y() + direction.z() * front.z();
+            if (onSide * onSide + onFront * onFront > 1.0E-12D) {
+                this.turn = Math.atan2(onFront, onSide);
+            }
+            return this;
+        }
+
+        /**
+         * Keeps only the part of a lathe between two angles round its axis, in radians; the texture runs along that part
+         * {@link #repeat} times. Angle zero points along +x for an upright axis and turns toward -z; for a level axis
+         * it lies level and turns upward.
+         */
+        public Mesh sweep(double from, double to) {
+            this.sweepFrom = from;
+            this.sweepTo = to;
+            return this;
+        }
+
+        /** Shares of a sweep, from its start and from its end, over which it fades in and out. */
+        public Mesh ends(double start, double end) {
+            this.fadeIn = Math.max(0.0D, Math.min(1.0D, start));
+            this.fadeOut = Math.max(0.0D, Math.min(1.0D, end));
+            return this;
+        }
+
         /** The rows of the texture a sprite or lathe shows, as fractions of its height. */
         public Mesh rows(double top, double bottom) {
             for (int index = 0; index < vs.length; index++) {
@@ -119,6 +171,18 @@ public final class WorldMeshes {
                 vs[index] = top + (bottom - top) * share;
             }
             return this;
+        }
+    }
+
+    /** A surface that plays by itself: its mesh at each age until {@code ticks}. */
+    private static final class Played {
+        private final int ticks;
+        private final IntFunction<Mesh> frames;
+        private int age;
+
+        private Played(int ticks, IntFunction<Mesh> frames) {
+            this.ticks = ticks;
+            this.frames = frames;
         }
     }
 
@@ -158,6 +222,19 @@ public final class WorldMeshes {
         return new Mesh(texture, false, center, new double[]{radius, radius}, new double[]{high, low}, new double[]{0.0D, 1.0D});
     }
 
+    /**
+     * Part of a flat ring between the angles {@code from} and {@code to}, in radians as {@link Mesh#sweep} reads them;
+     * {@link Mesh#axis} stands it up. The texture runs along the arc, its top row the inner edge.
+     */
+    public static Mesh arc(Id texture, Vec3 center, double inner, double outer, double from, double to) {
+        return disc(texture, center, inner, outer).sweep(from, to);
+    }
+
+    /** Part of an upright band between the angles {@code from} and {@code to}; the texture runs along the arc. */
+    public static Mesh arcBand(Id texture, Vec3 center, double radius, double low, double high, double from, double to) {
+        return band(texture, center, radius, low, high).sweep(from, to);
+    }
+
     /** A surface through any profile, top first. */
     public static Mesh lathe(Id texture, Vec3 center, double[] radii, double[] heights) {
         double[] vs = new double[radii.length];
@@ -165,6 +242,16 @@ public final class WorldMeshes {
             vs[index] = vs.length == 1 ? 0.0D : (double) index / (vs.length - 1);
         }
         return new Mesh(texture, false, center, radii.clone(), heights.clone(), vs);
+    }
+
+    /**
+     * A flat card through a profile, top first: {@code halfWidths[i]} either side of the axis at {@code heights[i]} along
+     * it. Texture u runs across the width, v down the profile; {@link Mesh#across} sets which way the width lies.
+     */
+    public static Mesh card(Id texture, Vec3 center, double[] halfWidths, double[] heights) {
+        Mesh mesh = lathe(texture, center, halfWidths, heights);
+        mesh.segments = 1;
+        return mesh.sweep(0.0D, Math.PI);
     }
 
     /** One quad facing the camera, {@code width} by {@code height}. */
@@ -185,8 +272,28 @@ public final class WorldMeshes {
         }
     }
 
+    /**
+     * Plays a surface under {@code key} for {@code ticks} client ticks with no caller to show it each tick:
+     * {@code frames} gives its mesh at each age from 0. Playing a key again starts it over.
+     */
+    public static void play(Object key, int ticks, IntFunction<Mesh> frames) {
+        PLAYED.put(key, new Played(Math.max(1, ticks), frames));
+        show(key, frames.apply(0));
+    }
+
     /** Ends the tick: meshes not shown during it are gone from the next frame on. */
     public static void tick() {
+        Iterator<Map.Entry<Object, Played>> played = PLAYED.entrySet().iterator();
+        while (played.hasNext()) {
+            Map.Entry<Object, Played> next = played.next();
+            Played surface = next.getValue();
+            surface.age++;
+            if (surface.age >= surface.ticks) {
+                played.remove();
+            } else {
+                show(next.getKey(), surface.frames.apply(surface.age));
+            }
+        }
         long ended = clock;
         clock = ended + 1L;
         Iterator<Entry> entries = ENTRIES.values().iterator();
@@ -198,6 +305,7 @@ public final class WorldMeshes {
     }
 
     public static void clear() {
+        PLAYED.clear();
         ENTRIES.clear();
     }
 
@@ -249,12 +357,18 @@ public final class WorldMeshes {
         mesh.fades = mix(a.fades, b.fades, t);
         mesh.axis = b.axis;
         mesh.segments = b.segments;
-        mesh.repeat = b.repeat;
+        mesh.repeat = mix(a.repeat, b.repeat, t);
         mesh.u = mix(a.u, b.u, t);
         mesh.v = mix(a.v, b.v, t);
         mesh.turn = mix(a.turn, b.turn, t);
+        mesh.upright = b.upright;
         mesh.rgb = b.rgb;
         mesh.alpha = mix(a.alpha, b.alpha, t);
+        mesh.climb = mix(a.climb, b.climb, t);
+        mesh.sweepFrom = mix(a.sweepFrom, b.sweepFrom, t);
+        mesh.sweepTo = mix(a.sweepTo, b.sweepTo, t);
+        mesh.fadeIn = b.fadeIn;
+        mesh.fadeOut = b.fadeOut;
         return mesh;
     }
 
@@ -283,19 +397,31 @@ public final class WorldMeshes {
         double oz = mesh.center.z() - cameraZ;
         int segments = mesh.segments;
         int points = mesh.radii.length;
+        double span = mesh.sweepTo - mesh.sweepFrom;
+        if (Math.abs(span) <= 1.0E-4D) {
+            return;
+        }
         for (int segment = 0; segment < segments; segment++) {
-            double a0 = mesh.turn + TAU * segment / segments;
-            double a1 = mesh.turn + TAU * (segment + 1) / segments;
-            double u0 = mesh.u + mesh.repeat * segment / segments;
-            double u1 = mesh.u + mesh.repeat * (segment + 1) / segments;
+            double share0 = (double) segment / segments;
+            double share1 = (double) (segment + 1) / segments;
+            double a0 = mesh.turn + mesh.sweepFrom + span * share0;
+            double a1 = mesh.turn + mesh.sweepFrom + span * share1;
+            double f0 = along(mesh, share0);
+            double f1 = along(mesh, share1);
+            double u0 = mesh.u + mesh.repeat * share0;
+            double u1 = mesh.u + mesh.repeat * share1;
+            double lift0 = mesh.climb * share0;
+            double lift1 = mesh.climb * share1;
             double c0 = Math.cos(a0);
             double s0 = Math.sin(a0);
             double c1 = Math.cos(a1);
             double s1 = Math.sin(a1);
             for (int point = 0; point + 1 < points; point++) {
-                int top = color(mesh, mesh.fades[point]);
-                int bottom = color(mesh, mesh.fades[point + 1]);
-                if ((top >>> 24) == 0 && (bottom >>> 24) == 0) {
+                int top0 = color(mesh, mesh.fades[point] * f0);
+                int bottom0 = color(mesh, mesh.fades[point + 1] * f0);
+                int top1 = color(mesh, mesh.fades[point] * f1);
+                int bottom1 = color(mesh, mesh.fades[point + 1] * f1);
+                if (((top0 | bottom0 | top1 | bottom1) >>> 24) == 0) {
                     continue;
                 }
                 double rt = mesh.radii[point];
@@ -304,12 +430,24 @@ public final class WorldMeshes {
                 double hb = mesh.heights[point + 1];
                 double vt = mesh.vs[point] + mesh.v;
                 double vb = mesh.vs[point + 1] + mesh.v;
-                out.vertex(ox, oy, oz, side, front, up, rt * c0, rt * s0, ht, u0, vt, top);
-                out.vertex(ox, oy, oz, side, front, up, rb * c0, rb * s0, hb, u0, vb, bottom);
-                out.vertex(ox, oy, oz, side, front, up, rb * c1, rb * s1, hb, u1, vb, bottom);
-                out.vertex(ox, oy, oz, side, front, up, rt * c1, rt * s1, ht, u1, vt, top);
+                out.vertex(ox, oy, oz, side, front, up, rt * c0, rt * s0, ht + lift0, u0, vt, top0);
+                out.vertex(ox, oy, oz, side, front, up, rb * c0, rb * s0, hb + lift0, u0, vb, bottom0);
+                out.vertex(ox, oy, oz, side, front, up, rb * c1, rb * s1, hb + lift1, u1, vb, bottom1);
+                out.vertex(ox, oy, oz, side, front, up, rt * c1, rt * s1, ht + lift1, u1, vt, top1);
             }
         }
+    }
+
+    /** Alpha at a share of the way along a sweep. */
+    private static double along(Mesh mesh, double share) {
+        double fade = 1.0D;
+        if (mesh.fadeIn > 0.0D) {
+            fade = Math.min(fade, share / mesh.fadeIn);
+        }
+        if (mesh.fadeOut > 0.0D) {
+            fade = Math.min(fade, (1.0D - share) / mesh.fadeOut);
+        }
+        return fade;
     }
 
     private static void sprite(Builder out, Mesh mesh, double cameraX, double cameraY, double cameraZ) {
@@ -320,7 +458,9 @@ public final class WorldMeshes {
         if (distance < 1.0E-6D) {
             return;
         }
-        Vec3 toward = new Vec3(-ox / distance, -oy / distance, -oz / distance);
+        double level = Math.sqrt(ox * ox + oz * oz);
+        Vec3 toward = mesh.upright && level > 1.0E-6D ? new Vec3(-ox / level, 0.0D, -oz / level)
+                : new Vec3(-ox / distance, -oy / distance, -oz / distance);
         Vec3 right = Math.abs(toward.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(toward.z(), 0.0D, -toward.x()));
         Vec3 up = new Vec3(toward.y() * right.z() - toward.z() * right.y(), toward.z() * right.x() - toward.x() * right.z(),
                 toward.x() * right.y() - toward.y() * right.x());

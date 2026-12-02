@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
@@ -121,9 +123,10 @@ public final class FallingServant extends ServantRaiseAbility<FallingServant.Con
           .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 1F, 0.5F);
       return;
     }
+    Looks.wave(this, drop.servant().location(), 0.3D, radius * 0.7D, 10, new Rgb(230, 230, 234), FxKind.AESTHETIC, player);
     fx(drop.servant().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.CLOUD, radius * 0.7D, 14, 0.1D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 1F, 0.5F);
+        .sound(
+Sounds.BLOCK_BONE_BLOCK_BREAK, 1F, 0.5F);
   }
 
   /** A throw from {@code from} that falls onto {@code to} under mob gravity and drag. */

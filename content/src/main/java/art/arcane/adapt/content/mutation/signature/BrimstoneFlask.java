@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
@@ -104,6 +105,8 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
     if (FieldPort.current().available() && soulWall(ring)) {
       return Outcome.INSTANT;
     }
+    GearRigs.fence(this, center, ring.radius(), 0.9D, GearRigs.SOUL_FIRE, Math.max(10, getConfig().ringTicks), FxKind.FUNCTIONAL, use.player(),
+        GearRigs.EVERYONE);
     int pulses = Math.max(1, getConfig().ringTicks / Math.max(1, getConfig().pulseTicks));
     for (int pulse = 0; pulse < pulses; pulse++) {
       AdaptApi.scheduler().runAt(center, () -> pulse(ring), 1 + (pulse * Math.max(1, getConfig().pulseTicks)));
@@ -133,8 +136,7 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
       return;
     }
     fx(ring.center().add(0D, 0.1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, ring.thrower())
-        .ring(Particles.SOUL_FIRE_FLAME, ring.radius(), 20, 0D)
-        .burst(Particles.SOUL, 2, ring.radius() * 0.5D);
+        .burst(Particles.SOUL, 1, ring.radius() * 0.5D);
     int touched = 0;
     for (EntityRef entity : ring.center().world().nearbyEntities(ring.center().position(), ring.radius(), 1.5D, ring.radius())) {
       if (touched >= getConfig().maxTargetsPerPulse) {

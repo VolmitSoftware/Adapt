@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -120,9 +120,11 @@ public final class HourglassShelter extends GuardSave<HourglassShelter.Config> {
     }
     long holdTicks = byLevel(getConfig().holdMillisByLevel, use.level()) / 50L;
     AdaptApi.scheduler().runAt(feet, () -> giveBack(player, moved), holdTicks);
-    cue(feet.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 2D, 16, 0.2D)
-        .sound(Sounds.BLOCK_WOOD_PLACE, 0.7F, 0.6F));
+    cue(feet.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.sound(Sounds.BLOCK_WOOD_PLACE, 0.7F, 0.6F);
+      ChronosCues.shelterRig(this, feet, player, 2D);
+      ChronosCues.marksRig(this, feet, FxKind.AESTHETIC, player, 2.3D, 2D);
+    });
     return Outcome.INSTANT;
   }
 

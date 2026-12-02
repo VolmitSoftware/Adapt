@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -62,6 +64,8 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config> {
   public static final Id ID = Id.adapt("sword/bloody_blade");
   private static final Rgb BLOOD = Rgb.of(0x9E1414);
+  private static final Id BLOOD_EDGE = Id.minecraft("red_stained_glass");
+  private static final Id BLOOD_STAIN = Id.minecraft("red_concrete");
   private static final long KILL_CREDIT_GRACE_MS = 4000L;
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, BleedMark> bleedSource = playerState();
@@ -137,10 +141,11 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     bleedSource.put(target.uuid(), new BleedMark(playerId, now + durationMillis + KILL_CREDIT_GRACE_MS));
     applyBleed(target, (int) (durationMillis / 50L), 0);
     cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_BLEED, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
-        player, (FxEmitter fx) -> fx
-            .dustBurst(BLOOD, 8, 0.3D, 1.1F)
-            .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.1D, 0.05D)
-            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.8F, Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.3F, 0.6F));
+        player, (FxEmitter fx) -> {
+          GearRigs.wound(this, target.location().add(0, 1, 0), player.location().direction(), BLOOD_EDGE, BLOOD_STAIN, 0.5D, player,
+              GearRigs.FALLBACK);
+          fx.chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.8F, Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.3F, 0.6F);
+        });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -158,10 +163,15 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
         }
       });
     }
-    cue(e.entity().location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, source, (FxEmitter emitter) -> emitter
-        .dustBurst(BLOOD, 10, 0.4D, 1.1F)
-        .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F));
+    Loc died = e.entity().location();
+    cue(died.add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, source, (FxEmitter emitter) -> {
+      Loc pool = GearRigs.floor(died);
+      if (pool != null) {
+        GearRigs.splat(this, pool, BLOOD_STAIN, 0.9D, 70, FxKind.AESTHETIC, source, GearRigs.FALLBACK);
+      }
+      emitter.particle(Particles.SMOKE, 3, 0, 0, 0, 0.05D, 0.01D)
+          .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F);
+    });
   }
 
   static void pulseFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
@@ -169,10 +179,13 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
       return;
     }
     Fx.cue(owner, target.location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_PULSE), FxPriority.COMBAT,
-        FxKind.AESTHETIC, cause, (FxEmitter emitter) -> emitter
-            .dustBurst(BLOOD, 4, 0.25D, 0.9F)
-            .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.08D, 0.03D)
-            .sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.2F, 0.7F));
+        FxKind.AESTHETIC, cause, (FxEmitter emitter) -> {
+          Loc drop = GearRigs.floor(target.location());
+          if (drop != null) {
+            GearRigs.splat(owner, drop, BLOOD_STAIN, 0.22D, 28, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
+          }
+          emitter.sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.2F, 0.7F);
+        });
   }
 
   /**

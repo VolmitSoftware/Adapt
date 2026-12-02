@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -82,7 +82,8 @@ public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
     landing.smash(use.player(), use.center(), rebound);
     AxesKit.cue(this, use.center(), AxesDeclarations.CUE_REBOUND, FxArgs.builder().number("radius", rebound.radius()).build(),
         FxPriority.GAMEPLAY, use.player(),
-        () -> fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).ring(Particles.CLOUD, rebound.radius(), 24, 0.1D));
+        () -> GearRigs.shock(this, use.center(), 0.4D, rebound.radius(), GearRigs.ground(use.center(), GearRigs.DUST), 10, FxKind.AESTHETIC,
+            use.player(), GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

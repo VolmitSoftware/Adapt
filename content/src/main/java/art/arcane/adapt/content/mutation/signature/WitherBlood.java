@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -104,10 +105,11 @@ public final class WitherBlood extends Signature<WitherBlood.Config> {
     FxArgs args = FxArgs.builder().number("radius", radius(level)).integer("withered", withered)
         .number("stored", stored).build();
     Fx.cue(this, kill.at().add(0D, 0.5D, 0D), new FxCue(TragOulDeclarations.CUE_WITHER_BLOOD, args), FxPriority.COMBAT,
-        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-            .ring(Particles.SMOKE, radius(level), 18, 0.2D)
-            .burst(Particles.SOUL, 8, 0.5D)
-            .sound(Sounds.ENTITY_WITHER_SHOOT, 0.5F, 1.4F));
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          NatureLooks.sproutsRig(this, kill.at(), 0.5D, radius(level), 24, Id.minecraft("wither_rose"), FxKind.FUNCTIONAL, p);
+          fx.burst(Particles.SOUL, 8, 0.5D)
+              .sound(Sounds.ENTITY_WITHER_SHOOT, 0.5F, 1.4F);
+        });
     return Outcome.INSTANT;
   }
 

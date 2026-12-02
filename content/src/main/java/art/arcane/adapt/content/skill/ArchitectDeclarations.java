@@ -73,6 +73,8 @@ public final class ArchitectDeclarations {
       Gesture.HOLD, Id.adapt("architect/wireless_redstone"));
   public static final Binding BIND_CHALK_CLEAR = bind(Id.adapt("architect/chalk_clear"), VanillaAction.SNEAK,
       Gesture.HOLD, Id.adapt("architect/chalk_line"));
+  public static final Binding BIND_CHALK_MODE = bind(Id.adapt("architect/chalk_mode"), VanillaAction.SWAP_HANDS,
+      Gesture.PRESS, Id.adapt("architect/chalk_line"));
   public static final Binding BIND_CHALK_FILL = bind(Id.adapt("architect/chalk_fill"), VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("architect/upgrade/master_builder"), BindingOwners.pair("architect", "crafting", AbilitySlot.FIRST));
   public static final Binding BIND_WRECKING = bind(Id.adapt("architect/wrecking"), VanillaAction.SNEAK, Gesture.HOLD,
@@ -88,7 +90,7 @@ public final class ArchitectDeclarations {
 
   /** Every binding the skill declares, in declaration order. */
   public static final List<Binding> BINDINGS = List.of(BIND_PLACEMENT, BIND_SCAFFOLD, BIND_SNEAK_PLACE, BIND_ROTATE,
-      BIND_STONECUTTER, BIND_REMOTE_LINK, BIND_CHALK_CLEAR, BIND_CHALK_FILL, BIND_WRECKING, BIND_TEMPLATE_ALT,
+      BIND_STONECUTTER, BIND_REMOTE_LINK, BIND_CHALK_CLEAR, BIND_CHALK_MODE, BIND_CHALK_FILL, BIND_WRECKING, BIND_TEMPLATE_ALT,
       BIND_TEMPLATE_MODE, BIND_ERASER, BIND_RECUT);
 
   /** The skill's named cues. */

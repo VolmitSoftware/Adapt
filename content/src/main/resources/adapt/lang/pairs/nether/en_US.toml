@@ -2,7 +2,7 @@
 
 [mutated.signature.nether.architect.first]
 name = "Brickfired Quarry"
-description = "Passive: when you mine netherrack, basalt or blackstone in the Nether, the block can drop already dressed: netherrack as nether bricks, basalt as polished basalt and blackstone as polished blackstone bricks."
+description = "Passive: when you mine netherrack, basalt or blackstone, the block can drop already dressed: netherrack as nether bricks, basalt as polished basalt and blackstone as polished blackstone bricks."
 lore1 = "Drops dressed"
 
 [mutated.signature.nether.axes.second]
@@ -33,7 +33,7 @@ lore2 = "More chance with Explorer's Luck"
 
 [mutated.signature.nether.discovery.second]
 name = "Rubble Finds"
-description = "Passive: Nether stone you break in the Nether (netherrack, basalt, blackstone and their polished forms) now and then turns up a find: usually gold nuggets or quartz, sometimes a pottery sherd or a gold ingot."
+description = "Passive: Nether stone you break (netherrack, basalt, blackstone and their polished forms) now and then turns up a find: usually gold nuggets or quartz, sometimes a pottery sherd or a gold ingot."
 lore1 = "Average breaks per find"
 
 [mutated.signature.nether.enchanting.third]
@@ -43,7 +43,7 @@ lore1 = "Book chance per barter"
 
 [mutated.signature.nether.excavation.second]
 name = "Ash Treasure"
-description = "Passive: Nether stone you break in the Nether (netherrack, basalt, blackstone and their polished forms) can turn up a find: gold nuggets, quartz or blaze powder, and rarely ancient debris."
+description = "Passive: Nether stone you break (netherrack, basalt, blackstone and their polished forms) can turn up a find: gold nuggets, quartz or blaze powder, and rarely ancient debris."
 lore1 = "Find chance per break"
 
 [mutated.signature.nether.hunter.second]
@@ -58,7 +58,7 @@ lore1 = "Ore smelted"
 
 [mutated.signature.nether.pickaxe.third]
 name = "Brimstone Skin"
-description = "Passive: each netherrack, basalt or blackstone block you break in the Nether adds a stack, and every few stacks raise your Resistance by a level, up to a cap. Stacks fade a few seconds after your last break."
+description = "Passive: each netherrack, basalt or blackstone block you break adds a stack, and every few stacks raise your Resistance by a level, up to a cap. Stacks fade a few seconds after your last break."
 lore1 = "Breaks per Resistance level"
 lore2 = "Highest Resistance level"
 
@@ -111,7 +111,7 @@ lore1 = "Golem range"
 
 [mutated.signature.nether.taming.first]
 name = "Hounds of Hell"
-description = "Passive: while you are in the Nether or on fire, your pets near you take no fire, lava or magma damage, and their melee hits can set the target burning."
+description = "Passive: your pets near you take no fire, lava or magma damage, and their melee hits can set the target burning."
 lore1 = "Pet range"
 lore2 = "Bite ignite chance"
 
@@ -245,7 +245,7 @@ lore1 = "Frozen for"
 
 [mutated.signature.nether.kinetics.second]
 name = "Ghast Launch"
-description = "Passive: in the Nether, a ghast fireball or explosion that hurts you throws you the way you are looking instead of knocking you back. The landing after it does no fall damage, up to a set height."
+description = "Passive: a ghast fireball or explosion that hurts you throws you the way you are looking instead of knocking you back. The landing after it does no fall damage, up to a set height."
 lore1 = "Launch distance"
 lore2 = "Safe fall height"
 
@@ -311,7 +311,7 @@ lore1 = "Fire Resistance per plant"
 
 [mutated.signature.nether.agility.third]
 name = "Fungus Runner"
-description = "Passive: after you eat a Nether plant with Crimson Feast, for a while sprinting in the Nether costs no hunger, and you sprint faster on netherrack, basalt, soul sand and soul soil."
+description = "Passive: after you eat a Nether plant with Crimson Feast, for a while sprinting costs no hunger, and you sprint faster on netherrack, basalt, soul sand and soul soil."
 lore1 = "Time after each plant meal"
 lore2 = "Speed on Nether stone"
 
@@ -322,19 +322,19 @@ lore1 = "Blink distance"
 
 [mutated.signature.nether.taming.second]
 name = "Lava Leash"
-description = "Passive: while you stride across lava in the Nether with Hellwalker (moving on lava pushes you across it), a few of your pets close to you are pulled along after you and take no fire or lava damage."
+description = "Passive: while you stride across lava with Hellwalker (moving on lava pushes you across it), a few of your pets close to you are pulled along after you and take no fire or lava damage."
 lore1 = "Pets carried"
 lore2 = "Pet range"
 
 [mutated.signature.nether.blocking.first]
 name = "Lava Plow"
-description = "Raise your shield while you stride across lava in the Nether with Hellwalker (moving on lava pushes you across it) to push a wave ahead of you that sets mobs in front of you burning and throws them back. Each wave that hits costs a hunger point (half a drumstick)."
+description = "Raise your shield while you stride across lava with Hellwalker (moving on lava pushes you across it) to push a wave ahead of you that sets mobs in front of you burning and throws them back. Each wave that hits costs a hunger point (half a drumstick)."
 lore1 = "Wave length"
 lore2 = "Burn time"
 
 [mutated.signature.nether.kinetics.first]
 name = "Lava Skater"
-description = "Passive: while you stride across lava in the Nether with Hellwalker (moving on lava pushes you across it), sprinting skates you along at close to sprint speed, and jumping bounces you up off the lava."
+description = "Passive: while you stride across lava with Hellwalker (moving on lava pushes you across it), sprinting skates you along at close to sprint speed, and jumping bounces you up off the lava."
 lore1 = "Of sprint speed"
 lore2 = "Bounce height"
 

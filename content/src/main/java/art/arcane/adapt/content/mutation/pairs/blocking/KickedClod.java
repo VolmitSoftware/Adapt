@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -7,7 +8,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -68,8 +68,8 @@ public final class KickedClod extends ShieldAbility<KickedClod.Config> {
       }
     });
     Loc to = attacker.location().add(0, 1D, 0);
+    GearRigs.streak(this, p.location().add(0, 0.3D, 0), to.position(), ground.type(), 0.2D, 7, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
     fx(p.location().add(0, 0.3D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .line(Particles.blockCrack(ground.state()), to.x(), to.y(), to.z(), 8)
         .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.9F, 1F);
     return Outcome.INSTANT;
   }

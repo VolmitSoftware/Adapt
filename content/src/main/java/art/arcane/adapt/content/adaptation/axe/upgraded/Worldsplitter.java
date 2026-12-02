@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.axe.upgraded;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.Fx;
@@ -228,8 +229,8 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     boolean rippled = smasher.smash(owner, impact, radius, damage, damage * getConfig().smashEdgeDamageRatio,
         getConfig().smashForce, getConfig().ignorePassiveMobs || preferenceEnabled(owner, AxePreferences.IGNORE_PASSIVE));
     if (!rippled) {
+      GearRigs.shock(this, impact, 0.5D, radius, GearRigs.ground(impact, GearRigs.DUST), 12, FxKind.FUNCTIONAL, owner, GearRigs.EVERYONE);
       fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)
-          .ring(Particles.POOF, radius, (int) Math.min(32D, Math.max(10D, radius * 4D)), 0.2D)
           .burst(Particles.EXPLOSION, 1, 0D);
     }
     cue(owner, MutationCue.FIGHT);

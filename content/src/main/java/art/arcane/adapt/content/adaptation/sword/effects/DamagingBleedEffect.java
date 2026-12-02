@@ -18,9 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.sword.effects;
 
+import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
-import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -38,7 +39,6 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class DamagingBleedEffect {
   private static final Id MAGIC = Id.minecraft("magic");
-  private static final double HEIGHT = -1.0D;
   private final double damage;
   private final LivingRef target;
   private final PlayerRef source;
@@ -86,14 +86,25 @@ public final class DamagingBleedEffect {
   }
 
   private static void run(ContentComponent owner, PlayerRef cause, EntityRef target, BlockStateRef state, Runnable pulse) {
-    if (Fx.particlesAllowed(owner, FxKind.AESTHETIC, cause)) {
-      Loc origin = target instanceof LivingRef living ? living.eyeLocation() : target.location();
-      Loc at = origin.add(0, ThreadLocalRandom.current().nextFloat() * HEIGHT, 0);
-      AdaptApi.platform().fx().blockBreakEffect(at.world(), at.blockPos(), state);
+    Id stain = stain(state);
+    Loc drop = stain == null ? null : GearRigs.floor(target.location());
+    if (drop != null) {
+      double spread = ThreadLocalRandom.current().nextDouble() * Math.PI * 2D;
+      GearRigs.splat(owner, drop.add(Math.cos(spread) * 0.3D, 0D, Math.sin(spread) * 0.3D), stain, 0.22D, 26, FxKind.AESTHETIC, cause,
+          GearRigs.EVERYONE);
     }
     if (pulse != null) {
       pulse.run();
     }
+  }
+
+  /** The stain a bleed of {@code state} leaves: green goo for plant matter, blood otherwise; null for none. */
+  private static @Nullable Id stain(@Nullable BlockStateRef state) {
+    if (state == null || state.isAir()) {
+      return null;
+    }
+    String path = state.type().path();
+    return path.contains("fern") || path.contains("grass") || path.contains("leaves") ? Id.minecraft("slime_block") : Id.minecraft("red_concrete");
   }
 
   public record DamageContext(double damage, LivingRef target, PlayerRef source) {

@@ -7,7 +7,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -16,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -79,8 +79,8 @@ public final class BloodMeal extends PairAbility<BloodMeal.Config> {
       return Outcome.MISSED;
     }
     HerbalismFidelity.cue(this, at.add(0D, 0.1D, 0D), "blood_seep", FxArgs.builder().number("radius", radius).build(),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-            .ring(Particles.COMPOSTER, radius, 16, 0.2D));
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) ->
+            NatureLooks.creepRig(this, at, 0.3D, radius, 24, Id.minecraft("red_carpet"), FxKind.AESTHETIC, player));
     return Outcome.INSTANT;
   }
 

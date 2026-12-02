@@ -2622,11 +2622,11 @@ description = "燃燒時點燃 2,500 名近戰攻擊者"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "地獄石匠"
-description = "在地獄挖掘 1,000 個地獄石、玄武岩或黑石方塊"
+description = "挖掘 1,000 個地獄石、玄武岩或黑石方塊"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "玄武岩破壞者"
-description = "在地獄挖掘 25,000 個地獄石、玄武岩或黑石方塊"
+description = "挖掘 25,000 個地獄石、玄武岩或黑石方塊"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "熾足獸騎士"
@@ -3270,6 +3270,7 @@ lore2 = "每分鐘補充次數"
 lore = ["手持物品自動從界伏盒與收納袋補充", "每分鐘補充次數"]
 
 [adapt.architect.steady_hands]
+usage = "在懸空處放置方塊時潛行"
 name = "穩健之手"
 description = "在懸空處搭橋時不受擊退，摔落更輕，節奏更穩。"
 lore1 = "搭橋時不受擊退"
@@ -3277,9 +3278,9 @@ lore2 = "額外安全下落高度（方塊）"
 lore = ["搭橋時不受擊退", "額外安全下落高度（方塊）"]
 
 [adapt.architect.chalk_line]
-usage = "潛行並對空中點擊，清除手持魔杖的輔助線"
+usage = "手持魔杖切換副手以更換模式，潛行時反向切換；潛行並對空中點擊以清除"
 name = "粉筆線"
-description = "合成粉筆魔杖，畫出直線、折線、圓與弧作為方塊輔助線。1 級解鎖直線，2 級折線，3 級圓，4 級弧。"
+description = "製作一根粉筆魔杖，可將方塊輔助線畫成直線、折線、圓、弧、球體與方框；以及一把捲尺，顯示兩個方塊之間的距離與尺寸。1 級解鎖魔杖的直線與折線模式及捲尺，2 級解鎖圓、弧、球體與立方體。"
 lore1 = "新的魔杖配方會出現在你的原版配方書中"
 lore = ["新的魔杖配方會出現在你的原版配方書中"]
 requires_level = "需要粉筆線等級"
@@ -3297,26 +3298,45 @@ invalid_shape = "這些點無法構成此輔助線"
 guide_too_large = "該輔助線會產生過多標記"
 guide_out_of_bounds = "該輔助線會超出此世界的建築高度上限"
 invalid_plan = "此魔杖無法儲存所選的輔助線"
+length = "{length} 格"
+radius = "半徑 {radius}"
+size = "{size}，{volume} 格"
+measure = "{distance} 格  dx {dx} dy {dy} dz {dz}  {size}，{volume} 格"
+tape_start = "已設定捲尺起點"
+no_guide = "沒有可測量的粉筆輔助線"
 
 [adapt.architect.chalk_line.tool]
 clear = "潛行並對空中點擊以清除此魔杖"
-persistent = "已儲存的輔助線沒有時間限制"
+modes = "切換副手進入下一個模式，潛行時反向"
+wand_name = "粉筆魔杖（{mode}）"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "粉筆直尺"
+[adapt.architect.chalk_line.tool.tape]
+name = "捲尺"
+usage = "點擊兩個方塊；對空中右鍵點擊可測量你的粉筆輔助線"
+
+[adapt.architect.chalk_line.mode.line]
+name = "直線"
 usage = "左鍵點擊起點，右鍵點擊終點"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "粉筆折線魔杖"
+[adapt.architect.chalk_line.mode.polyline]
+name = "折線"
 usage = "左鍵點擊開始，右鍵點擊新增頂點"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "粉筆圓規"
+[adapt.architect.chalk_line.mode.circle]
+name = "圓"
 usage = "左鍵點擊中心方塊表面，右鍵點擊設定半徑"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "粉筆弧弓"
+[adapt.architect.chalk_line.mode.arc]
+name = "弧"
 usage = "左鍵點擊起點，右鍵點擊途經點和終點"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "球體"
+usage = "左鍵點擊球心，右鍵點擊設定半徑"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "立方體"
+usage = "左鍵點擊一個角，右鍵點擊對角"
 
 [adapt.architect.demolition]
 name = "石匠的橡皮擦"
@@ -3873,6 +3893,7 @@ name = "礦石重建"
 description = "用基本材料重新合成礦石！"
 
 [adapt.crafting.leather]
+usage = "手持腐肉右鍵點擊營火"
 name = "可合成皮革"
 description = "用腐肉合成皮革"
 
@@ -5652,15 +5673,16 @@ lore1 = "抵消火焰傷害的機率"
 lore = ["抵消火焰傷害的機率"]
 
 [adapt.nether.lava_walker]
+usage = "走上熔岩；潛行以下沉"
 name = "熔岩行者"
-description = "在地獄消耗飢餓值，大步越過熔岩。"
+description = "消耗飢餓值，大步越過熔岩。"
 lore1 = "熔岩行走速度"
 lore2 = "每次推動的飢餓值消耗"
 lore = ["熔岩行走速度", "每次推動的飢餓值消耗"]
 
 [adapt.nether.ghast_ward]
 name = "地獄幽靈護盾"
-description = "在地獄更能抵禦地獄幽靈的爆炸和凋零骷髏的遠程攻擊。"
+description = "更能抵禦地獄幽靈的爆炸和凋零骷髏的遠程攻擊。"
 lore1 = "地獄幽靈投射物減免"
 lore2 = "爆炸減免"
 lore3 = "凋零骷髏箭矢傷害減免"
@@ -5697,7 +5719,7 @@ lore = ["攻擊者著火持續時間", "燃燒時的額外火焰傷害"]
 
 [adapt.nether.netherrack_mason]
 name = "地獄石石匠"
-description = "在地獄更快挖掘地獄石、玄武岩和黑石，偶爾有額外掉落。"
+description = "更快挖掘地獄石、玄武岩和黑石，偶爾有額外掉落。"
 lore1 = "挖掘速度等級"
 lore2 = "額外掉落機率"
 lore = ["挖掘速度等級", "額外掉落機率"]
@@ -5711,11 +5733,11 @@ lore = ["熾足獸速度等級", "熔岩下坐騎救援半徑"]
 
 [adapt.nether.crimson_feast]
 name = "緋紅盛宴"
-description = "能吃地獄蕈菇和扭曲植物，在地獄吃任何食物都能獲得抗火。"
+description = "能吃地獄蕈菇和扭曲植物，吃任何食物都能獲得抗火。"
 lore1 = "每株植物恢復的食物"
 lore2 = "每株植物的飽和度"
-lore3 = "地獄餐點抗火"
-lore = ["每株植物恢復的食物", "每株植物的飽和度", "地獄餐點抗火"]
+lore3 = "每餐抗火"
+lore = ["每株植物恢復的食物", "每株植物的飽和度", "每餐抗火"]
 
 [adapt.nether.ashwalker]
 name = "灰行者"
@@ -5831,6 +5853,15 @@ description = "挖掘石頭會累積短暫且可疊加的傷害抗性。"
 lore1 = "挖掘石頭以累積石膚層數"
 lore2 = "抗性最高等級"
 lore = ["挖掘石頭以累積石膚層數", "抗性最高等級"]
+
+[adapt.pickaxe.glow_miner]
+name = "輝光礦工"
+description = "戴著金頭盔時，附近的礦石會發出只有你看得到的光。"
+usage = "戴上金頭盔"
+lore1 = "發光範圍（方塊），依鎬技等級提升"
+lore2 = "每級鎬技增加的範圍"
+lore3 = "煤和銅發微光，鐵中等，金明亮，鑽石最亮"
+lore = ["發光範圍（方塊），依鎬技等級提升", "每級鎬技增加的範圍", "煤和銅發微光，鐵中等，金明亮，鑽石最亮"]
 
 [adapt.ranged.arrow_recovery]
 name = "箭矢回收"
@@ -6315,6 +6346,12 @@ quip = "矮人會驕傲的。大概。"
 unlock_quip_1 = "岩與石，深入骨髓"
 unlock_quip_2 = "幸好你一直在挖"
 
+[adapt.skill.pickaxe.group]
+mining = "採掘"
+yield = "產出"
+senses = "感知"
+upkeep = "保養"
+
 [adapt.skill.ranged]
 name = "箭術"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "潛行速度加成"
 lore = ["潛行速度加成"]
 
 [adapt.stealth.ender_veil]
+usage = "注視終界使者時潛行"
 name = "終界面紗"
 description = "注視終界使者不會激怒牠們，不需要南瓜。"
 lore1 = "你潛行時終界使者無視你"
@@ -15766,6 +15804,10 @@ description = ["「時間炸彈」適應項的經驗獲取調整。"]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "每級經驗"
 description = ["「時間炸彈」適應項的經驗獲取調整。"]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "投擲速度"
+description = ["炸彈離手時的速度（每刻方塊數）；1.5 與雪球相同。"]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "玩家偏好"
@@ -26115,6 +26157,82 @@ description = ["施加的抗性效果持續時間（刻）。", "效果：數值
 label = "最大增幅"
 description = ["此適應項可達到的最大抗性增幅。", "效果：數值越高，最大層數時的傷害減免越強。"]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "玩家偏好"
+description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "啟用"
+description = ["啟用或停用此功能。", "效果：設為 false 可停用此行為而無須移除檔案。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "永久"
+description = ["購買此適應項後禁止玩家以一般方式取消學習。", "效果：首次購買仍使用已設定的費用與確認；管理員略過可降低等級且不退款。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "顯示粒子"
+description = ["顯示此適應項的粒子效果。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "播放音效"
+description = ["播放此適應項的音效。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "基礎費用"
+description = ["學習此適應項時使用的基礎知識費用。", "效果：數值越高，每個等級需要的知識越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "費用係數"
+description = ["套用於較高適應項等級的倍率係數。", "效果：數值越高，等級之間的費用成長越快。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "最高等級"
+description = ["玩家在此適應項可達到的最高等級。", "效果：數值越高可升越多級；數值越低越早封頂。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "初始費用"
+description = ["購買等級 1 所需的知識費用。", "效果：數值越高，解鎖第一級越昂貴。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "前置需求"
+description = ["玩家必須已學會的適應項，每項寫成 adaptationId:level。", "效果：在每個列出的適應項都學到該等級之前，會拒絕學習或升級此適應項；學會此適應項期間，這些適應項也無法取消學習至低於該等級。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "範圍基礎值"
+description = ["鎬技等級為 0 時的發光範圍（方塊）。", "效果：數值越高，一開始就能照亮更遠的礦石。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "每技能等級範圍"
+description = ["每個鎬技等級增加的範圍（方塊）。", "效果：數值越高，範圍隨技能成長得越快。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "範圍上限"
+description = ["最大發光範圍（方塊）；超過 24 的數值以 24 計算。", "效果：數值越高，能照亮更遠的礦石，但每次掃描讀取的方塊越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "光源上限"
+description = ["單一玩家同時看到的私人光源方塊上限；超過 256 的數值以 256 計算。", "效果：數值越高，照亮的礦石面越多，但傳送的方塊更新也越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "每刻方塊讀取數"
+description = ["每刻為單一玩家掃描讀取的世界方塊上限；超過 8192 的數值以 8192 計算。", "效果：數值越高，掃描完成越快，但每刻佔用的伺服器時間越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "微光"
+description = ["煤礦、銅礦和地獄石英礦的光照等級。", "效果：數值越高，常見礦石發光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "中等光"
+description = ["鐵礦、紅石礦和青金石礦的光照等級。", "效果：數值越高，中階礦石發光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "亮光"
+description = ["金礦和地獄金礦的光照等級。", "效果：數值越高，金礦發光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "璀璨光"
+description = ["鑽石礦、綠寶石礦和遠古遺骸的光照等級。", "效果：數值越高，最稀有的礦石發光越亮。"]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26299,6 +26417,14 @@ description = ["玩家必須已學會的適應項，每項寫成 adaptationId:le
 label = "命中機率"
 description = ["「箭矢回收」適應項觸發的機率。", "效果：新增或移除條目即可控制包含哪些值。"]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "發射器"
+description = ["其適用的弓、弩等發射器的物品 ID 或 #標籤，包括模組物品；* 表示全部。", "效果：只有清單中的發射器射出的彈射才會觸發；激流三叉戟永不觸發。"]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26362,6 +26488,10 @@ description = ["單次投射物命中轉移的掉落物實體上限。", "效果
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "每次觸發最大目標特效數"
 description = ["會收到個別軌跡效果的成功回收上限。", "效果：數值越低越能減少粒子與音效發送；數值會限制在絕對上限 8。"]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "玩家偏好"
@@ -26431,6 +26561,10 @@ description = ["套用於「浮空射擊」適應項的最大上限。"]
 label = "觸發時技能經驗"
 description = ["「浮空射擊」適應項的經驗獲取調整。"]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26479,6 +26613,10 @@ description = ["控制「強力射擊」適應項的遠射挑戰獎勵。"]
 label = "速度係數"
 description = ["套用於「強力射擊」適應項的倍率。"]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26523,9 +26661,13 @@ description = ["玩家必須已學會的適應項，每項寫成 adaptationId:le
 label = "忽略被動生物"
 description = ["將被動與中立生物排除於目標鎖定、自動連鎖與追蹤箭傷害之外。", "效果：啟用時，未經輔助的一般箭矢命中不受影響。"]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "鎖定範圍"
-description = ["拉弓時可鎖定生物的最大距離。", "效果：數值越高，可從越遠處鎖定目標。"]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "起始鎖定範圍"
+description = ["等級 1 時拉弓可鎖定生物的距離。", "效果：數值越高，低等級時可從越遠處鎖定目標。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "最終鎖定範圍"
+description = ["最高等級時拉弓可鎖定生物的距離。", "效果：數值越高，高等級時可從越遠處鎖定目標。"]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "鎖定逾時毫秒數"
@@ -26635,6 +26777,14 @@ description = ["追蹤射擊被接受時給予的經驗。", "效果：數值越
 label = "每次命中經驗"
 description = ["每次追蹤箭命中給予的經驗。", "效果：數值越高，追蹤命中的獎勵越多。"]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "發射器"
+description = ["其適用的弓、弩等發射器的物品 ID 或 #標籤，包括模組物品；* 表示全部。", "效果：只有清單中的發射器射出的彈射才會觸發；激流三叉戟永不觸發。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26695,6 +26845,10 @@ description = ["箭術重弓拉滿適應項最高等級時的額外傷害比例�
 label = "每次重擊命中經驗"
 description = ["「重弓拉滿」適應項的經驗獲取調整。"]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26739,6 +26893,10 @@ description = ["玩家必須已學會的適應項，每項寫成 adaptationId:le
 label = "係數"
 description = ["套用於「後座射擊」適應項的倍率。"]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -26778,6 +26936,10 @@ description = ["購買等級 1 所需的知識費用。", "效果：數值越高
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "前置需求"
 description = ["玩家必須已學會的適應項，每項寫成 adaptationId:level。", "效果：在每個列出的適應項都學到該等級之前，會拒絕學習或升級此適應項；學會此適應項期間，這些適應項也無法取消學習至低於該等級。"]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "玩家偏好"
@@ -26874,6 +27036,10 @@ description = ["「釘牢射擊」適應項使用的持續時間或時機。"]
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "觸發時經驗"
 description = ["「釘牢射擊」適應項的經驗獲取調整。"]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "玩家偏好"
@@ -27010,6 +27176,10 @@ description = ["「跳彈箭」適應項的經驗獲取調整。"]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "套用於所有投射物"
 description = ["允許跳彈行為套用於投擲物（雪球、雞蛋、珍珠、藥水、經驗瓶），讓所有支援的玩家投射物都能彈跳。", "效果：true 會讓大多數玩家投擲的投射物都能跳彈。"]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "投射物"
+description = ["其適用的投射物的實體或物品 ID 或 #標籤，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改變清單中的投射物；藥水箭與光靈箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "玩家偏好"
@@ -27190,6 +27360,10 @@ description = ["縮減軌跡線段的定時器負載百分比。", "效果：數
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "預覽高負載線段比例"
 description = ["啟動高負載削減後套用的線段比例。", "效果：數值越低，負載尖峰時越積極降低軌跡運算成本。"]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "發射器"
+description = ["其適用的弓、弩等發射器的物品 ID 或 #標籤，包括模組物品；* 表示全部。", "效果：只有清單中的發射器射出的彈射才會觸發；激流三叉戟永不觸發。"]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "玩家偏好"
@@ -34245,6 +34419,7 @@ weighted = "重刃"
 keen = "鋒銳"
 
 [adapt.upgrade.axes.timberfall]
+usage = "潛行並用斧頭破壞原木"
 name = "伐木倒林"
 description = "一斧砍倒整棵樹，連同樹葉直接收進物品欄。"
 lore1 = "每次揮砍伐倒的原木"
@@ -34259,6 +34434,7 @@ lore2 = "弧形傷害，占你這一擊的比例"
 lore3 = "每層削減護甲"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "手持斧頭對空中按左鍵"
 name = "裂地者"
 description = "擲出的斧頭會重擊落點的地面，再穿過沿途的一切飛回來。"
 lore1 = "投擲傷害，近戰傷害的倍數"
@@ -34312,6 +34488,7 @@ lore2 = "漂浮等級"
 lore3 = "每個目標的再次困住冷卻時間"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "看著生物時拉弓"
 name = "精準飛矢"
 description = "鎖定的箭會彎向目標，彈射箭會繼續彈跳，齊射可鎖定多個目標。"
 lore1 = "鎖定距離"
@@ -34332,6 +34509,7 @@ name = "縛網箭"
 name = "彈射箭"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "在攻擊命中前一刻舉起盾牌"
 name = "鏡面守衛"
 description = "抓準時機格擋可抵消並反彈攻擊，近戰或投射物皆可。"
 lore1 = "舉盾後的時機窗口"
@@ -34347,6 +34525,7 @@ lore3 = "牆體持續時間"
 lore4 = "牆體冷卻時間"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "疾跑跳躍時舉起盾牌"
 name = "淬鍊神盾"
 description = "格擋真正敵人的攻擊會修復盾牌與護甲，斧頭無法讓你的盾牌失效，疾跑跳躍盾擊可猛撞敵人。"
 lore1 = "每次格擋修復的盾牌耐久"
@@ -34435,6 +34614,7 @@ lore2 = "瘟疫擴散半徑"
 lore3 = "計入新星傷害的屍體生命"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "手持骨頭，潛行並按右鍵召喚一名僕從；手持骨頭，潛行並右鍵點擊僕從可切換其職責"
 name = "不死者"
 description = "骨頭吸收傷害，致命一擊時保住 1 點生命值，骷髏僕從為你起身。"
 lore1 = "每根骨頭吸收的傷害"
@@ -34571,6 +34751,7 @@ lore4 = "延後的單次傷害比例"
 lore5 = "獲救後的生命上限"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "手持時鐘，潛行並右鍵點擊爆炸坑"
 name = "時間領主"
 description = "瓶子儲存更多，光環加速作物與工作站，增益效果持續更久，時鐘可復原爆炸破壞。"
 lore1 = "時間瓶容量"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "部分掉落物已不見"
 restore_protected = "你不能在這裡建造"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "手持紫水晶碎片潛行 + 按右鍵。"
 name = "凝結瞬間"
 description = "可投擲的靜滯力場；你在其中的攻擊會定住目標。"
 lore1 = "力場半徑"
@@ -34596,6 +34778,7 @@ lore4 = "投擲冷卻時間"
 lore5 = "力場結束後的間隔"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "潛行並挖掘礦石"
 name = "主礦脈"
 description = "整條礦脈一次破壞並直接熔煉，附帶額外礦石，生怪磚連同其中的生物一起掉落。"
 lore1 = "礦脈範圍"
@@ -34632,6 +34815,7 @@ worn = "鎬已磨損"
 protected = "在受保護的地面停止"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "潛行挖掘以下挖豎井；手持鏟子潛行並右鍵點擊地面以重擊"
 name = "塑地者"
 description = "在鬆軟地面鑿出平面或豎井，猛擊出一列土方，並用整地樁整平地面。"
 lore1 = "每次挖掘周圍挖開的方塊"
@@ -34676,6 +34860,7 @@ lore2 = "每次播種種下的種子數"
 lore3 = "每個生長階段消耗的飢餓值"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "手持鋤頭右鍵點擊作物。"
 name = "豐收之月"
 description = "一次收割並重新種下整片田，你在附近時稻草人會照料作物。"
 lore1 = "田地半徑"
@@ -34702,11 +34887,11 @@ lore1 = "建築師之杖的面尺寸"
 lore2 = "每次粉筆填充方塊數"
 lore3 = "最大粉筆圓半徑"
 lore4 = "粉筆牆高度"
-lore5 = "已解鎖的實心圓盤填充"
+lore5 = "已解鎖的實心填充"
 overcharge = "每次填充方塊數"
 shape = "粉筆填充形狀"
 shape_outline = "輪廓"
-shape_disc = "實心圓盤"
+shape_disc = "實心"
 shape_wall = "牆"
 built = "已放置 {placed}"
 stopped_protected = "已放置 {placed}，在受保護方塊處停止"
@@ -34814,6 +34999,7 @@ lore5 = "每本砂輪附魔書消耗的經驗等級"
 library_needs = "需要一本書和 {levels} 級"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "潛行並右鍵點擊附魔台"
 name = "命運編織者"
 description = "看見所有附魔選項，並以更高的書架強度重新隨機。"
 lore1 = "選項強度提升"
@@ -34821,6 +35007,7 @@ lore2 = "每次重擲的青金石"
 lore3 = "重擲冷卻時間"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "手持物品，潛行並右鍵點擊鐵砧以連結；潛行並左鍵點擊附魔台以昇華"
 name = "魂鑄"
 description = "連結的裝備在死亡後保留，隨你獲得經驗而成長，褪去詛咒，並突破其上限。"
 lore1 = "死亡時保留的經驗等級"
@@ -35023,7 +35210,7 @@ protected = "你不能在這裡建造"
 
 [adapt.upgrade.nether.hellwalker]
 name = "煉獄行者"
-description = "在地獄的岩漿上行走，在任何岩漿中視野清晰地游動，無視火焰，掉落的物品也不會被燒毀。"
+description = "在岩漿上行走，在其中視野清晰地游動，無視火焰，掉落的物品也不會被燒毀。"
 lore1 = "熔岩行走強度"
 lore2 = "靈魂沙上的速度加成"
 lore3 = "每次熔岩行走的飢餓消耗"
@@ -35032,6 +35219,7 @@ lore5 = "每點飢餓值可在熔岩中停留的時間"
 lore6 = "掉落物漂浮時間"
 
 [adapt.upgrade.nether.wither_king]
+usage = "手持凋零骷髏頭顱按右鍵"
 name = "凋零之王"
 description = "投擲凋零頭顱，無視凋零，並從凋零骷髏身上獲得更多戰利品。"
 lore1 = "投擲頭顱冷卻時間"
@@ -35417,7 +35605,7 @@ lore1 = "時間領主延長之外的額外比例"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "長久餘燼"
-description = "在地獄，加時給予抗火的額外持續時間加倍，來自食物或飲品的抗火，例如緋紅盛宴，持續得更久。"
+description = "加時給予抗火的額外持續時間加倍，來自食物或飲品的抗火，例如緋紅盛宴，持續得更久。"
 lore1 = "更長的防火時間"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "每個魔像的等待時間"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "玄武岩破壞者"
-description = "你的破壞者魔像在地獄中破壞玄武岩、黑石和地獄石更快。"
+description = "你的破壞者魔像破壞玄武岩、黑石和地獄石更快。"
 lore1 = "地獄岩石更快清除"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "名稱與等級"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "餘燼之眼"
-description = "在地獄，敏銳之眼還會以緩慢的脈衝，隔著岩石勾勒出你周圍的遠古遺骸、鍍金黑石和箱子。"
+description = "敏銳之眼還會以緩慢的脈衝，隔著岩石勾勒出你周圍的遠古遺骸、鍍金黑石和箱子。"
 lore1 = "穿透岩石的範圍"
 lore2 = "脈動間隔"
 
@@ -39325,7 +39513,7 @@ lore1 = "每分鐘可保護的物品數"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "地獄火研習"
-description = "你在地獄獲得的經驗會為主手的附魔書充能，等級越高越快。"
+description = "你獲得的經驗會為主手的附魔書充能，等級越高越快。"
 lore1 = "地獄充能倍率"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "稀有掉落機率"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "餘燼陷阱"
-description = "你在地獄布置的陷阱會點燃觸發它的任何東西。"
+description = "你布置的陷阱會點燃觸發它的任何東西。"
 lore1 = "燃燒時間"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "稀有戰利品機率"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "燒磚採石場"
-description = "被動：你在地獄挖地獄石、玄武岩或黑石時，方塊可能已經加工好再掉落：地獄石變成地獄磚頭，玄武岩變成拋光玄武岩，黑石變成拋光黑石磚。"
+description = "被動：你挖地獄石、玄武岩或黑石時，方塊可能已經加工好再掉落：地獄石變成地獄磚頭，玄武岩變成拋光玄武岩，黑石變成拋光黑石磚。"
 lore1 = "加工後掉落的機率"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "探險家的幸運帶來的額外機率"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "碎石發現"
-description = "被動：你在地獄破壞的地獄石（地獄石、玄武岩、黑石及其拋光種類）時不時會挖出發現物：通常是金粒或地獄石英，有時是陶器碎片或金錠。"
+description = "被動：你破壞的地獄石（地獄石、玄武岩、黑石及其拋光種類）時不時會挖出發現物：通常是金粒或地獄石英，有時是陶器碎片或金錠。"
 lore1 = "每次發現平均破壞數"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "每次易物的附魔書機率"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "灰燼寶藏"
-description = "被動：你在地獄破壞的地獄石（地獄石、玄武岩、黑石及其拋光種類）可能挖出發現物：金粒、地獄石英或烈焰粉，極少數是遠古遺骸。"
+description = "被動：你破壞的地獄石（地獄石、玄武岩、黑石及其拋光種類）可能挖出發現物：金粒、地獄石英或烈焰粉，極少數是遠古遺骸。"
 lore1 = "每次破壞的發現機率"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "被熔煉的礦石"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "硫磺之膚"
-description = "被動：你在地獄每破壞一個地獄石方塊就增加一層，每幾層讓你的抗性提升一級，有上限。層數在你最後一次破壞後數秒消退。"
+description = "被動：你每破壞一個地獄石方塊就增加一層，每幾層讓你的抗性提升一級，有上限。層數在你最後一次破壞後數秒消退。"
 lore1 = "每級抗性所需破壞數"
 lore2 = "抗性最高等級"
 
@@ -40540,7 +40728,7 @@ lore1 = "魔像範圍"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "地獄獵犬"
-description = "被動：你在地獄或著火時，你附近的寵物不受火焰、熔岩和岩漿塊的傷害，牠們的近戰攻擊可能點燃目標。"
+description = "被動：你附近的寵物不受火焰、熔岩和岩漿塊的傷害，牠們的近戰攻擊可能點燃目標。"
 lore1 = "寵物範圍"
 lore2 = "撕咬點燃機率"
 
@@ -40669,7 +40857,7 @@ lore1 = "凍結時間"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "幽靈彈射"
-description = "被動：在地獄，傷到你的地獄幽靈火球或爆炸會把你向你所看的方向拋出，而不是擊退你。之後的落地在一定高度內不會造成墜落傷害。"
+description = "被動：傷到你的地獄幽靈火球或爆炸會把你向你所看的方向拋出，而不是擊退你。之後的落地在一定高度內不會造成墜落傷害。"
 lore1 = "彈射距離"
 lore2 = "安全墜落高度"
 
@@ -40735,7 +40923,7 @@ lore1 = "每株植物的抗火"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "菌類跑者"
-description = "被動：以緋紅盛宴吃下地獄植物後，一段時間內在地獄疾跑不消耗飢餓值，在地獄石、玄武岩、靈魂砂和靈魂土上疾跑也更快。"
+description = "被動：以緋紅盛宴吃下地獄植物後，一段時間內疾跑不消耗飢餓值，在地獄石、玄武岩、靈魂砂和靈魂土上疾跑也更快。"
 lore1 = "每次吃植物後的時間"
 lore2 = "地獄石上的速度"
 
@@ -40746,19 +40934,19 @@ lore1 = "閃現距離"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "熔岩牽繩"
-description = "被動：你在地獄用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時，你身邊的幾隻寵物會被拉著跟在你後面，不受火焰或熔岩傷害。"
+description = "被動：你用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時，你身邊的幾隻寵物會被拉著跟在你後面，不受火焰或熔岩傷害。"
 lore1 = "帶走的寵物"
 lore2 = "寵物範圍"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "熔岩犁"
-description = "在地獄用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時舉盾，會在你前方推出一道浪，點燃你面前的生物並把牠們擊退。每道命中的浪消耗一點飢餓值（半根雞腿）。"
+description = "用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時舉盾，會在你前方推出一道浪，點燃你面前的生物並把牠們擊退。每道命中的浪消耗一點飢餓值（半根雞腿）。"
 lore1 = "浪的長度"
 lore2 = "燃燒時間"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "熔岩滑冰者"
-description = "被動：你在地獄用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時，疾跑會讓你以接近疾跑的速度滑行，跳躍會讓你從熔岩上彈起。"
+description = "被動：你用煉獄行者（在熔岩上移動會推著你滑過）滑過熔岩時，疾跑會讓你以接近疾跑的速度滑行，跳躍會讓你從熔岩上彈起。"
 lore1 = "占疾跑速度的比例"
 lore2 = "彈起高度"
 
@@ -41741,7 +41929,7 @@ lore2 = "需要先疾跑的時間"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "地獄捷徑"
-description = "在地獄開始的裂痕之門引導所需時間更短，最高等級時抵達後不會失明。"
+description = "裂痕之門引導所需時間更短，最高等級時抵達後不會失明。"
 lore1 = "占常規引導時間的比例"
 lore2 = "抵達後的失明"
 

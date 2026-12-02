@@ -198,10 +198,11 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     }
 
     ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter cueFx) -> cueFx
-        .particle(Particles.VILLAGER_HAPPY, 10, 0, 0.3D, 0, 0.3D, 0.01D)
-        .particle(Particles.COMPOSTER, 6, 0, 0.3D, 0, 0.2D, 0.02D)
-        .column(Particles.END_ROD, 4, 1.0D));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.VILLAGER_HAPPY, 10, 0, 0.3D, 0, 0.3D, 0.01D)
+              .particle(Particles.COMPOSTER, 6, 0, 0.3D, 0, 0.2D, 0.02D);
+          ChronosCues.rodRig(owner, at, cause, 1.0D);
+        });
   }
 
   public static void bottleEmptyFx(Adaptation<?> owner, Loc at) {

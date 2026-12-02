@@ -54,7 +54,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.PlatformHost;
@@ -69,8 +68,6 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.entity.display.Billboard;
-import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
@@ -87,7 +84,6 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -122,16 +118,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private static final Id FIELD_LOOKS = Id.adapt("chronos/time_bomb_look");
   /** Ticks before the field closes that its sand starts drawing in for the final burst. */
   private static final int TIME_BOMB_COLLAPSE_TICKS = 10;
-  private static final int SAND_DOME_GROW_TICKS = 6;
-  private static final int SAND_DOME_STEP_TICKS = 8;
   private static final int SAND_DOME_CLOSE_TICKS = 8;
-  private static final int SAND_RING_PANELS = 16;
-  private static final double SAND_DOME_DEGREES_PER_STEP = 9D;
-  private static final Id SAND_RING = Id.minecraft("smooth_sandstone");
-  private static final Id BRASS_RING = Id.minecraft("gold_block");
-  private static final Id CLOCK = Id.minecraft("clock");
-  private static final Brightness SAND_LIGHT = new Brightness(11, 15);
-  private static final Brightness CLOCK_LIGHT = new Brightness(15, 15);
   private static final long ACTIVE_TICK_INTERVAL_MILLIS = 50L;
   private static final long IDLE_TICK_INTERVAL_MILLIS = Long.MAX_VALUE;
   private static final long MIN_FIELD_SCAN_INTERVAL_MILLIS = 200L;
@@ -359,11 +346,14 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       return;
     }
     Loc from = p.eyeLocation();
-    Vec3 velocity = from.direction().multiply(getConfig().thrownSpeed);
+    Vec3 velocity = from.direction().multiply(getConfig().thrownVelocity);
     ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_TIME_BOMB)
         .spin(18D)
-        .gravity(0.05D)
-        .onHit((ThrownHit hit) -> landed(p.uuid(), level, hit.at()))
+        .gravity(0.03D)
+        .onHit((ThrownHit hit) -> {
+          landed(p.uuid(), level, hit.at());
+          hit.thrown().remove();
+        })
         .build();
     if (ThrownPort.current().throwItem(p, hand.copyWithAmount(1), from, velocity, spec).isEmpty()) {
       return;
@@ -447,6 +437,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       }
     }, 1);
     activeBombProjectiles.arm(potion.uuid(), p.uuid(), level, now);
+    potion.setVelocity(p.eyeLocation().direction().multiply(getConfig().thrownVelocity));
     wakeRuntime();
 
     if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
@@ -523,15 +514,6 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       ChronosCues.functional(this, detonateAt, ChronosCues.TIME_BOMB,
           FxArgs.builder().number("radius", fieldRadius).build(), owner, burst);
     }
-    if (field.rig == null && (field.privateVisuals || !Declarations.registered())) {
-      timeline(detonateAt, FxKind.FUNCTIONAL, null)
-          .duration(4)
-          .priority(FxPriority.GAMEPLAY)
-          .cullRadius(fieldRadius + 24)
-          .frame((f, tick, progress) -> fieldFx(field, f).ring(Particles.END_ROD, 0.5D + (fieldRadius * progress), 16, 0.2D))
-          .start();
-    }
-
     if (owner != null) {
       xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
     }
@@ -638,6 +620,10 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     state.addField(fieldId);
     if (created) {
       stampFrozenEntity(entity, state);
+      if (entity instanceof ProjectileRef) {
+        entity.setVelocity(Vec3.ZERO);
+        TemporalFreezeRegistry.settle(entity);
+      }
     } else if (getConfig().accumulateFrozenImpulse) {
       state.captureImpulse(entity.velocity(), getConfig().frozenImpulseMinMagnitude, getConfig().frozenImpulseSampleCap);
     }
@@ -712,8 +698,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   }
 
   private void maintainFrozenEntity(EntityRef entity) {
-    entity.setGravity(false);
-    entity.setVelocity(Vec3.ZERO);
+    TemporalFreezeRegistry.hold(entity);
     entity.setFallDistance(0);
     if (entity instanceof LivingRef living) {
       living.setAi(false);
@@ -860,7 +845,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (pulse.claimFxParticles(3) == 3) {
       cue(entity.location(), new FxCue(ChronosCues.TIME_BOMB, FxArgs.builder().number("radius", 0.5D).build()),
           FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
-          (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, 0.8D, 3, 0.15D));
+          (FxEmitter cueFx) -> cueFx.particle(Particles.END_ROD, 2, 0, 0.15D, 0, 0.4D, 0));
     }
     recordFieldImpact(ownerId, true, entity instanceof ProjectileRef, pulse.recordSlowed());
   }
@@ -980,36 +965,14 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
         particleCount);
   }
 
-  /**
-   * The field as an armillary of two counter-turning rings, sandstone and brass, around a slowly turning clock,
-   * for players whose client does not draw it; null when it cannot be shown.
-   */
-  private @Nullable ShellRig sandDome(TemporalField field, long now) {
-    double radius = field.radius();
+  /** The field's sand dome for players whose client does not draw it; null when it cannot be shown. */
+  private @Nullable ChronosSandDome sandDome(TemporalField field, long now) {
     int lifetime = (int) Math.max(20L, (field.expiresAt() - now) / 50L) + 40;
     UUID ownerId = field.owner();
     Predicate<PlayerRef> audience = field.privateVisuals
         ? (PlayerRef viewer) -> viewer.uuid().equals(ownerId)
         : DisplayRig::fallbackViewer;
-    DisplayRig display = DisplayRig.open(this, field.center(), radius + 48D, lifetime, FxKind.FUNCTIONAL, null, audience);
-    if (display == null) {
-      return null;
-    }
-    ShellRig dome = new ShellRig(display, radius, 0.05D);
-    Quat tiltA = Quat.axisAngle(1F, 0F, 0.3F, (float) Math.toRadians(20D));
-    Quat tiltB = Quat.axisAngle(-0.3F, 0F, 1F, (float) Math.toRadians(68D));
-    double step = Math.toRadians(SAND_DOME_DEGREES_PER_STEP);
-    int ringA = dome.group(DisplayRig.rotate(tiltA, Vec3.UP), step);
-    int ringB = dome.group(DisplayRig.rotate(tiltB, Vec3.UP), -step);
-    int hub = dome.group(Vec3.UP, step * 1.5D);
-    double band = Math.min(0.9D, Math.max(0.3D, radius * 0.08D));
-    dome.band(SAND_RING, SAND_RING_PANELS, band, 0.12D, tiltA, ringA, SAND_LIGHT);
-    dome.band(BRASS_RING, SAND_RING_PANELS, band * 0.45D, band * 0.45D, tiltB, ringB, SAND_LIGHT);
-    double clock = Math.min(3.2D, 1.6D + (radius * 0.15D));
-    ItemRef face = AdaptApi.platform().host().items().create(CLOCK, 1);
-    dome.item(face, Vec3.ZERO, Quat.IDENTITY, new Vec3(clock, clock, clock), hub, Billboard.FIXED, CLOCK_LIGHT);
-    dome.start(SAND_DOME_GROW_TICKS, SAND_DOME_STEP_TICKS);
-    return dome;
+    return ChronosSandDome.open(this, field.center(), field.radius(), lifetime, audience);
   }
 
   private static void latticePoints(FxEmitter lattice, double radius, double spin, int particleCount) {
@@ -1033,7 +996,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
   private void emitFieldThaw(TemporalField field, int particleBudget) {
     Loc center = field.center();
-    ShellRig rig = field.rig;
+    ChronosSandDome rig = field.rig;
     field.rig = null;
     if (!center.world().isLoaded() || particleBudget <= 0) {
       if (rig != null && !AdaptApi.scheduler().runAt(center, () -> rig.collapse(SAND_DOME_CLOSE_TICKS))) {
@@ -1050,11 +1013,14 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       if (rig != null) {
         rig.collapse(SAND_DOME_CLOSE_TICKS);
       }
+      if (getConfig().playClockSounds && field.clockSounds) {
+        ChronosSoundFX.playTimeFieldEnd(this, host().player(field.owner()), center);
+      }
       if (field.privateVisuals) {
         thaw.accept(fx(center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null));
         return;
       }
-      ChronosCues.play(this, center, ChronosCues.STASIS_END, FxArgs.builder().number("radius", field.radius()).build(),
+      ChronosCues.play(this, center, ChronosCues.TIME_BOMB_END, FxArgs.builder().number("radius", field.radius()).build(),
           FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, thaw);
     });
     if (!thawing && rig != null) {
@@ -1525,8 +1491,8 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     @ConfigDoc(value = "Controls Xp Per Level for the Chronos Time Bomb adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerLevel = 3;
 
-    @ConfigDoc(value = "Speed in blocks per tick a bomb leaves the hand at, where thrown things are real.", impact = "Higher values throw the bomb further.")
-    double thrownSpeed = 0.9;
+    @ConfigDoc(value = "Speed in blocks per tick a bomb leaves the hand at; 1.5 is a snowball's.", impact = "Higher values throw the bomb further.")
+    double thrownVelocity = 1.5;
 
     public Config() {
       baseCost = 5;
@@ -1540,7 +1506,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     private final UUID owner;
     private boolean clockSounds = true;
     private boolean privateVisuals;
-    private volatile ShellRig rig;
+    private volatile ChronosSandDome rig;
     private final Loc center;
     private final double radius;
     private final long expiresAt;

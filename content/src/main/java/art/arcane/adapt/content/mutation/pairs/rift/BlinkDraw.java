@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
@@ -32,11 +32,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,9 +47,8 @@ import java.util.UUID;
  */
 public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
   private static final Id CUE = Id.adapt("rift/blink_draw");
-
-  private static final Id BOW = Id.minecraft("bow");
   private final Map<UUID, Long> drawnUntil = playerState();
+  private final Map<UUID, Release> releases = playerState();
 
   public BlinkDraw(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
@@ -71,7 +70,16 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityShootBowEvent e) {
     if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)
-        || !BOW.equals(e.bow().type()) || !RangedProjectiles.isArrowLike(arrow)) {
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, arrow)) {
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    Release release = releases.get(player.uuid());
+    if (release != null && release.tick() == tick && release.launcher().equals(e.bow().type())) {
+      if (getActiveLevel(player) > 0 && !RangedHeartseeker.isSeekingProjectile(arrow) && release.target().isValid()
+          && !release.target().isDead()) {
+        home(arrow, release.target());
+      }
       return;
     }
     Long until = drawnUntil.remove(player.uuid());
@@ -82,8 +90,9 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
     }
     LivingRef target = HeartseekerGuidance.lockCandidate(player, byLevel(getConfig().lockRangeByLevel, level));
     if (target != null && !isProtectedFriendly(player, target)
-        && (target instanceof PlayerRef ? canPVP(player, target.location()) : canPVE(player, target.location()))) {
-      fire(player, target, target.location(), false, arrow);
+        && (target instanceof PlayerRef ? canPVP(player, target.location()) : canPVE(player, target.location()))
+        && fire(player, target, target.location(), false, arrow)) {
+      releases.put(player.uuid(), new Release(tick, e.bow().type(), target));
     }
   }
 
@@ -99,20 +108,28 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
     if (arrow == null || target == null) {
       return Outcome.MISSED;
     }
-    int seekTicks = Math.max(1, getConfig().seekTicks);
-    RiftFidelity.outline(use.player(), "blink_draw:" + target.uuid(), target, RiftFidelity.TEAR, seekTicks + 20, true);
-    if (!homingBolt(arrow, target, seekTicks)) {
-      seek(arrow, target, HeartseekerGuidance.seekSpeed(arrow), seekTicks);
-    }
+    RiftFidelity.outline(use.player(), "blink_draw:" + target.uuid(), target, RiftFidelity.TEAR,
+        Math.max(1, getConfig().seekTicks) + 20, true);
+    home(arrow, target);
     cue(target.location().add(0D, target.height() * 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CRIT, 0.7D, 10, 0D));
+        (FxEmitter cueFx) -> RiftCues.ringRig(this, target.location().add(0D, target.height() * 0.5D, 0D), use.player(),
+            1.0D, 0.35D));
     return Outcome.INSTANT;
   }
 
-  /** Where bolts are real the arrow becomes one homing bolt with a shard trail, flying the same path for everyone. */
+  private void home(ProjectileRef arrow, LivingRef target) {
+    int seekTicks = Math.max(1, getConfig().seekTicks);
+    if (!homingBolt(arrow, target, seekTicks)) {
+      seek(arrow, target, HeartseekerGuidance.seekSpeed(arrow), seekTicks);
+    }
+  }
+
+  /**
+   * Where bolts are real the arrow becomes one homing bolt with a shard trail, flying the same path for everyone. A
+   * trident is never replaced, so it only steers.
+   */
   private boolean homingBolt(ProjectileRef arrow, LivingRef target, int seekTicks) {
-    if (!BoltPort.current().available()) {
+    if (!BoltPort.current().available() || RangedProjectiles.TRIDENT.equals(arrow.type())) {
       return false;
     }
     double base = arrow.damage();
@@ -150,12 +167,13 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
     return trueflight != null && trueflight.isEnabled() && trueflight.getActiveLevel(player) > 0;
   }
 
-  private static boolean holdsBow(PlayerRef player) {
-    return isBow(player.inventory().mainHand()) || isBow(player.inventory().offHand());
+  private boolean holdsBow(PlayerRef player) {
+    return ShotFilter.launcher(getConfig().launchers, player.inventory().mainHand())
+        || ShotFilter.launcher(getConfig().launchers, player.inventory().offHand());
   }
 
-  private static boolean isBow(@Nullable ItemRef item) {
-    return item != null && !item.isEmpty() && BOW.equals(item.type());
+  /** The target one release seeks, so every arrow of a crossbow multishot follows it. */
+  private record Release(long tick, Id launcher, LivingRef target) {
   }
 
   @ConfigDescription("A Rift Blink while drawing keeps the draw, and the next arrow seeks the creature in your sights.")
@@ -166,5 +184,9 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
     long windowMillis = 1_000L;
     @ConfigDoc(value = "Longest the arrow steers toward its target, in ticks.", impact = "Higher values follow targets further.")
     int seekTicks = 60;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

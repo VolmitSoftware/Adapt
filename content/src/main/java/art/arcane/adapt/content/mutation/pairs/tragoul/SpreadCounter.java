@@ -5,8 +5,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -15,6 +15,7 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -96,7 +98,8 @@ public final class SpreadCounter extends PairAbility<SpreadCounter.Config> {
       Loc at = living.location();
       TragoulCues.play(this, from, TragOulDeclarations.CUE_COUNTER_LASH,
           TragoulCues.toward(from, at.add(0, living.height() * 0.5D, 0)).build(), FxPriority.COMBAT, player,
-          (FxEmitter tether) -> tether.line(Particles.SOUL, at.x(), at.y() + 1D, at.z(), 3));
+          (FxEmitter tether) -> Looks.tetherRig(this, from, at.add(0D, 1D, 0D), 8, new Rgb(94, 200, 208), FxKind.AESTHETIC, player));
+
       lashed++;
     }
     return lashed > 0 && damage > 0D ? Outcome.INSTANT : Outcome.MISSED;

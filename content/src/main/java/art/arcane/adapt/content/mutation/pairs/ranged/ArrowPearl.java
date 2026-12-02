@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +31,9 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Rift, first ability: a bow shot with an ender pearl in the off hand carries the pearl on the arrow,
@@ -51,7 +55,7 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !ArrowShots.holds(player.inventory().offHand(), ENDER_PEARL) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -61,7 +65,7 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     Carried carried = CARRIED.get(e.projectile());
-    PlayerRef player = carried == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = carried == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null) {
       return;
     }
@@ -123,6 +127,10 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
 
   @ConfigDescription("A bow shot with an ender pearl in the off hand takes you to where the arrow lands.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Farthest landing, in blocks from where you shot, at levels 1, 2 and 3.", impact = "Higher values carry you farther.")
     double[] rangeByLevel = {30D, 45D, 60D};
 

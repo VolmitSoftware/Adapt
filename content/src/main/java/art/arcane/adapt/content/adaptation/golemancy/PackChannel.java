@@ -22,6 +22,7 @@ final class PackChannel {
   private final AtomicBoolean finished = new AtomicBoolean();
   private volatile FxTimeline timeline;
   private volatile FxAttach cue = FxAttach.NONE;
+  private volatile RitualLooks.Look look = RitualLooks.Look.NONE;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
 
@@ -49,8 +50,9 @@ final class PackChannel {
     return durationTicks;
   }
 
-  void attach(FxTimeline started) {
+  void attach(FxTimeline started, RitualLooks.Look shown) {
     timeline = started;
+    look = shown;
   }
 
   void attach(FxAttach started) {
@@ -82,6 +84,7 @@ final class PackChannel {
       local.cancel();
     }
     cue.end();
+    look.end();
     return true;
   }
 

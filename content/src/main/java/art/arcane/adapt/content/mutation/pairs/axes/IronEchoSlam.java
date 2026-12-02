@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -97,9 +97,11 @@ public final class IronEchoSlam extends PairAbility<IronEchoSlam.Config> {
       landing.smash(player, golem.location(), echo);
       AxesKit.cue(this, golem.location(), AxesDeclarations.CUE_GOLEM_SLAM,
           FxArgs.builder().number("radius", getConfig().golemRadius).build(), FxPriority.GAMEPLAY, player,
-          () -> fx(golem.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-              .ring(Particles.CRIT, getConfig().golemRadius, 12, 0.1D)
-              .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 0.8F));
+          () -> {
+            GearRigs.shock(this, golem.location(), 0.4D, getConfig().golemRadius, GearRigs.ground(golem.location(), GearRigs.DUST), 10,
+                FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+            fx(golem.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 0.8F);
+          });
     }
     return Outcome.INSTANT;
   }

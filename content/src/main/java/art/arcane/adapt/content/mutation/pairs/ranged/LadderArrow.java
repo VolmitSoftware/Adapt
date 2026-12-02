@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,7 +50,7 @@ public final class LadderArrow extends PairAbility<LadderArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || e.hitFace() == null || !e.hitFace().isHorizontal() || getActiveLevel(player) <= 0) {
       return;
     }
@@ -109,6 +110,8 @@ public final class LadderArrow extends PairAbility<LadderArrow.Config> {
 
   @ConfigDescription("An arrow shot into a wall with ladders or scaffolding in the off hand lays a line of them down to the ground.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Most ladders or scaffolds one arrow lays at levels 1, 2 and 3.", impact = "Higher values climb taller walls.")
     int[] rungsByLevel = {6, 10, 14};
   }

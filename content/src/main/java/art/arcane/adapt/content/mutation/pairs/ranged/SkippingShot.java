@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -27,7 +28,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,7 +61,7 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0 || skims.size() >= FLIGHT_LIMIT) {
       return;
     }
@@ -108,8 +111,10 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     Vec3 skipped = new Vec3(v.x() * gain, Math.abs(v.y()) * getConfig().skipLift, v.z() * gain);
     arrow.setVelocity(skipped);
     Loc at = arrow.location();
-    arrow.teleport(new Loc(at.world(), at.x(), Math.floor(at.y()) + 1.05D, at.z(), at.yaw(), at.pitch()),
-        TeleportCause.PLUGIN);
+    if (ArrowShots.movable(arrow)) {
+      arrow.teleport(new Loc(at.world(), at.x(), Math.floor(at.y()) + 1.05D, at.z(), at.yaw(), at.pitch()),
+          TeleportCause.PLUGIN);
+    }
     skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick()));
     cue(at, new FxCue(RangedPairCues.SKIPPING_SHOT, FxArgs.builder().vector("direction", skipped).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 8, 0.3D));
@@ -126,6 +131,10 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
 
   @ConfigDescription("An arrow loosed low over water skips off the surface, faster each time.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Skips per arrow at levels 1, 2 and 3.", impact = "Higher values skip farther.")
     int[] skipsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Steepest shot that still skims, as the share of its speed that goes up or down.", impact = "Higher values let steeper shots skip.")

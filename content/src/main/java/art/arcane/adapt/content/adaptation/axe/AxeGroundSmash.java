@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -198,15 +199,12 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
   }
 
   private void renderSmash(PlayerRef p, Loc center, double radius) {
-    int points = (int) Math.min(24.0D, Math.max(8.0D, radius * 2.0D));
+    GearRigs.shock(this, center, 0.4D, radius, GearRigs.ground(center, GearRigs.DUST), 10, FxKind.FUNCTIONAL, p, GearRigs.EVERYONE);
     timeline(center, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          double r = 0.4D + ((radius - 0.4D) * progress);
-          fx.ring(Particles.CRIT, r, points, 0.2D);
-          fx.dustRing(r, points, 1.1F);
           if (tick == 0) {
             fx.burst(Particles.SMOKE, 6, 0.35D);
             fx.chord(Sounds.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.6F, 0.4F, Sounds.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.5F, 0.1F, Sounds.ENTITY_TURTLE_EGG_CRACK, 1.0F, 0.4F);

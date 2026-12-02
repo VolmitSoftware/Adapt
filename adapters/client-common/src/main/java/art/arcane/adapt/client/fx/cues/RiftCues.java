@@ -15,10 +15,10 @@ public final class RiftCues {
         RiftLinkCues.register(cues);
     }
 
-    /** A banked globe cracks in the hand: a tight shell of shards splits outward in the globe's colour. */
+    /** A banked globe cracks in the hand: a tight shell splits outward in the globe's colour. */
     private static void bankedGlobeTake(CueKit k) {
         Rgb colour = k.color("color", RiftArt.VOID);
-        k.sphere(k.brush("adapt:blood_mote", "minecraft:dust").tint(colour), k.anchor(), 0.12D, 10, 0.09D, false);
+        RiftArt.pop(k, k.anchor(), 0.12D, 0.5D, colour.packed());
         k.sound("minecraft:entity.turtle.egg_crack", 0.7D, 1.3D);
     }
 }

@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -166,6 +168,8 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
       });
       return;
     }
+    GearRigs.slash(owner, center.add(0D, 1.0D, 0D), Vec3.UP, new Vec3(0D, 0D, 1D), maxRadius, 300D, 240D, GearRigs.glass(Rgb.of(0xB02030)), 9,
+        FxKind.FUNCTIONAL, cause, GearRigs.EVERYONE);
     ringTimeline(owner, cause, center, maxRadius, ringPoints);
   }
 
@@ -186,7 +190,6 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
         .cullRadius(Math.min(48D, maxRadius + 16D))
         .frame((fx, tick, progress) -> {
           double growth = tick <= 3 ? (tick + 1) / 4.0D : (8 - tick) / 4.0D;
-          fx.ring(Particles.CRIMSON_SPORE, maxRadius * growth, ringPoints, 1.0D);
           if (tick == 0) {
             fx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.6F);
           } else if (tick == 2) {

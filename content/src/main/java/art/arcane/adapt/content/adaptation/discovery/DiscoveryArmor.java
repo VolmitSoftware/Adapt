@@ -38,6 +38,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -47,6 +48,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Iterator;
 import java.util.List;
@@ -183,9 +185,11 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
     }
 
     if (Math.round(lerpedArmor) != Math.round(oldArmor) && Math.round(lerpedArmor) > 0) {
-      cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_WORLD_ARMOR, FxArgs.builder().number("armor", lerpedArmor).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-          .dustRing(new Rgb(150, 170, 190), 0.8D, 16, 1.1F)
-          .chord(Sounds.BLOCK_STONE_PLACE, 0.5F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_STEP, 0.3F, 1.2F));
+      cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_WORLD_ARMOR, FxArgs.builder().number("armor", lerpedArmor).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+        TradeLooks.frameRig(this, player.location().add(0D, 0.9D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.95D, 0.5D, 0D, 10,
+            new Rgb(150, 170, 190), FxKind.AESTHETIC, player);
+        emitter.chord(Sounds.BLOCK_STONE_PLACE, 0.5F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_STEP, 0.3F, 1.2F);
+      });
     } else if (lerpedArmor > 6D && ThreadLocalRandom.current().nextInt(20) == 0) {
       cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_GLEAM, FxArgs.builder().number("armor", lerpedArmor).build()),
           FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback

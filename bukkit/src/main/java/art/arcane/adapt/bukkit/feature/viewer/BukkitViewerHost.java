@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.platform.viewer.VirtualPlayer;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.compat.PaperCompat;
 import art.arcane.volmlib.nativelib.entity.EntityGlow;
@@ -20,6 +21,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -174,6 +176,21 @@ public final class BukkitViewerHost implements ViewerHost {
       players.add(BukkitRefs.player(player));
     }
     return players;
+  }
+
+  @Override
+  public boolean sendBlockState(PlayerRef viewer, Loc at, BlockStateRef state) {
+    Player player = viewer == null ? null : BukkitRefs.player(viewer);
+    if (player == null || !player.isOnline() || at == null || at.world() == null || state == null
+        || !(state.unwrap() instanceof BlockData data)) {
+      return false;
+    }
+    Location location = BukkitRefs.location(at);
+    if (location == null || !player.getWorld().equals(location.getWorld())) {
+      return false;
+    }
+    player.sendBlockChange(location, data);
+    return true;
   }
 
   static Map<org.bukkit.inventory.EquipmentSlot, ItemStack> stacks(Map<EquipmentSlot, ItemRef> items) {

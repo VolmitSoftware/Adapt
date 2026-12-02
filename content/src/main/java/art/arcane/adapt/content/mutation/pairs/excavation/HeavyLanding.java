@@ -6,13 +6,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -120,8 +120,9 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
       other.setVelocity(push);
     }
     if (!ExcavationFidelity.shock(landed.location(), radius, getConfig().burstForce, 6, owner)) {
+      TradeLooks.heave(this, landed.location(), 0.5D, radius, 0.3D, TradeLooks.ground(landed.location()), 12,
+          FxKind.AESTHETIC, owner);
       fx(landed.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-          .ring(Particles.GUST, radius, 12, 0.1D)
           .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.4F);
     }
   }

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
@@ -152,9 +153,11 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
 
     cue(player.eyeLocation(), new FxCue(AxesDeclarations.CUE_LEAF_SWEEP, FxArgs.builder().vector("to", origin.location().add(0.5D, 0.5D, 0.5D).position())
             .id("block", leafData.type()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .line(Particles.VILLAGER_HAPPY, origin.x() + 0.5D, origin.y() + 0.5D, origin.z() + 0.5D, 5)
-            .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F));
+        (FxEmitter fallback) -> {
+          GearRigs.streak(this, player.eyeLocation(), origin.location().add(0.5D, 0.5D, 0.5D).position(), GearRigs.LEAVES, 0.12D, 8,
+              FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          fallback.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F);
+        });
     List<BlockRef> brokenBlocks = AxeFelling.breakAll(this, player, origin, blockType, targets);
     emitLeafFeedback(player, origin, leafData, brokenBlocks, radius);
   }

@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -301,10 +302,10 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
 
   private void showBoost(LivingRef j) {
     Fx.cue(this, j, FxCue.of(TamingDeclarations.CUE_PACK_MIGHT), FxPriority.TRANSITION, FxKind.AESTHETIC, null,
-        (FxEmitter fx) -> fx
-            .ring(Particles.CRIT, 0.4D, 6, 0.6D)
-            .dustBurst(Rgb.of(0xB0202A), 3, 0.3D, 1.0F)
-            .chord(Sounds.ENTITY_WOLF_GROWL, 0.5F, 0.8F, Sounds.ITEM_TRIDENT_RETURN, 0.3F, 0.7F));
+        (FxEmitter fx) -> {
+          NatureLooks.collarRig(this, j, 16, Rgb.of(0xB0202A), FxKind.AESTHETIC, null);
+          fx.chord(Sounds.ENTITY_WOLF_GROWL, 0.5F, 0.8F, Sounds.ITEM_TRIDENT_RETURN, 0.3F, 0.7F);
+        });
   }
 
   private void pruneState(long now) {

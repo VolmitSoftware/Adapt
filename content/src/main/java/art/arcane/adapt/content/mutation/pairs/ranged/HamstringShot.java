@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +27,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Swords, second ability: a heavy arrow, from Heavy Draw or the Stormshot that stands in for it, that
@@ -43,7 +47,7 @@ public final class HamstringShot extends PairAbility<HamstringShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.damager() instanceof ProjectileRef arrow) || ArrowShots.heavyBonus(arrow) <= 0D
         || !(e.entity() instanceof LivingRef target) || !running(target) || getActiveLevel(player) <= 0) {
       return;
@@ -77,6 +81,8 @@ public final class HamstringShot extends PairAbility<HamstringShot.Config> {
 
   @ConfigDescription("Heavy arrows that hit a running target slow it as Hamstring does.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks the target is slowed at levels 1, 2 and 3.", impact = "Higher values slow it longer.")
     int[] slowTicksByLevel = {40, 60, 80};
     @ConfigDoc(value = "Share of its speed the target loses.", impact = "Higher values slow it harder.")

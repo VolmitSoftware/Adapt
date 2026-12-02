@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -49,10 +50,12 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
 public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> implements DeathSave {
+  private static final Rgb RITES_SOUL = new Rgb(94, 200, 208);
   public static final Id ID = Id.adapt("tragoul/last_rites");
   public static final DeathSaveSlot DEATH_SAVE = DeathSaveSlot.of(Id.adapt("tragoul_last_rites"));
   public TragoulLastRites() {
@@ -143,7 +146,8 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
           if (!TragoulCues.registered()) {
             spiritEnterParticles(owner, p);
           }
-          fx.dustRing(clearRadius, 24, 1.0F).sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.25F, 1.8F);
+          Looks.waveRig(owner, p.location(), 0.4D, clearRadius, 10, RITES_SOUL, FxKind.AESTHETIC, p);
+          fx.sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.25F, 1.8F);
         });
   }
 
@@ -157,9 +161,9 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
             double spread = 0.3 + (tick * 0.12);
             fx.particle(Particles.SCULK_SOUL, 5, 0, 1.0, 0, spread, 0.05);
             fx.particle(Particles.SOUL, 3, 0, 0.6, 0, spread * 0.8, 0.03);
-          } else if (tick < 20) {
-            fx.helix(Particles.SOUL_FIRE_FLAME, 0.8, 2.4, 4, progress * Math.PI * 4.0);
-          } else {
+          } else if (tick == 6) {
+            Looks.gatherRig(owner, p.location(), 1.0D, 2.4D, 14, RITES_SOUL, FxKind.AESTHETIC, p);
+          } else if (tick >= 20) {
             fx.particle(Particles.SCULK_SOUL, 3, 0, 1.2, 0, 0.3, 0.02);
           }
           if (tick == 0) {

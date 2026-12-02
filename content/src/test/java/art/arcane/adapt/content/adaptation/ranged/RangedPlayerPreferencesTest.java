@@ -33,7 +33,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -152,6 +154,46 @@ class RangedPlayerPreferencesTest extends AdaptTestBase {
     assertThat(hit.damage()).isGreaterThan(4D);
   }
 
+  @Test
+  void aProjectileOffTheConfiguredListIsIgnored() {
+    RangedHeavyDraw.Config tridentsOnly = new RangedHeavyDraw.Config();
+    tridentsOnly.projectiles = new ArrayList<>(List.of("minecraft:trident"));
+    HeavyDrawFixture adaptation = new HeavyDrawFixture(built(RangedHeavyDraw::new), tridentsOnly);
+    PlayerRef owner = mock(PlayerRef.class);
+    FakeProjectile arrow = arrow(owner);
+    FakeProjectile trident = new FakeProjectile(Id.minecraft("trident"), new Loc(world, 0, 64, 0));
+    trident.setShooter(owner);
+    trident.setVelocity(new Vec3(2.5, 0, 0));
+
+    adaptation.draw.on(new ProjectileLaunchEvent(arrow));
+    adaptation.draw.on(new ProjectileLaunchEvent(trident));
+
+    assertThat(RangedHeavyDraw.readHeavyLevel(arrow)).isZero();
+    assertThat(arrow.velocity()).isEqualTo(new Vec3(3, 0, 0));
+    assertThat(RangedHeavyDraw.readHeavyLevel(trident)).isEqualTo(3);
+  }
+
+  @Test
+  void everyMultishotArrowIsMadeHeavyExactlyOnce() {
+    HeavyDrawFixture adaptation = new HeavyDrawFixture(built(RangedHeavyDraw::new));
+    PlayerRef owner = mock(PlayerRef.class);
+    List<FakeProjectile> volley = new ArrayList<>();
+    for (int index = 0; index < 3; index++) {
+      FakeProjectile arrow = arrow(owner);
+      arrow.setShotFromCrossbow(true);
+      volley.add(arrow);
+      adaptation.draw.on(new ProjectileLaunchEvent(arrow));
+    }
+    double heavySpeed = volley.getFirst().velocity().length();
+
+    for (FakeProjectile arrow : volley) {
+      adaptation.draw.on(new ProjectileLaunchEvent(arrow));
+      assertThat(RangedHeavyDraw.readHeavyLevel(arrow)).isEqualTo(3);
+      assertThat(arrow.velocity().length()).isEqualTo(heavySpeed);
+    }
+    assertThat(heavySpeed).isLessThan(3D);
+  }
+
   private <A extends SimpleAdaptation<?>> A built(Supplier<A> factory) {
     try (MockedEngine engine = new MockedEngine(core)) {
       return TestContent.adaptation(Id.adapt("ranged"), factory);
@@ -172,7 +214,11 @@ class RangedPlayerPreferencesTest extends AdaptTestBase {
     private boolean enabled = true;
 
     private HeavyDrawFixture(RangedHeavyDraw original) {
-      ComponentHost.of(original).useFixedConfig(new RangedHeavyDraw.Config());
+      this(original, new RangedHeavyDraw.Config());
+    }
+
+    private HeavyDrawFixture(RangedHeavyDraw original, RangedHeavyDraw.Config config) {
+      ComponentHost.of(original).useFixedConfig(config);
       draw = spy(original);
       AdaptationHost runtime = RuntimeSpy.install(original, draw);
       FxEmitter emitter = mock(FxEmitter.class, RETURNS_SELF);

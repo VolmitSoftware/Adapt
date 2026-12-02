@@ -10,12 +10,12 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Seaborne leading Hunter, first ability: a thrown trident hooks what it hits and drags it toward you on recall. */
@@ -82,9 +83,12 @@ public final class TridentHarpoon extends PairAbility<TridentHarpoon.Config> {
     Vec3 pull = toward.normalize().multiply(Math.min(getConfig().maxSpeed, reach * getConfig().speedPerBlock))
         .withY(getConfig().lift);
     target.setVelocity(pull);
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.HARPOON_REEL, FxArgs.builder().entity("source", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-        .line(Particles.BUBBLE, player.location().x(), player.location().y() + 1D, player.location().z(), 10)
-        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 0.8F));
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.HARPOON_REEL, FxArgs.builder().entity("source", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+      Looks.tetherRig(this, target.location().add(0D, target.height() * 0.5D, 0D), player.location().add(0D, 1D, 0D), 10,
+          new Rgb(200, 200, 190), FxKind.AESTHETIC, player);
+      fallback.sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 0.8F);
+    });
+
   }
 
   @ConfigDescription("A thrown trident hooks what it hits and drags it toward you as it recalls; in water it also marks it.")

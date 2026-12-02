@@ -2622,11 +2622,11 @@ description = "Yanarken 2.500 yakın dövüş saldırganını tutuştur"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Nether Taşçısı"
-description = "Nether'da 1.000 netherrack, bazalt veya karataş bloğu kaz"
+description = "1.000 netherrack, bazalt veya karataş bloğu kaz"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Bazalt Kırıcı"
-description = "Nether'da 25.000 netherrack, bazalt veya karataş bloğu kaz"
+description = "25.000 netherrack, bazalt veya karataş bloğu kaz"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Strider Binicisi"
@@ -3270,6 +3270,7 @@ lore2 = "Dakika başına yeniden doldurma"
 lore = ["El, shulker kutularından ve bohçalardan otomatik dolar", "Dakika başına yeniden doldurma"]
 
 [adapt.architect.steady_hands]
+usage = "Boşluğun üstüne blok yerleştirirken eğil"
 name = "Sağlam Eller"
 description = "Boşluğun üstünde köprü kurmak geri savrulmasız, daha yumuşak düşüşler ve daha sabit bir ritim verir."
 lore1 = "Köprü kurarken geri savrulma yok"
@@ -3277,9 +3278,9 @@ lore2 = "Ek güvenli düşüş yüksekliği (blok)"
 lore = ["Köprü kurarken geri savrulma yok", "Ek güvenli düşüş yüksekliği (blok)"]
 
 [adapt.architect.chalk_line]
-usage = "Tutulan asanın kılavuzunu temizlemek için havaya eğilip tıkla"
+usage = "Kipi değiştirmek için asayla el değiştir, geri gitmek için eğil; temizlemek için eğilip havaya tıkla"
 name = "Tebeşir Çizgisi"
-description = "Blok kılavuzu olarak çizgi, çoklu çizgi, daire ve yay çizen Tebeşir Asaları üret. 1. seviye düz çizgileri, 2. seviye çoklu çizgileri, 3. seviye daireleri, 4. seviye yayları açar."
+description = "Blok kılavuzlarını çizgi, çoklu çizgi, çember, yay, küre ve kutu olarak çizen bir Tebeşir Asası ve iki blok arasındaki mesafeyi ve boyutu ölçen bir Şerit Metre üret. Seviye 1 asanın çizgi ve çoklu çizgi kiplerini ve metreyi, seviye 2 çember, yay, küre ve küpü açar."
 lore1 = "Yeni asa tarifleri vanilya tarif kitabında görünür"
 lore = ["Yeni asa tarifleri vanilya tarif kitabında görünür"]
 requires_level = "Gereken Tebeşir Çizgisi seviyesi"
@@ -3297,26 +3298,45 @@ invalid_shape = "Bu noktalar bu kılavuzu oluşturamaz"
 guide_too_large = "Bu kılavuz çok fazla işaretçi oluşturur"
 guide_out_of_bounds = "Bu kılavuz bu dünyanın inşa yüksekliğinin dışına taşar"
 invalid_plan = "Bu asa seçilen kılavuzu kaydedemedi"
+length = "{length} blok"
+radius = "Yarıçap {radius}"
+size = "{size}, {volume} blok"
+measure = "{distance} blok  dx {dx} dy {dy} dz {dz}  {size}, {volume} blok"
+tape_start = "Metrenin başlangıcı ayarlandı"
+no_guide = "Ölçülecek tebeşir kılavuzu yok"
 
 [adapt.architect.chalk_line.tool]
 clear = "Bu tebeşir asasını temizlemek için çömelip havaya tıklayın"
-persistent = "Kayıtlı kılavuzun zamanlayıcısı yok"
+modes = "Sonraki kip için el değiştir, geri için eğil"
+wand_name = "Tebeşir Asası ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Tebeşir Cetveli"
+[adapt.architect.chalk_line.tool.tape]
+name = "Şerit Metre"
+usage = "İki bloğa tıklayın; tebeşir kılavuzunu ölçmek için havaya sağ tıklayın"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Çizgi"
 usage = "Başlangıca sol, bitişe sağ tıklayın"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Tebeşir Çoklu Çizgi Asası"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Çoklu Çizgi"
 usage = "Başlamak için sol, köşe noktası eklemek için sağ tıklayın"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Tebeşir Daire Pergeli"
+[adapt.architect.chalk_line.mode.circle]
+name = "Çember"
 usage = "Merkez blok yüzüne sol, yarıçapı ayarlamak için sağ tıklayın"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Tebeşir Yay Çizeri"
+[adapt.architect.chalk_line.mode.arc]
+name = "Yay"
 usage = "Başlangıca sol, ara ve bitiş noktalarına sağ tıklayın"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Küre"
+usage = "Merkeze sol, yarıçapı ayarlamak için sağ tıklayın"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Küp"
+usage = "Bir köşeye sol, karşı köşeye sağ tıklayın"
 
 [adapt.architect.demolition]
 name = "Duvarcının Silgisi"
@@ -3873,6 +3893,7 @@ name = "Maden Yeniden Oluşturma"
 description = "Cevherleri temel parçalarından yeniden üret!"
 
 [adapt.crafting.leather]
+usage = "Çürük etle bir kamp ateşine sağ tıkla"
 name = "Üretilebilir Deri"
 description = "Çürük Etten Deri üret"
 
@@ -5652,15 +5673,16 @@ lore1 = "Ateş hasarını iptal etme şansı"
 lore = ["Ateş hasarını iptal etme şansı"]
 
 [adapt.nether.lava_walker]
+usage = "Lavın üstüne yürü; batmak için eğil"
 name = "Lav Yürüyücüsü"
-description = "Açlık karşılığında Nether'deki lavın üstünde yürü."
+description = "Açlık karşılığında lavın üstünde yürü."
 lore1 = "Lav Üzerinde Yürüme Hızı"
 lore2 = "İtiş başına açlık maliyeti"
 lore = ["Lav Üzerinde Yürüme Hızı", "İtiş başına açlık maliyeti"]
 
 [adapt.nether.ghast_ward]
 name = "Ghast Kalkanı"
-description = "Nether'de ghast patlamalarına ve Wither iskeletlerinin menzilli baskısına karşı sertleş."
+description = "Ghast patlamalarına ve Wither iskeletlerinin menzilli baskısına karşı sertleş."
 lore1 = "Ghast Mermisi Hasar Azaltma"
 lore2 = "Patlama Hasarı Azaltma"
 lore3 = "Wither iskeleti oku azaltması"
@@ -5697,7 +5719,7 @@ lore = ["Saldırganı Tutuşturma Süresi", "Yanarken Bonus Ateş Hasarı"]
 
 [adapt.nether.netherrack_mason]
 name = "Netherrack Duvarcısı"
-description = "Nether'de netherrack, bazalt ve karataşı daha hızlı kaz, ara sıra bonus ganimet al."
+description = "Netherrack, bazalt ve karataşı daha hızlı kaz, ara sıra bonus ganimet al."
 lore1 = "Kazma hızı kademesi"
 lore2 = "Bonus Düşüş Şansı"
 lore = ["Kazma hızı kademesi", "Bonus Düşüş Şansı"]
@@ -5711,11 +5733,11 @@ lore = ["Strider Hız Seviyesi", "Lavda İnme Kurtarma Yarıçapı"]
 
 [adapt.nether.crimson_feast]
 name = "Kızıl Ziyafet"
-description = "Nether mantarlarını ve çarpık bitkileri ye, Nether'de her öğünden ateş direnci kazan."
+description = "Nether mantarlarını ve çarpık bitkileri ye, her öğünden ateş direnci kazan."
 lore1 = "Bitki başına geri gelen yemek"
 lore2 = "Bitki başına doygunluk"
-lore3 = "Nether Yemeğiyle Ateş Direnci"
-lore = ["Bitki başına geri gelen yemek", "Bitki başına doygunluk", "Nether Yemeğiyle Ateş Direnci"]
+lore3 = "Öğün Başına Ateş Direnci"
+lore = ["Bitki başına geri gelen yemek", "Bitki başına doygunluk", "Öğün Başına Ateş Direnci"]
 
 [adapt.nether.ashwalker]
 name = "Kül Yürüyücüsü"
@@ -5831,6 +5853,15 @@ description = "Taş kırmak kısa ömürlü, üst üste binen hasar direnci biri
 lore1 = "Taş Deri yığınları biriktirmek için taş kaz"
 lore2 = "En yüksek Direnç seviyesi"
 lore = ["Taş Deri yığınları biriktirmek için taş kaz", "En yüksek Direnç seviyesi"]
+
+[adapt.pickaxe.glow_miner]
+name = "Işıltılı Madenci"
+description = "Altın miğfer giydiğin sürece yakındaki cevherler yalnızca senin gördüğün bir ışıkla parlar."
+usage = "Altın miğfer giy"
+lore1 = "Kazma seviyesine göre blok cinsinden parlama menzili"
+lore2 = "Kazma seviyesi başına menzil"
+lore3 = "Kömür ve bakır sönük, demir orta, altın parlak, elmas en parlak şekilde parlar"
+lore = ["Kazma seviyesine göre blok cinsinden parlama menzili", "Kazma seviyesi başına menzil", "Kömür ve bakır sönük, demir orta, altın parlak, elmas en parlak şekilde parlar"]
 
 [adapt.ranged.arrow_recovery]
 name = "Ok Kurtarma"
@@ -6315,6 +6346,12 @@ quip = "Cüceler gurur duyardı. Çoğunlukla."
 unlock_quip_1 = "Kaya ve taş, iliklerine kadar"
 unlock_quip_2 = "İyi ki kazmaya devam ettin"
 
+[adapt.skill.pickaxe.group]
+mining = "Kazı"
+yield = "Verim"
+senses = "Duyular"
+upkeep = "Bakım"
+
 [adapt.skill.ranged]
 name = "Menzilli"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Eğilerek yürüme hızı bonusu"
 lore = ["Eğilerek yürüme hızı bonusu"]
 
 [adapt.stealth.ender_veil]
+usage = "Bir Enderman'a bakarken eğil"
 name = "Ender Örtüsü"
 description = "Balkabağına gerek kalmadan endermanlara onları kızdırmadan bak."
 lore1 = "Eğilirken endermenler seni görmezden gelir"
@@ -15766,6 +15804,10 @@ description = ["“Zaman Bombası” adaptasyonu için XP kazanımı ayarı."]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "Seviye Başına XP"
 description = ["“Zaman Bombası” adaptasyonu için XP kazanımı ayarı."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Fırlatma hızı"
+description = ["Bombanın elden çıktığı hız (tik başına blok); 1,5 bir kartopunun hızıdır."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -26115,6 +26157,82 @@ description = ["Uygulanan Direnç etkisinin tick cinsinden süresi.", "Etki: Dah
 label = "Azami Güçlendirici"
 description = ["Bu adaptasyonun ulaşabileceği azami Direnç güçlendirici seviyesi.", "Etki: Daha yüksek değerler azami yığında daha güçlü hasar azaltmaya izin verir."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Oyuncu Tercihleri"
+description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Etkin"
+description = ["Bu özelliği etkinleştirir veya devre dışı bırakır.", "Etki: Dosyaları kaldırmadan davranışı devre dışı bırakmak için false yapın."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Kalıcı"
+description = ["Bu adaptasyon satın alındıktan sonra oyuncunun normal şekilde unutmasını engeller.", "Etki: İlk satın alma yine yapılandırılmış maliyeti ve onayı kullanır; yönetici atlatması bunu iade olmadan düşürebilir."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Parçacıkları Göster"
+description = ["Bu adaptasyonun parçacık etkilerini gösterir."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Sesleri Çal"
+description = ["Bu adaptasyonun ses etkilerini çalar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Temel Maliyet"
+description = ["Bu adaptasyonu öğrenirken kullanılan temel bilgi maliyeti.", "Etki: Daha yüksek değerler her seviyenin daha fazla bilgiye mal olmasını sağlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Maliyet Katsayısı"
+description = ["Daha yüksek adaptasyon seviyelerine uygulanan ölçekleme katsayısı.", "Etki: Daha yüksek değerler seviyeden seviyeye maliyet artışını büyütür."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Azami Seviye"
+description = ["Bir oyuncunun bu adaptasyon için ulaşabileceği azami seviye.", "Etki: Daha yüksek değerler daha fazla seviyeye izin verir; daha düşük değerler ilerlemeyi daha erken sınırlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Başlangıç Maliyeti"
+description = ["1. seviyeyi satın almak için gereken bilgi maliyeti.", "Etki: Daha yüksek değerler ilk seviyenin kilidini açmayı daha pahalı hale getirir."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Gereksinimler"
+description = ["Oyuncunun önceden öğrenmiş olması gereken adaptasyonlar; her biri adaptationId:level biçiminde yazılır.", "Etki: Listelenen her adaptasyon o seviyede öğrenilene kadar bu adaptasyonu öğrenme veya seviyesini yükseltme reddedilir ve bu adaptasyon öğrenilmiş durumdayken o adaptasyonlar bu seviyenin altına unutulamaz."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Temel Menzil"
+description = ["Kazma seviyesi 0'da blok cinsinden parlama menzili.", "Etki: Daha yüksek değerler cevherleri en baştan daha uzaktan aydınlatır."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Beceri Seviyesi Başına Menzil"
+description = ["Kazma beceri seviyesi başına eklenen menzil (blok).", "Etki: Daha yüksek değerler menzilin beceriyle daha hızlı büyümesini sağlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Azami Menzil"
+description = ["Blok cinsinden en büyük parlama menzili; 24'ün üzerindeki değerler 24 sayılır.", "Etki: Daha yüksek değerler daha uzak cevherleri aydınlatır ama her tarama daha çok blok okur."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Azami Işık"
+description = ["Bir oyuncunun aynı anda gördüğü en fazla özel ışık bloğu; 256'nın üzerindeki değerler 256 sayılır.", "Etki: Daha yüksek değerler daha çok cevher yüzeyini aydınlatır ama daha çok blok güncellemesi gönderir."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Tick Başına Blok Okuma"
+description = ["Bir oyuncunun taraması için tick başına okunan en fazla dünya bloğu; 8192'nin üzerindeki değerler 8192 sayılır.", "Etki: Daha yüksek değerler taramaları daha erken bitirir ama tick başına daha çok sunucu zamanı harcar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Sönük Işık"
+description = ["Kömür, bakır ve Nether kuvars cevherinin ışık seviyesi.", "Etki: Daha yüksek değerler yaygın cevherlerin daha parlak parlamasını sağlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Orta Işık"
+description = ["Demir, kızıltaş ve lapis lazuli cevherinin ışık seviyesi.", "Etki: Daha yüksek değerler orta seviye cevherlerin daha parlak parlamasını sağlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Parlak Işık"
+description = ["Altın ve Nether altın cevherinin ışık seviyesi.", "Etki: Daha yüksek değerler altın cevherlerinin daha parlak parlamasını sağlar."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Göz Kamaştırıcı Işık"
+description = ["Elmas ve zümrüt cevheri ile kadim kalıntıların ışık seviyesi.", "Etki: Daha yüksek değerler en nadir cevherlerin daha parlak parlamasını sağlar."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26299,6 +26417,14 @@ description = ["Oyuncunun önceden öğrenmiş olması gereken adaptasyonlar; he
 label = "İsabet Olasılığı"
 description = ["“Ok Kurtarma” adaptasyonunun tetiklenme olasılığı.", "Etki: Hangi değerlerin dahil edileceğini denetlemek için girdi ekleyin veya kaldırın."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Fırlatıcılar"
+description = ["Çalıştığı yay, arbalet ve diğer fırlatıcıların eşya ID'leri veya #etiketleri, modlarınkiler dahil; hepsi için *.", "Etki: Yalnızca listedeki bir fırlatıcıdan yapılan atışlar tetikler; Akıntı büyülü yaba asla."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26362,6 +26488,10 @@ description = ["Tek bir mermi çarpmasının aktardığı en fazla düşen eşya
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Etkinleştirme Başına Azami Hedef Efekti"
 description = ["Ayrı iz efektleri alan en fazla başarılı getirme.", "Etki: Daha düşük değerler parçacık ve ses gönderimini azaltır; değerler mutlak azami 8 ile sınırlandırılır."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -26431,6 +26561,10 @@ description = ["“Yüzücüler” adaptasyonuna uygulanan azami üst sınır."]
 label = "Tetiklenmede Yetenek XP'si"
 description = ["“Yüzücüler” adaptasyonu için XP kazanımı ayarı."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26479,6 +26613,10 @@ description = ["“Güçlü Atış” adaptasyonu için meydan okuma ödülü uz
 label = "Hız Katsayısı"
 description = ["“Güçlü Atış” adaptasyonuna uygulanan ölçekleme."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26523,9 +26661,13 @@ description = ["Oyuncunun önceden öğrenmiş olması gereken adaptasyonlar; he
 label = "Pasif Yaratıkları Yok Say"
 description = ["Pasif ve nötr yaratıkları hedef kilitlerinden, otomatik zincirlerden ve güdümlü ok hasarından hariç tutar.", "Etki: Etkinleştirildiğinde normal, desteksiz ok isabetleri değişmez."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Kilitlenme Menzili"
-description = ["Yay germenin bir canlıya kilitlenebildiği azami mesafe.", "Etki: Daha yüksek değerler hedeflere daha uzaktan kilitlenmeye izin verir."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Kilitlenme Menzili Başlangıcı"
+description = ["Seviye 1'de yay germenin bir canlıya kilitlenebildiği mesafe.", "Etki: Daha yüksek değerler düşük seviyelerde hedeflere daha uzaktan kilitlenmeye izin verir."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Kilitlenme Menzili Bitişi"
+description = ["Azami seviyede yay germenin bir canlıya kilitlenebildiği mesafe.", "Etki: Daha yüksek değerler yüksek seviyelerde hedeflere daha uzaktan kilitlenmeye izin verir."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Kilit Zaman Aşımı Milisaniye"
@@ -26635,6 +26777,14 @@ description = ["Güdümlü bir atış kabul edildiğinde verilen XP.", "Etki: Da
 label = "İsabet Başına XP"
 description = ["Güdümlü ok isabeti başına verilen XP.", "Etki: Daha yüksek değerler isabet eden güdümlü vuruşları daha çok ödüllendirir."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Fırlatıcılar"
+description = ["Çalıştığı yay, arbalet ve diğer fırlatıcıların eşya ID'leri veya #etiketleri, modlarınkiler dahil; hepsi için *.", "Etki: Yalnızca listedeki bir fırlatıcıdan yapılan atışlar tetikler; Akıntı büyülü yaba asla."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26695,6 +26845,10 @@ description = ["Ağır Çekiş adaptasyonu için azami seviyedeki bonus hasar or
 label = "Ağır Vuruş Başına XP"
 description = ["“Ağır Çekiş” adaptasyonu için XP kazanımı ayarı."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26739,6 +26893,10 @@ description = ["Oyuncunun önceden öğrenmiş olması gereken adaptasyonlar; he
 label = "Katsayı"
 description = ["“Hamle Atışı” adaptasyonuna uygulanan ölçekleme."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Oyuncu Tercihleri"
 description = ["Bu adaptasyonun oyuncu tercihleri için sunucu varsayılanları ve izin verilen seçenekler.", "Etki: Kayıtlı her denetim, başka bir oyuncunun kaydedilmiş seçimlerini değiştirmeden kilitlenebilir veya kısıtlanabilir."]
@@ -26778,6 +26936,10 @@ description = ["1. seviyeyi satın almak için gereken bilgi maliyeti.", "Etki: 
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Gereksinimler"
 description = ["Oyuncunun önceden öğrenmiş olması gereken adaptasyonlar; her biri adaptationId:level biçiminde yazılır.", "Etki: Listelenen her adaptasyon o seviyede öğrenilene kadar bu adaptasyonu öğrenme veya seviyesini yükseltme reddedilir ve bu adaptasyon öğrenilmiş durumdayken o adaptasyonlar bu seviyenin altına unutulamaz."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -26874,6 +27036,10 @@ description = ["“Çivileyen Atış” adaptasyonunun kullandığı süre veya 
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "Tetiklenmede XP"
 description = ["“Çivileyen Atış” adaptasyonu için XP kazanımı ayarı."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -27010,6 +27176,10 @@ description = ["“Seken Ok” adaptasyonu için XP kazanımı ayarı."]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Tüm Mermilere Uygula"
 description = ["Sekme davranışının fırlatılabilirlere (kar topları, yumurtalar, inciler, iksirler, deneyim şişeleri) de uygulanmasına izin verir; böylece desteklenen tüm oyuncu mermileri sekebilir.", "Etki: True, oyuncunun fırlattığı çoğu mermide evrensel sekmeyi etkinleştirir."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Mermiler"
+description = ["Çalıştığı mermilerin varlık veya eşya ID'leri ya da #etiketleri, örneğin minecraft:trident veya #minecraft:arrows; hepsi için *.", "Etki: Yalnızca listedeki mermiler değişir; uçlu ve spektral oklar etkilerini korur."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -27190,6 +27360,10 @@ description = ["Yörünge bölütlerinin küçültüldüğü zamanlayıcı yük 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Önizleme Yüksek Yük Bölüt Ölçeği"
 description = ["Yüksek yük azaltması etkinleştiğinde uygulanan bölüt ölçeği.", "Etki: Daha düşük değerler yük artışları sırasında yörünge hesaplama maliyetini daha sert azaltır."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Fırlatıcılar"
+description = ["Çalıştığı yay, arbalet ve diğer fırlatıcıların eşya ID'leri veya #etiketleri, modlarınkiler dahil; hepsi için *.", "Etki: Yalnızca listedeki bir fırlatıcıdan yapılan atışlar tetikler; Akıntı büyülü yaba asla."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -34245,6 +34419,7 @@ weighted = "Ağırlıklı"
 keen = "Keskin"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Eğil ve baltayla bir kütük kır"
 name = "Tomruk Yıkımı"
 description = "Tek savuruş, yapraklar dahil bütün ağacı devirir, doğrudan envanterine."
 lore1 = "Savuruş Başına Devrilen Kütük"
@@ -34259,6 +34434,7 @@ lore2 = "Yay Hasarı, Vuruşunun Payı"
 lore3 = "Yığın Başına Zırh Parçalama"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Baltayla havaya sol tıkla"
 name = "Dünya Yaran"
 description = "Fırlatılan balta düştüğü yerde zemini parçalar, sonra yolundaki her şeyin içinden geri uçar."
 lore1 = "Fırlatma Hasarı, Yakın Dövüş Hasarı Çarpanı"
@@ -34312,6 +34488,7 @@ lore2 = "Havada Süzülme Seviyesi"
 lore3 = "Hedef Başına Yeniden Kafeslenme Bekleme Süresi"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Bir yaratığa bakarken yay çek"
 name = "Şaşmaz Uçuş"
 description = "Kilitlenen oklar hedefe kıvrılır, Seken Oklar sekmeye devam eder ve bir Yaylım birkaç hedefe kilitlenir."
 lore1 = "Kilitlenme Menzili"
@@ -34332,6 +34509,7 @@ name = "Tuzak Oku"
 name = "Seken Ok"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Vuruş gelmeden hemen önce kalkanını kaldır"
 name = "Ayna Muhafızı"
 description = "Zamanlanmış bir engelleme vuruşu iptal eder ve yansıtır, yakın dövüş ya da mermi."
 lore1 = "Kalkan Kaldırdıktan Sonra Zamanlama Aralığı"
@@ -34347,6 +34525,7 @@ lore3 = "Duvar Süresi"
 lore4 = "Duvar Bekleme Süresi"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Koşarak zıplarken kalkanını kaldır"
 name = "Su Verilmiş Kalkan"
 description = "Gerçek düşmanlardan engellenen vuruşlar kalkanı ve zırhı onarır, baltalar kalkanını devre dışı bırakamaz ve koşu zıplamalı bir darbe düşmanı yere çarpar."
 lore1 = "Engellenen Vuruş Başına Kalkan Onarımı"
@@ -34435,6 +34614,7 @@ lore2 = "Veba Yayılma Yarıçapı"
 lore3 = "Nova Hasarına Eklenen Ceset Canı"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Birini kaldırmak için kemiklerle eğil ve sağ tıkla; rolünü değiştirmek için kemikle bir hizmetkâra eğil ve sağ tıkla"
 name = "Ölümsüz"
 description = "Kemikler vuruşları emer, ölümden kurtuluş seni 1 canla bırakır ve iskelet hizmetkârlar senin için kalkar."
 lore1 = "Kemik Başına Emilen Darbe"
@@ -34571,6 +34751,7 @@ lore4 = "Ertelenen Her Vuruşun Payı"
 lore5 = "Kurtarmadan Sonra Can Sınırı"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Saat tutarken bir patlama çukuruna eğil + sağ tıkla"
 name = "Zaman Lordu"
 description = "Şişe daha fazla saklar, aura ekinleri ve istasyonları hızlandırır, güçlendirmeler daha uzun sürer ve bir saat patlama hasarını geri alır."
 lore1 = "Şişe Kapasitesi"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Düşen eşyaların bir kısmı yok"
 restore_protected = "Burada inşa edemezsin"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Ametist parçasıyla eğil + sağ tıkla."
 name = "Donmuş An"
 description = "Fırlatabileceğin bir staz alanı; içindeki vuruşların hedefleri yere çiviler."
 lore1 = "Alan Yarıçapı"
@@ -34596,6 +34778,7 @@ lore4 = "Fırlatma Bekleme Süresi"
 lore5 = "Alan Sonrası Ara"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Eğil ve bir cevher kaz"
 name = "Ana Damar"
 description = "Bütün damarlar tek seferde, eritilmiş ve bonus bir cevherle kırılır, canavar yaratıcılar yaratıklarıyla düşer."
 lore1 = "Damar Menzili"
@@ -34632,6 +34815,7 @@ worn = "Kazma aşındı"
 protected = "Korunan zeminde durdu"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Kuyu açmak için kazarken eğil; vurmak için kürekle zemine eğil + sağ tıkla"
 name = "Toprak Biçimci"
 description = "Yumuşak zeminde düzlemler ya da kuyular oy, bir sıra toprağı çarp ve Tesviye Kazıklarıyla zemini düzle."
 lore1 = "Her Kazıda Çevrede Oyulan Blok"
@@ -34676,6 +34860,7 @@ lore2 = "Ekim Başına Dikilen Tohum"
 lore3 = "Büyüme Aşaması Başına Açlık"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Çapayla bir ekine sağ tıkla."
 name = "Hasat Ayı"
 description = "Bütün bir tarlayı tek seferde hasat edip yeniden diker, Korkuluklar sen yakındayken ekinlere bakar."
 lore1 = "Tarla Yarıçapı"
@@ -34702,11 +34887,11 @@ lore1 = "İnşaatçı Asası Yüz Boyutu"
 lore2 = "Tebeşir dolgusu başına blok"
 lore3 = "En Büyük Tebeşir Daire Yarıçapı"
 lore4 = "Tebeşir duvarı yüksekliği"
-lore5 = "Açılan Dolu Disk Dolguları"
+lore5 = "Açılan Dolu Dolgular"
 overcharge = "Dolgu Başına Blok"
 shape = "Tebeşir dolgusu şekli"
 shape_outline = "Dış hat"
-shape_disc = "Dolu disk"
+shape_disc = "Dolu"
 shape_wall = "Duvar"
 built = "{placed} yerleştirildi"
 stopped_protected = "{placed} yerleştirildi, korunan bir blokta durdu"
@@ -34814,6 +34999,7 @@ lore5 = "Bileme Taşı Kitabı Başına Deneyim Seviyesi"
 library_needs = "Bir kitap ve {levels} seviye gerekir"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Bir büyü masasına eğil + sağ tıkla"
 name = "Kader Dokuyucu"
 description = "Her teklifi gör ve daha yüksek kitaplık gücüyle yenile."
 lore1 = "Teklif Gücü Artışı"
@@ -34821,6 +35007,7 @@ lore2 = "Yeniden Zar Başına Lapis"
 lore3 = "Yeniden Zar Bekleme Süresi"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Bağlamak için eşyayı tutarken bir örse eğil + sağ tıkla; yükseltmek için bir büyü masasına eğil + sol tıkla"
 name = "Ruhta Dövülmüş"
 description = "Bağlı teçhizat ölümden sağ çıkar, XP kazandıkça gelişir, lanetlerden arınır ve azami sınırını aşar."
 lore1 = "Ölümde Korumak İçin Deneyim Seviyesi"
@@ -35023,7 +35210,7 @@ protected = "Buraya inşa edemezsin"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Cehennem Yürüyüşçüsü"
-description = "Nether lavının üstünde yürü, her lavda net görüşle yüz, ateşi umursama ve düşen eşyaları güvende tut."
+description = "Lavın üstünde yürü, içinde net görüşle yüz, ateşi umursama ve düşen eşyaları güvende tut."
 lore1 = "Lav Adımı Gücü"
 lore2 = "Ruh Kumunda Hız Bonusu"
 lore3 = "Lav Adımı Başına Açlık"
@@ -35032,6 +35219,7 @@ lore5 = "Açlık Puanı Başına Lavda Süre"
 lore6 = "Atılan Eşyanın Süzülme Süresi"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Wither İskeleti Kafatası tutarken sağ tıkla"
 name = "Wither Kralı"
 description = "Wither kafatasları fırlat, solmayı umursama ve Wither iskeletlerinden daha fazlasını al."
 lore1 = "Kafatası Fırlatma Bekleme Süresi"
@@ -35417,7 +35605,7 @@ lore1 = "Zaman Lordu uzatmasının ek payı"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Uzun Köz"
-description = "Nether'de Fazla Mesai Ateş Direnci'ne olağan ek süresinin iki katını verir; Kızıl Ziyafet'teki gibi yiyecek ya da içecekten gelen Ateş Direnci daha da uzun sürer."
+description = "Fazla Mesai Ateş Direnci'ne olağan ek süresinin iki katını verir; Kızıl Ziyafet'teki gibi yiyecek ya da içecekten gelen Ateş Direnci daha da uzun sürer."
 lore1 = "Daha uzun Ateş Direnci"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Golem başına bekleme"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Bazalt Kırıcılar"
-description = "Yıkıcı golemlerin Nether'de bazaltı, karataşı ve netherrack'i daha hızlı kırar."
+description = "Yıkıcı golemlerin bazaltı, karataşı ve netherrack'i daha hızlı kırar."
 lore1 = "Nether kayalarını daha hızlı temizleme"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "İsimler ve seviyeler"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Köz Gözü"
-description = "Nether'de Keskin Göz yavaş bir darbeyle çevrendeki kayanın içinden kadim kalıntıların, yaldızlı karataşın ve sandıkların da dış çizgisini çizer."
+description = "Keskin Göz yavaş bir darbeyle çevrendeki kayanın içinden kadim kalıntıların, yaldızlı karataşın ve sandıkların da dış çizgisini çizer."
 lore1 = "Kayanın içinden erişim"
 lore2 = "Nabızlar arası süre"
 
@@ -39325,7 +39513,7 @@ lore1 = "Dakikada korunan eşya"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Cehennem Ateşi Etüdü"
-description = "Nether'de kazandığın deneyim ana elindeki büyülü kitabı doldurur, yüksek seviyelerde daha hızlı."
+description = "Kazandığın deneyim ana elindeki büyülü kitabı doldurur, yüksek seviyelerde daha hızlı."
 lore1 = "Nether yük çarpanı"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "Nadir düşme şansı"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Kor Tuzağı"
-description = "Nether'deki tuzakların onları tetikleyen her şeyi tutuşturur."
+description = "Tuzakların onları tetikleyen her şeyi tutuşturur."
 lore1 = "Yanma süresi"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "Nadir kupa şansı"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Pişmiş Taş Ocağı"
-description = "Pasif: Nether'de netherrack, bazalt ya da karataş kazdığında blok hazır işlenmiş düşebilir: netherrack nether tuğlası, bazalt cilalı bazalt, karataş cilalı karataş tuğlası olarak."
+description = "Pasif: netherrack, bazalt ya da karataş kazdığında blok hazır işlenmiş düşebilir: netherrack nether tuğlası, bazalt cilalı bazalt, karataş cilalı karataş tuğlası olarak."
 lore1 = "İşlenmiş düşenler"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "Kâşifin Şansı ile daha fazla şans"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Moloz Buluntuları"
-description = "Pasif: Nether'de kırdığın Nether taşı (netherrack, bazalt, karataş ve cilalı biçimleri) arada bir bir buluntu çıkarır: genelde altın parçası ya da kuvars, bazen çömlek parçası ya da altın külçe."
+description = "Pasif: kırdığın Nether taşı (netherrack, bazalt, karataş ve cilalı biçimleri) arada bir bir buluntu çıkarır: genelde altın parçası ya da kuvars, bazen çömlek parçası ya da altın külçe."
 lore1 = "Buluntu başına ortalama kırma"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "Takas başına kitap şansı"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Kül Hazinesi"
-description = "Pasif: Nether'de kırdığın Nether taşı (netherrack, bazalt, karataş ve cilalı biçimleri) bir buluntu çıkarabilir: altın parçası, kuvars ya da blaze tozu, nadiren kadim kalıntı."
+description = "Pasif: kırdığın Nether taşı (netherrack, bazalt, karataş ve cilalı biçimleri) bir buluntu çıkarabilir: altın parçası, kuvars ya da blaze tozu, nadiren kadim kalıntı."
 lore1 = "Kırma başına buluntu şansı"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "Eritilen cevher"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Kükürt Deri"
-description = "Pasif: Nether'de kırdığın her Nether taşı bloğu bir yığın ekler ve her birkaç yığın Direncini bir seviye yükseltir, bir sınıra kadar. Yığınlar son kırışından birkaç saniye sonra solar."
+description = "Pasif: kırdığın her Nether taşı bloğu bir yığın ekler ve her birkaç yığın Direncini bir seviye yükseltir, bir sınıra kadar. Yığınlar son kırışından birkaç saniye sonra solar."
 lore1 = "Direnç seviyesi başına kırma"
 lore2 = "En yüksek Direnç seviyesi"
 
@@ -40540,7 +40728,7 @@ lore1 = "Golem menzili"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Cehennem Tazıları"
-description = "Pasif: Nether'deyken ya da yanarken yakınındaki evcil hayvanların ateş, lav ya da magma hasarı almaz ve yakın dövüş vuruşları hedefi tutuşturabilir."
+description = "Pasif: yakınındaki evcil hayvanların ateş, lav ya da magma hasarı almaz ve yakın dövüş vuruşları hedefi tutuşturabilir."
 lore1 = "Evcil hayvan menzili"
 lore2 = "Isırıkla tutuşturma şansı"
 
@@ -40669,7 +40857,7 @@ lore1 = "Donma süresi"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Ghast Fırlatışı"
-description = "Pasif: Nether'de sana zarar veren bir ghast ateş topu ya da patlama seni geri savurmak yerine baktığın yöne fırlatır. Sonrasındaki iniş, belirli bir yüksekliğe kadar düşme hasarı vermez."
+description = "Pasif: sana zarar veren bir ghast ateş topu ya da patlama seni geri savurmak yerine baktığın yöne fırlatır. Sonrasındaki iniş, belirli bir yüksekliğe kadar düşme hasarı vermez."
 lore1 = "Fırlatış mesafesi"
 lore2 = "Güvenli düşme yüksekliği"
 
@@ -40735,7 +40923,7 @@ lore1 = "Bitki başına Ateş Direnci"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Mantar Koşucusu"
-description = "Pasif: Kızıl Ziyafet ile bir Nether bitkisi yedikten sonra bir süre Nether'de koşmak açlık harcamaz ve netherrack, bazalt, ruh kumu ve ruh toprağında daha hızlı koşarsın."
+description = "Pasif: Kızıl Ziyafet ile bir Nether bitkisi yedikten sonra bir süre koşmak açlık harcamaz ve netherrack, bazalt, ruh kumu ve ruh toprağında daha hızlı koşarsın."
 lore1 = "Her bitki öğününden sonraki süre"
 lore2 = "Nether taşında hız"
 
@@ -40746,19 +40934,19 @@ lore1 = "Işınlanma mesafesi"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Lav Tasması"
-description = "Pasif: Nether'de Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) sana yakın birkaç evcil hayvanın arkandan çekilir ve ateş ya da lav hasarı almaz."
+description = "Pasif: Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) sana yakın birkaç evcil hayvanın arkandan çekilir ve ateş ya da lav hasarı almaz."
 lore1 = "Taşınan evcil hayvan"
 lore2 = "Evcil hayvan menzili"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lav Pulluğu"
-description = "Nether'de Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) kalkanını kaldır; önünde bir dalga iter, önündeki yaratıkları tutuşturur ve geri savurur. İsabet eden her dalga bir açlık puanı (yarım but) harcar."
+description = "Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) kalkanını kaldır; önünde bir dalga iter, önündeki yaratıkları tutuşturur ve geri savurur. İsabet eden her dalga bir açlık puanı (yarım but) harcar."
 lore1 = "Dalga uzunluğu"
 lore2 = "Yanma süresi"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Lav Patencisi"
-description = "Pasif: Nether'de Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) koşmak seni koşu hızına yakın bir hızla kaydırır ve zıplamak seni lavdan yukarı sıçratır."
+description = "Pasif: Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) koşmak seni koşu hızına yakın bir hızla kaydırır ve zıplamak seni lavdan yukarı sıçratır."
 lore1 = "Koşu hızının oranı"
 lore2 = "Sıçrama yüksekliği"
 
@@ -41741,7 +41929,7 @@ lore2 = "Önce gereken koşu"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Cehennemden Kestirme"
-description = "Nether'de başlattığın bir Yarık Kapısı kanalizasyonu daha kısa sürer ve en üst seviyede vardığında Körlük bırakmaz."
+description = "Bir Yarık Kapısı kanalizasyonu daha kısa sürer ve en üst seviyede vardığında Körlük bırakmaz."
 lore1 = "Olağan kanalize süresinin payı"
 lore2 = "Varıştan sonra Körlük"
 

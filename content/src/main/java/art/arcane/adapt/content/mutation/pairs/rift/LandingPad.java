@@ -131,9 +131,10 @@ public final class LandingPad extends PairAbility<LandingPad.Config> {
     Vec3 velocity = player.velocity();
     player.setVelocity(new Vec3(velocity.x(), Math.max(0D, velocity.y()), velocity.z()));
     cue(at, new FxCue(CUE, RiftCues.radius(0.4D + half)), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.4D + half, 12, 0D)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 1.2F));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 1.2F);
+          RiftCues.ringRig(this, at, player, 0.3D, 0.4D + half);
+        });
     return Outcome.INSTANT;
   }
 

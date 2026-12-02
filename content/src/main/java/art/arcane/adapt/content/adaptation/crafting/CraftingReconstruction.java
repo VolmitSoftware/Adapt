@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -145,8 +146,8 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
               .priority(FxPriority.TRANSITION)
               .cullRadius(20)
               .frame((fx, tick, progress) -> {
-                fx.ring(oreCrack, 0.9D - (0.9D * progress), 10, 0.0D);
                 if (tick == 0) {
+                  TradeLooks.gatherRig(this, center, result, 8, 0.9D, 8, FxKind.AESTHETIC, p);
                   fx.chord(Sounds.BLOCK_STONE_PLACE, 0.8F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch, Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.4F, 0.8F);
                   if (debris) {
                     fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.5F);

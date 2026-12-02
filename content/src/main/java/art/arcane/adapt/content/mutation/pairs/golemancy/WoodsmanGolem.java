@@ -4,12 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,6 +23,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -104,7 +105,12 @@ public final class WoodsmanGolem extends PairAbility<WoodsmanGolem.Config> {
         Vec3 path = foe.location().position().subtract(body.location().position());
         cue(body.location().add(0, 1.2D, 0), new FxCue(GolemancyDeclarations.CUE_AXE_THROW, FxArgs.builder().vector("span", path)
                 .build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-            (FxEmitter fx) -> fx.line(Particles.CRIT, path.x(), path.y(), path.z(), 8));
+            (FxEmitter fx) -> {
+              if (fx.viewerCount() > 0) {
+                GolemRigs.beam(this, body.location().add(0, 1.2D, 0), path, Golems.SHOT_GLASS, 0.05D, 6, FxKind.AESTHETIC,
+                    owner, DisplayRig::fallbackViewer);
+              }
+            });
       }
     }
   }

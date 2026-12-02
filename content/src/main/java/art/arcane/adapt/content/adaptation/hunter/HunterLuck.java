@@ -44,6 +44,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -282,10 +283,11 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
     cue(loc, FxCue.of(HunterFidelity.CUE_LUCK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> emitter
-        .particle(Particles.VILLAGER_HAPPY, 12, 0, 0, 0, 0.4D, 0)
-        .dustHelix(LUCK_GOLD, 0.6D, 1.4D, 8, 0, 1.0F)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.9F));
+        (FxEmitter emitter) -> {
+          Looks.gatherRig(this, p.location(), 0.8D, 1.4D, 10, LUCK_GOLD, FxKind.AESTHETIC, p);
+          emitter.particle(Particles.VILLAGER_HAPPY, 12, 0, 0, 0, 0.4D, 0)
+              .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.9F);
+        });
   }
 
   private void starveFx(PlayerRef p) {

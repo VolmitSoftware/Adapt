@@ -138,18 +138,10 @@ public final class RangedFidelity {
         .keepsLook()).build());
   }
 
-  /** Turns the arrow into a bolt that keeps its identity and homes on {@code target}; empty where bolts do not exist. */
-  public static Optional<Bolt> seek(ProjectileRef arrow, @Nullable EntityRef target, BoltSpec spec,
-                                    double degreesPerTick) {
+  /** Turns the projectile into a bolt that keeps its identity; empty where bolts do not exist. */
+  public static Optional<Bolt> adopt(ProjectileRef projectile, BoltSpec spec) {
     BoltPort bolts = BoltPort.current();
-    if (!bolts.available()) {
-      return Optional.empty();
-    }
-    Optional<Bolt> bolt = bolts.adopt(arrow, spec);
-    if (target != null) {
-      bolt.ifPresent((Bolt adopted) -> adopted.home(target, degreesPerTick));
-    }
-    return bolt;
+    return bolts.available() ? bolts.adopt(projectile, spec) : Optional.empty();
   }
 
   /** Whether the player's own client runs Ranged's kernels. */

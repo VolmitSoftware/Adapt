@@ -54,13 +54,13 @@ class EmberSnareTest {
   }
 
   @Test
-  void anOverworldCatchDoesNotBurn() {
-    hunter.learn(AbilitySlot.THIRD, 3);
+  void anOverworldCatchBurnsToo() {
+    hunter.learn(AbilitySlot.THIRD, 1);
     HunterMob zombie = hunter.zombie(0.5D, 2.5D);
 
     hunter.snared(zombie);
     hunter.bench.advance(1);
 
-    assertThat(zombie.fireTicks()).isZero();
+    assertThat(zombie.fireTicks()).isEqualTo(40);
   }
 }

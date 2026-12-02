@@ -39,15 +39,11 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
-import art.arcane.adapt.api.projectile.Bolt;
-import art.arcane.adapt.api.projectile.BoltHit;
-import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -78,9 +74,9 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -118,7 +114,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   private final Map<UUID, Long> lockRequests = playerState();
   private final Map<UUID, GlowTarget> viewerGlow = playerState();
   private final Map<UUID, HomingState> homing = new ConcurrentHashMap<>();
-  private final Map<UUID, SeekingBolt> bolts = new ConcurrentHashMap<>();
   private final Map<UUID, PendingLaunch> pendingLaunches = new ConcurrentHashMap<>();
   private final Map<UUID, ContinuationRequest> pendingContinuations = new ConcurrentHashMap<>();
   private final Map<UUID, ProjectileRef> retiringSources = new ConcurrentHashMap<>();
@@ -180,7 +175,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
 
   @Override
   public void addStats(int level, StatLines v) {
-    statLore(v, Format.f(getLockRange(), 0), 1);
+    statLore(v, Format.f(getLockRange(level), 0), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 2);
     v.addLore(TextFormat.GRAY + Text.key("adapt.ranged.heartseeker.lore3").resolve());
   }
@@ -190,17 +185,17 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     if (!e.action().isRightClick()) {
       return;
     }
-    if (e.item() == null || !e.item().type().equals(BOW)) {
+    if (!ShotFilter.launcher(getConfig().launchers, e.item())) {
       return;
     }
 
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0 || (preferenceEnabled(player, RangedPreferences.SNEAK) && !player.isSneaking())
-        || player.hasCooldown(BOW) || !workBudget.tryRayTrace()) {
+        || player.hasCooldown(e.item().type()) || !workBudget.tryRayTrace()) {
       return;
     }
 
-    LivingRef target = HeartseekerGuidance.lockCandidate(player, getLockRange());
+    LivingRef target = HeartseekerGuidance.lockCandidate(player, getLockRange(getActiveLevel(player)));
     if (target == null || !workBudget.tryTargetSnapshot()) {
       return;
     }
@@ -224,11 +219,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
 
   @Handle(priority = EventPriority.LOWEST)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || !e.bow().type().equals(BOW)) {
+    if (!(e.shooter() instanceof PlayerRef player) || !ShotFilter.launcher(getConfig().launchers, e.bow())) {
       return;
     }
     if (!(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
-        || arrow.type().equals(RangedProjectiles.TRIDENT)) {
+        || !ShotFilter.projectile(getConfig().projectiles, arrow)) {
       return;
     }
 
@@ -257,11 +252,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     int piercingPasses = resolvePiercingPasses(player);
     int ricochetPasses = resolveRicochetPasses(player);
     long lifecycleToken = lifecycle.current();
-    if (launchBolt(player, arrow, lock.target(), piercingPasses, ricochetPasses)) {
-      pendingLaunchBudget.release();
-      rewardInitialAdmissionOwned(player, lock.target(), level, lifecycleToken);
-      return;
-    }
     UUID arrowId = arrow.uuid();
     PendingLaunch launch = new PendingLaunch(
         arrow,
@@ -319,7 +309,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       return;
     }
     TargetSnapshot target = state.target;
-    if (HeartseekerChainRules.passesThroughPreviousVictim(state.previousVictimId, target == null ? null : target.entityId(), victim.uuid())) {
+    if (HeartseekerChainRules.passesThroughPreviousVictim(state.previousVictimId,
+        target == null ? null : target.entityId(), victim.uuid(), state.exitOrigin != null)) {
       e.setCancelled(true);
     }
   }
@@ -381,6 +372,13 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
             Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 0.9F));
     rewardHit(state.owner);
 
+    if (RangedProjectiles.TRIDENT.equals(arrow.type())) {
+      // A trident ends its seek at the first strike; vanilla carries it home with Loyalty or leaves it to pick up.
+      coordinator.remove(arrow.uuid(), state.generation);
+      applyGlow(state.owner, null);
+      return;
+    }
+
     if (state.passBudget.total() <= 0) {
       coordinator.remove(arrow.uuid(), state.generation);
       retireHitArrow(arrow);
@@ -388,6 +386,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       return;
     }
 
+    state.struck.add(victim.uuid());
     ContinuationTemplate template = captureContinuationOwned(arrow, victim, state);
     HeartseekerPassBudget nextBudget = state.passBudget.afterEntityPass();
     double exitDistance = HeartseekerFlightMath.repeatExitDistance(
@@ -436,11 +435,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     lockRequests.remove(playerId);
     viewerGlow.remove(playerId);
     ViewerGlowPort.current().discardViewer(playerId);
-    for (SeekingBolt shot : new ArrayList<>(bolts.values())) {
-      if (shot.ownerId().equals(playerId) && bolts.remove(shot.boltId(), shot)) {
-        shot.bolt().remove();
-      }
-    }
     cancelPendingLaunches(playerId);
     cancelPendingContinuations(playerId);
     cancelCandidateBatches(playerId);
@@ -478,7 +472,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     expireCandidateBatches();
     drainQueuedReseeks();
     dispatchActiveArrows();
-    settleBolts();
   }
 
   @Override
@@ -521,10 +514,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       }
     }
     homing.clear();
-    for (SeekingBolt shot : bolts.values()) {
-      shot.bolt().remove();
-    }
-    bolts.clear();
 
     for (QueuedReseek request : reseekReservations.values()) {
       request.release();
@@ -734,6 +723,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
 
     state.targetLost = sourceState.targetLost;
+    state.struck.addAll(sourceState.struck);
     state.previousVictimId = request.fallback() == null ? null : request.fallback().uuid();
     state.exitDirection = request.template().exitDirection();
     state.exitOrigin = request.template().source();
@@ -840,6 +830,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
 
   private void dispatchActiveArrows() {
     int attempts = MAX_ARROW_DISPATCHES_PER_WINDOW;
+    Set<UUID> steered = new HashSet<>();
+    int repeats = 0;
     while (attempts-- > 0 && workBudget.tryDispatch()) {
       List<HeartseekerCoordinator.Dispatch> dispatches = coordinator.takeDispatches(1);
       if (dispatches.isEmpty()) {
@@ -847,6 +839,13 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       }
 
       HeartseekerCoordinator.Dispatch dispatch = dispatches.getFirst();
+      if (!steered.add(dispatch.arrowId())) {
+        coordinator.complete(dispatch.arrowId(), dispatch.generation());
+        if (++repeats > coordinator.activeCount()) {
+          return;
+        }
+        continue;
+      }
       HomingState state = homing.get(dispatch.arrowId());
       if (state == null || state.generation != dispatch.generation()) {
         coordinator.remove(dispatch.arrowId(), dispatch.generation());
@@ -861,21 +860,14 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
   }
 
-  // A single-threaded server runs each steering step inline and frees the slot at once, so the dispatcher
-  // steers the same arrow again within the window until its budget runs out. On regionized servers every
-  // hop through the global dispatcher costs a tick, so the arrow's own region repeats the steps itself the
-  // same way and then keeps steering on its own scheduler every tick while the slot stays in flight.
+  // One steering step per arrow per tick: the turn rate is per tick, so a second step inside the same tick
+  // would snap the arrow round instead of curving it. On regionized servers the arrow's own region keeps
+  // steering it every tick while the slot stays in flight.
   private void runArrowUpdateOwned(HeartseekerCoordinator.Dispatch dispatch, HomingState state) {
     boolean chained = false;
     try {
       updateArrowOwned(state.arrow, state);
-      if (!AdaptApi.scheduler().isRegionized()) {
-        return;
-      }
-      while (stillSteering(dispatch, state) && workBudget.tryDispatch()) {
-        updateArrowOwned(state.arrow, state);
-      }
-      chained = stillSteering(dispatch, state)
+      chained = AdaptApi.scheduler().isRegionized() && stillSteering(dispatch, state)
           && AdaptApi.scheduler().runEntity(state.arrow, () -> runArrowUpdateOwned(dispatch, state), 1,
               () -> coordinator.complete(dispatch.arrowId(), dispatch.generation()));
     } finally {
@@ -934,6 +926,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
         return;
       }
     }
+    if (state.exitDirection != null) {
+      // The turn back toward the mark first carries the arrow away from it; that is not being stuck.
+      state.bestDistance = Double.MAX_VALUE;
+      state.lastProgressNanos = now + (long) (180D / getLungeTurnDegreesPerTick() * 50_000_000D);
+    }
     state.exitDirection = null;
     state.exitOrigin = null;
 
@@ -959,13 +956,23 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
 
     double initialArcTraveled = state.updateInitialArcDistance(arrowLocation);
-    double initialArcDistance = getInitialArcDistance();
-    double lungeRadius = getLungeRadius();
-    boolean initialArcActive = HeartseekerFlightMath.initialArcContinues(
-        state.initialArcActive, initialArcTraveled, initialArcDistance, distance, lungeRadius);
-    state.initialArcActive = initialArcActive;
+    Vec3 velocity = arrow.velocity();
+    HeartseekerGuidance.Chase chase = HeartseekerGuidance.chase(
+        getArc(),
+        velocity,
+        arrowLocation.position(),
+        targetPoint,
+        state.initialArcOrigin,
+        state.initialArcDirection,
+        initialArcTraveled,
+        state.initialArcActive,
+        target.entityId().equals(state.previousVictimId),
+        state.speed,
+        state.consumeSteerTicks(now)
+    );
+    state.initialArcActive = chase.arcActive();
 
-    if (initialArcActive || distance < state.bestDistance - 0.35D) {
+    if (chase.arcActive() || distance < state.bestDistance - 0.35D) {
       state.bestDistance = distance;
       state.lastProgressNanos = now;
     } else if (now - state.lastProgressNanos > getStuckNanos()) {
@@ -973,30 +980,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       return;
     }
 
-    Vec3 directDesired = toTarget.multiply(1D / distance);
-    Vec3 desired = initialArcActive
-        ? HeartseekerFlightMath.quadraticArcGuidance(
-            state.initialArcOrigin,
-            state.initialArcDirection,
-            targetPoint,
-            initialArcTraveled,
-            getInitialArcControlDistance(),
-            initialArcDistance
-        )
-        : directDesired;
-    Vec3 velocity = arrow.velocity();
-    Vec3 current = velocity.lengthSquared() <= 0.000001D
-        ? desired
-        : velocity.normalize();
-    double elapsedTicks = state.consumeSteerTicks(now);
-    double turnDegrees = !initialArcActive && distance <= lungeRadius
-        ? getLungeTurnDegreesPerTick()
-        : getTurnDegreesPerTick();
-    Vec3 direction = HeartseekerFlightMath.turnTowards(
-        current,
-        desired,
-        Math.toRadians(turnDegrees * elapsedTicks)
-    );
+    Vec3 desired = chase.desired();
+    Vec3 direction = chase.direction();
 
     double lookahead = Math.min(getRayLookahead(), Math.max(0D, distance - 0.35D));
     Vec3 clearDirection = resolveClearFlightDirectionOwned(
@@ -1216,31 +1201,20 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     UUID fallbackId = batch.request.fallback == null
         ? null
         : batch.request.fallback.uuid();
-    List<TargetSnapshot> fresh = new ArrayList<>();
-    List<TargetSnapshot> repeat = new ArrayList<>(1);
+    Set<UUID> struck = context.state().struck;
+    List<TargetSnapshot> candidates = new ArrayList<>();
     for (TargetSnapshot snapshot : batch.snapshots) {
       if (snapshot == null || !snapshot.worldId().equals(context.center().world().uid())
-          || !canDamageSnapshotOwned(context.owner(), snapshot)) {
+          || !canDamageSnapshotOwned(context.owner(), snapshot)
+          || (!snapshot.entityId().equals(fallbackId) && snapshot.entityId().equals(context.excludeId()))) {
         continue;
       }
-      if (snapshot.entityId().equals(fallbackId)) {
-        repeat.add(snapshot);
-        continue;
-      }
-      if (snapshot.entityId().equals(context.excludeId())) {
-        continue;
-      }
-      fresh.add(snapshot);
+      candidates.add(snapshot);
     }
-
-    Comparator<TargetSnapshot> distanceOrder = Comparator.comparingDouble(
-        (TargetSnapshot snapshot) -> snapshot.location().distanceSquared(context.center())
-    );
-    fresh.sort(distanceOrder);
-    repeat.sort(distanceOrder);
-    TargetSnapshot selected = fresh.isEmpty()
-        ? (repeat.isEmpty() ? null : repeat.getFirst())
-        : fresh.getFirst();
+    candidates.sort(Comparator.comparingInt(
+            (TargetSnapshot snapshot) -> HeartseekerChainRules.preference(snapshot.entityId(), fallbackId, struck))
+        .thenComparingDouble((TargetSnapshot snapshot) -> snapshot.location().distanceSquared(context.center())));
+    TargetSnapshot selected = candidates.isEmpty() ? null : candidates.getFirst();
     if (selected == null) {
       failReseekContext(context);
       return;
@@ -1269,6 +1243,9 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     state.target = selected;
     state.targetLost = false;
     state.reseekPending = false;
+    if (!selected.entityId().equals(state.previousVictimId)) {
+      state.exitMinimumDistance = Math.min(state.exitMinimumDistance, HeartseekerChainRules.FRESH_TARGET_EXIT_DISTANCE);
+    }
     clearAvoidance(state);
     state.bestDistance = Double.MAX_VALUE;
     state.lastProgressNanos = nanoClock.getAsLong();
@@ -1368,15 +1345,24 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   static Vec3 resolveContinuationDirection(Vec3 liveVelocity, Vec3 traveled,
                                            Vec3 facing) {
     if (liveVelocity.lengthSquared() > 0.000001D) {
-      return liveVelocity.normalize();
+      return levelled(liveVelocity.normalize());
     }
     if (traveled.lengthSquared() > 0.000001D) {
-      return traveled.normalize();
+      return levelled(traveled.normalize());
     }
     if (facing.lengthSquared() > 0.000001D) {
-      return facing.normalize();
+      return levelled(facing.normalize());
     }
     return new Vec3(0D, 0D, 1D);
+  }
+
+  /** A diving exit levels out so the arrow leaves through the air instead of into the ground under the mob. */
+  private static Vec3 levelled(Vec3 direction) {
+    if (direction.y() >= 0D) {
+      return direction;
+    }
+    Vec3 flat = new Vec3(direction.x(), 0D, direction.z());
+    return flat.lengthSquared() <= 0.01D ? new Vec3(0D, 1D, 0D) : flat.normalize();
   }
 
   private Loc resolveContinuationSource(Loc impact, Box bounds, Vec3 direction) {
@@ -1895,87 +1881,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
   }
 
-  /**
-   * Fires the shot as one bolt that homes with the same turn rate on both sides, so the client draws the curve every
-   * frame; it passes through and bounces as Piercing and Ricochet allow. False where bolts do not exist.
-   */
-  private boolean launchBolt(PlayerRef player, ProjectileRef arrow, TargetSnapshot target, int piercingPasses,
-                             int ricochetPasses) {
-    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
-        .damage(Math.ceil(arrow.damage() * arrow.velocity().length()))
-        .gravity(0D)
-        .drag(0D)
-        .lifetimeTicks(getMaxFlightTicks())
-        .pierce(piercingPasses)
-        .bounces(ricochetPasses)
-        .onHit(this::onBoltHit)
-        .build();
-    Optional<Bolt> bolt = RangedFidelity.seek(arrow, target.entity(), spec, getTurnDegreesPerTick());
-    bolt.ifPresent((Bolt fired) -> {
-      UUID boltId = fired.entity().uuid();
-      bolts.put(boltId, new SeekingBolt(fired, boltId, player, player.uuid(), target));
-    });
-    return bolt.isPresent();
-  }
-
-  /** A bolt strike: the mark's hit cue and reward, and the mark ends once the bolt reaches it or stops. */
-  private void onBoltHit(BoltHit hit) {
-    SeekingBolt shot = bolts.get(hit.bolt().entity().uuid());
-    if (shot == null) {
-      return;
-    }
-    EntityRef struck = hit.entity();
-    boolean reachedMark = struck != null && struck.uuid().equals(shot.target().entityId());
-    if (struck instanceof LivingRef victim) {
-      cue(victim.location().add(0, victim.height() * 0.6D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_HIT,
-              FxArgs.builder().vector("direction", hit.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
-          shot.owner(), (FxEmitter emitter) -> emitter.dustBurst(SEEKER_RED, 14, 0.4D, 1.4F)
-              .dustRing(SEEKER_RED, 1.0D, 16, 1.2F)
-              .chord(Sounds.ENTITY_ARROW_HIT_PLAYER, 0.8F, 1.2F,
-                  Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 0.9F));
-      rewardHit(shot.owner());
-    }
-    if (reachedMark && !hit.last()) {
-      shot.bolt().home(struck, 0D);
-    }
-    if (reachedMark || hit.last()) {
-      settleBolt(shot);
-    }
-  }
-
-  /** Ends the mark of every bolt that stopped, or whose target died or left. */
-  private void settleBolts() {
-    if (bolts.isEmpty()) {
-      return;
-    }
-    for (SeekingBolt shot : new ArrayList<>(bolts.values())) {
-      LivingRef target = shot.target().entity();
-      if (!shot.bolt().active() || !target.isValid() || target.isDead() || !shot.owner().isOnline()) {
-        settleBolt(shot);
-      }
-    }
-  }
-
-  private void settleBolt(SeekingBolt shot) {
-    if (!bolts.remove(shot.boltId(), shot)) {
-      return;
-    }
-    UUID targetId = shot.target().entityId();
-    for (SeekingBolt other : bolts.values()) {
-      if (other.ownerId().equals(shot.ownerId()) && other.target().entityId().equals(targetId)) {
-        return;
-      }
-    }
-    withPlayerThread(shot.owner(), () -> {
-      GlowTarget current = viewerGlow.get(shot.ownerId());
-      Lock lock = locks.get(shot.ownerId());
-      if (current != null && current.entityId().equals(targetId)
-          && (lock == null || !lock.target().entityId().equals(targetId))) {
-        applyGlowOwned(shot.owner(), null);
-      }
-    });
-  }
-
   private void unsetGlowOwned(PlayerRef viewer, GlowTarget target) {
     ViewerGlowPort.current().unset(
         GlowLayers.RANGED_HEARTSEEKER,
@@ -1983,6 +1888,23 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
         target.runtimeEntityId(),
         viewer
     );
+  }
+
+  /** How a locked shot from {@code player} would fly now, for the trajectory preview. */
+  public HeartseekerPath.Settings previewSettings(PlayerRef player) {
+    return previewSettings(HeartseekerChainRules.resolveBudget(resolvePiercingPasses(player),
+        resolveRicochetPasses(player), getMaxChainPasses()).total());
+  }
+
+  HeartseekerPath.Settings previewSettings(int passes) {
+    return new HeartseekerPath.Settings(getArc(), HeartseekerFlightMath.seekSpeed(3D), passes, getReseekRadius(),
+        getContinuationExitDistance(), getContinuationExitOffset(), getMaxFlightTicks());
+  }
+
+  /** The flight shape every seeking arrow, and its preview, steers by. */
+  HeartseekerGuidance.Arc getArc() {
+    return new HeartseekerGuidance.Arc(getInitialArcDistance(), getInitialArcControlDistance(), getLungeRadius(),
+        getTurnDegreesPerTick(), getLungeTurnDegreesPerTick());
   }
 
   private int getCooldownTicks(int level) {
@@ -1996,8 +1918,15 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     return clamp((int) Math.round(start + ((end - start) * progress)), 1, 1_200);
   }
 
-  public double getLockRange() {
-    return clamp(getConfig().lockRange, 4D, 64D);
+  public double getLockRange(int level) {
+    double start = clamp(getConfig().lockRangeStart, 4D, 64D);
+    double end = clamp(getConfig().lockRangeEnd, 4D, 64D);
+    int maxLevel = Math.max(1, getMaxLevel());
+    if (maxLevel == 1) {
+      return end;
+    }
+    double progress = clamp((level - 1D) / (maxLevel - 1D), 0D, 1D);
+    return start + ((end - start) * progress);
   }
 
   private long getLockTimeoutMillis() {
@@ -2209,6 +2138,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     private volatile boolean targetLost;
     private volatile long targetRequestStartedNanos;
     private volatile UUID previousVictimId;
+    private final Set<UUID> struck = ConcurrentHashMap.newKeySet();
     private long passStartedNanos;
     private long lastProgressNanos;
     private long lastSoundNanos;
@@ -2285,9 +2215,6 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   private record GlowTarget(UUID entityId, int runtimeEntityId) {
   }
 
-  private record SeekingBolt(Bolt bolt, UUID boltId, PlayerRef owner, UUID ownerId, TargetSnapshot target) {
-  }
-
   private record PendingLaunch(ProjectileRef arrow, PlayerRef owner, UUID ownerId,
                                TargetSnapshot target, int level, int piercingPasses,
                                int ricochetPasses, double speed, long lifecycleToken,
@@ -2344,10 +2271,16 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
 
   @ConfigDescription("Draw a bow while looking at a creature to lock on; the arrow curves to its mark, exits through targets, and carries Piercing and Ricochet Bolt passes onward.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS);
     @ConfigDoc(value = "Exclude passive and neutral mobs from target locks, automatic chains, and seeking-arrow damage.", impact = "When enabled, normal unassisted arrow hits are unchanged.")
     boolean ignorePassiveMobs = false;
-    @ConfigDoc(value = "Maximum distance at which drawing a bow can lock onto a creature.", impact = "Higher values allow locking targets from further away.")
-    double lockRange = 32D;
+    @ConfigDoc(value = "Distance at which drawing a bow can lock onto a creature at level 1.", impact = "Higher values allow locking targets from further away at low levels.")
+    double lockRangeStart = 20D;
+    @ConfigDoc(value = "Distance at which drawing a bow can lock onto a creature at max level.", impact = "Higher values allow locking targets from further away at high levels.")
+    double lockRangeEnd = 40D;
     @ConfigDoc(value = "Milliseconds a lock stays valid after acquiring it; it never expires while the bow is still drawn.", impact = "Higher values keep a lock longer after the player lowers the bow.")
     long lockTimeoutMillis = 6_000L;
     @ConfigDoc(value = "Maximum degrees the arrow turns toward its target per tick.", impact = "Higher values make the curve tighter; lower values produce a broader natural arc.")

@@ -410,6 +410,8 @@ final class HeartseekerPendingBudget {
 }
 
 final class HeartseekerChainRules {
+  /** How far past a mob a pass flies straight before it turns for a different mob. */
+  static final double FRESH_TARGET_EXIT_DISTANCE = 1D;
   private HeartseekerChainRules() {
   }
 
@@ -425,13 +427,22 @@ final class HeartseekerChainRules {
     return new HeartseekerPassBudget(piercing, ricochet);
   }
 
+  /** A chain's order for its next mob: 0 for one not struck yet, 1 for one struck before, 2 for the one it left. */
+  static int preference(UUID id, UUID previousVictimId, Set<UUID> struck) {
+    if (id.equals(previousVictimId)) {
+      return 2;
+    }
+    return struck.contains(id) ? 1 : 0;
+  }
+
   /**
-   * True when a continuation arrow locked onto another mob strikes the mob it just passed through: the arrow flies on
-   * through it. With no other mob locked the arrow loops back and hits the same mob again.
+   * True when a continuation arrow strikes the mob it just passed through while still leaving it, or while locked onto
+   * another mob: the arrow flies on through it. With no other mob locked the arrow loops back once clear and hits the
+   * same mob again.
    */
-  static boolean passesThroughPreviousVictim(UUID previousVictimId, UUID currentTargetId, UUID hitId) {
-    return previousVictimId != null && currentTargetId != null && previousVictimId.equals(hitId)
-        && !previousVictimId.equals(currentTargetId);
+  static boolean passesThroughPreviousVictim(UUID previousVictimId, UUID currentTargetId, UUID hitId, boolean exiting) {
+    return previousVictimId != null && previousVictimId.equals(hitId)
+        && (exiting || (currentTargetId != null && !previousVictimId.equals(currentTargetId)));
   }
 }
 
@@ -537,6 +548,7 @@ final class HeartseekerFlightMath {
   private static final double LAUNCH_SPEED_RATIO = 0.5D;
   private static final double FULL_DRAW_FLOOR_SPEED = 0.9D;
   private static final double FULL_DRAW_SEEK_SPEED = 1.5D;
+  private static final double MAX_PURSUIT_TURN_DEGREES = 60D;
 
   private HeartseekerFlightMath() {
   }
@@ -544,6 +556,29 @@ final class HeartseekerFlightMath {
   static double seekSpeed(double launchSpeed) {
     double scaled = Math.max(0D, launchSpeed) * LAUNCH_SPEED_RATIO;
     return Math.max(FULL_DRAW_FLOOR_SPEED, Math.min(FULL_DRAW_SEEK_SPEED, scaled));
+  }
+
+  /**
+   * The turn per tick for a chase: at least {@code baseDegrees}, and enough that the turning circle fits inside half the
+   * distance to the mark, so a close mark to the side is circled in on instead of orbited. Inside {@code lungeRadius}
+   * the arrow turns straight onto the mark.
+   */
+  static double pursuitTurnDegrees(double baseDegrees, double speed, double distance, double lungeRadius) {
+    if (distance <= lungeRadius) {
+      return 180D;
+    }
+    double needed = Math.toDegrees((2D * Math.max(0D, speed)) / Math.max(0.5D, distance));
+    return Math.max(baseDegrees, Math.min(MAX_PURSUIT_TURN_DEGREES, needed));
+  }
+
+  /** While the mark is behind, the wanted heading leans upward so the turn back loops over the top, clear of the ground. */
+  static Vec3 overTheTop(Vec3 current, Vec3 desired) {
+    double behind = -normalized(current).dot(normalized(desired));
+    if (behind <= 0D) {
+      return desired;
+    }
+    Vec3 lifted = normalized(desired).add(new Vec3(0D, behind, 0D));
+    return lifted.lengthSquared() <= 0.000001D ? new Vec3(0D, 1D, 0D) : lifted.normalize();
   }
 
   static boolean initialArcContinues(boolean active, double traveled, double arcDistance, double distanceToTarget,
@@ -629,12 +664,13 @@ final class HeartseekerFlightMath {
     return Math.min(24D, Math.max(Math.max(0D, configuredDistance), immunityDistance));
   }
 
+  /** Arrow facing along {@code direction}, in the projectile convention vanilla arrows turn toward each tick. */
   static Facing facing(Vec3 direction) {
     Vec3 normalized = normalized(direction);
     double horizontal = Math.sqrt((normalized.x() * normalized.x())
         + (normalized.z() * normalized.z()));
-    float yaw = (float) Math.toDegrees(Math.atan2(-normalized.x(), normalized.z()));
-    float pitch = (float) Math.toDegrees(Math.atan2(-normalized.y(), horizontal));
+    float yaw = (float) Math.toDegrees(Math.atan2(normalized.x(), normalized.z()));
+    float pitch = (float) Math.toDegrees(Math.atan2(normalized.y(), horizontal));
     return new Facing(yaw, pitch);
   }
 

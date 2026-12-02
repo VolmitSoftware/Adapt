@@ -20,6 +20,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,6 +34,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -78,7 +81,7 @@ public final class BashShot extends PairAbility<BashShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !bashes.containsKey(player.uuid()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -138,6 +141,10 @@ public final class BashShot extends PairAbility<BashShot.Config> {
 
   @ConfigDescription("An arrow loosed soon after a Bulwark Bash flies fully drawn, and Floaters lifts the bashed mob when it hits.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks after a bash in which an arrow gets the full draw, at levels 1, 2 and 3.", impact = "Higher values give more time to switch to the bow.")
     int[] windowTicksByLevel = {20, 30, 40};
     @ConfigDoc(value = "Floaters level used for the lift at levels 1, 2 and 3.", impact = "Higher values lift the bashed mob longer and higher.")

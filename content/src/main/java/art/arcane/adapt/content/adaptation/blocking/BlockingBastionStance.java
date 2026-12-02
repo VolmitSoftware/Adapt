@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -173,12 +174,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 2, 0.05D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F);
-    timeline(chest, FxKind.AESTHETIC, defender)
-        .duration(3)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(24.0D)
-        .frame((fxE, tick, progress) -> fxE.ring(Particles.CRIT, 1.0D - (0.7D * progress), 4, 0))
-        .start();
+    GearRigs.halo(this, chest, Vec3.UP, 1.0D, 0.3D, GearRigs.STEEL, 6, FxKind.AESTHETIC, defender, GearRigs.EVERYONE);
   }
 
   private void softenPuff(PlayerRef defender) {
@@ -209,8 +205,10 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     double horizontal = Math.sqrt((v.x() * v.x()) + (v.z() * v.z()));
     if (braceImpactFx(horizontal, getKnockbackReduction(level))) {
       GuardFx.cue(this, p.location(), BlockingDeclarations.CUE_BASTION, FxArgs.EMPTY, FxPriority.COMBAT, p,
-          (FxEmitter fx) -> fx.ring(Particles.blockCrack(AdaptApi.platform().host().items().blockState(IRON_BLOCK)), 0.6D, 4, 0.1D)
-              .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.4F, 0.9F));
+          (FxEmitter fx) -> {
+            GearRigs.shock(this, p.location(), 0.25D, 1.0D, GearRigs.ground(p.location(), GearRigs.DUST), 8, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
+            fx.sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.4F, 0.9F);
+          });
     }
   }
 

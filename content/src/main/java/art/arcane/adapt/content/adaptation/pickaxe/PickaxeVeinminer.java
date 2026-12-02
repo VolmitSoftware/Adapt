@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -50,6 +51,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -59,6 +61,7 @@ import java.util.List;
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> {
+  private static final Rgb VEIN_SPARK = new Rgb(180, 220, 255);
   public static final Id ID = Id.adapt("pickaxe/veinminer");
   public PickaxeVeinminer() {
     super(ID);
@@ -155,17 +158,18 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     double ringRadius = Math.min(4.0D, 0.8D + (successful * 0.03D));
     cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_VEIN, FxArgs.builder().integer("count", successful)
             .id("block", origin.type()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .ring(Particles.ELECTRIC_SPARK, ringRadius, Math.min(28, 8 + successful), 0.2D)
-            .chord(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.7f, 0.9f,
-                Sounds.BLOCK_DEEPSLATE_BREAK, 0.5f, 0.6f));
+        (FxEmitter fallback) -> {
+          Looks.waveRig(this, origin.center().add(0, -0.3D, 0), 0.3D, ringRadius, 8, VEIN_SPARK, FxKind.AESTHETIC, player);
+          fallback.chord(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.7f, 0.9f, Sounds.BLOCK_DEEPSLATE_BREAK, 0.5f, 0.6f);
+        });
     if (successful < 20) {
       return;
     }
     cue(player, new FxCue(PickaxesDeclarations.CUE_VEIN_CROWN, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC,
-        player, (FxEmitter fallback) -> fallback
-        .dustHelix(0.6D, 2.0D, 14, 0, 1.0F)
-        .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.4f, 2.0f));
+        player, (FxEmitter fallback) -> {
+          Looks.gatherRig(this, player.location(), 0.8D, 2.0D, 12, fallback.color(), FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.4f, 2.0f);
+        });
     if (AdaptApi.settings().advancements()
         && !adaptPlayer.isGranted(getId(), "challenge_pickaxe_veinminer_20")) {
       adaptPlayer.grant(getId(), "challenge_pickaxe_veinminer_20");

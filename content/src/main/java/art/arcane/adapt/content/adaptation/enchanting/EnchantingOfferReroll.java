@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -173,13 +174,14 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
         .priority(FxPriority.TRANSITION)
         .cullRadius(20.0D)
         .frame((f, tick, progress) -> {
-          if (tick < 4) {
-            f.dustRing(1.5D - (0.3D * tick), 12, 0.9F);
-          }
           if (tick < 6) {
             f.particle(Particles.ENCHANT, 4, 0, 0.4D, 0, 0.6D, 0.1D);
-          } else {
-            f.helix(Particles.PORTAL, (1.2D * (1.0D - ((progress - 0.6D) / 0.4D))) + 0.15D, 1.4D, 4, progress * Math.PI * 4.0D);
+          }
+          if (tick == 0) {
+            Looks.waveRig(this, tableTop.add(0D, -1D, 0D), 1.6D, 0.4D, 6, f.color(), FxKind.AESTHETIC, p);
+          }
+          if (tick == 5) {
+            Looks.gatherRig(this, tableTop, 1.2D, 1.4D, 6, f.color(), FxKind.AESTHETIC, p);
           }
           if (tick == 0) {
             f.particle(Particles.FLASH, 1, 0, 0.5D, 0, 0, 0)

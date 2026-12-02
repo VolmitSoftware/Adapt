@@ -2622,11 +2622,11 @@ description = "Degdami padekite 2 500 artimos kovos užpuolikų"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Pragaro mūrininkas"
-description = "Pragare iškaskite 1 000 pragarakmenio, bazalto arba juodakmenio blokų"
+description = "Iškaskite 1 000 pragarakmenio, bazalto arba juodakmenio blokų"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Bazalto skaldytojas"
-description = "Pragare iškaskite 25 000 pragarakmenio, bazalto arba juodakmenio blokų"
+description = "Iškaskite 25 000 pragarakmenio, bazalto arba juodakmenio blokų"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Lavos klajūno raitelis"
@@ -3270,6 +3270,7 @@ lore2 = "Papildymai per minutę"
 lore = ["Ranka automatiškai papildoma iš šulkerių ir ryšulių", "Papildymai per minutę"]
 
 [adapt.architect.steady_hands]
+usage = "Sėlinkite dėdami blokus virš tuščio oro"
 name = "Pastovios rankos"
 description = "Tiltų statymas virš tuščio oro nesukelia atmetimo, kritimai švelnesni, o ritmas stabilesnis."
 lore1 = "Jokio atmetimo tiesiant tiltą"
@@ -3277,9 +3278,9 @@ lore2 = "Papildomo saugaus kritimo aukščio blokai"
 lore = ["Jokio atmetimo tiesiant tiltą", "Papildomo saugaus kritimo aukščio blokai"]
 
 [adapt.architect.chalk_line]
-usage = "Sėlindami spustelėkite orą, kad išvalytumėte laikomos lazdelės gaires"
+usage = "Sukeiskite rankas su lazdele, kad pakeistumėte režimą, sėlindami grįžkite atgal; sėlindami spustelėkite orą, kad išvalytumėte"
 name = "Kreidos linija"
-description = "Gaminkite Kreidos lazdeles, kurios brėžia linijas, laužtes, apskritimus ir lankus kaip blokų gaires. 1 lygis atrakina tiesias linijas, 2 lygis laužtes, 3 lygis apskritimus, 4 lygis lankus."
+description = "Pasigaminkite kreidos lazdelę, kuri braižo blokų gaires kaip linijas, laužtes, apskritimus, lankus, sferas ir dėžes, ir matavimo juostą, kuri parodo atstumą ir dydį tarp dviejų blokų. 1 lygis atrakina lazdelės linijos ir laužtės režimus bei juostą, 2 lygis apskritimus, lankus, sferas ir kubus."
 lore1 = "Nauji lazdelių receptai atsiranda jūsų įprastoje receptų knygoje"
 lore = ["Nauji lazdelių receptai atsiranda jūsų įprastoje receptų knygoje"]
 requires_level = "Reikia kreidos linijos lygio"
@@ -3297,26 +3298,45 @@ invalid_shape = "Iš šių taškų negalima sudaryti šios gairės"
 guide_too_large = "Ši gairė sukurtų per daug žymeklių"
 guide_out_of_bounds = "Ši gairė išeitų už šio pasaulio statybos aukščio ribos"
 invalid_plan = "Ši lazdelė negalėjo išsaugoti pasirinktos gairės"
+length = "Ilgis {length}"
+radius = "Spindulys {radius}"
+size = "{size}, blokų: {volume}"
+measure = "Atstumas {distance}  dx {dx} dy {dy} dz {dz}  {size}, blokų: {volume}"
+tape_start = "Juostos pradžia nustatyta"
+no_guide = "Nėra kreidos gairės matuoti"
 
 [adapt.architect.chalk_line.tool]
 clear = "Pritūpkite ir spustelėkite orą, kad išvalytumėte šią kreidos lazdelę"
-persistent = "Išsaugota gairė neturi laikmačio"
+modes = "Sukeiskite rankas kitam režimui, sėlindami grįžkite atgal"
+wand_name = "Kreidos lazdelė ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Kreidos liniuotė"
+[adapt.architect.chalk_line.tool.tape]
+name = "Matavimo juosta"
+usage = "Spustelėkite du blokus; dešiniuoju spustelėkite orą, kad išmatuotumėte kreidos gairę"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Linija"
 usage = "Kairiuoju pelės mygtuku spustelėkite pradžią, dešiniuoju – pabaigą"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Kreidos laužtės lazdelė"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Laužtė"
 usage = "Kairiuoju pelės mygtuku pradėkite, dešiniuoju pridėkite viršūnes"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Kreidos apskritimo skriestuvas"
+[adapt.architect.chalk_line.mode.circle]
+name = "Apskritimas"
 usage = "Kairiuoju pelės mygtuku spustelėkite centrinę bloko kraštinę, dešiniuoju nustatykite spindulį"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Kreidos lanko lankas"
+[adapt.architect.chalk_line.mode.arc]
+name = "Lankas"
 usage = "Kairiuoju pelės mygtuku spustelėkite pradžią, dešiniuoju tarpinius ir galinį taškus"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Sfera"
+usage = "Kairiuoju pelės mygtuku spustelėkite centrą, dešiniuoju nustatykite spindulį"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Kubas"
+usage = "Kairiuoju pelės mygtuku spustelėkite kampą, dešiniuoju priešingą kampą"
 
 [adapt.architect.demolition]
 name = "Meisono trintuvas"
@@ -3873,6 +3893,7 @@ name = "Rūdų atkūrimas"
 description = "Iš naujo gaminkite rūdas iš jų pagrindinių dalių!"
 
 [adapt.crafting.leather]
+usage = "Spustelėkite dešiniuoju laužą laikydami supuvusią mėsą"
 name = "Gaminama oda"
 description = "Gaminkite odą iš supuvusios mėsos"
 
@@ -5652,15 +5673,16 @@ lore1 = "Ugnies žalos atšaukimo tikimybė"
 lore = ["Ugnies žalos atšaukimo tikimybė"]
 
 [adapt.nether.lava_walker]
+usage = "Eikite ant lavos; sėlinkite, kad nugrimztumėte"
 name = "Lavos vaikštūnas"
-description = "Nežemėje žinkite per lavą už alkio kainą."
+description = "Žinkite per lavą už alkio kainą."
 lore1 = "Ėjimo lava greitis"
 lore2 = "Alkio kaina už pastūmimą"
 lore = ["Ėjimo lava greitis", "Alkio kaina už pastūmimą"]
 
 [adapt.nether.ghast_ward]
 name = "Gasto užtvara"
-description = "Nežemėje užsigrūdinkite prieš gastų sprogimus ir Nuvytimo skeletų atakas iš toli."
+description = "Užsigrūdinkite prieš gastų sprogimus ir Nuvytimo skeletų atakas iš toli."
 lore1 = "Gastų sviedinių žalos sumažinimas"
 lore2 = "Sprogimų žalos sumažinimas"
 lore3 = "Viterio skeletų strėlių žalos sumažinimas"
@@ -5697,7 +5719,7 @@ lore = ["Užpuoliko degimo trukmė", "Papildoma ugnies žala degant"]
 
 [adapt.nether.netherrack_mason]
 name = "Pragarakmenio mūrininkas"
-description = "Nežemėje greičiau kaskite nežemės akmenį, bazaltą ir juodakmenį, kartais su papildomu grobiu."
+description = "Greičiau kaskite nežemės akmenį, bazaltą ir juodakmenį, kartais su papildomu grobiu."
 lore1 = "Kasimo greičio pakopa"
 lore2 = "Papildomo grobio tikimybė"
 lore = ["Kasimo greičio pakopa", "Papildomo grobio tikimybė"]
@@ -5711,11 +5733,11 @@ lore = ["Lavos klajūno greičio lygis", "Gelbėjimo nulipant virš lavos spindu
 
 [adapt.nether.crimson_feast]
 name = "Raudonoji puota"
-description = "Valgykite Nežemės grybus ir iškreiptąją augmeniją bei gaukite atsparumą ugniai iš bet kokio valgio Nežemėje."
+description = "Valgykite Nežemės grybus ir iškreiptąją augmeniją bei gaukite atsparumą ugniai iš bet kokio valgio."
 lore1 = "Atkuriamas maistas už augalą"
 lore2 = "Sotumas už augalą"
-lore3 = "Pragaro maisto Atsparumas ugniai"
-lore = ["Atkuriamas maistas už augalą", "Sotumas už augalą", "Pragaro maisto Atsparumas ugniai"]
+lore3 = "Atsparumas ugniai už valgį"
+lore = ["Atkuriamas maistas už augalą", "Sotumas už augalą", "Atsparumas ugniai už valgį"]
 
 [adapt.nether.ashwalker]
 name = "Pelenų vaikštūnas"
@@ -5831,6 +5853,15 @@ description = "Akmens kasimas kaupia trumpalaikį žalos atsparumą krūvomis."
 lore1 = "Kaskite akmenį, kad kauptumėte Akmens odos krūvius"
 lore2 = "Aukščiausias Atsparumo lygis"
 lore = ["Kaskite akmenį, kad kauptumėte Akmens odos krūvius", "Aukščiausias Atsparumo lygis"]
+
+[adapt.pickaxe.glow_miner]
+name = "Švytintis kalnakasys"
+description = "Netoliese esančios rūdos švyti šviesa, kurią matote tik jūs, kol dėvite auksinį šalmą."
+usage = "Dėvėkite auksinį šalmą"
+lore1 = "Švytėjimo nuotolis blokais pagal Kirtiklio lygį"
+lore2 = "Nuotolis už Kirtiklio lygį"
+lore3 = "Anglis ir varis švyti blankiai, geležis vidutiniškai, auksas ryškiai, deimantas ryškiausiai"
+lore = ["Švytėjimo nuotolis blokais pagal Kirtiklio lygį", "Nuotolis už Kirtiklio lygį", "Anglis ir varis švyti blankiai, geležis vidutiniškai, auksas ryškiai, deimantas ryškiausiai"]
 
 [adapt.ranged.arrow_recovery]
 name = "Strėlių atgavimas"
@@ -6315,6 +6346,12 @@ quip = "Nykštukai didžiuotųsi. Beveik."
 unlock_quip_1 = "Uola ir akmuo, iki kaulų"
 unlock_quip_2 = "Gerai, kad kasei toliau"
 
+[adapt.skill.pickaxe.group]
+mining = "Kasyba"
+yield = "Grobis"
+senses = "Pojūčiai"
+upkeep = "Priežiūra"
+
 [adapt.skill.ranged]
 name = "Nuotolinė kova"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Sėlinimo greičio priedas"
 lore = ["Sėlinimo greičio priedas"]
 
 [adapt.stealth.ender_veil]
+usage = "Sėlinkite žiūrėdami į Endermaną"
 name = "Enderio šydas"
 description = "Žiūrėkite į enderius jų nesupykdydami, moliūgo nereikia."
 lore1 = "Enderiai jūsų nepaiso, kol sėlinate"
@@ -15766,6 +15804,10 @@ description = ["XP gavimo derinimas adaptacijai „Laiko bomba“."]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP už lygį"
 description = ["XP gavimo derinimas adaptacijai „Laiko bomba“."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Metimo greitis"
+description = ["Greitis blokais per tiką, kuriuo bomba palieka ranką; 1,5 yra sniego gniūžtės greitis."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -26115,6 +26157,82 @@ description = ["Taikomo atsparumo poveikio trukmė tikais.", "Poveikis: didesnė
 label = "Didžiausias stiprintuvas"
 description = ["Didžiausias atsparumo stiprintuvas, kurį gali pasiekti ši adaptacija.", "Poveikis: didesnės reikšmės leidžia stipresnį žalos sumažinimą esant didžiausioms sankaupoms."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Žaidėjo nuostatos"
+description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Įjungta"
+description = ["Įjungia arba išjungia šią funkciją.", "Poveikis: nustatykite false, kad išjungtumėte veikimą nepašalindami failų."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Nuolatinė"
+description = ["Neleidžia žaidėjui įprastai užmiršti šios adaptacijos ją įsigijus.", "Poveikis: pirmasis pirkimas vis tiek naudoja sukonfigūruotą kainą ir patvirtinimą; administracinis apėjimas gali ją sumažinti be grąžinimo."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Rodyti daleles"
+description = ["Rodo šios adaptacijos dalelių efektus."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Groti garsus"
+description = ["Groja šios adaptacijos garso efektus."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Bazinė kaina"
+description = ["Bazinė žinių kaina, naudojama mokantis šios adaptacijos.", "Poveikis: didesnės reikšmės padaro kiekvieną lygį brangesnį žiniomis."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Kainos koeficientas"
+description = ["Mastelio koeficientas, taikomas aukštesniems adaptacijos lygiams.", "Poveikis: didesnės reikšmės spartina kainos augimą nuo lygio iki lygio."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Didžiausias lygis"
+description = ["Didžiausias lygis, kurį žaidėjas gali pasiekti šioje adaptacijoje.", "Poveikis: didesnės reikšmės leidžia daugiau lygių; mažesnės anksčiau apriboja progresą."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Pradinė kaina"
+description = ["Žinių kaina, reikalinga 1 lygiui įsigyti.", "Poveikis: didesnės reikšmės padaro pirmojo lygio atrakinimą brangesnį."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Reikalavimai"
+description = ["Adaptacijos, kurias žaidėjas jau turi būti išmokęs, kiekviena užrašoma kaip adaptationId:level.", "Poveikis: šios adaptacijos mokymasis ar lygio kėlimas atmetamas, kol kiekviena išvardyta adaptacija neišmokta tuo lygiu, o tų adaptacijų negalima užmiršti žemiau jo, kol ši yra išmokta."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Nuotolio bazė"
+description = ["Švytėjimo nuotolis blokais, kai Kirtiklio lygis 0.", "Poveikis: didesnės reikšmės nuo pat pradžių apšviečia toliau esančias rūdas."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Nuotolis už įgūdžio lygį"
+description = ["Nuotolio blokai, pridedami už kiekvieną Kirtiklio įgūdžio lygį.", "Poveikis: didesnės reikšmės greičiau didina nuotolį kylant įgūdžiui."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Didžiausias nuotolis"
+description = ["Didžiausias švytėjimo nuotolis blokais; reikšmės virš 24 laikomos 24.", "Poveikis: didesnės reikšmės apšviečia toliau esančias rūdas, bet kiekvienas nuskaitymas perskaito daugiau blokų."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Daugiausia šviesų"
+description = ["Daugiausia asmeninių šviesos blokų, kuriuos vienas žaidėjas mato vienu metu; reikšmės virš 256 laikomos 256.", "Poveikis: didesnės reikšmės apšviečia daugiau rūdų sienelių, bet siunčia daugiau blokų atnaujinimų."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Blokų nuskaitymai per tiką"
+description = ["Daugiausia pasaulio blokų, perskaitomų per tiką vieno žaidėjo nuskaitymui; reikšmės virš 8192 laikomos 8192.", "Poveikis: didesnės reikšmės greičiau baigia nuskaitymus, bet per tiką sunaudoja daugiau serverio laiko."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Blanki šviesa"
+description = ["Anglies, vario ir Pragaro kvarco rūdos šviesos lygis.", "Poveikis: didesnės reikšmės priverčia dažnas rūdas švytėti ryškiau."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Vidutinė šviesa"
+description = ["Geležies, raudonakmenio ir lazurito rūdos šviesos lygis.", "Poveikis: didesnės reikšmės priverčia vidutinio lygio rūdas švytėti ryškiau."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Ryški šviesa"
+description = ["Aukso ir Pragaro aukso rūdos šviesos lygis.", "Poveikis: didesnės reikšmės priverčia aukso rūdas švytėti ryškiau."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Akinanti šviesa"
+description = ["Deimantų ir smaragdų rūdos bei senovinių nuolaužų šviesos lygis.", "Poveikis: didesnės reikšmės priverčia rečiausias rūdas švytėti ryškiau."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26299,6 +26417,14 @@ description = ["Adaptacijos, kurias žaidėjas jau turi būti išmokęs, kiekvie
 label = "Pataikymo tikimybė"
 description = ["Tikimybė, kad adaptacija „Strėlių atgavimas“ suveiks.", "Poveikis: pridėkite arba pašalinkite įrašus, kad valdytumėte, kurios reikšmės įtraukiamos."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Paleidimo įrankiai"
+description = ["Lankų, arbaletų ir kitų paleidimo įrankių daiktų ID arba #žymos, su kuriais ji veikia, įskaitant modų; * – visi.", "Poveikis: suveikia tik šūviai iš sąraše esančio įrankio; Srovės trišakis – niekada."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26362,6 +26488,10 @@ description = ["Daugiausia numestų daiktų esybių, perkeliamų per vieną svie
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Didžiausias taikinių efektų skaičius per aktyvinimą"
 description = ["Daugiausia sėkmingų atnešimų, gaunančių atskirus pėdsako efektus.", "Poveikis: mažesnės reikšmės sumažina dalelių ir garsų siuntimą; reikšmės ribojamos iki absoliutaus maksimumo 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -26431,6 +26561,10 @@ description = ["Didžiausia riba, taikoma adaptacijai „Plūdurai“."]
 label = "Įgūdžio XP už suveikimą"
 description = ["XP gavimo derinimas adaptacijai „Plūdurai“."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26479,6 +26613,10 @@ description = ["Valdo nustatymą „Iššūkio apdovanojimas: tolimas šūvis“
 label = "Greičio koeficientas"
 description = ["Mastelio daugiklis, taikomas adaptacijai „Stiprus šūvis“."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26523,9 +26661,13 @@ description = ["Adaptacijos, kurias žaidėjas jau turi būti išmokęs, kiekvie
 label = "Ignoruoti taikius padarus"
 description = ["Neįtraukia taikių ir neutralių padarų į taikinio užrakinimą, automatines grandines ir ieškančių strėlių žalą.", "Poveikis: įjungus įprasti nepadedami strėlių pataikymai nesikeičia."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Užrakinimo nuotolis"
-description = ["Didžiausias atstumas, kuriuo įtempiant lanką galima užsirakinti ant padaro.", "Poveikis: didesnės reikšmės leidžia užsirakinti ant taikinių iš toliau."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Užrakinimo nuotolis pradžioje"
+description = ["Atstumas, kuriuo įtempiant lanką 1 lygyje galima užsirakinti ant padaro.", "Poveikis: didesnės reikšmės žemuose lygiuose leidžia užsirakinti ant taikinių iš toliau."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Užrakinimo nuotolis pabaigoje"
+description = ["Atstumas, kuriuo įtempiant lanką didžiausiame lygyje galima užsirakinti ant padaro.", "Poveikis: didesnės reikšmės aukštuose lygiuose leidžia užsirakinti ant taikinių iš toliau."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Užrakinimo laukimo riba milisekundėmis"
@@ -26635,6 +26777,14 @@ description = ["XP, suteikiama, kai ieškantis šūvis priimamas.", "Poveikis: d
 label = "XP už pataikymą"
 description = ["XP, suteikiama už kiekvieną ieškančios strėlės pataikymą.", "Poveikis: didesnės reikšmės labiau apdovanoja už pataikytus ieškančius smūgius."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Paleidimo įrankiai"
+description = ["Lankų, arbaletų ir kitų paleidimo įrankių daiktų ID arba #žymos, su kuriais ji veikia, įskaitant modų; * – visi.", "Poveikis: suveikia tik šūviai iš sąraše esančio įrankio; Srovės trišakis – niekada."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26695,6 +26845,10 @@ description = ["Premijinės žalos dalis didžiausiame lygyje adaptacijai „Sun
 label = "XP už sunkų pataikymą"
 description = ["XP gavimo derinimas adaptacijai „Sunkus įtempimas“."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26739,6 +26893,10 @@ description = ["Adaptacijos, kurias žaidėjas jau turi būti išmokęs, kiekvie
 label = "Koeficientas"
 description = ["Mastelio daugiklis, taikomas adaptacijai „Atatrankos šūvis“."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -26778,6 +26936,10 @@ description = ["Žinių kaina, reikalinga 1 lygiui įsigyti.", "Poveikis: didesn
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Reikalavimai"
 description = ["Adaptacijos, kurias žaidėjas jau turi būti išmokęs, kiekviena užrašoma kaip adaptationId:level.", "Poveikis: šios adaptacijos mokymasis ar lygio kėlimas atmetamas, kol kiekviena išvardyta adaptacija neišmokta tuo lygiu, o tų adaptacijų negalima užmiršti žemiau jo, kol ši yra išmokta."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -26874,6 +27036,10 @@ description = ["Adaptacijos „Prismeigiantis šūvis“ trukmė arba laiko nust
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP už suveikimą"
 description = ["XP gavimo derinimas adaptacijai „Prismeigiantis šūvis“."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -27010,6 +27176,10 @@ description = ["XP gavimo derinimas adaptacijai „Rikošeto strėlė“."]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Taikyti visiems sviediniams"
 description = ["Leidžia rikošeto elgsenai veikti metamus daiktus (sniego gniūžtes, kiaušinius, perlus, eliksyrus, patirties butelius), kad visi palaikomi žaidėjo sviediniai galėtų atšokti.", "Poveikis: true įjungia visuotinį rikošetą daugumai žaidėjo metamų sviedinių."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Sviediniai"
+description = ["Sviedinių esybių ar daiktų ID arba #žymos, su kuriais ji veikia, pvz., minecraft:trident ar #minecraft:arrows; * – visi.", "Poveikis: keičiami tik sąraše esantys sviediniai; užnuodytos ir spektrinės strėlės išlaiko savo efektus."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -27190,6 +27360,10 @@ description = ["Tikų vykdytojo apkrovos procentas, nuo kurio trajektorijos segm
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Peržiūros didelės apkrovos segmentų mastelis"
 description = ["Segmentų mastelis, taikomas įsijungus didelės apkrovos mažinimui.", "Poveikis: mažesnės reikšmės apkrovos šuolių metu agresyviau sumažina trajektorijos skaičiavimo kainą."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Paleidimo įrankiai"
+description = ["Lankų, arbaletų ir kitų paleidimo įrankių daiktų ID arba #žymos, su kuriais ji veikia, įskaitant modų; * – visi.", "Poveikis: suveikia tik šūviai iš sąraše esančio įrankio; Srovės trišakis – niekada."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -34245,6 +34419,7 @@ weighted = "Pasunkintas"
 keen = "Aštrus"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Sėlinkite ir sudaužykite rąstą kirviu"
 name = "Miško griūtis"
 description = "Vienas mostas nukerta visą medį su lapais tiesiai į jūsų inventorių."
 lore1 = "Rąstai per kirtį"
@@ -34259,6 +34434,7 @@ lore2 = "Lanko žala, jūsų smūgio dalis"
 lore3 = "Šarvų ardymas per krūvį"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Spustelėkite kairiuoju orą su kirviu"
 name = "Pasaulio skaldytojas"
 description = "Mestas kirvis sutrenkia žemę ten, kur nukrenta, tada skrenda atgal pro viską savo kelyje."
 lore1 = "Metimo žala, x žala artimoje kovoje"
@@ -34312,6 +34488,7 @@ lore2 = "Levitacijos lygis"
 lore3 = "Pakartotinio įkalinimo pakartotinio naudojimo laikas vienam taikiniui"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Įtempkite lanką žiūrėdami į padarą"
 name = "Tikslus skrydis"
 description = "Užfiksuotos strėlės lenkiasi į taikinį, Rikošeto strėlės atšoka toliau, o Salvė užfiksuoja kelis."
 lore1 = "Fiksavimo nuotolis"
@@ -34332,6 +34509,7 @@ name = "Spąstų strėlė"
 name = "Rikošeto strėlė"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Pakelkite skydą prieš pat smūgį"
 name = "Veidrodinė sargyba"
 description = "Laiku atliktas blokavimas panaikina smūgį ir jį atspindi, ar tai artima kova, ar sviedinys."
 lore1 = "Laiko langas po pakėlimo"
@@ -34347,6 +34525,7 @@ lore3 = "Sienos trukmė"
 lore4 = "Sienos atsinaujinimas"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Pakelkite skydą bėgimo šuolio metu"
 name = "Grūdinta egida"
 description = "Užblokuoti tikrų priešų smūgiai taiso skydą ir šarvus, kirviai negali išjungti jūsų skydo, o skydo smūgis po šuolio bėgant parbloškia priešą."
 lore1 = "Skydo taisymas už užblokuotą smūgį"
@@ -34435,6 +34614,7 @@ lore2 = "Maro plitimo spindulys"
 lore3 = "Lavono gyvybė, pridedama prie novos žalos"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Sėlinkite ir spustelėkite dešiniuoju su kaulais, kad prikeltumėte tarną; sėlinkite ir spustelėkite dešiniuoju tarną su kaulu, kad pakeistumėte jo vaidmenį"
 name = "Nemirtingasis"
 description = "Kaulai sugeria smūgius, mirties išgelbėjimas palieka jus su 1 gyvybės tašku, o jums prisikelia skeletų tarnai."
 lore1 = "Vieno kaulo sugeriamas smūgis"
@@ -34571,6 +34751,7 @@ lore4 = "Atidėta kiekvieno smūgio dalis"
 lore5 = "Gyvybių riba po išgelbėjimo"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Sėlinimas + spustelėkite dešiniuoju sprogimo kraterį laikydami laikrodį"
 name = "Laiko valdovas"
 description = "Butelis talpina daugiau, aura pagreitina pasėlius ir darbo stotis, stiprinimai trunka ilgiau, o laikrodis atkuria sprogimų žalą."
 lore1 = "Butelio talpa"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Trūksta dalies iškritusių daiktų"
 restore_protected = "Čia statyti negalima"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Sėlinimas + spustelėkite dešiniuoju su ametisto šuke."
 name = "Sustingusi akimirka"
 description = "Stazės laukas, kurį galite mesti; jūsų smūgiai jame sukausto taikinius."
 lore1 = "Lauko spindulys"
@@ -34596,6 +34778,7 @@ lore4 = "Metimo pakartotinio naudojimo laikas"
 lore5 = "Pertrauka po lauko"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Sėlinkite ir kaskite rūdą"
 name = "Pagrindinė gysla"
 description = "Visos gyslos sulūžta iš karto, išlydytos, su papildoma rūda, o padarų kūrikliai iškrenta su savo padaru."
 lore1 = "Gyslos siekis"
@@ -34632,6 +34815,7 @@ worn = "Kirtiklis nusidėvėjo"
 protected = "Sustabdyta saugomoje žemėje"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Sėlinkite kasdami, kad iškastumėte šachtą; sėlinimas + spustelėkite dešiniuoju žemę laikydami kastuvą, kad smogtumėte"
 name = "Kraštovaizdžio kūrėjas"
 description = "Iškaskite plokštumas ar šachtas minkštame grunte, sutrenkite žemės liniją ir lyginkite žemę Nivelyravimo kuoliukais."
 lore1 = "Blokai, iškasami aplink kiekvieną kasimą"
@@ -34676,6 +34860,7 @@ lore2 = "Pasėtos sėklos per sėjimą"
 lore3 = "Alkis per augimo etapą"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Spustelėkite dešiniuoju pasėlį su kapliu."
 name = "Derliaus mėnulis"
 description = "Nuima ir atsodina visą lauką iš karto, o Kaliausės prižiūri pasėlius, kol esate šalia."
 lore1 = "Lauko spindulys"
@@ -34702,11 +34887,11 @@ lore1 = "Statybininko lazdelės sienelės dydis"
 lore2 = "Blokai vienam kreidos užpildymui"
 lore3 = "Didžiausias kreidos apskritimo spindulys"
 lore4 = "Kreidos sienos aukštis"
-lore5 = "Atrakinti vientiso disko užpildymai"
+lore5 = "Atrakinti pilni užpildymai"
 overcharge = "Blokai Vienam Užpildymui"
 shape = "Kreidos užpildymo forma"
 shape_outline = "Kontūras"
-shape_disc = "Pilnas diskas"
+shape_disc = "Pilnas"
 shape_wall = "Siena"
 built = "Padėta: {placed}"
 stopped_protected = "Padėta: {placed}, sustota ties apsaugotu bloku"
@@ -34814,6 +34999,7 @@ lore5 = "Patirties lygiai už tekėlo knygą"
 library_needs = "Reikia knygos ir {levels} lygių"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Sėlinimas + spustelėkite dešiniuoju kerėjimo stalą"
 name = "Likimo audėjas"
 description = "Matykite visus pasiūlymus ir perridenkite juos su didesne lentynų galia."
 lore1 = "Pasiūlymų galios padidinimas"
@@ -34821,6 +35007,7 @@ lore2 = "Lazuritas per perridenimą"
 lore3 = "Perridenimo pakartotinio naudojimo laikas"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Sėlinimas + spustelėkite dešiniuoju priekalą laikydami daiktą, kad susietumėte; sėlinimas + spustelėkite kairiuoju kerėjimo stalą, kad jį pakeltumėte"
 name = "Sielos kaltas"
 description = "Susieta įranga išlieka po mirties, auga jums gaunant patirties, nusimeta prakeiksmus ir pakyla virš savo maksimumo."
 lore1 = "Patirties lygiai, išlaikomi mirus"
@@ -35023,7 +35210,7 @@ protected = "Čia statyti negali"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Pragaro klajūnas"
-description = "Žinkite per Nežemės lavą, plaukite per bet kokią lavą aiškiai matydami, nepaisykite ugnies ir saugokite išmestus daiktus."
+description = "Žinkite per lavą, plaukite ja aiškiai matydami, nepaisykite ugnies ir saugokite išmestus daiktus."
 lore1 = "Ėjimo lava stiprumas"
 lore2 = "Greičio premija ant sielų smėlio"
 lore3 = "Alkis per žingsnį lava"
@@ -35032,6 +35219,7 @@ lore5 = "Laikas lavoje vienam alkio taškui"
 lore6 = "Numestų daiktų plūduriavimo laikas"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Spustelėkite dešiniuoju laikydami Nuvytimo skeleto kaukolę"
 name = "Wither karalius"
 description = "Mėtykite Nuvytimo kaukoles, nepaisykite Nuvytimo ir gaukite daugiau iš Nuvytimo skeletų."
 lore1 = "Kaukolės metimo pakartotinio naudojimo laikas"
@@ -35417,7 +35605,7 @@ lore1 = "Papildoma Laiko valdovo pailginimo dalis"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Ilga žarija"
-description = "Nežemėje Viršvalandžiai suteikia Atsparumui ugniai dvigubai daugiau papildomo laiko, o Atsparumas ugniai iš maisto ar gėrimo, pavyzdžiui, Raudonosios puotos, trunka dar ilgiau."
+description = "Viršvalandžiai suteikia Atsparumui ugniai dvigubai daugiau papildomo laiko, o Atsparumas ugniai iš maisto ar gėrimo, pavyzdžiui, Raudonosios puotos, trunka dar ilgiau."
 lore1 = "Ilgesnis Atsparumas ugniai"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Laukimas per golemą"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Bazalto griovėjai"
-description = "Jūsų Griovėjo golemai Nežemėje greičiau laužo bazaltą, juodakmenį ir nežemės akmenį."
+description = "Jūsų Griovėjo golemai greičiau laužo bazaltą, juodakmenį ir nežemės akmenį."
 lore1 = "Greitesnis Pragaro uolienų valymas"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "Pavadinimai ir lygiai"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Žarijų akis"
-description = "Nežemėje Aštri akis lėtu impulsu taip pat apibrėžia senovines nuolaužas, auksuotą juodakmenį ir skrynias uolienoje aplink jus."
+description = "Aštri akis lėtu impulsu taip pat apibrėžia senovines nuolaužas, auksuotą juodakmenį ir skrynias uolienoje aplink jus."
 lore1 = "Nuotolis pro uolieną"
 lore2 = "Laikas tarp impulsų"
 
@@ -39325,7 +39513,7 @@ lore1 = "Daiktai, apimami per minutę"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Pragaro ugnies studija"
-description = "Nežemėje gauta patirtis įkrauna užkeiktą knygą pagrindinėje rankoje, aukštesniais lygiais greičiau."
+description = "Gauta patirtis įkrauna užkeiktą knygą pagrindinėje rankoje, aukštesniais lygiais greičiau."
 lore1 = "Nether krūvio daugiklis"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "Reto grobio tikimybė"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Žarijų spąstai"
-description = "Jūsų spąstai Nežemėje uždega viską, kas į juos įkliūva."
+description = "Jūsų spąstai uždega viską, kas į juos įkliūva."
 lore1 = "Dega"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "Reto trofėjaus tikimybė"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Išdegtų plytų karjeras"
-description = "Pasyvus: kasant netherrack, bazaltą ar juodakmenį Nether pasaulyje, blokas gali iškristi jau apdirbtas: netherrack kaip Nether plytos, bazaltas kaip poliruotas bazaltas, o juodakmenis kaip poliruotos juodakmenio plytos."
+description = "Pasyvus: kasant netherrack, bazaltą ar juodakmenį, blokas gali iškristi jau apdirbtas: netherrack kaip Nether plytos, bazaltas kaip poliruotas bazaltas, o juodakmenis kaip poliruotos juodakmenio plytos."
 lore1 = "Apdirbtas grobis"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "Didesnė tikimybė su Tyrinėtojo sėkme"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Griuvėsių radiniai"
-description = "Pasyvus: Nether akmuo, kurį ardote Nether pasaulyje (netherrack, bazaltas, juodakmenis ir jų poliruotos formos), retkarčiais atskleidžia radinį: dažniausiai aukso gabalėlius ar kvarcą, kartais keramikos šukę ar aukso luitą."
+description = "Pasyvus: Nether akmuo, kurį ardote (netherrack, bazaltas, juodakmenis ir jų poliruotos formos), retkarčiais atskleidžia radinį: dažniausiai aukso gabalėlius ar kvarcą, kartais keramikos šukę ar aukso luitą."
 lore1 = "Vidutiniškai ardymų per radinį"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "Knygos tikimybė per mainus"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Pelenų lobis"
-description = "Pasyvus: Nether akmuo, kurį ardote Nether pasaulyje (netherrack, bazaltas, juodakmenis ir jų poliruotos formos), gali atskleisti radinį: aukso gabalėlius, kvarcą ar liepsnos miltelius, o retai senovines nuolaužas."
+description = "Pasyvus: Nether akmuo, kurį ardote (netherrack, bazaltas, juodakmenis ir jų poliruotos formos), gali atskleisti radinį: aukso gabalėlius, kvarcą ar liepsnos miltelius, o retai senovines nuolaužas."
 lore1 = "Radinio tikimybė per ardymą"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "Išlydyta rūda"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Sieros oda"
-description = "Pasyvus: kiekvienas Nether pasaulyje suardytas Nether akmens blokas prideda krūvą, o kas kelias krūvas jūsų Atsparumas pakyla lygiu, iki ribos. Krūvos išblėsta praėjus kelioms sekundėms po paskutinio ardymo."
+description = "Pasyvus: kiekvienas suardytas Nether akmens blokas prideda krūvą, o kas kelias krūvas jūsų Atsparumas pakyla lygiu, iki ribos. Krūvos išblėsta praėjus kelioms sekundėms po paskutinio ardymo."
 lore1 = "Ardymų per Atsparumo lygį"
 lore2 = "Aukščiausias Atsparumo lygis"
 
@@ -40540,7 +40728,7 @@ lore1 = "Golemų nuotolis"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Pragaro šunys"
-description = "Pasyvus: kol esate Nether pasaulyje ar degate, jūsų augintiniai netoliese nepatiria ugnies, lavos ar magmos žalos, o jų artimosios kovos smūgiai gali uždegti taikinį."
+description = "Pasyvus: jūsų augintiniai netoliese nepatiria ugnies, lavos ar magmos žalos, o jų artimosios kovos smūgiai gali uždegti taikinį."
 lore1 = "Augintinių nuotolis"
 lore2 = "Įkandimo padegimo tikimybė"
 
@@ -40669,7 +40857,7 @@ lore1 = "Sustingdoma"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Gasto paleidimas"
-description = "Pasyvus: Nether pasaulyje gasto ugnies kamuolys ar sprogimas, kuris jus sužeidžia, išmeta jus ta kryptimi, kuria žiūrite, užuot atmetęs. Nusileidimas po to nepadaro kritimo žalos iki nustatyto aukščio."
+description = "Pasyvus: gasto ugnies kamuolys ar sprogimas, kuris jus sužeidžia, išmeta jus ta kryptimi, kuria žiūrite, užuot atmetęs. Nusileidimas po to nepadaro kritimo žalos iki nustatyto aukščio."
 lore1 = "Paleidimo atstumas"
 lore2 = "Saugus kritimo aukštis"
 
@@ -40735,7 +40923,7 @@ lore1 = "Atsparumas ugniai už augalą"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Grybų bėgikas"
-description = "Pasyvus: suvalgius Nežemės augalą su Raudonąja puota, kurį laiką bėgimas Nežemėje nekainuoja alkio, o ant nežemės akmens, bazalto, sielų smėlio ir sielų žemės bėgate greičiau."
+description = "Pasyvus: suvalgius Nežemės augalą su Raudonąja puota, kurį laiką bėgimas nekainuoja alkio, o ant nežemės akmens, bazalto, sielų smėlio ir sielų žemės bėgate greičiau."
 lore1 = "Laikas po kiekvieno augalo valgio"
 lore2 = "Greitis ant Nether akmens"
 
@@ -40746,19 +40934,19 @@ lore1 = "Šuolio atstumas"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Lavos pavadėlis"
-description = "Pasyvus: kol žingsniuojate lava Nether pasaulyje su Pragaro klajūnu (judėjimas lava stumia jus per ją), keli jūsų augintiniai šalia jūsų traukiami paskui jus ir nepatiria ugnies ar lavos žalos."
+description = "Pasyvus: kol žingsniuojate lava su Pragaro klajūnu (judėjimas lava stumia jus per ją), keli jūsų augintiniai šalia jūsų traukiami paskui jus ir nepatiria ugnies ar lavos žalos."
 lore1 = "Nešami augintiniai"
 lore2 = "Augintinių nuotolis"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lavos arklas"
-description = "Pakelkite skydą, kol žingsniuojate lava Nether pasaulyje su Pragaro klajūnu (judėjimas lava stumia jus per ją), kad pastumtumėte bangą priešais save, kuri uždega padarus prieš jus ir atmeta juos atgal. Kiekviena pataikiusi banga kainuoja vieną alkio tašką (pusė šlaunelės)."
+description = "Pakelkite skydą, kol žingsniuojate lava su Pragaro klajūnu (judėjimas lava stumia jus per ją), kad pastumtumėte bangą priešais save, kuri uždega padarus prieš jus ir atmeta juos atgal. Kiekviena pataikiusi banga kainuoja vieną alkio tašką (pusė šlaunelės)."
 lore1 = "Bangos ilgis"
 lore2 = "Degimo laikas"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Lavos čiuožėjas"
-description = "Pasyvus: kol žingsniuojate lava Nether pasaulyje su Pragaro klajūnu (judėjimas lava stumia jus per ją), bėgimas čiuožia jus beveik bėgimo greičiu, o šuolis atšoka jus aukštyn nuo lavos."
+description = "Pasyvus: kol žingsniuojate lava su Pragaro klajūnu (judėjimas lava stumia jus per ją), bėgimas čiuožia jus beveik bėgimo greičiu, o šuolis atšoka jus aukštyn nuo lavos."
 lore1 = "Bėgimo greičio"
 lore2 = "Atšokimo aukštis"
 
@@ -41741,7 +41929,7 @@ lore2 = "Pirma reikalingas bėgimas"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Trumpesnis kelias per pragarą"
-description = "Plyšio vartų kanalizavimas, pradėtas Nežemėje, trunka trumpiau, o aukščiausiu lygiu atvykus nelieka Aklumo."
+description = "Plyšio vartų kanalizavimas trunka trumpiau, o aukščiausiu lygiu atvykus nelieka Aklumo."
 lore1 = "Įprasto sutelkimo laiko"
 lore2 = "Aklumas po atvykimo"
 

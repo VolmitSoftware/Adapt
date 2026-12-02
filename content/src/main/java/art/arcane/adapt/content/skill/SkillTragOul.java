@@ -56,6 +56,7 @@ import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulFuel;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -63,7 +64,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
-import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -222,19 +222,10 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
           });
       return;
     }
-    ParticleData.DustTransition trans = new ParticleData.DustTransition(new Rgb(120, 0, 0), new Rgb(0, 190, 200), 1.2F);
-    timeline(p, FxKind.AESTHETIC, p)
-        .duration(8)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(32)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.DUST_COLOR_TRANSITION, 1.4 - (1.0 * progress), 12, 1.0, trans);
-          if (tick == 0) {
-            fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0.5, 0, 0.2, 0.02);
-            fx.chord(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
-          }
-        })
-        .start();
+    Looks.gatherRig(this, p.location(), 1.4D, 1.8D, 10, new Rgb(0, 190, 200), FxKind.AESTHETIC, p);
+    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+        .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0.5, 0, 0.2, 0.02)
+        .chord(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
   }
 
   private void playDeathDrain(PlayerRef p) {
@@ -244,14 +235,15 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
           });
       return;
     }
+    Looks.gatherRig(this, p.location(), 2.5D, 1.6D, 20, new Rgb(47, 160, 168), FxKind.AESTHETIC, p);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(20)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
           double radius = 2.5 * (1.0 - progress);
-          fx.dome(Particles.ASH, radius, 15);
-          fx.particle(Particles.SCULK_SOUL, 2, 0, 0.3, 0, radius * 0.5, 0.02);
+          fx.particle(Particles.SCULK_SOUL, 1, 0, 0.3, 0, radius * 0.5, 0.02);
+
           if (tick == 0) {
             fx.sound(Sounds.ENTITY_BLAZE_DEATH, 1.0F, 1.0F);
           } else if (tick == 10) {

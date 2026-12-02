@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -95,7 +95,7 @@ public final class RootingSmash extends PairAbility<RootingSmash.Config> {
     }
     AxesKit.cue(this, use.center(), AxesDeclarations.CUE_DIRT_RIPPLE, FxArgs.builder().number("radius", smash.radius()).build(),
         FxPriority.GAMEPLAY, player,
-        () -> fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.POOF, smash.radius(), 16, 0D));
+        () -> GearRigs.shock(this, use.center(), 0.4D, smash.radius(), Id.minecraft("rooted_dirt"), 10, FxKind.AESTHETIC, player, GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

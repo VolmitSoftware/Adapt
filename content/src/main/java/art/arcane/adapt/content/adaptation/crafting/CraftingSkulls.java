@@ -33,6 +33,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -122,10 +124,8 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
                   double rise = 0.2D + (progress * 1.2D);
                   fx.particle(Particles.SOUL, 2, 0, rise, 0, 0.1D, 0.01D);
                   fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
-                  if (tick == 0 || tick == 5) {
-                    fx.ring(Particles.SOUL, 0.4D, 8, 1.6D);
-                  }
                   if (tick == 0) {
+                    TradeLooks.crownRig(this, center.add(0D, 1.4D, 0D), 0.35D, 16, FxKind.AESTHETIC, p);
                     fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.7F, 0.6F, Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.8F, Sounds.ENTITY_SKELETON_AMBIENT, 0.4F, 0.5F);
                   }
                 })
@@ -140,9 +140,9 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
                 .burst(Particles.SOUL, 6, 0.3D)
                 .sound(Sounds.ENTITY_WITHER_SPAWN, 0.3F, 1.4F);
           } else if (result.equals(DRAGON_HEAD)) {
+            Looks.waveRig(this, center, 0.4D, 1.4D, 12, new Rgb(60, 30, 80), FxKind.AESTHETIC, p);
             fallback
-                .particle(Particles.REVERSE_PORTAL, 10, 0, 0.6D, 0, 0.4D, 0.05D)
-                .dustRing(new Rgb(30, 30, 40), 1.2D, 20, 1.2F)
+                .particle(Particles.REVERSE_PORTAL, 6, 0, 0.6D, 0, 0.4D, 0.05D)
                 .sound(Sounds.ENTITY_ENDER_DRAGON_GROWL, 0.3F, 0.8F);
           } else if (result.equals(ZOMBIE_HEAD)) {
             fallback

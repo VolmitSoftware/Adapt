@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -11,7 +13,6 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -166,8 +167,11 @@ public final class SkullFlask extends PairAbility<SkullFlask.Config> {
       }
     }
     pulse(use.player(), center, effects, radius, share, dosed, getConfig().cloudTicks);
+    GearRigs.fence(this, center, radius, 0.7D, GearRigs.WITCH, Math.max(10, getConfig().cloudTicks), FxKind.FUNCTIONAL, use.player(),
+        GearRigs.EVERYONE);
+    GearRigs.halo(this, center.add(0D, 0.05D, 0D), Vec3.UP, radius * 0.3D, radius * 0.9D, Id.minecraft("purple_stained_glass"), 12, FxKind.FUNCTIONAL,
+        use.player(), GearRigs.EVERYONE);
     fx(center.add(0D, 0.3D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .ring(Particles.WITCH, radius, 20, 0.1D)
         .sound(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 1.6F);
     return Outcome.INSTANT;
   }

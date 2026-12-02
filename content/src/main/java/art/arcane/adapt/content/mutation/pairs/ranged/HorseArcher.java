@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +31,8 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -92,7 +95,7 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0) {
       return;
     }
@@ -107,7 +110,7 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Double bonus = BONUS.get(e.damager());
-    if (bonus != null && ArrowShots.archer(e) != null) {
+    if (bonus != null && ArrowShots.archer(e, getConfig().projectiles) != null) {
       e.setDamage(e.damage() * (1D + bonus));
     }
   }
@@ -124,7 +127,7 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
     double bonus = share * byLevel(getConfig().maxBonusByLevel, use.level());
     ProjectileRef arrow = ArrowShots.arrow(shot);
     double damage = arrow.damage() * (1D + bonus);
-    if (RangedFidelity.adoptArrow(arrow, (BoltSpec.Builder spec) -> spec.damage(damage)
+    if (ArrowShots.movable(arrow) && RangedFidelity.adoptArrow(arrow, (BoltSpec.Builder spec) -> spec.damage(damage)
         .inheritsMotion(getConfig().carriedSpeed)).isPresent()) {
       cue(use.player().location(), new FxCue(RangedPairCues.HORSE_ARCHER, FxArgs.builder().vector("direction", ride.withY(0D))
               .number("share", share).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> {
@@ -166,6 +169,10 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
 
   @ConfigDescription("Arrows loosed while your own horse gallops take some of its speed and hit harder the faster you ride.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Most extra damage, at full gallop, at levels 1, 2 and 3.", impact = "Higher values make mounted shots hit harder.")
     double[] maxBonusByLevel = {0.15D, 0.25D, 0.35D};
     @ConfigDoc(value = "Least horizontal mount speed that counts as galloping, in blocks per tick.", impact = "Higher values need a faster ride before shots gain anything.")

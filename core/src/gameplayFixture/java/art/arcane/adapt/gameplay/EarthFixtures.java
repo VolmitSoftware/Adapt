@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import java.util.Set;
 
 public final class EarthFixtures {
-    private static final Set<String> STAGES = Set.of("earth-burrow", "earth-chisel", "earth-trophy", "earth-quarry", "earth-spelunker", "earth-omni", "earth-repair", "earth-graves", "earth-treasure", "earth-seismic");
+    private static final Set<String> STAGES = Set.of("earth-burrow", "earth-chisel", "earth-trophy", "earth-quarry", "earth-spelunker", "earth-omni", "earth-repair", "earth-graves", "earth-treasure", "earth-seismic", "earth-glow");
 
     private EarthFixtures() {
     }
@@ -46,6 +46,10 @@ public final class EarthFixtures {
                 Fixtures.set(arena, 3, 100, 1, "diamond_ore");
                 Fixtures.give(actor, "glow_berries", 3);
                 Fixtures.give(actor, "diamond_ore", 1);
+            }
+            case "earth-glow" -> {
+                Fixtures.set(arena, 3, 100, 0, "diamond_ore");
+                Fixtures.give(actor, "golden_helmet", 1);
             }
             case "earth-omni" -> {
                 Fixtures.give(actor, "diamond_axe", 1);

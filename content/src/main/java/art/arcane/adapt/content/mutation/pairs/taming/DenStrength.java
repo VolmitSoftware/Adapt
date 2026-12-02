@@ -6,7 +6,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -14,6 +13,7 @@ import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Taming leading Pickaxe, third ability: a kill one of your pets lands below ground gives you a Stone Skin stack;
@@ -64,7 +65,8 @@ public final class DenStrength extends PairAbility<DenStrength.Config> {
     Loc from = use.target() == null ? player.location().add(0, 1, 0) : use.target().location().add(0, 0.6D, 0);
     GuardFx.cue(this, from, TamingDeclarations.CUE_STONE_FLECKS, PetFx.span(from, player.location().add(0, 1, 0)),
         FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
-        (FxEmitter fx) -> fx.dome(Particles.CLOUD, 1.2D, 8));
+        (FxEmitter fx) -> Looks.shellRig(this, player.location(), 1.2D, true, 16, Rgb.of(0x96928A), FxKind.FUNCTIONAL,
+            player));
     return Outcome.INSTANT;
   }
 

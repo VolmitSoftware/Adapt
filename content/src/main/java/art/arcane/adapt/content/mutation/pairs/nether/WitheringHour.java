@@ -8,6 +8,8 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,7 +37,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * Nether leading Chronos, first ability: a wither skull you throw opens a Time Bomb field where it hits. Mobs inside
- * are slowed and withered, and arrows flying in stop dead.
+ * are slowed and withered, and arrows flying in stop dead. A cage of ribs stands over the field while it lasts.
  */
 public final class WitheringHour extends PairAbility<WitheringHour.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
@@ -81,9 +83,13 @@ public final class WitheringHour extends PairAbility<WitheringHour.Config> {
       return Outcome.INSTANT;
     }
     pulse(use.player(), center, radius, ticks);
-    fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .dome(Particles.SOUL, radius, 24)
-        .sound(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 0.6F);
+    cue(center, new FxCue(NetherDeclarations.Cues.WITHERING_HOUR, FxArgs.builder().number("radius", radius)
+            .integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
+        (FxEmitter fallback) -> {
+          fallback.particle(Particles.SOUL, 4, 0D, 0.8D, 0D, radius * 0.3D, 0.02D)
+              .sound(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 0.6F);
+          HourCage.open(this, center, radius, ticks, use.player());
+        });
     return Outcome.INSTANT;
   }
 

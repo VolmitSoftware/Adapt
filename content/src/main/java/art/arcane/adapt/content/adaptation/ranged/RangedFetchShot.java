@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -30,7 +31,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
@@ -119,6 +120,7 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
     ProjectileRef projectile = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(projectile)
         || projectile.type().equals(FISHING_BOBBER)
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)
         || !(projectile.shooter() instanceof PlayerRef p)) {
       return;
     }
@@ -150,9 +152,10 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
   private void fetchedOne(PlayerRef player, Loc from) {
     Loc eye = player.eyeLocation();
     cue(from, new FxCue(RangedFidelity.CUE_FETCH, FxArgs.builder().vector("to", eye.position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter
-        .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
-        .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.8F));
+        (FxEmitter emitter) -> {
+          GearRigs.streak(this, from, eye.position(), GearRigs.VOID, 0.06D, 8, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          emitter.chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.8F);
+        });
   }
 
   private void fetchedAll(PlayerRef player, int fetched) {
@@ -179,6 +182,8 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
 
   @ConfigDescription("Shoot dropped items with projectiles to pull them straight into your inventory.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = "Controls Radius Base for the Ranged Fetch Shot adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double radiusBase = 1.6;
     @ConfigDoc(value = "Controls Radius Factor for the Ranged Fetch Shot adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

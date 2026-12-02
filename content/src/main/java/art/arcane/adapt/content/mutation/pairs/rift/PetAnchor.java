@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -70,9 +71,10 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
     Loc hit = RiftMoves.from(e).add(0D, 1D, 0D);
     RiftBlinkShifts.redirect(e, spot);
     RiftFidelity.tether(use.player(), "pet-anchor", hit, pet.location().add(0D, 0.5D, 0D), 20);
-    cue(pet.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
-        .ring(Particles.PORTAL, 0.8D, 12, 0.1D)
-        .particle(Particles.HEART, 2, 0, 0.8D, 0, 0.3D, 0D));
+    cue(pet.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.HEART, 2, 0, 0.8D, 0, 0.3D, 0D);
+      RiftCues.riseRig(this, pet.location(), use.player(), 1.6D);
+    });
     return Outcome.INSTANT;
   }
 

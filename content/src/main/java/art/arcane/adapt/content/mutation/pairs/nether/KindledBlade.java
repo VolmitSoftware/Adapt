@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -83,10 +84,11 @@ public final class KindledBlade extends PairAbility<KindledBlade.Config> {
     kindledUntil.put(player.uuid(), System.currentTimeMillis() + millis);
     e.setDamage(e.damage() + NetherKit.magmaBonus(player));
     AxeFidelity.cue(this, player, NetherDeclarations.Cues.BLADE_FLAME, FxArgs.builder().integer("stacks", 3).build(),
-        FxPriority.COMBAT, FxKind.FUNCTIONAL, player, () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT,
-            FxKind.FUNCTIONAL, player)
-            .helix(Particles.FLAME, 0.5D, 1.8D, 10, 0D)
-            .sound(Sounds.ITEM_FIRECHARGE_USE, 0.4F, 1.4F));
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, player, () -> {
+          ElementLooks.flamesRig(this, player.location(), 0.5D, 0.9D, false, 12, FxKind.FUNCTIONAL, player);
+          fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.ITEM_FIRECHARGE_USE, 0.4F, 1.4F);
+        });
+
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

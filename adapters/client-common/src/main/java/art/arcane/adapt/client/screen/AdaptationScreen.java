@@ -33,6 +33,7 @@ import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.RequirementView;
 import art.arcane.adapt.client.view.SkillView;
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,8 +46,8 @@ import java.util.Objects;
  * edge: icon, name and level with the level pips, the description, then at the foot a line that says what blocks an
  * action and the action row; it stays put while the right page turns. On a client with key mappings the keys that
  * activate the adaptation sit under the description, each rebound by pressing a key or reset to its default, written
- * through the game's key mappings. The right page says how it is set: the
- * adaptations it requires, the recipes it unlocks and its preferences, each under a heading, running on to further
+ * through the game's key mappings; an adaptation no key activates shows its usage line there instead. The right page
+ * says how it is set: the adaptations it requires, the recipes it unlocks and its preferences, each under a heading, running on to further
  * leaves when they do not fit. Beside recipes on a spread the preferences keep to the foot of the right page. The shown level's stat lines, under a "Level" heading, sit on the left page just above the actions when there
  * are settings and the left page has room for them, and lead the right page otherwise.
  *
@@ -85,6 +86,7 @@ public final class AdaptationScreen extends AdaptScreen {
     private final Tag permanentTag;
     private final Tag debugTag;
     private final Label notice;
+    private final Label usage;
     private final ActionRow actionRow;
     private final LevelTrack track;
     private final StatChip costChip;
@@ -133,6 +135,7 @@ public final class AdaptationScreen extends AdaptScreen {
         track = summary.add(new LevelTrack("levels", this::pick));
         description = new TextBox("description", "");
         notice = new Label("notice", "").setWrap(true);
+        usage = new Label("usage", "").setWrap(true).setColor(Palette.muted());
         levelHeading = new SectionHeading("heading:level", "");
         stats = new StatsBox();
         requirementsHeading = new SectionHeading("heading:requirements", ScreenText.REQUIREMENTS.text());
@@ -251,6 +254,9 @@ public final class AdaptationScreen extends AdaptScreen {
         flow.add(summary);
         flow.text(description, least);
         flow.add(notice);
+        if (usage.visible()) {
+            flow.add(usage);
+        }
         if (!keyNodes.isEmpty()) {
             flow.heading(keysHeading);
             for (int index = 0; index < keyNodes.size(); index++) {
@@ -319,6 +325,9 @@ public final class AdaptationScreen extends AdaptScreen {
         int used = summary.preferredHeight(width, metrics) + PAGE_GAP
                 + (shrink ? Math.min(text, metrics.lineHeight() * DESCRIPTION_LINES) : text)
                 + SECTION_GAP + levelHeading.preferredHeight(width, metrics) + PAGE_GAP + stats.preferredHeight(width, metrics);
+        if (usage.visible()) {
+            used += PAGE_GAP + usage.preferredHeight(width, metrics);
+        }
         if (!keyNodes.isEmpty()) {
             used += SECTION_GAP + keysHeading.preferredHeight(width, metrics);
             for (int index = 0; index < keyNodes.size(); index++) {
@@ -444,6 +453,8 @@ public final class AdaptationScreen extends AdaptScreen {
         tools.update(catalog, player, open && unlocked.isEmpty() ? router().state().tools(adaptationId) : List.of());
         summary.setVisible(ready);
         description.setVisible(ready && !LegacyText.isBlank(adaptation.description()));
+        usage.setVisible(ready && keyNodes.isEmpty() && !LegacyText.isBlank(adaptation.usage()));
+        usage.setText(ready ? AdaptationUsage.BULLET + LegacyText.strip(adaptation.usage()).strip() : "");
         track.setVisible(open && adaptation.maxLevel() > 0);
         notice.setVisible(!open);
         boolean levels = open && adaptation.maxLevel() > 0;

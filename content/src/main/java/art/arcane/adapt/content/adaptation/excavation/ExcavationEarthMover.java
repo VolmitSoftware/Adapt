@@ -41,6 +41,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -55,6 +56,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -65,6 +67,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.Config> {
   static final int WAVE_TRAVEL_TICKS = 8;
+  private static final Rgb EARTH = new Rgb(134, 96, 67);
   public static final Id ID = Id.adapt("excavation/earth_mover");
   public static final PlayerPreference<CommonPreferences.Toggle> IGNORE_PASSIVE = CommonPreferences.toggle("ignore-passive", Text.key("adapt.excavation.preferences.excavationearthmover.ignore-passive"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.excavation.preferences.excavationearthmover.food-reserve"), CommonPreferences.Toggle.OFF);
@@ -307,11 +310,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          double r = 0.4D + ((radius - 0.4D) * progress);
-          int points = 10 + (int) (progress * 14);
-          fx.ring(Particles.itemCrack(dirt), r, points, 0.2D);
-          fx.ring(Particles.CLOUD, r, Math.max(8, points / 2), 0.15D);
           if (tick == 0) {
+            Looks.wave(this, center, 0.4D, radius, 9, EARTH, FxKind.FUNCTIONAL, p);
+            fx.particle(Particles.itemCrack(dirt), 6, 0, 0.2D, 0, 0.4D, 0.05D);
             fx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1.0f, 0.6f, Sounds.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.4f, 0.5f, Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.5f, 0.6f);
           }
           if (tick == 7 && radius > 5.0D) {

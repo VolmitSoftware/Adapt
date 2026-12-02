@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -84,9 +85,10 @@ public final class AshCover extends PairAbility<AshCover.Config> {
         getConfig().cloudRadius, (int) (millis / 50L), player).isPresent()) {
       return Outcome.lasting(player, (int) (millis / 50L));
     }
+    Looks.shell(this, player.location(), getConfig().cloudRadius, true, 24, ASH, FxKind.FUNCTIONAL, player);
     fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .dome(Particles.ASH, 2D, 30)
         .burst(Particles.SMOKE, 10, 1D)
+
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F);
     return Outcome.lasting(player, (int) (millis / 50L));
   }

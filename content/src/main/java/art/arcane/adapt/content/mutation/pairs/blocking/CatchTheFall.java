@@ -1,12 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -63,9 +64,10 @@ public final class CatchTheFall extends PairAbility<CatchTheFall.Config> {
     Loc to = victim.location().add(0, 1D, 0);
     GuardFx.cue(this, guard.eyeLocation(), BlockingDeclarations.CUE_INTERPOSE,
         FxArgs.builder().vector("to", to.position()).flag("soften", true).build(), FxPriority.COMBAT, guard,
-        (FxEmitter emitter) -> emitter
-            .line(Particles.END_ROD, to.x(), to.y(), to.z(), 6)
-            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F));
+        (FxEmitter emitter) -> {
+          GearRigs.streak(this, guard.eyeLocation(), to.position(), GearRigs.ROD, 0.12D, 8, FxKind.AESTHETIC, guard, GearRigs.FALLBACK);
+          emitter.sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F);
+        });
     return Outcome.INSTANT;
   }
 

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -200,9 +201,10 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     addStat(blocker, "blocking.shield-wall.damage-shielded", shielded);
     Vec3 look = blocker.eyeLocation().direction();
     Loc shield = blocker.eyeLocation().add(look.x() * 0.55D, look.y() * 0.55D, look.z() * 0.55D);
-    cue(shield, new FxCue(BlockingDeclarations.CUE_WALL_BRACE, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, blocker, (FxEmitter fallback) -> fallback
-        .ring(Particles.END_ROD, 0.45D, 6, 0)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F));
+    cue(shield, new FxCue(BlockingDeclarations.CUE_WALL_BRACE, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, blocker, (FxEmitter fallback) -> {
+      GearRigs.pop(this, shield, look, GearRigs.SHIELD, 0.8D, 8, FxKind.AESTHETIC, blocker, GearRigs.FALLBACK);
+      fallback.sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F);
+    });
   }
 
   private void impactCue(PlayerRef ally, PlayerRef blocker) {

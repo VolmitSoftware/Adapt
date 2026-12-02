@@ -9,12 +9,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -91,9 +92,11 @@ public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
     if (LayerPort.current().available()) {
       LayerPort.current().show(target, LayerSpec.of(LAYER_TRIPPED).forTicks(ticks));
     }
-    cue(target.location(), AgilityMoves.cue(CUE_TRIP, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
-        .ring(Particles.CRIT, 0.8D, 8, 0.1D)
-        .sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 1F));
+    cue(target.location(), AgilityMoves.cue(CUE_TRIP, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> {
+      MotionRigs.gust(this, target.location(), 0.3D, 1.5D, 9, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, use.player());
+      MotionRigs.impact(this, target.location().add(0D, 0.6D, 0D), 1.0D, Rgb.of(0xFFFFFF), 6, FxKind.AESTHETIC, use.player());
+      fx.sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 1F);
+    });
     return Outcome.lasting(target, ticks);
   }
 

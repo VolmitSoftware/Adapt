@@ -130,12 +130,12 @@ public final class PreviewSamples {
             powers.add(level == 1 ? power : 0);
             stats.add(List.of("§a+ " + (level * 10) + "% §7strength", "§c- " + (level * 2) + " §7hunger per use"));
         }
-        return new AdaptationView(id, skillId, name, description, IconRef.item(icon), true, maxLevel, permanent, costs, costs,
+        return new AdaptationView(id, skillId, name, description, "", IconRef.item(icon), true, maxLevel, permanent, costs, costs,
                 powers, requirements, stats, preferences, groups);
     }
 
     private static AdaptationView disabled(AdaptationView view) {
-        return new AdaptationView(view.id(), view.skillId(), view.name(), view.description(), view.icon(), false, view.maxLevel(),
+        return new AdaptationView(view.id(), view.skillId(), view.name(), view.description(), view.usage(), view.icon(), false, view.maxLevel(),
                 view.permanent(), view.knowledgeCosts(), view.refunds(), view.powerCosts(), view.requirements(), view.statLines(),
                 view.preferences(), view.preferenceGroups());
     }

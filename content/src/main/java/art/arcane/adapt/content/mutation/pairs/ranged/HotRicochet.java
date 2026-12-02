@@ -19,6 +19,7 @@ import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +33,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -56,7 +59,7 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || e.hitFace() == null || BURNING.has(e.projectile()) || !HOT.contains(e.hitBlock().type().path())
         || getActiveLevel(player) <= 0) {
       return;
@@ -67,7 +70,7 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Integer ticks = BURNING.get(e.damager());
-    if (ticks != null && ArrowShots.archer(e) != null) {
+    if (ticks != null && ArrowShots.archer(e, getConfig().projectiles) != null) {
       e.entity().setFireTicks(Math.max(e.entity().fireTicks(), ticks));
     }
   }
@@ -89,11 +92,19 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
     int ticks = byLevel(getConfig().burnTicksByLevel, use.level());
     Loc from = arrow.location().add(normal.multiply(0.2D));
     arrow.setFireTicks(ticks);
-    Optional<Bolt> bolt = RangedFidelity.seek(arrow, null, BoltSpec.builder(RangedFidelity.STYLE_FLAME_BOLT)
+    if (!ArrowShots.movable(arrow)) {
+      BURNING.set(arrow, ticks);
+      arrow.setVelocity(bounced);
+      e.setCancelled(true);
+      cue(from, new FxCue(RangedPairCues.HOT_RICOCHET, FxArgs.builder().vector("direction", bounced).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 8, 0.2D));
+      return Outcome.INSTANT;
+    }
+    Optional<Bolt> bolt = RangedFidelity.adopt(arrow, BoltSpec.builder(RangedFidelity.STYLE_FLAME_BOLT)
         .damage(arrow.damage())
         .pierce(arrow.pierceLevel())
         .trail(Id.adapt("ember"))
-        .build(), 0.0D);
+        .build());
     if (bolt.isPresent()) {
       BURNING.set(arrow, ticks);
       bolt.get().steer(bounced);
@@ -118,6 +129,8 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
 
   @ConfigDescription("Arrows bounce off netherrack, magma and basalt and come off the bounce burning.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks a target struck by the burning arrow burns at levels 1, 2 and 3.", impact = "Higher values burn longer.")
     int[] burnTicksByLevel = {40, 60, 80};
     @ConfigDoc(value = "Share of its speed the arrow keeps off the bounce.", impact = "Higher values keep bounced arrows faster.")

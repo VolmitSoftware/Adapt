@@ -53,6 +53,7 @@ import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingFuel;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.FateWeaver;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.Soulforged;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -218,8 +219,9 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
         .frame((f, tick, progress) -> {
           f.particle(Particles.ENCHANT, 2, 0, 0, 0, 0.5D, 0.08D);
           if (tick == 0) {
-            f.dome(Particles.END_ROD, 1.6D, 12)
-                .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.0F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.3F);
+            TradeLooks.glyphsRig(this, location.add(0D, -0.9D, 0D), 1.6D, 0.8D, 1.2D, false, 20, new Rgb(186, 120, 255),
+                FxKind.AESTHETIC, cause);
+            f.chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.0F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.3F);
           }
         })
         .start();

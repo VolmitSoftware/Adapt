@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -28,6 +29,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -59,7 +62,7 @@ public final class PollenArrow extends PairAbility<PollenArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     ItemRef off = player == null ? null : player.inventory().offHand();
     if (off != null && !off.isEmpty() && FLOWERS.contains(off.type().path()) && getActiveLevel(player) > 0) {
       POLLEN.set(ArrowShots.arrow(e), true);
@@ -68,7 +71,7 @@ public final class PollenArrow extends PairAbility<PollenArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = POLLEN.has(e.projectile()) && !e.isCancelled() ? ArrowShots.owner(e.projectile()) : null;
+    PlayerRef player = POLLEN.has(e.projectile()) && !e.isCancelled() ? ArrowShots.owner(e.projectile(), getConfig().projectiles) : null;
     if (player == null || getActiveLevel(player) <= 0) {
       return;
     }
@@ -112,6 +115,10 @@ public final class PollenArrow extends PairAbility<PollenArrow.Config> {
 
   @ConfigDescription("An arrow fired with a flower in the off hand bursts in pollen, growing the crops around where it lands.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks around the landing that crops grow in at levels 1, 2 and 3.", impact = "Higher values grow wider fields.")
     int[] radiusByLevel = {3, 4, 5};
     @ConfigDoc(value = "Growth stages each crop gains.", impact = "Higher values ripen crops faster.")

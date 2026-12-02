@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -239,10 +241,13 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
 
   void playSalvageEffects(PlayerRef player, BlockRef block) {
     cue(block.location().add(0.5D, 1.0D, 0.5D), FxCue.of(SeaborneDeclarations.Cues.SALVAGE), FxPriority.GAMEPLAY,
-        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-            .ring(Particles.GLOW, 0.6D, 12, 0.3D)
-            .particle(Particles.END_ROD, 6, 0D, 0.3D, 0D, 0.35D, 0.02D)
-            .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.6F));
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          Looks.gatherRig(this, block.location().add(0.5D, 1.0D, 0.5D), 0.8D, 1.1D, 14, new Rgb(92, 190, 230), FxKind.AESTHETIC,
+              player);
+          fx.particle(Particles.END_ROD, 3, 0D, 0.3D, 0D, 0.35D, 0.02D)
+              .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.6F);
+        });
+
   }
 
   private static boolean isSubmerged(BlockRef block) {

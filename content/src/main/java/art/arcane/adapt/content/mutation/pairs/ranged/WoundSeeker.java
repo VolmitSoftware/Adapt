@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -22,6 +23,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Trag'Oul, second ability: an arrow loosed toward creatures Death Sense would show as badly wounded
@@ -52,7 +56,7 @@ public final class WoundSeeker extends PairAbility<WoundSeeker.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player != null && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, e);
     }
@@ -98,6 +102,10 @@ public final class WoundSeeker extends PairAbility<WoundSeeker.Config> {
 
   @ConfigDescription("Arrows seek badly wounded creatures you aim near, from farther away than sound ones.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks of seeking range wounded creatures add at levels 1, 2 and 3.", impact = "Higher values lock on from farther.")
     double[] extraRangeByLevel = {4D, 8D, 12D};
     @ConfigDoc(value = "Seeking range before the wounded bonus, in blocks.", impact = "Higher values lock on from farther.")

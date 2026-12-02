@@ -18,6 +18,7 @@ import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,7 +61,7 @@ public final class DiggingShot extends PairAbility<DiggingShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || e.hitFace() == null || !ExcavationSoftFall.isSoftGround(e.hitBlock().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -156,6 +157,8 @@ public final class DiggingShot extends PairAbility<DiggingShot.Config> {
 
   @ConfigDescription("An arrow that hits soft ground digs it out into your inventory, with neighbours from level 2.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Farthest a dug block may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values dig from farther.")
     double[] rangeByLevel = {24D, 32D, 40D};
     @ConfigDoc(value = "Neighbours dug with the hit block at levels 1, 2 and 3.", impact = "Higher values carve wider.")

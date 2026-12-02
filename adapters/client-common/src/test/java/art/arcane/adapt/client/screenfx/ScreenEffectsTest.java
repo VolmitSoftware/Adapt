@@ -121,10 +121,11 @@ class ScreenEffectsTest {
 
         ScreenOverlay.draw(draw, effects, 0L);
 
-        assertTrue(draw.calls().size() > 4 * 40);
+        assertTrue(draw.calls().size() > 4 * 30);
+        assertTrue(draw.calls().size() <= 4 * 48);
         assertEquals(0, draw.calls().size() % 4);
-        assertTrue(draw.calls().get(0).startsWith("fill 0,0,320,1 "));
-        assertTrue(draw.calls().get(2).startsWith("fill 0,0,1,240 "));
+        assertTrue(draw.calls().get(0).startsWith("fill 0,0,320,2 "));
+        assertTrue(draw.calls().get(2).startsWith("fill 0,0,2,240 "));
     }
 
     @Test

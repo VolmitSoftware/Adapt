@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
-import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -15,9 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBastionStance;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -27,6 +28,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Blocking, first ability: sneaking still with a shield in the off hand keeps Bastion Stance's
@@ -46,7 +50,7 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0 || !planted(player)) {
       return;
     }
@@ -59,12 +63,12 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
       return;
     }
     Double bonus = BONUS.get(e.damager());
-    if (bonus != null && ArrowShots.archer(e) != null) {
+    if (bonus != null && ArrowShots.archer(e, getConfig().projectiles) != null) {
       e.setDamage(e.damage() * (1D + bonus));
       return;
     }
     if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef
-        && ArrowShots.drawing(defender) && planted(defender) && getActiveLevel(defender) > 0) {
+        && ShotFilter.launcher(getConfig().launchers, defender.activeItem()) && planted(defender) && getActiveLevel(defender) > 0) {
       fire(defender, null, defender.location(), false, e);
     }
   }
@@ -101,6 +105,10 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
 
   @ConfigDescription("Sneaking still with a shield keeps Bastion Stance while drawing, and stance arrows take part of Heavy Draw's bonus at full speed.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of Heavy Draw's damage bonus that stance arrows get at levels 1, 2 and 3. Stormshot's bonus counts when held; Heavy Draw counts as level 1 when not learned.", impact = "Higher values make stance arrows hit harder.")
     double[] bonusShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Largest squared horizontal speed, in blocks per tick, that still counts as standing still.", impact = "Higher values let the stance hold while drifting.")

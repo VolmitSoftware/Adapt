@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +28,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,7 +54,7 @@ public final class SplittingArrows extends PairAbility<SplittingArrows.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.owner(e.damager());
+    PlayerRef player = ArrowShots.owner(e.damager(), getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || target.uuid().equals(player.uuid()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -93,6 +96,8 @@ public final class SplittingArrows extends PairAbility<SplittingArrows.Config> {
 
   @ConfigDescription("Arrows strip armor in Sunder layers and disable raised shields as Shield Splitter does.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of Sunder's stack cap arrows reach at levels 1, 2 and 3.", impact = "Higher values strip more armor.")
     double[] capShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Ticks a raised shield is disabled by an arrow at levels 1, 2 and 3.", impact = "Higher values keep shields down longer.")

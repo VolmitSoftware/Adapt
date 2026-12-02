@@ -22,6 +22,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.input.Subscription;
@@ -143,9 +144,10 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
     withPlayerThread(p, () -> {
       p.openStation(CraftingStation.STONECUTTER);
-      cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.SAVANT_BLADE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-          .helix(Particles.ENCHANT, 0.5D, 1.6D, 12, 0)
-          .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f));
+      cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.SAVANT_BLADE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+        Looks.gatherRig(this, p.location(), 0.7D, 1.6D, 10, fallback.color(), FxKind.AESTHETIC, p);
+        fallback.chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f);
+      });
       addStat(p, "architect.stonecutter-savant.uses", 1);
       xp(p, getConfig().xpPerUse);
     });

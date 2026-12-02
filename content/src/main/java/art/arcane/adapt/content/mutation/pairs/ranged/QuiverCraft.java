@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBulkArtisan;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,7 +56,7 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ArrowShots.holds(e.item(), ArrowShots.BOW) || getActiveLevel(player) <= 0
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
         || player.gameMode() == GameMode.CREATIVE || hasAmmo(player.inventory())) {
       return;
     }
@@ -116,6 +118,8 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
 
   @ConfigDescription("Drawing a bow with no arrows crafts a few from flint, sticks and feathers, more with Bulk Artisan.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Arrows one empty draw crafts at levels 1, 2 and 3.", impact = "Higher values craft more arrows per draw.")
     int[] arrowsByLevel = {2, 4, 8};
     @ConfigDoc(value = "Arrows made from one flint, one stick and one feather.", impact = "Higher values spend fewer materials per arrow.")

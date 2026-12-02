@@ -11,6 +11,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +21,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,7 +48,7 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -92,6 +95,8 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
 
   @ConfigDescription("Pinning Shot hits add Aberrant Touch stacks, and enough of them root the creature.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Aberrant Touch stacks each pinning hit adds at levels 1, 2 and 3.", impact = "Higher values root sooner.")
     int[] stacksPerHitByLevel = {1, 1, 2};
     @ConfigDoc(value = "Ticks a rooted creature stays in place at levels 1, 2 and 3.", impact = "Higher values hold it longer.")

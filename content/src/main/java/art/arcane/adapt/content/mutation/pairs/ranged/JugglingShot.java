@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +27,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,7 +53,7 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void lift(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player != null && e.entity() instanceof LivingRef target && !target.hasEffect(LEVITATION) && getActiveLevel(player) > 0) {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && target.hasEffect(LEVITATION)) {
@@ -93,6 +96,8 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
 
   @ConfigDescription("A falling sword crit on a creature your arrow lifted deals extra damage.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Extra damage of the falling swing at levels 1, 2 and 3.", impact = "Higher values make the juggle hit harder.")
     double[] bonusDamageByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Ticks after the lift in which the swing counts.", impact = "Higher values give more time to close in.")

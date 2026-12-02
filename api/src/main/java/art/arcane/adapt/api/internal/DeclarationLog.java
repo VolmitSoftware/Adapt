@@ -89,6 +89,16 @@ public final class DeclarationLog {
     return CUES.get(id);
   }
 
+  /** Whether a declared binding activates the adaptation, mutated adaptation or signature {@code owner}. */
+  public static synchronized boolean bound(Id owner) {
+    for (Binding binding : BINDINGS.values()) {
+      if (binding.ownedBy(owner)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** The declared sound under this id, or null. */
   public static synchronized SoundDefinition sound(Id id) {
     return SOUNDS.get(id);

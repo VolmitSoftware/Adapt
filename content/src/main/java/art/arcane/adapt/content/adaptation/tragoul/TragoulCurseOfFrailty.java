@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -266,13 +267,14 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
   }
 
   private void curseParticles(LivingRef target, boolean heavy, PlayerRef cause) {
+    Looks.waveRig(this, target.location(), 1.5D, 0.4D, 6, FRAILTY_GREEN, FxKind.FUNCTIONAL, cause);
     timeline(target, FxKind.FUNCTIONAL, cause)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
-          fx.dustRing(FRAILTY_GREEN, 1.5 - (1.0 * progress), 8, 0.1F);
           if (tick == 0) {
+
             fx.particle(Particles.WARPED_SPORE, 20, 0, 1.0, 0, 0.3, 0.02);
             fx.particle(Particles.WITCH, 3, 0, 1.8, 0, 0.2, 0.01);
             fx.chord(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.35F, 1.7F, Sounds.ENTITY_ZOMBIE_INFECT, 0.25F, 0.7F);

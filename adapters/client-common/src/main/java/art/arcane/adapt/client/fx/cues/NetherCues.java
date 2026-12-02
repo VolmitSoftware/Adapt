@@ -1,7 +1,10 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.client.fx.CueInstance;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.world.AimArc;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -36,15 +39,12 @@ public final class NetherCues {
     /** Height of the clock face over the field's foot, clear of the block a skull struck. */
     private static final double HOUR_FACE = 0.6D;
     static final int HOUR_MARKS = 12;
-    /** Life of the mark sprite in ticks; the hand is redrawn once per life so one hand shows at a time. */
-    private static final int HOUR_MARK_LIFE = 10;
-    /** Ticks between redraws of one hour mark, under the mark's life so the face never blinks. */
-    private static final int HOUR_MARK_PERIOD = 8;
-    /** Ticks between redraws of one rib, the beads on it and how far up the rib they crawl each tick. */
-    private static final int HOUR_RIB_PERIOD = 3;
-    private static final int HOUR_BEADS = 6;
-    private static final double HOUR_CRAWL = 0.03D;
-    private static final Rgb HAND = new Rgb(190, 250, 255);
+    private static final Id HOUR_RIBS = Shells.texture("hour_ribs");
+    private static final Id HOUR_DIAL = Shells.texture("hour_dial");
+    private static final Id HOUR_HAND = Shells.texture("hour_hand");
+    private static final int HOUR_RINGS = 8;
+    private static final double[] HOUR_FADES = {0.0D, 0.8D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D};
+    private static final double TAU = Math.PI * 2.0D;
 
     private NetherCues() {
     }
@@ -74,27 +74,26 @@ public final class NetherCues {
             double radius = k.number("radius", 2.0D);
             Vec3 into = k.vector("velocity", Vec3.UP);
             if (k.at(0)) {
-                k.cone(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), into.multiply(-1.0D), 60.0D, 8, 0.1D, 0.3D);
+                k.cone(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), into.multiply(-1.0D), 60.0D, 5, 0.1D, 0.3D);
                 k.sound("minecraft:entity.wither.break_block", 0.5D, 1.4D);
                 if (k.flag("block")) {
-                    k.sphere(k.block(Id.minecraft("soul_sand")), k.anchor(), 0.3D, 6, 0.15D, false);
+                    k.scatter(k.block(Id.minecraft("soul_sand")), k.anchor(), 4, 0.2D, 0.1D);
                 }
             }
-            if (k.age() < 7 && k.every(2)) {
-                k.ring(k.brush("adapt:ash_fall", "minecraft:ash"), k.anchor(), radius * (k.age() + 1) / 7.0D, 10, 0.02D, 0.02D);
-            }
+            double run = Shells.ease((k.age() + 1.0D) / 7.0D);
+            double fade = Looks.strength(k, 1.0D, 5.0D);
+            Looks.wave(k, 0, k.anchor(), 0.3D, radius, 0x5A7880);
+            ElementLooks.flames(k, 2, k.anchor(), 0.3D + radius * 0.6D * run, 0.55D * fade, fade, true);
         });
         cues.cue("skull_launch", LAUNCH_TICKS, NetherCues::skullLaunch);
         cues.cue("skull_flask", 60, (CueKit k) -> {
-            double strength = k.envelope(4, 10);
+            double strength = FieldLookCues.rise(k);
             double radius = FieldLookCues.radius(k);
-            if (k.every(2) && k.count(2, strength) > 0) {
-                k.spiral(k.dust(new Rgb(110, 60, 140), 0.8F), k.anchor(), Vec3.UP, radius * 0.5D, 1.8D, 1.0D, 3, k.age() * 25.0D, 0.02D, 0.0D);
-                k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(k.gauss(radius * 0.3D), 1.5D, k.gauss(radius * 0.3D)), new Vec3(0.0D, 0.02D, 0.0D));
-            }
-            if (k.every(8)) {
-                k.ring(k.dust(new Rgb(110, 60, 140), 1.0F), k.at(0.0D, 0.1D, 0.0D), radius, FieldLookCues.across(k, 4.0D, 8, 28), 0.0D, 0.0D);
-            }
+            GearMeshes.fence(k, 0, GearMeshes.VEIL, 0x8A4CC0, k.at(0.0D, 0.02D, 0.0D), radius, 1.3D * strength, 4.0D, k.age() * 0.004D, 0.9D * strength);
+            GearMeshes.swirl(k, 1, GearMeshes.SWIRL, 0xD6A8FF, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, radius * 0.55D, 1.8D, k.age() * 0.06D, strength);
+            GearMeshes.swirl(k, 2, GearMeshes.SWIRL, 0xB078E8, k.at(0.0D, 0.3D, 0.0D), Vec3.UP, radius * 0.35D, 1.4D, -k.age() * 0.09D, strength);
+            GearMeshes.face(k, 3, GearMeshes.RUNES, 0xB078E8, k.at(0.0D, 0.04D, 0.0D), Vec3.UP, Math.max(0.1D, radius - 0.45D), radius, k.age() * 0.01D,
+                    0.9D * strength);
         });
         cues.cue("skull_siphon", 14, (CueKit k) -> {
             Vec3 to = k.entity("to");
@@ -104,14 +103,22 @@ public final class NetherCues {
             Vec3 chest = to.add(0.0D, 1.1D, 0.0D);
             double t = k.progress();
             Vec3 head = k.anchor().add(chest.subtract(k.anchor()).multiply(t));
-            k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), head, Vec3.ZERO);
-            k.line(k.dust(SOUL, 0.5F), k.anchor(), head, 5, Vec3.ZERO);
+            if (k.every(2)) {
+                k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), head, Vec3.ZERO);
+            }
+            Looks.tether(k, 0, k.anchor(), head, 0.05D, Looks.strength(k, 1.0D, 4.0D), SOUL.packed());
             if (k.at(k.lifetime() - 1)) {
                 k.scatter(k.dust(new Rgb(230, 60, 80), 0.8F), chest, 3 + (int) Math.min(6.0D, k.number("heal", 1.0D)), 0.25D, 0.02D);
                 k.sound("minecraft:particle.soul_escape", 0.6D, 1.3D);
             }
         });
-        cues.cue("withering_hour", 1, NetherCues::witheringHour);
+        CueRuntime.register(Id.adapt(cues.skill() + "/withering_hour"), (CueInstance cue) -> {
+            CueKit kit = CueKit.of(cue, 1);
+            if (kit != null) {
+                witheringHour(kit);
+            }
+            return cue.attached() || cue.age() + 1 < cue.args().integer("ticks", 1);
+        });
         cues.cue("skull_sight", 1, (CueKit k) -> {
             LocalPlayer self = Minecraft.getInstance().player;
             UUID owner = k.args().entity("owner", null);
@@ -135,7 +142,7 @@ public final class NetherCues {
             Vec3 feet = k.at(0.0D, 0.2D, 0.0D);
             k.cone(soul, feet, back, 26.0D, 30, 0.12D, 0.4D);
             k.cone(k.brush("adapt:bone_shard", "minecraft:white_ash"), feet, back, 42.0D, 14, 0.18D, 0.45D);
-            k.disc(k.brush("adapt:shade", "minecraft:smoke"), k.at(0.0D, 0.7D, 0.0D), heading, 0.3D, 18, 0.14D, -0.05D);
+            k.scatter(k.brush("adapt:shade", "minecraft:smoke"), k.at(0.0D, 0.7D, 0.0D), 5, 0.3D, 0.05D);
             k.sound("minecraft:entity.wither.shoot", 0.7D, 0.8D);
             return;
         }
@@ -151,75 +158,69 @@ public final class NetherCues {
         if (k.every(2)) {
             k.point(k.brush("adapt:shade", "minecraft:smoke"), wake, heading.multiply(-0.05D));
         }
-        if (k.age() <= LAUNCH_STREAK_TICKS) {
+        if (k.age() <= LAUNCH_STREAK_TICKS + 3) {
             Vec3 side = CueKit.side(heading);
             Vec3 ahead = k.at(0.0D, 1.5D, 0.0D).add(step.multiply(2.0D)).add(k.look().multiply(3.0D));
+            double streak = Math.min(Shells.ease(k.age() / 2.0D), Shells.ease((LAUNCH_STREAK_TICKS + 4.0D - k.age()) / 3.0D));
             for (int flank = -1; flank <= 1; flank += 2) {
-                Vec3 from = ahead.add(side.multiply(flank * LAUNCH_STREAK_CLEAR)).add(0.0D, k.gauss(0.5D), 0.0D);
-                k.line(soul, from, from.add(step), 3, Vec3.ZERO);
+                double lift = ((k.seed() >> (flank + 8)) & 7L) / 7.0D - 0.5D;
+                Vec3 from = ahead.add(side.multiply(flank * LAUNCH_STREAK_CLEAR)).add(0.0D, lift, 0.0D);
+                Looks.tether(k, flank + 1, from, from.add(step.multiply(1.5D)), 0.03D, streak * 0.8D, SOUL.packed());
             }
         }
+
     }
 
     /**
-     * Withering Hour: a dome of twelve ribs of wither ash over a clock face, one rib to the hour, with beads of ash
-     * crawling up each rib. Once the dome is open the hand goes round once in the field's {@code ticks} and each hour
-     * it has passed withers, mark and rib, so the dome empties clockwise while the rim keeps its edge. It opens over
-     * {@link #HOUR_IN} ticks, the rim thins over the last {@link #HOUR_OUT} and drawing stops {@link #HOUR_TAIL} ticks
-     * before the field ends.
+     * Withering Hour: a cage of twelve wither-bone ribs with a soul membrane between them, over a clock face on the
+     * ground. Once the cage is open a hand goes round once in the field's {@code ticks} and each hour it has passed
+     * withers, rib and mark, so the cage empties sunwise; the last hour stands until the look stops. It opens over
+     * {@link #HOUR_IN} ticks, fades over the last {@link #HOUR_OUT} and drawing stops {@link #HOUR_TAIL} ticks before
+     * the field ends. Run as a field's look it lasts as long as the field; played by itself it lasts {@code ticks}.
      */
     static void witheringHour(CueKit k) {
         double radius = FieldLookCues.radius(k);
         int ticks = k.integer("ticks", 0);
-        int left = ticks > 0 ? ticks - HOUR_TAIL - k.age() : Integer.MAX_VALUE;
+        int age = k.age();
+        int left = ticks > 0 ? ticks - HOUR_TAIL - age : Integer.MAX_VALUE;
         if (left <= 0) {
             return;
         }
-        double rise = Math.min(1.0D, (k.age() + 1.0D) / HOUR_IN);
-        double strength = Math.min(rise, Math.min(1.0D, (double) left / HOUR_OUT));
-        double sector = 360.0D / HOUR_MARKS;
-        double swept = ticks > 0 ? 360.0D * Math.max(0, k.age() - HOUR_IN) / Math.max(1, ticks - HOUR_TAIL - HOUR_IN) : -1.0D;
+        double rise = Shells.ease((age + 1.0D) / HOUR_IN);
+        double strength = Math.min(rise, Shells.ease((double) left / HOUR_OUT));
+        double swept = ticks > 0 ? hourSwept(age, ticks) : 0.0D;
+        double standing = Math.max(1.0D / HOUR_MARKS, 1.0D - swept);
+        double size = radius * (0.6D + 0.4D * rise);
+        Vec3 face = k.at(0.0D, HOUR_FACE, 0.0D);
+        int segments = Math.max(4, (int) Math.ceil(standing * HOUR_MARKS) * 4);
+        k.mesh(0, WorldMeshes.sphere(HOUR_RIBS, k.anchor(), size, HOUR_RINGS, 0.0D, 0.5D).segments(segments)
+                .repeat(HOUR_MARKS * standing).sweep(0.0D, TAU * standing).fades(HOUR_FADES).alpha(strength));
+        k.mesh(1, WorldMeshes.disc(HOUR_DIAL, face, size * 0.62D, size * 0.98D).segments(segments).repeat(HOUR_MARKS * standing)
+                .sweep(0.0D, TAU * standing).alpha(strength));
+        double hand = ticks > 0 ? -swept * TAU : -age * TAU / 240.0D;
+        k.mesh(2, WorldMeshes.disc(HOUR_HAND, face.add(0.0D, 0.03D, 0.0D), size * 0.08D, size * 0.9D).segments(128)
+                .turn(hand - Math.PI).alpha(strength));
         if (k.at(0)) {
-            k.ring(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(0.0D, HOUR_FACE, 0.0D), radius * 0.2D,
-                    FieldLookCues.across(k, 4.0D, 8, 16), radius * 0.08D, 0.0D);
+            k.scatter(k.brush("adapt:soul_wisp", "minecraft:soul"), face, k.count(4), radius * 0.2D, 0.02D);
             k.sound("minecraft:particle.soul_escape", 0.8D, 0.6D);
         }
-        int rim = k.count(FieldLookCues.across(k, 1.5D, 3, 5), strength);
-        for (int grain = 0; grain < rim; grain++) {
-            k.point(k.dust(SOUL, 0.5F), FieldLookCues.rim(k, radius, k.age() * 137.5D + grain * 360.0D / rim, HOUR_FACE), Vec3.ZERO);
+        int hour = (int) Math.floor(swept * HOUR_MARKS);
+        if (ticks > 0 && age > 0 && hour < HOUR_MARKS && hour > (int) Math.floor(hourSwept(age - 1, ticks) * HOUR_MARKS)) {
+            double fallen = -(hour - 0.5D) * TAU / HOUR_MARKS;
+            Vec3 rib = k.at(Math.cos(fallen) * radius * 0.9D, HOUR_FACE + 0.3D, -Math.sin(fallen) * radius * 0.9D);
+            k.scatter(k.dust(WITHER, 0.7F), rib, k.count(4), 0.1D, 0.01D);
+            k.sound(Id.minecraft("block.bone_block.break"), rib, 0.3D, 0.6D);
+            k.sound(Id.minecraft("block.lever.click"), rib, 0.3D, 1.3D);
         }
-        CueKit.Brush mark = k.brush("adapt:clock_tick", "minecraft:enchant").tint(SOUL);
-        int ribs = k.count(HOUR_MARKS, rise);
-        double crawl = frac(k.age() * HOUR_CRAWL);
-        for (int hour = 0; hour < HOUR_MARKS; hour++) {
-            double degrees = hour * sector;
-            if (swept >= 0.0D && degrees + sector <= swept) {
-                continue;
-            }
-            if ((k.age() + hour) % HOUR_RIB_PERIOD == 0 && (hour * 5) % HOUR_MARKS < ribs) {
-                for (int bead = 0; bead < HOUR_BEADS; bead++) {
-                    k.point(k.dust(bead % 2 == 0 ? WITHER : SOUL, 0.7F), rib(k, radius, degrees, (bead + crawl) / HOUR_BEADS), Vec3.ZERO);
-                }
-            }
-            if (left > HOUR_MARK_LIFE - HOUR_TAIL && (k.age() + hour * 2) % HOUR_MARK_PERIOD == 0) {
-                k.point(mark, FieldLookCues.rim(k, radius * 0.8D, degrees, HOUR_FACE), Vec3.ZERO);
-            }
-        }
-        if (left > HOUR_MARK_LIFE - HOUR_TAIL && k.every(HOUR_MARK_LIFE)) {
-            double hand = swept < 0.0D ? k.age() * 6.0D : swept;
-            k.line(mark.tint(HAND), FieldLookCues.rim(k, radius * 0.12D, hand, HOUR_FACE + 0.05D),
-                    FieldLookCues.rim(k, radius * 0.66D, hand, HOUR_FACE + 0.05D), 5, Vec3.ZERO);
+        if (strength >= 1.0D && k.every(6)) {
+            k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), FieldLookCues.inside(k, radius * 0.7D, HOUR_FACE),
+                    new Vec3(0.0D, 0.03D, 0.0D));
         }
     }
 
-    /** The point {@code along} (0 foot, 1 crown) the rib that rises from the rim at {@code degrees} to the dome's top. */
-    private static Vec3 rib(CueKit k, double reach, double degrees, double along) {
-        double up = Math.toRadians(90.0D * along);
-        return FieldLookCues.rim(k, Math.cos(up) * reach, degrees, HOUR_FACE + Math.sin(up) * (reach - HOUR_FACE));
-    }
-
-    private static double frac(double value) {
-        return value - Math.floor(value);
+    /** The share of the round the hand has swept at {@code age} of a field of {@code ticks}: it starts once the cage is open. */
+    static double hourSwept(int age, int ticks) {
+        return Math.min(1.0D, Math.max(0, age - HOUR_IN) / (double) Math.max(1, ticks - HOUR_TAIL - HOUR_IN));
     }
 
     /** Lava: walking, swimming, plowing and spattering it. */
@@ -245,11 +246,16 @@ public final class NetherCues {
             Vec3 dir = ahead.lengthSquared() > 1.0E-6D ? ahead.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
             double width = k.number("width", 2.0D);
             double reach = k.number("reach", 3.0D);
-            if (k.age() < 6) {
-                Vec3 front = k.anchor().add(dir.multiply(reach * k.age() / 6.0D));
-                k.line(k.brush("adapt:ember", "minecraft:flame"), front.add(CueKit.side(dir).multiply(-width / 2.0D)),
-                        front.add(CueKit.side(dir).multiply(width / 2.0D)), 8, new Vec3(0.0D, 0.08D, 0.0D));
+            double run = Shells.ease((k.age() + 1.0D) / 7.0D);
+            double fade = Looks.strength(k, 1.0D, 5.0D);
+            Vec3 front = k.anchor().add(dir.multiply(reach * run));
+            int tongues = Math.max(2, Math.min(8, (int) Math.round(width / 0.45D)));
+            for (int tongue = 0; tongue < tongues; tongue++) {
+                double across = (tongue + 0.5D) / tongues - 0.5D;
+                ElementLooks.flames(k, tongue * 2, front.add(CueKit.side(dir).multiply(across * width)), 0.24D,
+                        (0.5D + 0.25D * ((tongue * 3) % 2)) * fade, fade, false);
             }
+            ElementLooks.scorch(k, 20, k.anchor().add(dir.multiply(reach * run * 0.5D)), Math.max(0.4D, reach * run * 0.5D), 0.5D, fade * 0.7D);
             if (k.at(0)) {
                 k.sound("minecraft:block.lava.extinguish", 0.6D, 0.7D);
             }
@@ -272,9 +278,9 @@ public final class NetherCues {
         });
         cues.cue("strider_charge", 8, (CueKit k) -> {
             Vec3 back = CueKit.flat(k.motion()).multiply(-1.0D);
-            k.cone(k.brush("adapt:ember", "minecraft:flame"), k.at(0.0D, 0.6D, 0.0D), back.add(0.0D, 0.2D, 0.0D), 25.0D, 3, 0.1D, 0.2D);
+            k.cone(k.brush("adapt:ember", "minecraft:flame"), k.at(0.0D, 0.6D, 0.0D), back.add(0.0D, 0.2D, 0.0D), 25.0D, 2, 0.1D, 0.2D);
+            ElementLooks.scorch(k, 0, k.anchor(), 0.3D + 0.6D * Shells.ease((k.age() + 1.0D) / 5.0D), 0.35D, Looks.strength(k, 1.0D, 4.0D));
             if (k.at(0)) {
-                k.ring(k.dust(FIRE, 1.0F), k.at(0.0D, 0.1D, 0.0D), 0.8D, 12, 0.1D, 0.0D);
                 k.sound("minecraft:entity.strider.happy", 0.6D, 1.2D);
             }
         });
@@ -293,28 +299,31 @@ public final class NetherCues {
                 k.sound("minecraft:entity.ghast.shoot", 0.6D, 1.4D);
             }
         });
-        cues.cue("caught_fireball", 1, (CueKit k) -> {
-            if (k.every(3)) {
-                k.spiral(k.brush("adapt:chrono_ring", "minecraft:enchant"), k.at(0.0D, -0.6D, 0.0D), Vec3.UP, 0.7D, 1.2D, 1.0D, 5, k.age() * 30.0D, 0.0D, 0.0D);
+        cues.cue("caught_fireball", 200, (CueKit k) -> {
+            int ticks = Math.max(4, Math.min(200, k.integer("ticks", 20)));
+            if (k.age() >= ticks) {
+                return;
             }
+            double strength = Math.min(Shells.ease((k.age() + 1.0D) / 4.0D), Shells.ease((ticks - k.age()) / 5.0D));
+            Looks.swirl(k, 0, k.at(0.0D, -0.6D, 0.0D), 0.7D, 1.2D, k.age() * 0.04D, 0.8D * strength, 0xE8C878);
         });
+
         cues.cue("flame_sweep", 6, (CueKit k) -> {
             double radius = k.number("radius", 3.0D);
             double arc = k.number("arc", 120.0D);
             double yaw = k.number("yaw", 0.0D);
             Vec3 facing = new Vec3(-Math.sin(Math.toRadians(yaw)), 0.0D, Math.cos(Math.toRadians(yaw)));
-            if (k.age() < 4) {
-                k.arc(k.brush("adapt:ember", "minecraft:flame"), k.anchor(), CueKit.turn(facing, -arc / 3.0D + k.age() * arc / 4.5D), radius,
-                        arc / 3.0D, 10, 0.08D, 0.05D);
-            }
+            double swing = Shells.ease((k.age() + 1.0D) / 4.0D);
+            ElementLooks.slash(k, 0, k.anchor(), Vec3.UP, facing, radius, Math.min(1.2D, radius * 0.35D),
+                    Math.toRadians(arc * (swing - 0.5D) * 0.6D), Looks.strength(k, 1.0D, 3.0D), 0xFF9A3C);
             if (k.at(0)) {
                 k.sound("minecraft:item.firecharge.use", 0.6D, 0.9D);
             }
         });
         cues.cue("ghast_launch", 14, (CueKit k) -> {
+            Looks.wave(k, 0, k.anchor(), 0.4D, 2.0D, 0, 7, 6, 0xEDEDF2);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:dustwave", "minecraft:poof"), k.at(0.0D, 0.1D, 0.0D), 0.6D, 16, 0.25D, 0.02D);
-                k.cone(k.brush("minecraft:cloud"), k.anchor(), new Vec3(0.0D, -1.0D, 0.0D), 40.0D, 10, 0.1D, 0.25D);
+                k.cone(k.brush("minecraft:cloud"), k.anchor(), new Vec3(0.0D, -1.0D, 0.0D), 40.0D, 6, 0.1D, 0.25D);
                 k.sound("minecraft:entity.ghast.shoot", 0.6D, 0.7D);
             }
             if (k.age() < 10) {
@@ -348,11 +357,10 @@ public final class NetherCues {
             }
         });
         cues.cue("rescue", 12, (CueKit k) -> {
-            if (k.age() < 6) {
-                k.ring(k.brush("minecraft:cloud"), k.at(0.0D, 0.2D, 0.0D), 0.4D + k.age() * 0.2D, 12, 0.03D, 0.06D);
-            }
+            Looks.wave(k, 0, k.anchor(), 0.4D, 1.6D, 0xE6E6EA);
             if (k.at(0)) {
                 k.cone(k.brush("adapt:ember", "minecraft:lava"), k.anchor(), Vec3.UP, 40.0D, 6, 0.1D, 0.25D);
+
                 k.sound("minecraft:entity.strider.retreat", 0.6D, 1.2D);
             }
         });
@@ -364,12 +372,11 @@ public final class NetherCues {
             Vec3 from = k.vector("from", k.look());
             double radius = k.number("radius", 1.3D);
             boolean deflect = k.flag("deflect");
-            if (k.age() < 6 && k.every(2)) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), radius * (0.6D + 0.4D * k.age() / 5.0D), 12, 0.0D, true);
-            }
+            double grow = Shells.ease((k.age() + 1.0D) / 4.0D);
+            Looks.shell(k, 0, k.anchor(), radius * (0.6D + 0.4D * grow), true, Looks.strength(k, 1.0D, 4.0D), SOUL.packed());
+            Vec3 face = k.anchor().add(from.lengthSquared() > 1.0E-6D ? from.normalize().multiply(radius) : Vec3.ZERO);
+            ElementLooks.ring(k, 2, face, from, 0.1D, 0.55D, 0xD8E8F0);
             if (k.at(0)) {
-                Vec3 face = k.anchor().add(from.lengthSquared() > 1.0E-6D ? from.normalize().multiply(radius) : Vec3.ZERO);
-                k.disc(k.brush("adapt:steel_spark", "minecraft:crit"), face, from, 0.4D, 8, 0.12D, 0.0D);
                 k.sound(deflect ? "minecraft:item.shield.block" : "minecraft:block.respawn_anchor.deplete", 0.6D, 1.3D);
             }
             if (k.flag("doused") && k.at(3)) {
@@ -377,15 +384,20 @@ public final class NetherCues {
                 k.sound("minecraft:block.fire.extinguish", 0.5D, 1.0D);
             }
         });
-        cues.cue("soul_step", 4, (CueKit k) -> {
-            if (k.flag("burst") && k.at(0)) {
-                k.ring(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(0.0D, 0.1D, 0.0D), 0.5D, 12, 0.15D, 0.03D);
+        cues.cue("soul_step", 8, (CueKit k) -> {
+            if (!k.flag("burst")) {
+                return;
+            }
+            double rise = ElementLooks.stand(k, 2.0D, 5.0D);
+            ElementLooks.flames(k, 0, k.anchor(), 0.45D + 0.15D * k.progress(), 0.35D * rise, rise, true);
+            if (k.at(0)) {
                 k.sound("minecraft:block.soul_sand.step", 0.7D, 1.2D);
             }
         });
         cues.cue("rift_tear", 12, (CueKit k) -> {
             double open = Math.sin(Math.PI * k.progress());
-            k.disc(k.brush("adapt:tear_edge", "minecraft:portal"), k.anchor(), k.look(), 0.2D + 0.6D * open, 14, 0.0D, 0.0D);
+            ElementLooks.ring(k, 0, k.anchor(), k.look(), 0.2D + 0.6D * open, 0.16D, Math.min(1.0D, open * 1.6D), 0xA060D8);
+            ElementLooks.ring(k, 1, k.anchor(), k.look(), 0.1D + 0.45D * open, 0.08D, Math.min(1.0D, open * 1.2D), 0xFF8A3A);
             if (k.every(2)) {
                 k.point(k.brush("adapt:ember", "minecraft:flame"), k.anchor().add(k.gauss(0.3D), k.gauss(0.5D), k.gauss(0.3D)), new Vec3(0.0D, 0.03D, 0.0D));
             }
@@ -395,15 +407,15 @@ public final class NetherCues {
         });
         cues.cue("strider_gate", 10, (CueKit k) -> {
             double open = Math.sin(Math.PI * k.progress());
-            k.disc(k.brush("adapt:pocket_rift", "minecraft:portal"), k.at(0.0D, 1.0D, 0.0D), CueKit.flat(k.look()), 0.3D + 0.7D * open, 16, 0.0D, 0.0D);
+            ElementLooks.ring(k, 0, k.at(0.0D, 1.0D, 0.0D), CueKit.flat(k.look()), 0.3D + 0.7D * open, 0.2D, Math.min(1.0D, open * 1.6D), 0x8A4BD0);
             if (k.at(2)) {
                 k.cone(k.brush("adapt:ember", "minecraft:lava"), k.anchor(), Vec3.UP, 50.0D, 6, 0.08D, 0.18D);
                 k.sound("minecraft:entity.strider.happy", 0.5D, 1.4D);
             }
         });
         cues.cue("warped_step", 10, (CueKit k) -> {
+            Looks.gather(k, 0, k.anchor(), 0.6D, 1.8D, 0x14B4A0);
             if (k.at(0)) {
-                k.spiral(k.brush("minecraft:warped_spore"), k.anchor(), Vec3.UP, 0.4D, 1.8D, 2.0D, 14, 0.0D, 0.03D, 0.02D);
                 k.sound("minecraft:block.nether_wart.break", 0.6D, 1.3D);
             }
             if (k.every(2)) {
@@ -411,12 +423,15 @@ public final class NetherCues {
             }
         });
         cues.cue("brimstone_flask", 80, (CueKit k) -> {
-            double strength = k.envelope(4, 10);
+            double strength = FieldLookCues.rise(k);
             int effects = Math.max(1, k.integer("effects", 1));
             double radius = FieldLookCues.radius(k);
-            if (k.every(4) && k.count(effects, strength) > 0) {
-                k.ring(k.brush("minecraft:soul_fire_flame"), k.at(0.0D, 0.1D, 0.0D), radius, FieldLookCues.across(k, 4.0D, 6, 30) + effects * 2,
-                        0.0D, 0.03D);
+            double tall = 0.7D + 0.12D * Math.min(4, effects);
+            GearMeshes.fence(k, 0, GearMeshes.SOUL_FLAME, GearMeshes.WHITE, k.at(0.0D, 0.02D, 0.0D), radius, tall * Shells.ease((k.age() + 1.0D) / 8.0D),
+                    4.0D, k.age() * 0.004D, strength);
+            GearMeshes.fence(k, 1, GearMeshes.SOUL_FLAME, GearMeshes.WHITE, k.at(0.0D, 0.02D, 0.0D), radius * 0.97D,
+                    tall * 0.7D * Shells.ease((k.age() - 2.0D) / 8.0D), 4.0D, 0.37D - k.age() * 0.006D, 0.8D * strength);
+            if (k.every(12) && k.count(1, strength) > 0) {
                 double angle = k.random().nextDouble() * Math.PI * 2.0D;
                 k.point(k.brush("adapt:brimstone", "minecraft:lava"), k.at(Math.cos(angle) * radius, 0.6D, Math.sin(angle) * radius),
                         new Vec3(0.0D, 0.02D, 0.0D));
@@ -428,16 +443,17 @@ public final class NetherCues {
             }
         });
         cues.cue("soul_shell", 10, (CueKit k) -> {
-            if (k.age() < 5) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), 0.5D + k.age() * 0.06D, 12, 0.0D, true);
-            }
+            Looks.shell(k, 0, k.anchor(), 0.5D + 0.3D * Shells.ease((k.age() + 1.0D) / 5.0D), true, Looks.strength(k, 1.0D, 5.0D), SOUL.packed());
             if (k.at(0)) {
                 k.sound("minecraft:block.respawn_anchor.deplete", 0.4D, 1.6D);
             }
         });
         cues.cue("soul_harvest", 14, (CueKit k) -> {
+            if (k.age() < 8) {
+                Looks.shell(k, 0, k.at(0.0D, 0.6D, 0.0D), 0.25D + 0.3D * Shells.ease((k.age() + 1.0D) / 4.0D), false,
+                        Shells.ease((8.0D - k.age()) / 5.0D), SOUL.packed());
+            }
             if (k.at(0)) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(0.0D, 0.6D, 0.0D), 0.3D, 12, 0.12D, false);
                 k.sound("minecraft:particle.soul_escape", 0.6D, 0.9D);
             }
             if (k.flag("skull") && k.age() < 10) {
@@ -450,10 +466,14 @@ public final class NetherCues {
                 return;
             }
             Vec3 chest = to.add(0.0D, 1.1D, 0.0D);
-            double t = k.progress();
-            k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.8D, 0.0D), Vec3.ZERO);
-            if (k.at(k.lifetime() - 1)) {
-                k.ring(k.dust(new Rgb(150, 10, 20), 0.8F), chest, 0.3D, 8, 0.03D, 0.0D);
+            double t = Math.min(1.0D, k.age() / 8.0D);
+            if (k.age() <= 8) {
+                k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.8D, 0.0D), Vec3.ZERO);
+            } else {
+                double after = (k.age() - 8.0D) / 4.0D;
+                ElementLooks.ring(k, 0, chest.add(0.0D, -0.4D, 0.0D), Vec3.UP, 0.2D + 0.25D * Shells.ease(after), 0.12D, Shells.ease(1.0D - after) + 0.1D, 0x96141E);
+            }
+            if (k.at(8)) {
                 k.sound("minecraft:particle.soul_escape", 0.6D, 1.4D);
             }
         });
@@ -466,10 +486,13 @@ public final class NetherCues {
                     k.point(k.dust(SOUL, 0.5F), head.add(Math.cos(angle) * 0.06D * k.age(), Math.sin(angle) * 0.06D * k.age(), 0.0D), Vec3.ZERO);
                 }
             }
+            if (shatter && k.age() < 8) {
+                Looks.shell(k, 0, head, 0.2D + 0.35D * Shells.ease((k.age() + 1.0D) / 3.0D), false, Shells.ease((8.0D - k.age()) / 6.0D), SOUL.packed());
+            }
             if (shatter && k.at(0)) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), head, 0.3D, 14, 0.2D, false);
                 k.sound("minecraft:block.glass.break", 0.6D, 1.4D);
             }
+
         });
         cues.cue("wither_tip", 14, (CueKit k) -> {
             if (k.at(0)) {
@@ -497,20 +520,22 @@ public final class NetherCues {
                     double t = (k.age() - start) / 9.0D;
                     Vec3 at = k.anchor().add(landing.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 1.0D, 0.0D);
                     k.point(kind == 0 ? k.brush("adapt:soul_wisp", "minecraft:soul") : k.dust(GOLD, 1.0F), at, Vec3.ZERO);
-                    if (kind == 4) {
-                        k.spiral(k.dust(new Rgb(150, 90, 210), 0.6F), at, Vec3.UP, 0.15D, 0.1D, 1.0D, 3, k.age() * 60.0D, 0.0D, 0.0D);
+                    if (kind == 4 && k.every(2)) {
+                        k.point(k.dust(new Rgb(150, 90, 210), 0.6F), at.add(k.gauss(0.1D), 0.0D, k.gauss(0.1D)), Vec3.ZERO);
                     }
                 }
                 if (k.at(start)) {
                     k.sound("minecraft:entity.piglin.admiring_item", 0.5D, 1.2D + toss * 0.2D);
                 }
             }
+            if (kind == 1 && k.age() >= 10) {
+                Looks.shell(k, 0, landing, 0.2D + 0.2D * Shells.ease((k.age() - 9.0D) / 3.0D), false, Shells.ease((20.0D - k.age()) / 7.0D), GOLD.packed());
+            }
             if (kind == 1 && k.at(10)) {
-                k.sphere(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), landing, 0.3D, 10, 0.06D, false);
                 k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.6D);
             }
         });
-        cues.cue("broker_toss", 14, (CueKit k) -> {
+        cues.cue("broker_toss", 20, (CueKit k) -> {
             Vec3 to = k.entity("target");
             if (to == null) {
                 return;
@@ -518,10 +543,14 @@ public final class NetherCues {
             Vec3 chest = to.add(0.0D, 1.0D, 0.0D);
             double t = Math.min(1.0D, k.age() / 10.0D);
             Vec3 at = k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.9D, 0.0D);
-            k.point(k.brush("adapt:ember", "minecraft:flame").tint(GOLD), at, Vec3.ZERO);
-            k.point(k.dust(GOLD, 0.8F), at, Vec3.ZERO);
+            if (k.age() <= 10) {
+                k.point(k.brush("adapt:ember", "minecraft:flame").tint(GOLD), at, Vec3.ZERO);
+                k.point(k.dust(GOLD, 0.8F), at, Vec3.ZERO);
+            }
+            if (k.flag("bonus") && k.age() >= 11) {
+                Looks.shell(k, 0, chest, 0.25D + 0.2D * Shells.ease((k.age() - 10.0D) / 3.0D), false, Shells.ease((20.0D - k.age()) / 6.0D), GOLD.packed());
+            }
             if (k.flag("bonus") && k.at(11)) {
-                k.sphere(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), chest, 0.35D, 12, 0.08D, false);
                 k.sound("minecraft:entity.player.levelup", 0.3D, 1.8D);
             }
         });
@@ -565,9 +594,10 @@ public final class NetherCues {
                 k.sound("minecraft:entity.blaze.hurt", 0.3D, 1.6D);
             }
         });
-        cues.cue("fire_thread", 6, (CueKit k) -> {
+        cues.cue("fire_thread", 8, (CueKit k) -> {
+            double rise = ElementLooks.stand(k, 2.0D, 5.0D);
+            ElementLooks.flames(k, 0, k.anchor(), 0.32D, 0.35D * rise, rise, false);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:ember", "minecraft:flame"), k.at(0.0D, 0.1D, 0.0D), 0.3D, 6, 0.04D, 0.02D);
                 k.sound("minecraft:entity.blaze.ambient", 0.3D, 1.8D);
             }
         });
@@ -576,8 +606,10 @@ public final class NetherCues {
             Vec3 start = from == null ? k.at(0.0D, 1.0D, 1.0D) : from.add(0.0D, 1.1D, 0.0D);
             double t = Math.min(1.0D, k.age() / 8.0D);
             k.point(k.brush("adapt:ember", "minecraft:flame"), start.add(k.anchor().subtract(start).multiply(t)), Vec3.ZERO);
+            if (k.age() >= 8) {
+                Looks.shell(k, 0, k.anchor(), 0.2D + 0.15D * Shells.ease((k.age() - 7.0D) / 3.0D), false, Shells.ease((14.0D - k.age()) / 5.0D), FIRE.packed());
+            }
             if (k.at(8)) {
-                k.sphere(k.dust(FIRE, 0.7F), k.anchor(), 0.3D, 10, 0.0D, false);
                 k.sound("minecraft:block.anvil.use", 0.3D, 1.8D);
             }
             if (k.during(9, 13)) {
@@ -590,9 +622,9 @@ public final class NetherCues {
                 k.sound("minecraft:entity.strider.eat", 0.5D, 1.2D);
             }
         });
-        cues.cue("spore_feet", 4, (CueKit k) -> {
+        cues.cue("spore_feet", 8, (CueKit k) -> {
+            Looks.wave(k, 0, k.anchor(), 0.15D, 0.6D, 0xB4283C);
             if (k.at(0)) {
-                k.ring(k.brush("minecraft:crimson_spore"), k.at(0.0D, 0.05D, 0.0D), 0.4D, 6, 0.04D, 0.02D);
                 k.sound("minecraft:block.fungus.step", 0.6D, 1.1D);
             }
         });
@@ -602,9 +634,11 @@ public final class NetherCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.anvil.use", 0.3D, 1.6D);
             }
-            if (k.age() < 8 && !k.firstPersonActor()) {
+            if (!k.firstPersonActor()) {
                 Vec3 shield = k.at(0.0D, 1.1D, 0.0D).add(CueKit.flat(k.look()).multiply(0.5D)).add(CueKit.side(k.look()).multiply(-0.35D));
-                k.disc(k.dust(new Rgb(255, 150 + k.age() * 10, 60), 0.8F), shield, k.look(), 0.05D + k.age() * 0.04D, 10, 0.0D, 0.0D);
+                double glow = Shells.ease((k.age() + 1.0D) / 8.0D);
+                ElementLooks.ring(k, 0, shield, k.look(), 0.08D + 0.3D * glow, 0.08D + 0.3D * glow, Looks.strength(k, 1.0D, 5.0D),
+                        new Rgb(255, (int) (150 + 80 * glow), 60).packed());
             }
         });
         cues.cue("blade_flame", 40, (CueKit k) -> {
@@ -666,8 +700,8 @@ public final class NetherCues {
                 k.point(k.brush("adapt:glyph", "minecraft:enchant"), from, book.subtract(from).multiply(0.12D));
                 k.point(k.brush("adapt:ember", "minecraft:flame"), from, new Vec3(0.0D, 0.02D, 0.0D));
             }
+            Looks.wave(k, 0, book.add(0.0D, -0.3D, 0.0D), 0.1D, 0.55D, 12, 14, 2, 0x8A8580);
             if (k.at(12)) {
-                k.disc(k.brush("adapt:ash_fall", "minecraft:ash"), book, Vec3.UP, 0.3D, 10, 0.05D, 0.03D);
                 k.sound("minecraft:item.book.put", 0.6D, 0.8D);
             }
         });
@@ -707,13 +741,12 @@ public final class NetherCues {
             double radius = k.number("radius", 1.5D);
             boolean longBomb = k.flag("long");
             if (k.at(0)) {
-                k.sphere(k.brush("adapt:ash_fall", "minecraft:smoke"), k.anchor(), 0.3D, 8, 0.08D, true);
+                k.scatter(k.brush("adapt:ash_fall", "minecraft:smoke"), k.anchor(), 4, 0.3D, 0.04D);
                 k.sound("minecraft:entity.wither.hurt", 0.6D, 1.1D);
             }
-            if (k.age() < 8 && k.every(2)) {
-                double reach = radius * (k.age() + 1) / 8.0D;
-                k.ring(k.brush(longBomb ? "adapt:ember" : "adapt:soul_wisp", longBomb ? "minecraft:flame" : "minecraft:soul"), k.anchor(), reach, k.count(10), 0.03D, 0.01D);
-            }
+            double reach = 0.3D + radius * Shells.ease((k.age() + 1.0D) / 8.0D);
+            double fade = Looks.strength(k, 1.0D, 4.0D);
+            ElementLooks.flames(k, 0, k.anchor(), reach, 0.45D * fade, fade, !longBomb);
             if (longBomb && k.at(3)) {
                 k.sound("minecraft:ui.toast.challenge_complete", 0.7D, 1.0D);
             }
@@ -800,8 +833,11 @@ public final class NetherCues {
             Vec3 from = k.vector("from", k.anchor().add(0.0D, 0.0D, -1.0D));
             Vec3 dir = CueKit.flat(k.anchor().subtract(from));
             Vec3 facing = dir.lengthSquared() > 1.0E-6D ? dir.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+            double swing = Shells.ease((k.age() + 1.0D) / 3.0D);
+            ElementLooks.slash(k, 0, k.anchor(), Vec3.UP, facing, 0.7D, 0.3D, Math.toRadians(-40.0D + 80.0D * swing),
+                    Looks.strength(k, 1.0D, 5.0D), 0xFFB050);
             if (k.at(0)) {
-                k.arc(k.brush("adapt:forge_spark", "minecraft:lava"), k.anchor(), facing, 0.4D, 120.0D, k.count(9), 0.25D, 0.15D);
+                k.scatter(k.brush("adapt:forge_spark", "minecraft:lava"), k.anchor(), 4, 0.25D, 0.1D);
                 k.sound("minecraft:block.anvil.place", 0.25D, 1.7D);
             }
             if (k.at(2)) {
@@ -813,15 +849,12 @@ public final class NetherCues {
             Vec3 from = k.vector("from", k.anchor().add(0.0D, 0.0D, -1.0D));
             Vec3 dir = CueKit.flat(k.anchor().subtract(from));
             Vec3 facing = dir.lengthSquared() > 1.0E-6D ? dir.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
-            if (k.age() < 3) {
-                double gap = 0.3D - 0.1D * k.age();
-                Vec3 side = CueKit.side(facing);
-                Vec3 front = k.anchor().subtract(facing.multiply(0.3D));
-                k.line(k.brush("adapt:ember", "minecraft:flame"), front.add(side.multiply(-0.25D)).add(0.0D, gap, 0.0D),
-                        front.add(side.multiply(0.25D)).add(0.0D, gap, 0.0D), 4, Vec3.ZERO);
-                k.line(k.brush("adapt:ember", "minecraft:flame"), front.add(side.multiply(-0.25D)).add(0.0D, -gap, 0.0D),
-                        front.add(side.multiply(0.25D)).add(0.0D, -gap, 0.0D), 4, Vec3.ZERO);
-            }
+            double gap = 0.32D * (1.0D - Shells.ease((k.age() + 1.0D) / 3.0D)) + 0.04D;
+            double fade = Looks.strength(k, 1.0D, 5.0D);
+            Vec3 side = CueKit.side(facing);
+            Vec3 front = k.anchor().subtract(facing.multiply(0.3D));
+            ElementLooks.slash(k, 0, front.add(0.0D, gap + 0.3D, 0.0D), side, new Vec3(0.0D, -1.0D, 0.0D), 0.32D, 0.12D, 0.0D, fade, 0xFF8A3A);
+            ElementLooks.slash(k, 1, front.add(0.0D, -gap - 0.3D, 0.0D), side, Vec3.UP, 0.32D, 0.12D, 0.0D, fade, 0xFF8A3A);
             if (k.at(3)) {
                 k.scatter(k.brush("adapt:ember", "minecraft:flame"), k.anchor(), 5, 0.2D, 0.04D);
                 k.sound("minecraft:entity.wolf.growl", 0.3D, 1.5D);
@@ -847,37 +880,29 @@ public final class NetherCues {
             }
         });
         cues.cue("gate_landing", 12, (CueKit k) -> {
-            if (k.age() < 8) {
-                double t = k.age() / 8.0D;
-                k.spiral(k.brush("adapt:pocket_rift", "minecraft:portal"), k.at(0.0D, 2.2D - 2.0D * t, 0.0D), new Vec3(0.0D, -1.0D, 0.0D),
-                        1.0D - 0.7D * t, 0.3D, 0.5D, k.count(4), k.age() * 50.0D, 0.0D, -0.02D);
-            }
+            Looks.gather(k, 0, k.anchor(), 1.0D, 2.2D, 0x8A4BD0);
             if (k.at(0)) {
                 k.sound("minecraft:entity.enderman.teleport", 0.4D, 0.8D);
             }
+            if (k.age() >= 8) {
+                ElementLooks.scorch(k, 4, k.anchor(), 0.3D + 0.4D * Shells.ease((k.age() - 7.0D) / 3.0D), 0.3D, Shells.ease((12.0D - k.age()) / 4.0D));
+            }
             if (k.at(8)) {
-                k.ring(k.brush("adapt:brimstone", "minecraft:lava"), k.at(0.0D, 0.1D, 0.0D), 0.6D, k.count(8), 0.05D, 0.05D);
                 k.sound("minecraft:entity.strider.happy", 0.5D, 1.2D);
             }
         });
         cues.cue("recruit_rise", 18, (CueKit k) -> {
+            double rise = ElementLooks.stand(k, 4.0D, 7.0D);
+            ElementLooks.spikes(k, 0, k.at(0.0D, -0.95D, 0.0D), ElementLooks.BONE_TEXTURE, 0.6D, 0.55D * rise, 0.2D, 1.2D,
+                    Math.min(1.0D, rise * 2.0D), 0xD8D0C0);
+            Looks.gather(k, 2, k.at(0.0D, -0.95D, 0.0D), 0.6D, 2.0D, SOUL.packed());
             if (k.at(0)) {
-                k.ring(k.brush("adapt:bone_dust", "minecraft:white_ash"), k.at(0.0D, -0.95D, 0.0D), 0.6D, k.count(8), 0.04D, 0.02D);
                 k.sound("minecraft:entity.wither_skeleton.hurt", 0.7D, 0.6D);
             }
-            if (k.age() < 12) {
-                double t = k.age() / 12.0D;
-                double angle = Math.toRadians(k.age() * 45.0D);
-                double radius = 0.6D - 0.3D * t;
-                for (int index = 0; index < 2; index++) {
-                    double turn = angle + Math.PI * index;
-                    k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(Math.cos(turn) * radius, -0.9D + 2.2D * t, Math.sin(turn) * radius), new Vec3(0.0D, 0.02D, 0.0D));
-                }
-            }
             if (k.at(12)) {
-                k.ring(k.dust(SOUL, 0.7F), k.at(0.0D, 0.8D, 0.0D), 0.25D, k.count(6), 0.0D, 0.0D);
                 k.sound("minecraft:particle.soul_escape", 0.6D, 0.9D);
             }
+
         });
         cues.cue("recruit_fade", 16, (CueKit k) -> {
             if (k.at(0)) {

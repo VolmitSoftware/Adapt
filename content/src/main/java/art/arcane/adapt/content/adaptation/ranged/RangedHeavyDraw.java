@@ -48,6 +48,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
@@ -92,7 +93,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     if (RangedHeartseeker.isSeekingProjectile(projectile)
         || readHeavyLevel(projectile) > 0
         || !(projectile.shooter() instanceof PlayerRef p)
-        || !RangedShots.isHeavyCapable(projectile)) {
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)) {
       return;
     }
 
@@ -180,6 +181,8 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
 
   @ConfigDescription("Heavier projectiles fly slower but hit far harder.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(List.of("minecraft:arrow", "minecraft:spectral_arrow", "#minecraft:arrows", "minecraft:trident", "minecraft:snowball", "minecraft:egg"));
     @ConfigDoc(value = "Fraction of projectile speed removed at level 1 for the Ranged Heavy Draw adaptation.", impact = "Higher values slow low-level projectiles more.")
     double velocityPenaltyStart = 0.5;
     @ConfigDoc(value = "Fraction of projectile speed removed at max level for the Ranged Heavy Draw adaptation.", impact = "Higher values slow max-level projectiles more.")

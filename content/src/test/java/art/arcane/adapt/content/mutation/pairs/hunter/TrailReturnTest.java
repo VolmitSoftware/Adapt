@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.StandInBolts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,27 @@ class TrailReturnTest {
     FakeProjectile arrow = shotWithPreyAt(14.5D);
 
     assertThat(arrow.velocity().x()).isLessThanOrEqualTo(0.5D);
+  }
+
+  @Test
+  void theSentBackShotItselfFliesOnIntoThePrey() {
+    hunter.learn(AbilitySlot.THIRD, 1);
+
+    try (StandInBolts bolts = StandInBolts.install()) {
+      FakeProjectile arrow = shotWithPreyAt(6.5D);
+      Vec3 prey = new Vec3(6.5D, SignatureBench.Y + 1D, 0.5D);
+      double closest = arrow.location().position().distance(prey);
+      for (int tick = 0; tick < 20 && closest > 1D; tick++) {
+        arrow.moveTo(arrow.location().add(arrow.velocity()));
+        hunter.bench.advance(1);
+        closest = Math.min(closest, arrow.location().position().distance(prey));
+      }
+
+      assertThat(bolts.requests()).isZero();
+      assertThat(arrow.isValid()).isTrue();
+      assertThat(closest).isLessThan(1D);
+      assertThat(arrow.yaw()).isNotZero();
+    }
   }
 
   private FakeProjectile shotWithPreyAt(double x) {

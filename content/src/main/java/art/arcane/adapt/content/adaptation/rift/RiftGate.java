@@ -319,19 +319,22 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     deliverTransformedEye(p, eye, defaultConsumed.get());
 
     Loc center = new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ()).add(0.5, 0.5, 0.5);
-    RiftCues.playOr(this, center, FxCue.of(RiftCues.ANCHOR), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        () -> timeline(center, FxKind.AESTHETIC, p)
-        .duration(8)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0);
-          fx.particle(Particles.END_ROD, 1, 0, 2.0 - (2.0 * progress), 0, 0.02, 0);
-          if (tick == 0) {
-            fx.chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 0.6f, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.2f);
-          }
-        })
-        .start());
+    cue(center, FxCue.of(RiftCues.ANCHOR), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter unused) -> {
+      RiftCues.ringRig(this, center.add(0D, 0.5D, 0D), p, 1.2D, 0.5D);
+      timeline(center, FxKind.AESTHETIC, p)
+          .duration(8)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24)
+          .frame((fx, tick, progress) -> {
+            if (tick % 2 == 0) {
+              fx.particle(Particles.END_ROD, 1, 0, 2.0 - (2.0 * progress), 0, 0.02, 0);
+            }
+            if (tick == 0) {
+              fx.chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 0.6f, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.2f);
+            }
+          })
+          .start();
+    });
   }
 
 
@@ -571,21 +574,21 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     arrivalFx(this, p, origin, actualDestination);
   }
 
-  /** The shrinking ring and rising helix around a player channelling a gate for {@code ticks}. */
+  /** The closing ring and rising coil around a player channelling a gate for {@code ticks}. */
   public static FxTimeline channelFx(Adaptation<?> owner, PlayerRef p, int ticks) {
-    FxTimeline timeline = FxTimeline.follow(owner, p, FxKind.FUNCTIONAL, p)
+    FxTimeline sounds = FxTimeline.follow(owner, p, FxKind.FUNCTIONAL, p)
         .duration(ticks)
         .priority(FxPriority.TRANSITION)
-        .cullRadius(32)
-        .frame((fx, tick, progress) -> {
-          fx.dustRing(2.4 - (2.25 * progress), 16, 1.0f);
-          fx.helix(Particles.END_ROD, 0.6, 1.6 * progress, 8, -progress * Math.PI * 2.0);
-          if (tick % 16 == 0) {
-            fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.6 + (progress * 0.8)));
-          }
-        });
-    timeline.start();
-    return timeline;
+        .cullRadius(32);
+    RiftCharge charge = RiftCharge.start(owner, p, ticks, sounds);
+    sounds.frame((fx, tick, progress) -> {
+      charge.follow(tick);
+      if (tick % 16 == 0) {
+        fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.6 + (progress * 0.8)));
+      }
+    });
+    charge.start();
+    return charge;
   }
 
   /** The portal burst where a gate trip left and the ring where it arrived. */
@@ -594,16 +597,11 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 16, 0, 1.0, 0, 0.25, 0.05)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 0.8f));
-    FxTimeline.at(owner, destination, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.END_ROD, 0.3 + (1.3 * progress), 16, 0.1);
-          if (tick == 0) {
-            fx.sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.3f);
-          }
-        })
-        .start();
+    Fx.cue(owner, destination, new FxCue(RiftCues.ARRIVAL, RiftCues.facing(p.eyeLocation().direction())),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.3f);
+          RiftCues.ringRig(owner, destination, p, 0.3D, 1.6D);
+        });
   }
 
   private boolean settleGateReservation(PlayerRef p, GateReservation reservation) {

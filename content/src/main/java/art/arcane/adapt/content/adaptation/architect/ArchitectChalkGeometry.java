@@ -79,8 +79,15 @@ final class ArchitectChalkGeometry {
   }
 
   static List<Point> circle(Point center, Point radiusPoint, Plane plane) {
-    Point projected = project(center, radiusPoint, plane);
-    int radius = (int) Math.round(Math.sqrt(squaredDistance(center, projected)));
+    return circle(center, circleRadius(center, radiusPoint, plane), plane);
+  }
+
+  /** The radius of the circle on {@code plane} centred on {@code center} through {@code radiusPoint}, rounded. */
+  static int circleRadius(Point center, Point radiusPoint, Plane plane) {
+    return (int) Math.round(Math.sqrt(squaredDistance(center, project(center, radiusPoint, plane))));
+  }
+
+  static List<Point> circle(Point center, int radius, Plane plane) {
     if (radius <= 0 || radius > MAX_CIRCLE_RADIUS) {
       return List.of();
     }
@@ -103,8 +110,76 @@ final class ArchitectChalkGeometry {
   }
 
   static List<Point> arc(Point start, Point through, Point end, double maxRadius) {
-    if (start.equals(through) || start.equals(end) || through.equals(end)) {
+    ArcCurve curve = arcCurve(start, through, end, maxRadius);
+    if (curve == null) {
       return List.of();
+    }
+    Set<Point> points = new LinkedHashSet<>();
+    appendArc(points, curve.center(), curve.basisU(), curve.basisV(), curve.radius(), 0D, curve.throughSweep());
+    points.add(through);
+    appendArc(points, curve.center(), curve.basisU(), curve.basisV(), curve.radius(), curve.throughSweep(),
+        curve.endSweep());
+    points.add(end);
+    return List.copyOf(points);
+  }
+
+  /** The length along the arc from start through to end, in blocks; 0 when the points form no arc. */
+  static double arcLength(Point start, Point through, Point end, double maxRadius) {
+    ArcCurve curve = arcCurve(start, through, end, maxRadius);
+    return curve == null ? 0D : Math.abs(curve.endSweep()) * curve.radius();
+  }
+
+  /** The radius of the sphere centred on {@code center} through {@code radiusPoint}, rounded to whole blocks. */
+  static int sphereRadius(Point center, Point radiusPoint) {
+    return (int) Math.round(Math.sqrt(squaredDistance(center, radiusPoint)));
+  }
+
+  /** A sphere's guide: its center and three great circles, one on each axis plane. */
+  static List<Point> sphere(Point center, Point radiusPoint) {
+    int radius = sphereRadius(center, radiusPoint);
+    if (radius <= 0 || radius > MAX_CIRCLE_RADIUS) {
+      return List.of();
+    }
+    Set<Point> points = new LinkedHashSet<>();
+    points.add(center);
+    points.addAll(circle(center, radius, Plane.XZ));
+    points.addAll(circle(center, radius, Plane.XY));
+    points.addAll(circle(center, radius, Plane.YZ));
+    return List.copyOf(points);
+  }
+
+  /** The twelve edges of the box with opposite corners {@code first} and {@code second}, both included. */
+  static List<Point> boxEdges(Point first, Point second) {
+    int minX = Math.min(first.x(), second.x());
+    int minY = Math.min(first.y(), second.y());
+    int minZ = Math.min(first.z(), second.z());
+    int maxX = Math.max(first.x(), second.x());
+    int maxY = Math.max(first.y(), second.y());
+    int maxZ = Math.max(first.z(), second.z());
+    if ((long) maxX - minX > MAX_LINE_STEPS || (long) maxY - minY > MAX_LINE_STEPS
+        || (long) maxZ - minZ > MAX_LINE_STEPS) {
+      return List.of();
+    }
+    Set<Point> points = new LinkedHashSet<>();
+    for (int y : new int[]{minY, maxY}) {
+      for (int z : new int[]{minZ, maxZ}) {
+        points.addAll(line(new Point(minX, y, z), new Point(maxX, y, z)));
+      }
+      for (int x : new int[]{minX, maxX}) {
+        points.addAll(line(new Point(x, y, minZ), new Point(x, y, maxZ)));
+      }
+    }
+    for (int x : new int[]{minX, maxX}) {
+      for (int z : new int[]{minZ, maxZ}) {
+        points.addAll(line(new Point(x, minY, z), new Point(x, maxY, z)));
+      }
+    }
+    return List.copyOf(points);
+  }
+
+  private static ArcCurve arcCurve(Point start, Point through, Point end, double maxRadius) {
+    if (start.equals(through) || start.equals(end) || through.equals(end)) {
+      return null;
     }
 
     Vec startVector = Vec.of(start);
@@ -115,7 +190,7 @@ final class ArchitectChalkGeometry {
     Vec normal = first.cross(second);
     double normalLengthSquared = normal.lengthSquared();
     if (normalLengthSquared <= EPSILON) {
-      return List.of();
+      return null;
     }
 
     double denominator = 2D * normalLengthSquared;
@@ -126,7 +201,7 @@ final class ArchitectChalkGeometry {
     );
     double radius = startVector.subtract(center).length();
     if (!Double.isFinite(radius) || radius <= EPSILON || radius > Math.max(1D, maxRadius)) {
-      return List.of();
+      return null;
     }
 
     Vec basisU = startVector.subtract(center).multiply(1D / radius);
@@ -143,12 +218,7 @@ final class ArchitectChalkGeometry {
       endSweep = endAngle - TWO_PI;
     }
 
-    Set<Point> points = new LinkedHashSet<>();
-    appendArc(points, center, basisU, basisV, radius, 0D, throughSweep);
-    points.add(through);
-    appendArc(points, center, basisU, basisV, radius, throughSweep, endSweep);
-    points.add(end);
-    return List.copyOf(points);
+    return new ArcCurve(center, basisU, basisV, radius, throughSweep, endSweep);
   }
 
   static double squaredDistance(Point first, Point second) {
@@ -216,6 +286,9 @@ final class ArchitectChalkGeometry {
   private static double positiveAngle(double angle) {
     double positive = angle % TWO_PI;
     return positive < 0D ? positive + TWO_PI : positive;
+  }
+
+  private record ArcCurve(Vec center, Vec basisU, Vec basisV, double radius, double throughSweep, double endSweep) {
   }
 
   private record Vec(double x, double y, double z) {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -12,7 +13,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -116,7 +116,9 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
       }
       hit.add(next.uuid());
       Loc to = next.location().add(0, 1D, 0);
-      cue(from.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_RICOCHET, FxArgs.builder().vector("to", to.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.line(Particles.CRIT, to.x(), to.y(), to.z(), 6));
+      Loc start = from.location().add(0, 1D, 0);
+      cue(start, new FxCue(BlockingDeclarations.CUE_RICOCHET, FxArgs.builder().vector("to", to.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> GearRigs.streak(this, start, to.position(), GearRigs.STEEL, 0.07D, 6, FxKind.AESTHETIC, p,
+          GearRigs.FALLBACK));
       LivingRef target = next;
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead()) {

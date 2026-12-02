@@ -98,6 +98,12 @@ final class ClientFx {
         return (dx * dx) + (dz * dz) < ACTOR_REACH_SQUARED && dy > -0.5D && dy < player.getBbHeight() + 0.5D;
     }
 
+    /** Whether {@code entityId} is this client's own player. */
+    static boolean self(int entityId) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && entityId >= 0 && entityId == player.getId();
+    }
+
     /** Whether a point sits so close to the first-person camera that a particle there would fill the screen. */
     static boolean nearEye(double x, double y, double z) {
         return Minecraft.getInstance().options.getCameraType().isFirstPerson() && nearPlayerEye(x, y, z, EYE_CLEARANCE_SQUARED);

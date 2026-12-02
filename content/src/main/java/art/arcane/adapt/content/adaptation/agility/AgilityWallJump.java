@@ -30,6 +30,9 @@ import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -45,6 +48,7 @@ import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -57,6 +61,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -437,9 +442,14 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   }
 
   static void kickFx(Adaptation<?> owner, PlayerRef p, Loc location, BlockRef wall, double awayX, double awayZ, int cloudCount, float pitch) {
-    Fx.now(owner, location, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .trail(Particles.CLOUD, awayX, 0.2D, awayZ, 0.8D, cloudCount)
-        .particle(Particles.blockCrack(wall.state()), 3, 0, 0.3D, 0, 0.15D, 0.05D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.9F, pitch);
+    Vec3 away = new Vec3(awayX, 0D, awayZ);
+    Vec3 normal = away.lengthSquared() < 1.0E-6D ? Vec3.UP : away.normalize();
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WALL_KICK, FxArgs.builder().vector("normal", normal).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          MotionRigs.impact(owner, location.add(-normal.x() * 0.3D, 1.0D, -normal.z() * 0.3D), 0.9D, Rgb.of(0xFFFFFF), 7,
+              FxKind.AESTHETIC, p);
+          fx.particle(Particles.blockCrack(wall.state()), 3, 0, 0.3D, 0, 0.15D, 0.05D)
+              .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.9F, pitch);
+        });
   }
 }

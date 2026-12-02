@@ -9,6 +9,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.AdaptConfig;
@@ -139,6 +140,7 @@ public final class CatalogViews {
         SkillHost.lineKey(skill),
         plain(adaptation.getDisplayName()),
         adaptation.getDescription(),
+        AdaptationUsage.shown(adaptation),
         ViewIcons.adaptation(adaptation),
         adaptation.isEnabled(),
         maxLevel,

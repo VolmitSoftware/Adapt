@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -61,7 +62,7 @@ public final class SprayRicochet extends PairAbility<SprayRicochet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || !ExcavationSoftFall.isSoftGround(e.hitBlock().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -137,6 +138,8 @@ public final class SprayRicochet extends PairAbility<SprayRicochet.Config> {
 
   @ConfigDescription("An arrow striking soft ground flings a clod at the nearest hostile mob.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Clods each bounce throws at levels 1, 2 and 3.", impact = "Higher values throw more clods.")
     int[] clodsByLevel = {1, 1, 2};
     @ConfigDoc(value = "Share of a normal clod's damage each clod deals at levels 1, 2 and 3.", impact = "Higher values make clods hit harder.")

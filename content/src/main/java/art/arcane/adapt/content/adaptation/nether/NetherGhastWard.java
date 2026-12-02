@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -45,12 +46,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.Environment;
 
 public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
   public static final Id ID = Id.adapt("nether/ghast_ward");
   private static final Id WITHER_SKELETON = Id.minecraft("wither_skeleton");
+  private static final Rgb SOUL_LIGHT = new Rgb(70, 210, 220);
+
 
   public NetherGhastWard() {
     super(ID);
@@ -80,10 +83,6 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     }
 
     withAdaptedPlayer(p, e, () -> {
-      if (!isNether(p)) {
-        return;
-      }
-
       int level = getActiveLevel(p);
       EntityRef damager = e.damager();
       if (NetherBlastWard.isGhastFireball(damager)) {
@@ -126,10 +125,6 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     }
 
     withAdaptedPlayer(p, e, () -> {
-      if (!isNether(p)) {
-        return;
-      }
-
       if (!NetherBlastWard.isExplosion(e.cause())) {
         return;
       }
@@ -141,10 +136,6 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         addStat(p, "nether.ghast-ward.damage-reduced", reduced);
       }
     });
-  }
-
-  private boolean isNether(PlayerRef p) {
-    return p.world().environment() == Environment.NETHER;
   }
 
   public double getGhastProjectileReduction(int level) {
@@ -166,13 +157,11 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
 
   static void fireballFx(Adaptation<?> owner, PlayerRef p, EntityRef fireball, double reduction, boolean doused) {
     Vec3 rel = p.location().position().subtract(fireball.location().position());
-    double yaw = Math.atan2(rel.z(), rel.x());
-    int arcPoints = 8 + (int) Math.round(reduction * 8D);
     FxCue cue = new FxCue(NetherDeclarations.Cues.SOUL_DOME, FxArgs.builder()
         .vector("from", rel.multiply(-1D)).number("reduction", reduction).flag("doused", doused).build());
     Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      Looks.shellRig(owner, p.location().add(0D, 1.0D, 0D), 1.2D, true, 10, SOUL_LIGHT, FxKind.AESTHETIC, p);
       FxEmitter emit = fx
-          .arc(Particles.SOUL, 1.2D, arcPoints, yaw, Math.PI * 0.6D, 0.0D)
           .burst(Particles.CRIT, 4, 0.3D)
           .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
       if (doused) {
@@ -185,12 +174,14 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     double domeRadius = 0.9D + (reduction * 0.8D);
     FxCue cue = new FxCue(NetherDeclarations.Cues.SOUL_DOME, FxArgs.builder()
         .number("reduction", reduction).number("radius", domeRadius).flag("blast", true).build());
-    Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .dome(Particles.SCULK_SOUL, domeRadius, 14)
-        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.4F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 0.6F));
+    Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      Looks.shellRig(owner, p.location().add(0D, 1.0D, 0D), domeRadius, true, 12, SOUL_LIGHT, FxKind.AESTHETIC, p);
+      fx.chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.4F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 0.6F);
+    });
+
   }
 
-  @ConfigDescription("Harden against ghast blasts and wither-skeleton pressure in the Nether.")
+  @ConfigDescription("Harden against ghast blasts and wither-skeleton pressure.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Ghast Projectile Reduction Base for the Nether Ghast Ward adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double ghastProjectileReductionBase = 0.14;

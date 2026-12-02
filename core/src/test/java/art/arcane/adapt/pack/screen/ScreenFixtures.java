@@ -68,19 +68,19 @@ final class ScreenFixtures {
   }
 
   static AdaptationView superJump(boolean permanent) {
-    return new AdaptationView("adapt:agility/super_jump", "adapt:agility", "Super Jump", "Jump higher.", JUMP_ICON, true, 3, permanent,
+    return new AdaptationView("adapt:agility/super_jump", "adapt:agility", "Super Jump", "Jump higher.", "", JUMP_ICON, true, 3, permanent,
         List.of(2, 3, 4), List.of(2, 3, 4), List.of(1, 0, 0), List.of(),
         List.of(List.of("+1 block"), List.of("+2 blocks"), List.of("+3 blocks")), List.of(mode()), List.of());
   }
 
   static AdaptationView wallJump() {
-    return new AdaptationView("adapt:agility/wall_jump", "adapt:agility", "Wall Jump", "Jump off walls.", WALL_ICON, true, 2, false,
+    return new AdaptationView("adapt:agility/wall_jump", "adapt:agility", "Wall Jump", "Jump off walls.", "", WALL_ICON, true, 2, false,
         List.of(5, 7), List.of(5, 7), List.of(1, 0), List.of(new RequirementView("adapt:agility/super_jump", 2)),
         List.of(List.of("+1 jump"), List.of("+2 jumps")), List.of(), List.of());
   }
 
   static AdaptationView gate() {
-    return new AdaptationView("adapt:rift/gate", "adapt:rift", "Gate", "Open a gate.", GATE_ICON, true, 1, true, List.of(9), List.of(0),
+    return new AdaptationView("adapt:rift/gate", "adapt:rift", "Gate", "Open a gate.", "", GATE_ICON, true, 1, true, List.of(9), List.of(0),
         List.of(1), List.of(), List.of(List.of("One gate")), List.of(), List.of());
   }
 

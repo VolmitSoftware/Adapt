@@ -367,7 +367,7 @@ lore1 = "Items covered per minute"
 
 [mutated.signature.enchanting.nether.third]
 name = "Hellfire Study"
-description = "Experience you gain in the Nether charges the enchanted book in your main hand, faster at higher levels."
+description = "Experience you gain charges the enchanted book in your main hand, faster at higher levels."
 lore1 = "Nether charge multiplier"
 
 [mutated.signature.enchanting.swords.first]

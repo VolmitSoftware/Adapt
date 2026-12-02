@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -53,6 +54,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -168,10 +170,11 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
     catchFx.mark(id);
 
     Loc to = p.location().add(0, 1.0D, 0);
-    cue(origin, new FxCue(HunterFidelity.CUE_DROP_CATCH, FxArgs.builder().vector("to", to.position()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
-        .particle(Particles.WAX_ON, 4, 0, 0.2D, 0, 0.15D, 0)
-        .line(Particles.GLOW, to.x(), to.y(), to.z(), 3)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F));
+    cue(origin, new FxCue(HunterFidelity.CUE_DROP_CATCH, FxArgs.builder().vector("to", to.position()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+      Looks.tetherRig(this, origin, to, 6, Rgb.of(0x8FE6F0), FxKind.AESTHETIC, p);
+      emitter.particle(Particles.WAX_ON, 4, 0, 0.2D, 0, 0.15D, 0)
+          .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F);
+    });
 
     if (itemCount < 6) {
       return;
@@ -180,18 +183,10 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
     if (haul.active()) {
       AdaptApi.scheduler().runEntity(p, haul::end, 8);
     } else {
-      timeline(p, FxKind.AESTHETIC, p)
-          .duration(3)
-          .priority(FxPriority.AMBIENT)
-          .cullRadius(20)
-          .frame((f, tick, progress) -> {
-            f.helix(Particles.GLOW, 0.5D, 1.6D, 12, progress * Math.PI * 2.0D);
-            if (tick == 0) {
-              f.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.05F);
-            }
-          })
-          .start();
+      Looks.gatherRig(this, p.location(), 0.6D, 1.6D, 8, Rgb.of(0x8FE6F0), FxKind.AESTHETIC, p);
+      fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.05F);
     }
+
   }
 
 

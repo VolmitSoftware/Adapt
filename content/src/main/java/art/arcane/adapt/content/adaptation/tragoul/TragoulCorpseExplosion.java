@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -41,6 +40,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.fx.ElementLooks;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -166,22 +167,12 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
   }
 
   private static void novaParticles(Adaptation<?> owner, Loc center, double radius, Rgb tint, PlayerRef cause) {
-    double inner = radius * 0.3;
-    int ringPoints = (int) Math.max(12, Math.min(28, radius * 6));
-    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
-        .duration(3)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(radius + 8)
-        .frame((fx, tick, progress) -> {
-          double r = inner + ((radius - inner) * progress);
-          fx.dustRing(tint, r, ringPoints, 1.4F);
-          if (tick == 0) {
-            fx.particle(Particles.DAMAGE_INDICATOR, 8, 0, 1.0, 0, 0.4, 0.04);
-            fx.column(Particles.SOUL, 8, 2.0);
-            fx.chord(Sounds.ENTITY_GENERIC_EXPLODE, 0.55F, 1.35F, Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.8F);
-          }
-        })
-        .start();
+    Looks.waveRig(owner, center, radius * 0.3D, radius, 8, tint, FxKind.FUNCTIONAL, cause);
+    ElementLooks.spikesRig(owner, center, ElementLooks.Spike.BONE, 0.6D, 0.9D, false, 10, FxKind.FUNCTIONAL, cause);
+    Fx.now(owner, center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
+        .particle(Particles.DAMAGE_INDICATOR, 8, 0, 1.0, 0, 0.4, 0.04)
+        .chord(Sounds.ENTITY_GENERIC_EXPLODE, 0.55F, 1.35F, Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.8F);
+
   }
 
   static void novaHitFx(Adaptation<?> owner, LivingRef enemy, PlayerRef cause) {

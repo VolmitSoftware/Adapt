@@ -26,7 +26,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -39,13 +38,13 @@ import art.arcane.adapt.api.preference.PreferenceToggleGroup;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -59,7 +58,6 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
   public static final PlayerPreference<CommonPreferences.Scale> RADIUS = CommonPreferences.scale("radius", Text.key("adapt.herbalism.preferences.herbalismgrowthaura.radius"));
   private static final List<PlayerPreference<?>> PREFERENCES = preferences();
 
-  private static final Rgb LIME = new Rgb(0, 255, 0);
   private final HerbalismGrowthPulses pulses = new HerbalismGrowthPulses(this, playerState(),
       new HerbalismGrowthPulses.Planner() {
         @Override
@@ -177,8 +175,9 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
     HerbalismFidelity.cue(owner, block.location().add(0.5, mature ? 1.0 : 0.6, 0.5), "grow", FxArgs.builder().flag("mature", mature)
         .build(), FxPriority.AMBIENT, FxKind.AESTHETIC, cause, (FxEmitter fx) -> {
           if (mature) {
-            fx.dustRing(LIME, 0.6D, 10, 0.9F)
-                .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.02D)
+            NatureLooks.sproutsRig(owner, block.location().add(0.5, 0, 0.5), 0.15D, 0.45D, 12, NatureLooks.GRASS,
+                FxKind.AESTHETIC, cause);
+            fx.particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.02D)
                 .chord(Sounds.ITEM_CROP_PLANT, 0.35F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.3F, 1.6F);
           } else {
             fx.particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.02D)

@@ -76,7 +76,6 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,8 +86,10 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.HashSet;
 import java.util.Set;
 import org.jetbrains.annotations.Nullable;
@@ -1277,11 +1278,10 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
-          double radius = 0.8D - (0.7D * progress);
-          fx.ring(Particles.CRIT, radius, 12, 0.0D);
-          fx.particle(Particles.PORTAL, 2, 0, 0.2D, 0, radius, 0.02D);
           if (tick == 0) {
-            fx.dustRing(new Rgb(160, 120, 60), 0.6D, 16, 1.0F);
+            TradeLooks.frameRig(this, center, Vec3.UP, TradeLooks.Frame.STRAP, 0.8D, 0.15D, 0D, 10, null,
+                FxKind.AESTHETIC, p);
+            fx.particle(Particles.PORTAL, 2, 0, 0.2D, 0, 0.3D, 0.02D);
             fx.chord(Sounds.ITEM_BUNDLE_INSERT, 0.8F, 0.8F, Sounds.BLOCK_WOOL_PLACE, 0.6F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F);
           }
         })

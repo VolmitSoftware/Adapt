@@ -10,7 +10,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -18,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -90,9 +91,10 @@ public final class SplittingSmash extends PairAbility<SplittingSmash.Config> {
       }, 1L);
     }
     cue(p.location(), new FxCue(CUE_SPLIT, KineticsKit.args(this).number("dx", facing.normalize().x() * getConfig().radius)
-        .number("dz", facing.normalize().z() * getConfig().radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .arc(Particles.SWEEP_ATTACK, 1.5D, 5, Math.toRadians(p.location().yaw()), Math.PI / 2D, 0.5D)
-        .sound(Sounds.ITEM_SHIELD_BREAK, 0.6F, 0.8F));
+        .number("dz", facing.normalize().z() * getConfig().radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.sweep(this, p.location().add(0D, 0.5D, 0D), facing, 1.6D, 100D, Rgb.of(0xFFFFFF), 8, FxKind.AESTHETIC, p);
+      fx.sound(Sounds.ITEM_SHIELD_BREAK, 0.6F, 0.8F);
+    });
     return Outcome.INSTANT;
   }
 

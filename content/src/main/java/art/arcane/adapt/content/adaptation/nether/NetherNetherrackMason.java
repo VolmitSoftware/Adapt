@@ -54,7 +54,6 @@ import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 import java.util.Set;
@@ -115,7 +114,7 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
     }
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {
-      if (!isNether(p) || !isMasonBlock(e.block().type())) {
+      if (!isMasonBlock(e.block().type())) {
         return;
       }
 
@@ -150,10 +149,6 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
 
     Loc dropAt = e.block().location().add(0.5D, 0.5D, 0.5D);
     withAdaptedPlayer(p, e, () -> {
-      if (!isNether(p)) {
-        return;
-      }
-
       int level = getActiveLevel(p);
       addStat(p, "nether.netherrack-mason.blocks-mined", 1);
       xp(p, getConfig().xpPerBlock);
@@ -191,10 +186,6 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
     return items.create(mined, 1);
   }
 
-  private boolean isNether(PlayerRef p) {
-    return p.world().environment() == Environment.NETHER;
-  }
-
   private boolean isMasonBlock(Id type) {
     return MASON_BLOCKS.contains(type);
   }
@@ -220,7 +211,7 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
   }
 
 
-  @ConfigDescription("Mine netherrack, basalt, and blackstone faster in the Nether with occasional bonus drops.")
+  @ConfigDescription("Mine netherrack, basalt, and blackstone faster with occasional bonus drops.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Haste Tier Base for the Nether Netherrack Mason adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double hasteTierBase = 1;

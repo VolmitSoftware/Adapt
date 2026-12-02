@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -60,8 +61,8 @@ public final class DisenchantingShot extends PairAbility<DisenchantingShot.Confi
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
     PlayerRef killer = e.killer();
-    if (e.platformCancelled() || killer == null || victim instanceof PlayerRef || ArrowShots.owner(e.directDamager()) == null
-        || !killer.uuid().equals(ArrowShots.owner(e.directDamager()).uuid()) || getActiveLevel(killer) <= 0
+    if (e.platformCancelled() || killer == null || victim instanceof PlayerRef || ArrowShots.owner(e.directDamager(), getConfig().projectiles) == null
+        || !killer.uuid().equals(ArrowShots.owner(e.directDamager(), getConfig().projectiles).uuid()) || getActiveLevel(killer) <= 0
         || enchantments(victim).isEmpty()) {
       return;
     }
@@ -110,6 +111,8 @@ public final class DisenchantingShot extends PairAbility<DisenchantingShot.Confi
 
   @ConfigDescription("A bow kill on a mob wearing enchanted gear can knock an enchantment loose as a book.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Chance a bow kill drops a book at levels 1, 2 and 3.", impact = "Higher values drop more books.")
     double[] bookChanceByLevel = {0.2D, 0.35D, 0.5D};
     @ConfigDoc(value = "How many times the book chance a long range kill gets at levels 1, 2 and 3.", impact = "Higher values reward long shots more.")

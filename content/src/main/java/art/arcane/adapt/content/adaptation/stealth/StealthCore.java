@@ -249,6 +249,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
     SneakSession session = coordinator.get(player.uuid());
     return session != null && cachedUndetected(
+        isForcedConcealed(player),
         session.active.get(),
         coordinator.isCurrent(session.playerId, session),
         session.threatStateKnown,
@@ -256,8 +257,15 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     );
   }
 
-  static boolean cachedUndetected(boolean active, boolean current, boolean known, boolean detected) {
-    return active && current && known && !detected;
+  /** Invisibility counts as undetected at once; otherwise a complete scan must have found no one who sees. */
+  static boolean cachedUndetected(boolean concealed, boolean active, boolean current, boolean known,
+                                  boolean detected) {
+    return active && current && (concealed || (known && !detected));
+  }
+
+  /** Whether a finished scan marks the player detected: never while hidden, however squarely they are looked at. */
+  static boolean detectedAfterScan(boolean concealed, boolean completeSnapshot, boolean canDetect) {
+    return !concealed && (!completeSnapshot || canDetect);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -753,15 +761,15 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
     if (scan.threatScan) {
       boolean completeSnapshot = scan.hasCompleteSnapshot();
-      session.threatStateKnown = completeSnapshot;
-      session.detected = !completeSnapshot || scan.snapshot.canDetect();
+      boolean forcedConcealment = isForcedConcealed(player);
+      session.threatStateKnown = completeSnapshot || forcedConcealment;
+      session.detected = detectedAfterScan(forcedConcealment, completeSnapshot, scan.snapshot.canDetect());
       if (preferenceEnabled(player, STATUS)) {
         String state = (session.detected ? Text.key("adapt.stealthcore.preferences.preference_detected") : Text.key("adapt.stealthcore.preferences.preference_hidden")).resolve();
         if (!HudStatus.toggle(player.uuid(), this, !session.detected)) {
           HudStatus.ambient(player, AMBIENT_STATUS, state);
         }
       }
-      boolean forcedConcealment = isForcedConcealed(player);
       showDetection(session, scan.snapshot, forcedConcealment);
       if (forcedConcealment) {
         applyDimming(player, getActiveLevel(player));

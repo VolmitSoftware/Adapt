@@ -81,9 +81,10 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
         : RiftTaglockMarks.displayName(golem.type());
     RiftTaglockMarks.tag(player, KIND, golem.uuid().toString(), Text.key(getLocalizationKey() + ".name").resolve(), name);
     cue(golem, FxCue.of(RiftCues.TAGLOCK_BIND), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.PORTAL, 1.1D, 10, 1D)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.4F));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.4F);
+          RiftCues.ringRig(this, golem.location().add(0D, 1D, 0D), player, 1.4D, 0.6D);
+        });
   }
 
   @ReceiveCancelledEvents

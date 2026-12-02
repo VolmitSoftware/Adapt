@@ -14,10 +14,10 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -125,10 +125,10 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
   }
 
   static void pinFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_IMPACT), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-        .ring(Particles.CRIT, 0.45D, 8, 0D)
-        .dustBurst(PIN, 4, 0.3D, 1F)
-        .sound(Sounds.BLOCK_CHAIN_PLACE, 0.45F, 0.65F));
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_IMPACT), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+      MotionRigs.impact(owner, at, 0.8D, PIN, 6, FxKind.FUNCTIONAL, p);
+      fx.dustBurst(PIN, 4, 0.3D, 1F).sound(Sounds.BLOCK_CHAIN_PLACE, 0.45F, 0.65F);
+    });
   }
 
   @ConfigDescription("Spear hits at sweet range pin the target with heavy slowness.")

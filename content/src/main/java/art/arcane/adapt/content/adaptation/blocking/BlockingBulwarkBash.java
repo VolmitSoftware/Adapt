@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -267,12 +268,13 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     if (GuardFx.shock(p.location(), maxRadius, hype ? 1.0D : 0.6D, p)) {
       return;
     }
+    GearRigs.shock(this, p.location(), 0.4D, 0.4D + maxRadius, GearRigs.ground(p.location(), GearRigs.DUST), 9, FxKind.FUNCTIONAL, p,
+        GearRigs.EVERYONE);
     timeline(p.location(), FxKind.FUNCTIONAL, p)
         .duration(5)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(Math.max(16.0D, maxRadius * 3.0D))
         .frame((fxE, tick, progress) -> {
-          fxE.ring(Particles.CLOUD, 0.4D + (maxRadius * progress), 8, 0.2D);
           if (tick == 0) {
             fxE.sound(Sounds.BLOCK_ANVIL_PLACE, 0.4F, 0.8F);
           }

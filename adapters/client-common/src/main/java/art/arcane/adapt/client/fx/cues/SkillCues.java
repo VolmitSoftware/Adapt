@@ -41,6 +41,10 @@ public final class SkillCues {
         ExcavationDigCues.register(new CueSet("excavation"));
         RiftMomentCues.register(new CueSet("rift"));
         FieldLookCues.register();
+        Looks.register();
+        TradeArt.register();
+        NatureLooks.register();
+        ElementLooks.register();
         ProgressCues.register(new CueSet("progress"));
     }
 }

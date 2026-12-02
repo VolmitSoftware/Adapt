@@ -21,6 +21,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -33,6 +35,8 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -44,6 +48,7 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
   private static final Id CUE_SEEK = Id.adapt("agility/return_fire");
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
   private final Map<UUID, Mark> marks = playerState();
+  private final Map<UUID, Release> releases = playerState();
 
   public ReturnFire(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
@@ -72,15 +77,26 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)) {
+    if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, arrow)) {
+      return;
+    }
+    int level = getActiveLevel(player);
+    long tick = AdaptApi.clock().tick();
+    Release release = releases.get(player.uuid());
+    if (release != null && release.tick() == tick && release.launcher().equals(e.bow().type())) {
+      if (level > 0 && release.target().isValid() && !release.target().isDead()) {
+        home(player, arrow, release.target());
+      }
       return;
     }
     Mark mark = marks.get(player.uuid());
-    int level = getActiveLevel(player);
     if (mark != null && level > 0 && AgilityMoves.now() - mark.at() <= byLevel(getConfig().markTicksByLevel, level)
         && mark.shooter().isValid()) {
       marks.remove(player.uuid());
-      fire(player, mark.shooter(), mark.shooter().location(), false, arrow);
+      if (fire(player, mark.shooter(), mark.shooter().location(), false, arrow)) {
+        releases.put(player.uuid(), new Release(tick, e.bow().type(), mark.shooter()));
+      }
     }
   }
 
@@ -92,14 +108,20 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
     }
     MarkPort.current().entity("agility", "return_fire", use.player(), target, MarkStyle.outline(new Rgb(126, 196, 228))
         .seenThroughWalls(), getConfig().seekTicks);
-    Optional<Bolt> bolt = BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+    home(use.player(), arrow, target);
+    return Outcome.INSTANT;
+  }
+
+  /** Sends {@code arrow} after {@code target}, as a homing bolt where bolts exist; a trident is never replaced. */
+  private void home(PlayerRef player, ProjectileRef arrow, LivingRef target) {
+    Optional<Bolt> bolt = RangedProjectiles.TRIDENT.equals(arrow.type()) ? Optional.empty()
+        : BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
         .trail(Id.adapt("living_arrow_trail")).build());
     if (bolt.isPresent()) {
       bolt.get().home(target, getConfig().turnPerTick * 90.0D);
-      return Outcome.INSTANT;
+      return;
     }
-    seek(use.player(), arrow, target, getConfig().seekTicks);
-    return Outcome.INSTANT;
+    seek(player, arrow, target, getConfig().seekTicks);
   }
 
   /** Bends the arrow toward the marked shooter each tick while both are still around. */
@@ -124,6 +146,10 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
   private record Mark(LivingRef shooter, long at) {
   }
 
+  /** The marked shooter a release seeks, so every arrow of one crossbow multishot follows it. */
+  private record Release(long tick, Id launcher, LivingRef target) {
+  }
+
   @ConfigDescription("A sidestepped shot marks its shooter, and your next arrow seeks it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the mark lasts at levels 1, 2 and 3.", impact = "Higher values give more time to return fire.")
@@ -134,5 +160,9 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
     double turnPerTick = 0.35D;
     @ConfigDoc(value = "Least speed a seeking arrow keeps, in blocks per tick.", impact = "Higher values keep it flying.")
     double minSpeed = 1.5D;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
   }
 }

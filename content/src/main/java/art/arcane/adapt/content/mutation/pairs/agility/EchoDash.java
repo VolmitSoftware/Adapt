@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -11,7 +12,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -102,9 +103,10 @@ public final class EchoDash extends PairAbility<EchoDash.Config> {
     player.setFallDistance(0F);
     Vec3 path = player.location().position().subtract(start.position());
     cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", -path.x()).number("dy", -path.y()).number("dz", -path.z())
-        .vector("aim", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .trail(Particles.REVERSE_PORTAL, -direction.x(), 0.05D, -direction.z(), 1.0D, 6)
-        .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 0.8F));
+        .vector("aim", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.afterimage(this, start, start.yaw(), path, Rgb.of(0xC4B0FF), 10, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 0.8F);
+    });
   }
 
   @ConfigDescription("An Air Dash repeats itself a moment later along your aim, once per airtime.")

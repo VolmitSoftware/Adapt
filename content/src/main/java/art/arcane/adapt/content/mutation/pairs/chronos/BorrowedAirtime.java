@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionResult;
@@ -118,8 +117,8 @@ public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
     PlayerRef player = use.player();
     if (dash != null && dash.rearmKernel(player)) {
       rearmed.merge(player.uuid(), 1, Integer::sum);
-      cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) -> cueFx
-          .ring(Particles.CLOUD, 0.8D, 8, 0.1D));
+      cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) ->
+          ChronosCues.sandRig(this, player.location(), player, 0.3D, 0.9D));
       return Outcome.INSTANT;
     }
     Integer used = dash == null || dash.chargesUsed.getOrDefault(player.uuid(), 0) <= 0 ? null
@@ -130,8 +129,8 @@ public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
     }
     rearmed.merge(player.uuid(), 1, Integer::sum);
     showCharges(player, used == null ? null : dash, skyrunner);
-    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CLOUD, 0.8D, 8, 0.1D));
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) ->
+        ChronosCues.sandRig(this, player.location(), player, 0.3D, 0.9D));
     return Outcome.INSTANT;
   }
 

@@ -47,7 +47,6 @@ import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Deque;
 import java.util.Map;
@@ -197,10 +196,10 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
 
   void emitDeferralFeedback(PlayerRef p) {
     Loc chest = p.location().add(0, 1.0, 0);
-    cue(chest, FxCue.of(ChronosCues.DEBT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.SOUL, 4, 0, 0.1D, 0, 0.2D, 0.01D)
-        .dustRing(new Rgb(210, 150, 60), 0.6D, 8, 0.9F)
-        .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 0.8F));
+    cue(chest, FxCue.of(ChronosCues.DEBT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.SOUL, 4, 0, 0.1D, 0, 0.2D, 0.01D).sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 0.8F);
+      ChronosCues.sandRig(this, p.location(), p, 0.3D, 0.8D);
+    });
   }
 
   @Override
@@ -218,9 +217,10 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
 
     if (cleared && !player.isDead()) {
       cue(player.location().add(0, 1.0, 0), FxCue.of(ChronosCues.DEBT), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx
-          .column(Particles.END_ROD, 6, 1.2D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F));
+          (FxEmitter cueFx) -> {
+            cueFx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
+            ChronosCues.rodRig(this, player.location(), player, 2.2D);
+          });
     }
   }
 

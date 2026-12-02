@@ -21,10 +21,7 @@
         "ENTITY_PHANTOM_FLAP",
         "ENTITY_PLAYER_ATTACK_SWEEP"
       ],
-      "particles": [
-        "CLOUD",
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -53,9 +50,7 @@
         "ITEM_ARMOR_EQUIP_NETHERITE"
       ],
       "particles": [
-        "END_ROD",
-        "SMOKE",
-        "WAX_ON"
+        "END_ROD"
       ],
       "feedbackPresets": []
     },
@@ -127,10 +122,7 @@
         "ENTITY_PLAYER_ATTACK_SWEEP",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
-      "particles": [
-        "CLOUD",
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -204,8 +196,7 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CLOUD",
-        "CRIT"
+        "CLOUD"
       ],
       "feedbackPresets": []
     },
@@ -231,8 +222,7 @@
         "ENTITY_PLAYER_ATTACK_SWEEP"
       ],
       "particles": [
-        "BLOCK_CRACK",
-        "CLOUD"
+        "BLOCK_CRACK"
       ],
       "feedbackPresets": []
     },
@@ -257,8 +247,7 @@
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "BLOCK_CRACK",
-        "CLOUD"
+        "BLOCK_CRACK"
       ],
       "feedbackPresets": []
     },
@@ -312,7 +301,6 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CLOUD",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -344,7 +332,6 @@
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "CLOUD",
         "FLAME",
         "SMOKE",
         "SOUL_FIRE_FLAME"
@@ -402,12 +389,14 @@
         "recipe",
         "tick"
       ],
-      "expectation": "Craft persistent chalk guide wands for straight lines, polylines, circles, and arcs.",
+      "expectation": "Craft a chalk wand that draws lines, polylines, circles, arcs, spheres and boxes, and a measuring tape.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectChalkLine.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_BREAK",
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_NOTE_BLOCK_BASS"
+        "BLOCK_NOTE_BLOCK_BASS",
+        "BLOCK_TRIPWIRE_CLICK_ON",
+        "UI_BUTTON_CLICK"
       ],
       "particles": [],
       "feedbackPresets": []
@@ -434,8 +423,7 @@
         "BLOCK_STONE_BREAK"
       ],
       "particles": [
-        "CRIT",
-        "SCRAPE"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -634,9 +622,7 @@
         "BLOCK_WOODEN_BUTTON_CLICK_ON",
         "ITEM_AXE_STRIP"
       ],
-      "particles": [
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -676,9 +662,7 @@
         "BLOCK_GRINDSTONE_USE",
         "BLOCK_STONE_PLACE"
       ],
-      "particles": [
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -776,7 +760,6 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CRIT",
         "TOTEM"
       ],
       "feedbackPresets": []
@@ -847,7 +830,6 @@
         "ENTITY_ZOMBIE_ATTACK_IRON_DOOR"
       ],
       "particles": [
-        "CRIT",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -1019,7 +1001,6 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CRIT",
         "TOTEM"
       ],
       "feedbackPresets": []
@@ -1049,9 +1030,7 @@
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "BLOCK_CRACK",
         "CLOUD",
-        "CRIT",
         "END_ROD"
       ],
       "feedbackPresets": []
@@ -1176,8 +1155,7 @@
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CRIT",
-        "END_ROD"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -1202,7 +1180,6 @@
       ],
       "particles": [
         "CRIT",
-        "END_ROD",
         "REVERSE_PORTAL",
         "SMOKE",
         "WAX_ON"
@@ -1342,8 +1319,7 @@
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CRIT",
-        "END_ROD"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -1366,8 +1342,7 @@
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CRIT",
-        "END_ROD"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -1457,9 +1432,7 @@
         "BLOCK_NOTE_BLOCK_BASS",
         "BLOCK_SCULK_CATALYST_BREAK"
       ],
-      "particles": [
-        "SCULK_SOUL"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -1595,8 +1568,7 @@
         "ENTITY_ENDER_DRAGON_FLAP"
       ],
       "particles": [
-        "DRAGON_BREATH",
-        "DUST_COLOR_TRANSITION"
+        "DRAGON_BREATH"
       ],
       "feedbackPresets": []
     },
@@ -1618,7 +1590,6 @@
         "ENTITY_ENDERMAN_TELEPORT"
       ],
       "particles": [
-        "PORTAL",
         "WITCH"
       ],
       "feedbackPresets": []
@@ -1718,8 +1689,6 @@
         "BLOCK_RESPAWN_ANCHOR_DEPLETE"
       ],
       "particles": [
-        "END_ROD",
-        "FLASH",
         "SCULK_SOUL"
       ],
       "feedbackPresets": []
@@ -1773,7 +1742,6 @@
         "BLOCK_SCULK_CATALYST_BLOOM"
       ],
       "particles": [
-        "END_ROD",
         "SOUL"
       ],
       "feedbackPresets": []
@@ -1797,8 +1765,7 @@
         "ENTITY_ILLUSIONER_MIRROR_MOVE"
       ],
       "particles": [
-        "ENCHANT",
-        "REVERSE_PORTAL"
+        "ENCHANT"
       ],
       "feedbackPresets": []
     },
@@ -1856,7 +1823,6 @@
         "END_ROD",
         "FLASH",
         "ITEM_CRACK",
-        "REVERSE_PORTAL",
         "TOTEM"
       ],
       "feedbackPresets": [
@@ -1882,7 +1848,6 @@
         "BLOCK_BREWING_STAND_BREW"
       ],
       "particles": [
-        "ENCHANT",
         "WAX_OFF",
         "WAX_ON"
       ],
@@ -2333,7 +2298,6 @@
         "PARTICLE_SOUL_ESCAPE"
       ],
       "particles": [
-        "CRIT",
         "ENCHANT",
         "REVERSE_PORTAL",
         "SMOKE"
@@ -2461,8 +2425,7 @@
       ],
       "particles": [
         "ENCHANT",
-        "TOTEM",
-        "WAX_ON"
+        "TOTEM"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -2488,7 +2451,6 @@
         "ITEM_LODESTONE_COMPASS_LOCK"
       ],
       "particles": [
-        "ELECTRIC_SPARK",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -2594,8 +2556,7 @@
       ],
       "particles": [
         "ENCHANT",
-        "SMOKE",
-        "WAX_ON"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -2616,9 +2577,7 @@
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME"
       ],
-      "particles": [
-        "END_ROD"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -2739,8 +2698,6 @@
         "UI_TOAST_CHALLENGE_COMPLETE"
       ],
       "particles": [
-        "ELECTRIC_SPARK",
-        "END_ROD",
         "SMOKE",
         "TOTEM"
       ],
@@ -2782,8 +2739,7 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "CRIT",
-        "ENCHANT"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -2830,7 +2786,6 @@
         "ENTITY_PLAYER_LEVELUP"
       ],
       "particles": [
-        "END_ROD",
         "SMOKE",
         "VILLAGER_HAPPY"
       ],
@@ -2856,8 +2811,7 @@
       ],
       "particles": [
         "CRIT",
-        "ENCHANT",
-        "END_ROD"
+        "ENCHANT"
       ],
       "feedbackPresets": []
     },
@@ -2881,7 +2835,6 @@
       ],
       "particles": [
         "CRIT",
-        "ENCHANT",
         "END_ROD",
         "FLASH"
       ],
@@ -2907,7 +2860,6 @@
       ],
       "particles": [
         "CRIT",
-        "ENCHANT",
         "END_ROD"
       ],
       "feedbackPresets": [
@@ -2932,7 +2884,6 @@
         "BLOCK_NOTE_BLOCK_CHIME"
       ],
       "particles": [
-        "DUST",
         "GLOW",
         "ITEM_CRACK"
       ],
@@ -2958,8 +2909,7 @@
       ],
       "particles": [
         "ENCHANT",
-        "FLASH",
-        "PORTAL"
+        "FLASH"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -2987,7 +2937,6 @@
       ],
       "particles": [
         "CRIT",
-        "ENCHANT",
         "END_ROD",
         "SMOKE"
       ],
@@ -3034,8 +2983,7 @@
         "ITEM_TOTEM_USE"
       ],
       "particles": [
-        "END_ROD",
-        "TOTEM"
+        "END_ROD"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -3061,7 +3009,6 @@
       ],
       "particles": [
         "CRIT",
-        "ENCHANT",
         "END_ROD"
       ],
       "feedbackPresets": [
@@ -3086,7 +3033,6 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "ENCHANT",
         "END_ROD",
         "VILLAGER_HAPPY"
       ],
@@ -3189,7 +3135,6 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CLOUD",
         "EXPLOSION",
         "ITEM_CRACK"
       ],
@@ -3242,10 +3187,7 @@
         "BLOCK_AMETHYST_BLOCK_CHIME",
         "BLOCK_NOTE_BLOCK_BELL"
       ],
-      "particles": [
-        "ENCHANT",
-        "WAX_ON"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -3376,7 +3318,6 @@
         "BLOCK_SCULK_SENSOR_CLICKING"
       ],
       "particles": [
-        "END_ROD",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -3455,7 +3396,6 @@
       ],
       "particles": [
         "ASH",
-        "END_ROD",
         "SMOKE",
         "SNOWFLAKE",
         "WAX_ON"
@@ -3940,7 +3880,6 @@
         "BLOCK_NOTE_BLOCK_CHIME"
       ],
       "particles": [
-        "CRIT",
         "SMOKE",
         "VILLAGER_HAPPY"
       ],
@@ -3990,7 +3929,6 @@
       ],
       "particles": [
         "COMPOSTER",
-        "VILLAGER_HAPPY",
         "WAX_ON"
       ],
       "feedbackPresets": []
@@ -4303,7 +4241,6 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "GLOW",
         "WAX_ON"
       ],
       "feedbackPresets": []
@@ -4326,7 +4263,6 @@
         "ENTITY_ILLUSIONER_MIRROR_MOVE"
       ],
       "particles": [
-        "PORTAL",
         "SMOKE"
       ],
       "feedbackPresets": [
@@ -4555,7 +4491,6 @@
         "ENTITY_WOLF_SHAKE"
       ],
       "particles": [
-        "CRIT",
         "GLOW",
         "TOTEM",
         "VILLAGER_HAPPY"
@@ -4641,9 +4576,7 @@
         "BLOCK_CHAIN_BREAK",
         "BLOCK_CHAIN_PLACE"
       ],
-      "particles": [
-        "CLOUD"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -4663,9 +4596,7 @@
       "sounds": [
         "BLOCK_CHAIN_PLACE"
       ],
-      "particles": [
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -4712,9 +4643,7 @@
         "ENTITY_IRON_GOLEM_REPAIR",
         "ENTITY_RABBIT_JUMP"
       ],
-      "particles": [
-        "CLOUD"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -4751,9 +4680,7 @@
       "sounds": [
         "ENTITY_RABBIT_JUMP"
       ],
-      "particles": [
-        "CLOUD"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -4980,9 +4907,7 @@
         "ENTITY_BLAZE_DEATH"
       ],
       "particles": [
-        "FLAME",
-        "HAPPY_VILLAGER",
-        "SOUL"
+        "HAPPY_VILLAGER"
       ],
       "feedbackPresets": []
     },
@@ -5000,7 +4925,7 @@
         "PlayerQuitEvent",
         "tick"
       ],
-      "expectation": "Eat nether fungi and warped flora for food, and gain fire resistance from any meal in the Nether.",
+      "expectation": "Eat nether fungi and warped flora for food, and gain fire resistance from any meal.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherCrimsonFeast.java",
       "sounds": [
         "BLOCK_FIRE_AMBIENT",
@@ -5048,7 +4973,7 @@
         "EntityDamageByEntityEvent",
         "EntityDamageEvent"
       ],
-      "expectation": "Harden against ghast blasts and wither-skeleton pressure in the Nether.",
+      "expectation": "Harden against ghast blasts and wither-skeleton pressure.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherGhastWard.java",
       "sounds": [
         "BLOCK_BEACON_DEACTIVATE",
@@ -5058,7 +4983,6 @@
       ],
       "particles": [
         "CRIT",
-        "SCULK_SOUL",
         "SMOKE",
         "SOUL"
       ],
@@ -5076,7 +5000,7 @@
         "PlayerMoveEvent",
         "PlayerQuitEvent"
       ],
-      "expectation": "Stride over lava in the Nether at the cost of hunger.",
+      "expectation": "Stride over lava at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherLavaWalker.java",
       "sounds": [
         "BLOCK_FIRE_AMBIENT",
@@ -5128,7 +5052,7 @@
         "BlockBreakEvent",
         "BlockDamageEvent"
       ],
-      "expectation": "Mine netherrack, basalt, and blackstone faster in the Nether with occasional bonus drops.",
+      "expectation": "Mine netherrack, basalt, and blackstone faster with occasional bonus drops.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherNetherrackMason.java",
       "sounds": [
         "BLOCK_NETHERRACK_BREAK"
@@ -5289,8 +5213,7 @@
       "particles": [
         "CRIT",
         "END_ROD",
-        "SCULK_SOUL",
-        "SOUL"
+        "SCULK_SOUL"
       ],
       "feedbackPresets": []
     },
@@ -5344,7 +5267,6 @@
         "BLOCK_CRACK",
         "CRIT",
         "ELECTRIC_SPARK",
-        "END_ROD",
         "ITEM_CRACK",
         "SMOKE"
       ],
@@ -5370,8 +5292,7 @@
       "particles": [
         "BLOCK_CRACK",
         "CRIT",
-        "ELECTRIC_SPARK",
-        "WAX_ON"
+        "ELECTRIC_SPARK"
       ],
       "feedbackPresets": []
     },
@@ -5393,8 +5314,7 @@
         "BLOCK_NOTE_BLOCK_BASS"
       ],
       "particles": [
-        "SMOKE",
-        "WAX_ON"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -5466,7 +5386,6 @@
       ],
       "particles": [
         "ENCHANT",
-        "GLOW",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -5520,8 +5439,7 @@
         "END_ROD",
         "FLASH",
         "PORTAL",
-        "SMOKE",
-        "SOUL"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -5542,9 +5460,26 @@
         "BLOCK_ANCIENT_DEBRIS_PLACE",
         "BLOCK_STONE_PLACE"
       ],
-      "particles": [
-        "CLOUD"
+      "particles": [],
+      "feedbackPresets": []
+    },
+    {
+      "skill": "pickaxe",
+      "name": "adapt:pickaxe/glow_miner",
+      "class": "PickaxeGlowMiner",
+      "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeGlowMiner.java",
+      "availability": {
+        "kind": "always"
+      },
+      "triggers": [
+        "BlockBreakEvent",
+        "PlayerChangedWorldEvent",
+        "PlayerQuitEvent"
       ],
+      "expectation": "While you wear a golden helmet, ores near you give off light only you can see.",
+      "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeGlowMiner.java",
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -5568,8 +5503,7 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "CLOUD",
-        "CRIT"
+        "CLOUD"
       ],
       "feedbackPresets": []
     },
@@ -5619,7 +5553,6 @@
       ],
       "particles": [
         "BLOCK_CRACK",
-        "ELECTRIC_SPARK",
         "WAX_ON"
       ],
       "feedbackPresets": []
@@ -5642,9 +5575,7 @@
         "ENTITY_ARROW_HIT_PLAYER",
         "ENTITY_ITEM_PICKUP"
       ],
-      "particles": [
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -5688,9 +5619,7 @@
         "BLOCK_NOTE_BLOCK_HAT",
         "ENTITY_SNOWBALL_THROW"
       ],
-      "particles": [
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": [
         "learnCelebration"
       ]
@@ -5775,9 +5704,7 @@
         "ITEM_ARMOR_EQUIP_TURTLE",
         "ITEM_CROSSBOW_SHOOT"
       ],
-      "particles": [
-        "CLOUD"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -5825,10 +5752,7 @@
         "BLOCK_BELL_USE",
         "BLOCK_NOTE_BLOCK_BASS"
       ],
-      "particles": [
-        "CRIT",
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -5849,9 +5773,7 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP",
         "ENTITY_ITEM_PICKUP"
       ],
-      "particles": [
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -5906,7 +5828,8 @@
         "PlayerStopUsingItemEvent",
         "PlayerSwapHandItemsEvent",
         "PlayerToggleSneakEvent",
-        "ProjectileLaunchEvent"
+        "ProjectileLaunchEvent",
+        "tick"
       ],
       "expectation": "Preview ranged projectile flight while sneaking or drawing your shot.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/ranged/RangedTrajectorySight.java",
@@ -5992,8 +5915,6 @@
       ],
       "particles": [
         "END_ROD",
-        "PORTAL",
-        "REVERSE_PORTAL",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -6020,7 +5941,6 @@
         "ENTITY_ENDERMAN_TELEPORT"
       ],
       "particles": [
-        "END_ROD",
         "REVERSE_PORTAL",
         "SMOKE"
       ],
@@ -6113,8 +6033,6 @@
         "ENTITY_ENDER_EYE_LAUNCH"
       ],
       "particles": [
-        "END_ROD",
-        "PORTAL",
         "REVERSE_PORTAL",
         "SMOKE"
       ],
@@ -6140,7 +6058,6 @@
         "PARTICLE_SOUL_ESCAPE"
       ],
       "particles": [
-        "PORTAL",
         "REVERSE_PORTAL",
         "SMOKE"
       ],
@@ -6252,7 +6169,6 @@
         "ITEM_ARMOR_EQUIP_IRON"
       ],
       "particles": [
-        "ENCHANT",
         "REVERSE_PORTAL",
         "WITCH"
       ],
@@ -6302,7 +6218,6 @@
         "BLOCK_ENDER_CHEST_OPEN"
       ],
       "particles": [
-        "END_ROD",
         "PORTAL"
       ],
       "feedbackPresets": []
@@ -6328,8 +6243,6 @@
         "ITEM_ARMOR_EQUIP_NETHERITE"
       ],
       "particles": [
-        "ENCHANT",
-        "END_ROD",
         "REVERSE_PORTAL",
         "WITCH"
       ],
@@ -6406,8 +6319,7 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "END_ROD",
-        "GLOW"
+        "END_ROD"
       ],
       "feedbackPresets": []
     },
@@ -6474,7 +6386,6 @@
         "ENTITY_PLAYER_SPLASH"
       ],
       "particles": [
-        "BUBBLE",
         "SPLASH"
       ],
       "feedbackPresets": [
@@ -6551,7 +6462,6 @@
         "BLOCK_CONDUIT_DEACTIVATE"
       ],
       "particles": [
-        "BUBBLE",
         "SPLASH"
       ],
       "feedbackPresets": []
@@ -6893,7 +6803,7 @@
         "PlayerToggleSneakEvent",
         "tick"
       ],
-      "expectation": "Remain sneaking and undetected to become invisible; detection, acting, taking damage, or standing ends the meld.",
+      "expectation": "Remain sneaking and undetected to become invisible; acting, taking damage, or standing ends the meld.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthShadowmeld.java",
       "sounds": [
         "BLOCK_SCULK_SENSOR_CLICKING",
@@ -7136,7 +7046,6 @@
         "ENTITY_PLAYER_ATTACK_STRONG"
       ],
       "particles": [
-        "DAMAGE_INDICATOR",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -7259,7 +7168,6 @@
         "CRIT",
         "DAMAGE_INDICATOR",
         "FLASH",
-        "SOUL",
         "SWEEP_ATTACK",
         "TOTEM"
       ],
@@ -7430,9 +7338,7 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP",
         "ITEM_AXE_STRIP"
       ],
-      "particles": [
-        "CRIT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7455,8 +7361,7 @@
         "ENTITY_WOLF_GROWL"
       ],
       "particles": [
-        "CRIT",
-        "VILLAGER_HAPPY"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -7479,8 +7384,7 @@
         "ITEM_TRIDENT_RIPTIDE_1"
       ],
       "particles": [
-        "ELECTRIC_SPARK",
-        "END_ROD"
+        "ELECTRIC_SPARK"
       ],
       "feedbackPresets": []
     },
@@ -7505,7 +7409,6 @@
       ],
       "particles": [
         "POOF",
-        "PORTAL",
         "REVERSE_PORTAL",
         "VILLAGER_HAPPY"
       ],
@@ -7602,8 +7505,7 @@
         "ENTITY_WOLF_PANT"
       ],
       "particles": [
-        "HEART",
-        "VILLAGER_HAPPY"
+        "HEART"
       ],
       "feedbackPresets": []
     },
@@ -7654,7 +7556,6 @@
         "ITEM_TOTEM_USE"
       ],
       "particles": [
-        "PORTAL",
         "TOTEM",
         "VILLAGER_HAPPY"
       ],
@@ -7734,7 +7635,6 @@
         "ENTITY_WOLF_WHINE"
       ],
       "particles": [
-        "CRIT",
         "DAMAGE_INDICATOR"
       ],
       "feedbackPresets": []
@@ -7758,8 +7658,7 @@
         "ENTITY_HORSE_BREATHE"
       ],
       "particles": [
-        "HEART",
-        "VILLAGER_HAPPY"
+        "HEART"
       ],
       "feedbackPresets": []
     },
@@ -7783,8 +7682,7 @@
         "ENTITY_WOLF_PANT"
       ],
       "particles": [
-        "HEART",
-        "VILLAGER_HAPPY"
+        "HEART"
       ],
       "feedbackPresets": []
     },
@@ -7839,7 +7737,6 @@
       ],
       "particles": [
         "CRIT",
-        "DUST_COLOR_TRANSITION",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -7862,8 +7759,7 @@
         "ENTITY_GENERIC_EXPLODE"
       ],
       "particles": [
-        "DAMAGE_INDICATOR",
-        "SOUL"
+        "DAMAGE_INDICATOR"
       ],
       "feedbackPresets": []
     },
@@ -8018,8 +7914,7 @@
       "particles": [
         "CRIT",
         "SCULK_SOUL",
-        "SOUL",
-        "SOUL_FIRE_FLAME"
+        "SOUL"
       ],
       "feedbackPresets": []
     },
@@ -8154,7 +8049,6 @@
         "ENTITY_PLAYER_ATTACK_CRIT"
       ],
       "particles": [
-        "CRIT",
         "DAMAGE_INDICATOR"
       ],
       "feedbackPresets": []
@@ -8184,7 +8078,6 @@
       ],
       "particles": [
         "CLOUD",
-        "CRIT",
         "EXPLOSION",
         "SMOKE"
       ],
@@ -8482,9 +8375,7 @@
       ],
       "particles": [
         "CRIT",
-        "ELECTRIC_SPARK",
-        "FLASH",
-        "SWEEP_ATTACK"
+        "FLASH"
       ],
       "feedbackPresets": []
     }

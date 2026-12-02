@@ -11,12 +11,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -112,7 +112,7 @@ public final class GolemAnchor extends PairAbility<GolemAnchor.Config> {
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE,
         getConfig().resistance, AttributeOperation.ADD_VALUE);
     chain(p, use.level());
-    cue(p.location(), KineticsKit.cue(CUE_ANCHOR, this), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.CLOUD, 0.6D, 8, 0.05D));
+    cue(p.location(), KineticsKit.cue(CUE_ANCHOR, this), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> MotionRigs.crack(this, p.location(), 0.6D, 14, FxKind.AESTHETIC, p));
     return Outcome.INSTANT;
   }
 

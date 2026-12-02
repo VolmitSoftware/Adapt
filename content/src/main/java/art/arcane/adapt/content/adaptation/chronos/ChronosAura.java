@@ -2,7 +2,6 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -12,6 +11,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.fx.AuraBeam;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -44,6 +44,7 @@ public final class ChronosAura {
   private final Adaptation<?> owner;
   private final Tuning tuning;
   private final Map<UUID, Long> nextPulseAt;
+  private final AuraBeam beam;
   private int playerCursor;
 
   /** How strong the owner's aura is. {@code accelerated} runs on the player's thread after a pulse changed blocks. */
@@ -82,6 +83,7 @@ public final class ChronosAura {
   /** {@code nextPulseAt} comes from the owner's player state. */
   public ChronosAura(Adaptation<?> owner, Tuning tuning, Map<UUID, Long> nextPulseAt) {
     this.owner = owner;
+    this.beam = new AuraBeam(owner, AURA_COLOR, 2500L);
     this.tuning = tuning;
     this.nextPulseAt = nextPulseAt;
   }
@@ -119,6 +121,7 @@ public final class ChronosAura {
       return;
     }
 
+    beam.hold(player, tuning.radius(level) * tuning.radiusScale(player));
     long interval = Math.max(1L, tuning.pulseIntervalMillis());
     ChronosWorkBudget.Pulse pulse = ChronosWorkBudget.pulse(
         now, nextPulseAt.get(playerId), interval, MAX_CATCH_UP_PULSES);
@@ -363,7 +366,8 @@ public final class ChronosAura {
       }
       tuning.accelerated(player, count);
       ChronosCues.play(owner, center, ChronosCues.AURA, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx.dustRing(AURA_COLOR, tuning.radius(level), 8, 0.9F));
+          (FxEmitter cueFx) -> ChronosCues.marksRig(owner, center, FxKind.AESTHETIC, player, tuning.radius(level) * 0.8D,
+              tuning.radius(level)));
     }
   }
 }

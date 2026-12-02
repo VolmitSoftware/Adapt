@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -105,7 +106,9 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
         .particle(Particles.SPLASH, 3, 0D, 0.1D, 0D, 0.3D, 0.0D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F);
     if (warded) {
-      emit.dustRing(ORANGE, 0.8D, 10, 1.0F).sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 0.9F);
+      Looks.wave(owner, p.location(), 0.3D, 0.9D, 10, ORANGE, FxKind.FUNCTIONAL, p);
+      emit.sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 0.9F);
+
     }
   }
 

@@ -6,7 +6,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -15,6 +14,7 @@ import art.arcane.adapt.api.projectile.BoltHit;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -115,8 +115,8 @@ public final class StoneSplinters extends PairAbility<StoneSplinters.Config> {
     if (BoltPort.current().available() && shard(player, from, to, target, pinning)) {
       return;
     }
+    TradeLooks.chips(this, from, to, null, 4, 8, FxKind.AESTHETIC, player);
     fx(from, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, to.x(), to.y(), to.z(), 10)
         .sound(Sounds.ENTITY_ARROW_SHOOT, 0.5F, 1.4F);
     target.damage(getConfig().damage, player);
     if (pinning) {

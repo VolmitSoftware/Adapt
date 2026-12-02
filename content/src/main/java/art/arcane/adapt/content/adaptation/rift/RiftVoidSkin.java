@@ -225,16 +225,18 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
   public static void escapeFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
     ScreenPort.current().play(p, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 1, 1, 5, null));
     RiftCues.play(owner, origin, RiftCues.VOID_ESCAPE, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .dome(Particles.ENCHANT, 1.1, 16)
-        .particle(Particles.WITCH, 10, 0, 1.0, 0, 0.4, 0.02)
-        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 0.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 1.2f));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.WITCH, 5, 0, 1.0, 0, 0.4, 0.02)
+              .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 0.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 1.2f);
+          RiftCues.shellRig(owner, origin.add(0D, 1D, 0D), p, 1.2D);
+        });
     RiftCues.play(owner, destination, RiftCues.VOID_ESCAPE, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 0.8, 12, 0.1)
-        .particle(Particles.REVERSE_PORTAL, 8, 0, 1.0, 0, 0.3, 0.04)
-        .except(p)
-        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.REVERSE_PORTAL, 5, 0, 1.0, 0, 0.3, 0.04)
+              .except(p)
+              .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f);
+          RiftCues.ringRig(owner, destination, p, 0.3D, 1.0D);
+        });
     Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f, FxKind.AESTHETIC);
     Fx.sound(owner, p, destination, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f, FxKind.AESTHETIC);
   }

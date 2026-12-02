@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -168,9 +170,11 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
     AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.master-distiller.potions-extended", extended));
     cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.DISTILL_EXTEND,
             FxArgs.builder().integer("bottles", extended).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .dustRing(AMBER, 0.6D, 12, 1.0F)
-            .particle(Particles.DRAGON_BREATH, 8, 0, 0.2D, 0, 0.3D, 0.01D));
+        (FxEmitter fallback) -> {
+          GearRigs.halo(this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.25D, 0.75D, GearRigs.glass(AMBER), 10, FxKind.AESTHETIC, player,
+              GearRigs.FALLBACK);
+          fallback.particle(Particles.DRAGON_BREATH, 4, 0, 0.2D, 0, 0.3D, 0.01D);
+        });
     if (player != null) {
       cue(player, MutationCue.WORK);
     }

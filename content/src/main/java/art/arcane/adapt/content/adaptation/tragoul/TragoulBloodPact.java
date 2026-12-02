@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -255,14 +256,14 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
   }
 
   private void playPactProc(PlayerRef p) {
+    Looks.gatherRig(this, p.location(), 0.8D, 2.2D, 10, new Rgb(200, 40, 30), FxKind.AESTHETIC, p);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          Rgb spiral = new Rgb((int) (150 + (80 * progress)), (int) (180 * progress), (int) (10 + (30 * progress)));
-          fx.dustHelix(spiral, 0.7, 2.2, 6, progress * Math.PI * 2.0, 1.0F);
           if (tick == 0) {
+
             fx.chord(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.6F, 1.0F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.6F, Sounds.ENTITY_WITHER_SPAWN, 0.15F, 2.0F);
           } else if (tick == 3 || tick == 6) {
             fx.sound(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4F, tick == 3 ? 1.5F : 1.8F);

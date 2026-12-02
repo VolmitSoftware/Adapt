@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -118,10 +119,10 @@ public final class SalvagePortkey extends PairAbility<SalvagePortkey.Config> {
     RiftFidelity.tether(player, "salvage-bind", RiftFidelity.hand(player), target.location().add(0.5D, 0.5D, 0.5D), 30);
     RiftFidelity.outlineBlock(player, "salvage-aim", target.location(), RiftFidelity.TEAR, 40);
     cue(target.location().add(0.5D, 0.5D, 0.5D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.7D, 10, 0.0D)
-        .particle(Particles.BUBBLE, 10, 0D, 0.6D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.BUBBLE, 10, 0D, 0.6D, 0D, 0.3D, 0.05D).sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F);
+          RiftCues.ringRig(this, target.location().add(0.5D, 0.5D, 0.5D), player, 1.1D, 0.3D);
+        });
     return Outcome.INSTANT;
   }
 

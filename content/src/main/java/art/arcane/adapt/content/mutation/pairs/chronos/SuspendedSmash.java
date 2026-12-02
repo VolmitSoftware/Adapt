@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -121,8 +121,8 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
     e.setDamage(e.damage() + extra);
     ShockPort.current().shock(e.entity().location(), new ShockSpec(Math.min(8D, 1.5D + (height / 4D)),
         Math.min(1.5D, 0.3D + (height / 20D)), 10, player));
-    cue(e.entity().location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 1.5D, 12, 0.1D));
+    cue(e.entity().location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) ->
+        ChronosCues.sandRig(this, e.entity().location(), player, 0.5D, 2.2D));
     return Outcome.INSTANT;
   }
 

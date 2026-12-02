@@ -48,6 +48,8 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
@@ -321,11 +323,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
     if (ring.active()) {
       AdaptApi.scheduler().runEntity(target, ring::end, 5L);
     } else {
-      timeline(target.location(), FxKind.AESTHETIC, p)
-          .duration(5)
-          .priority(FxPriority.TRANSITION)
-          .frame((fx, tick, progress) -> fx.dustRing(0.2D + (maxRadius * progress), 20, 1.0F))
-          .start();
+      Looks.wave(this, target.location(), 0.2D, 0.2D + maxRadius, 7, null, FxKind.AESTHETIC, p);
     }
   }
 
@@ -335,11 +333,11 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
       AdaptApi.scheduler().runEntity(p, prime::end, 6L);
       return;
     }
+    MotionRigs.gust(this, p.location(), 1.4D, 0.45D, 8, Rgb.of(0xFFE680), FxKind.FUNCTIONAL, p);
     timeline(p, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {
-          fx.ring(Particles.CRIT, 1.4D - (0.9D * progress), 8, 0.1D);
           if (tick == 0) {
             fx.sound(Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.55F, 1.15F);
           } else if (tick == 5) {

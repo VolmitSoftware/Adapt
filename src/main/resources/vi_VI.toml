@@ -2622,11 +2622,11 @@ description = "Thiêu cháy 2,500 kẻ tấn công cận chiến khi bạn đang
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Thợ Xây Nether"
-description = "Khai thác 1,000 khối netherrack, bazan hoặc đá đen trong Nether"
+description = "Khai thác 1,000 khối netherrack, bazan hoặc đá đen"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Kẻ Phá Bazan"
-description = "Khai thác 25,000 khối netherrack, bazan hoặc đá đen trong Nether"
+description = "Khai thác 25,000 khối netherrack, bazan hoặc đá đen"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Người Cưỡi Strider"
@@ -3270,6 +3270,7 @@ lore2 = "Số Lần Bổ Sung Mỗi Phút"
 lore = ["Tay tự bổ sung từ hộp shulker và túi", "Số Lần Bổ Sung Mỗi Phút"]
 
 [adapt.architect.steady_hands]
+usage = "Cúi người khi đặt khối trên khoảng không"
 name = "Đôi Tay Vững"
 description = "Bắc cầu trên khoảng không không bị đẩy lùi, rơi nhẹ hơn và nhịp đặt khối đều hơn."
 lore1 = "Không bị hất lùi khi bắc cầu"
@@ -3277,9 +3278,9 @@ lore2 = "Số khối độ cao rơi an toàn thêm"
 lore = ["Không bị hất lùi khi bắc cầu", "Số khối độ cao rơi an toàn thêm"]
 
 [adapt.architect.chalk_line]
-usage = "Cúi người và nhấp vào không khí để xóa nét hướng dẫn của đũa đang cầm"
+usage = "Đổi tay khi cầm đũa để đổi chế độ, cúi người để lùi lại; cúi người và nhấp vào không khí để xóa"
 name = "Đường Phấn"
-description = "Chế tạo Đũa Phấn vẽ đường thẳng, đường gấp khúc, đường tròn và cung làm nét hướng dẫn đặt khối. Cấp 1 mở khóa đường thẳng, cấp 2 đường gấp khúc, cấp 3 đường tròn, cấp 4 cung."
+description = "Chế tạo một Đũa Phấn vẽ đường dẫn khối dạng đường thẳng, đường gấp khúc, đường tròn, cung, hình cầu và hình hộp, cùng một Thước Dây đo khoảng cách và kích thước giữa hai khối. Cấp 1 mở khóa chế độ đường thẳng và đường gấp khúc của đũa cùng thước dây, cấp 2 mở khóa đường tròn, cung, hình cầu và hình lập phương."
 lore1 = "Công thức đũa mới xuất hiện trong sách công thức mặc định"
 lore = ["Công thức đũa mới xuất hiện trong sách công thức mặc định"]
 requires_level = "Yêu cầu cấp Đường Phấn"
@@ -3297,26 +3298,45 @@ invalid_shape = "Những điểm đó không thể tạo thành đường dẫn 
 guide_too_large = "Đường dẫn đó sẽ tạo ra quá nhiều điểm đánh dấu"
 guide_out_of_bounds = "Đường dẫn đó sẽ vượt quá giới hạn độ cao xây dựng của thế giới này"
 invalid_plan = "Cây đũa này không thể lưu đường dẫn đã chọn"
+length = "{length} khối"
+radius = "Bán kính {radius}"
+size = "{size}, {volume} khối"
+measure = "{distance} khối  dx {dx} dy {dy} dz {dz}  {size}, {volume} khối"
+tape_start = "Đã đặt điểm đầu của thước"
+no_guide = "Không có đường dẫn phấn để đo"
 
 [adapt.architect.chalk_line.tool]
 clear = "Cúi người và nhấp vào không khí để xóa cây đũa phấn này"
-persistent = "Đường dẫn đã lưu không có giới hạn thời gian"
+modes = "Đổi tay để sang chế độ tiếp theo, cúi người để lùi lại"
+wand_name = "Đũa Phấn ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Thước Thẳng Phấn"
+[adapt.architect.chalk_line.tool.tape]
+name = "Thước Dây"
+usage = "Nhấp vào hai khối; nhấp chuột phải vào không khí để đo đường dẫn phấn"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Đường thẳng"
 usage = "Nhấp chuột trái vào điểm bắt đầu và nhấp chuột phải vào điểm kết thúc"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Đũa Vẽ Đường Gấp Khúc"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Đường gấp khúc"
 usage = "Nhấp chuột trái để bắt đầu và nhấp chuột phải để thêm các đỉnh"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Compa Vẽ Tròn Bằng Phấn"
+[adapt.architect.chalk_line.mode.circle]
+name = "Đường tròn"
 usage = "Nhấp chuột trái vào mặt khối trung tâm và nhấp chuột phải để đặt bán kính"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Cung Vẽ Đường Cong"
+[adapt.architect.chalk_line.mode.arc]
+name = "Cung"
 usage = "Nhấp chuột trái vào điểm bắt đầu và nhấp chuột phải vào các điểm đi qua và kết thúc"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Hình cầu"
+usage = "Nhấp chuột trái vào tâm và nhấp chuột phải để đặt bán kính"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Hình lập phương"
+usage = "Nhấp chuột trái vào một góc và nhấp chuột phải vào góc đối diện"
 
 [adapt.architect.demolition]
 name = "Tẩy Của Thợ Xây"
@@ -3873,6 +3893,7 @@ name = "Tái Tạo Quặng"
 description = "Chế tạo lại quặng từ nguyên liệu cơ bản!"
 
 [adapt.crafting.leather]
+usage = "Nhấp chuột phải vào lửa trại khi cầm thịt thối"
 name = "Da Chế Tạo Được"
 description = "Chế tạo Da từ Thịt Thối"
 
@@ -5652,15 +5673,16 @@ lore1 = "Cơ hội hủy sát thương lửa"
 lore = ["Cơ hội hủy sát thương lửa"]
 
 [adapt.nether.lava_walker]
+usage = "Đi lên dung nham; cúi người để chìm xuống"
 name = "Kẻ Bước Trên Dung Nham"
-description = "Sải bước trên dung nham ở Nether, đổi lại tốn thanh đói."
+description = "Sải bước trên dung nham, đổi lại tốn thanh đói."
 lore1 = "Tốc Độ Bước Trên Dung Nham"
 lore2 = "Điểm đói tốn mỗi lần đẩy"
 lore = ["Tốc Độ Bước Trên Dung Nham", "Điểm đói tốn mỗi lần đẩy"]
 
 [adapt.nether.ghast_ward]
 name = "Hộ Vệ Khỏi Ghast"
-description = "Chống chịu tốt hơn trước quả cầu lửa của ghast và áp lực tầm xa của bộ xương wither ở Nether."
+description = "Chống chịu tốt hơn trước quả cầu lửa của ghast và áp lực tầm xa của bộ xương wither."
 lore1 = "Giảm Sát Thương Đạn Ghast"
 lore2 = "Giảm Sát Thương Nổ"
 lore3 = "Giảm sát thương mũi tên Bộ Xương Wither"
@@ -5697,7 +5719,7 @@ lore = ["Thời Gian Thiêu Kẻ Tấn Công", "Sát Thương Lửa Thưởng Kh
 
 [adapt.nether.netherrack_mason]
 name = "Thợ Xây Netherrack"
-description = "Đào đá Nether, bazan và đá đen nhanh hơn ở Nether, thỉnh thoảng rơi thêm vật phẩm."
+description = "Đào đá Nether, bazan và đá đen nhanh hơn, thỉnh thoảng rơi thêm vật phẩm."
 lore1 = "Bậc tốc độ đào"
 lore2 = "Cơ Hội Rơi Thêm"
 lore = ["Bậc tốc độ đào", "Cơ Hội Rơi Thêm"]
@@ -5711,11 +5733,11 @@ lore = ["Cấp Tốc Độ Strider", "Bán Kính Cứu Khi Xuống Thú Trên Du
 
 [adapt.nether.crimson_feast]
 name = "Yến Tiệc Đỏ Thẫm"
-description = "Ăn nấm Nether và thực vật dị dạng, và nhận Kháng Lửa từ mọi bữa ăn ở Nether."
+description = "Ăn nấm Nether và thực vật dị dạng, và nhận Kháng Lửa từ mọi bữa ăn."
 lore1 = "Thức ăn hồi mỗi cây"
 lore2 = "Độ no mỗi cây"
-lore3 = "Kháng Lửa Từ Bữa Ăn Nether"
-lore = ["Thức ăn hồi mỗi cây", "Độ no mỗi cây", "Kháng Lửa Từ Bữa Ăn Nether"]
+lore3 = "Kháng Lửa Mỗi Bữa Ăn"
+lore = ["Thức ăn hồi mỗi cây", "Độ no mỗi cây", "Kháng Lửa Mỗi Bữa Ăn"]
 
 [adapt.nether.ashwalker]
 name = "Kẻ Bước Trên Tro"
@@ -5831,6 +5853,15 @@ description = "Phá đá tích các tầng kháng sát thương ngắn hạn c�
 lore1 = "Khai thác đá để tích tầng Da Đá"
 lore2 = "Cấp Kháng Cự Cao Nhất"
 lore = ["Khai thác đá để tích tầng Da Đá", "Cấp Kháng Cự Cao Nhất"]
+
+[adapt.pickaxe.glow_miner]
+name = "Thợ Mỏ Phát Sáng"
+description = "Quặng gần đó phát sáng bằng ánh sáng chỉ bạn thấy khi bạn đội mũ giáp vàng."
+usage = "Đội mũ giáp vàng"
+lore1 = "Phạm Vi Phát Sáng (Khối) Theo Cấp Cuốc Chim"
+lore2 = "Phạm Vi Mỗi Cấp Cuốc Chim"
+lore3 = "Than Và Đồng Sáng Mờ, Sắt Vừa, Vàng Sáng, Kim Cương Sáng Nhất"
+lore = ["Phạm Vi Phát Sáng (Khối) Theo Cấp Cuốc Chim", "Phạm Vi Mỗi Cấp Cuốc Chim", "Than Và Đồng Sáng Mờ, Sắt Vừa, Vàng Sáng, Kim Cương Sáng Nhất"]
 
 [adapt.ranged.arrow_recovery]
 name = "Thu Hồi Mũi Tên"
@@ -6315,6 +6346,12 @@ quip = "Người lùn sẽ tự hào. Phần lớn."
 unlock_quip_1 = "Đá và đá, tận xương tủy"
 unlock_quip_2 = "May mà bạn cứ đào tiếp"
 
+[adapt.skill.pickaxe.group]
+mining = "Khai thác"
+yield = "Thu hoạch"
+senses = "Giác quan"
+upkeep = "Bảo dưỡng"
+
 [adapt.skill.ranged]
 name = "Tầm Xa"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Thưởng tốc độ cúi người"
 lore = ["Thưởng tốc độ cúi người"]
 
 [adapt.stealth.ender_veil]
+usage = "Cúi người khi nhìn Enderman"
 name = "Màn Che Ender"
 description = "Nhìn Enderman mà không chọc giận chúng, không cần bí ngô."
 lore1 = "Enderman bỏ qua bạn khi bạn cúi người"
@@ -15766,6 +15804,10 @@ description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích 
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP mỗi cấp"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Bom Thời Gian”."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Tốc độ ném"
+description = ["Tốc độ (khối mỗi tick) khi quả bom rời tay; 1,5 là tốc độ của quả cầu tuyết."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -26115,6 +26157,82 @@ description = ["Thời lượng tính bằng tick của hiệu ứng Kháng Cự
 label = "Cấp độ tối đa"
 description = ["Cấp độ Kháng Cự tối đa năng lực thích nghi này có thể đạt.", "Tác dụng: Giá trị cao hơn cho phép giảm sát thương mạnh hơn ở số tầng tối đa."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Tùy chọn người chơi"
+description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Đã bật"
+description = ["Bật hoặc tắt tính năng này.", "Tác dụng: Đặt thành false để tắt hành vi mà không cần gỡ tệp."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Vĩnh viễn"
+description = ["Ngăn người chơi bỏ học bình thường sau khi đã mua năng lực thích nghi này.", "Tác dụng: Lần mua đầu vẫn dùng chi phí và xác nhận đã cấu hình; quyền bỏ qua của quản trị có thể hạ nó mà không hoàn trả."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Hiện hạt hiệu ứng"
+description = ["Hiện hiệu ứng hạt của năng lực thích nghi này."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Phát âm thanh"
+description = ["Phát hiệu ứng âm thanh của năng lực thích nghi này."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Chi phí cơ bản"
+description = ["Chi phí kiến thức cơ bản dùng khi học năng lực thích nghi này.", "Tác dụng: Giá trị cao hơn làm mỗi cấp tốn nhiều kiến thức hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Hệ số chi phí"
+description = ["Hệ số tỷ lệ áp dụng cho các cấp năng lực thích nghi cao hơn.", "Tác dụng: Giá trị cao hơn tăng mức tăng chi phí giữa các cấp."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Cấp tối đa"
+description = ["Cấp tối đa người chơi có thể đạt cho năng lực thích nghi này.", "Tác dụng: Giá trị cao hơn cho phép nhiều cấp hơn; giá trị thấp hơn giới hạn tiến trình sớm hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Chi phí ban đầu"
+description = ["Chi phí kiến thức cần để mua cấp 1.", "Tác dụng: Giá trị cao hơn làm việc mở khóa cấp đầu tiên đắt hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Yêu cầu"
+description = ["Các năng lực thích nghi người chơi phải học trước, mỗi mục viết dạng adaptationId:level.", "Tác dụng: Việc học hoặc nâng cấp năng lực thích nghi này bị từ chối cho đến khi mọi năng lực thích nghi trong danh sách được học ở cấp đó, và những năng lực đó không thể bỏ học xuống dưới cấp này khi năng lực này còn được học."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Phạm vi cơ bản"
+description = ["Phạm vi phát sáng tính bằng khối ở cấp Cuốc Chim 0.", "Tác dụng: Giá trị cao hơn làm quặng ở xa hơn phát sáng ngay từ đầu."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Phạm vi mỗi cấp kỹ năng"
+description = ["Số khối phạm vi được cộng thêm mỗi cấp kỹ năng Cuốc Chim.", "Tác dụng: Giá trị cao hơn làm phạm vi tăng nhanh hơn theo kỹ năng."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Phạm vi tối đa"
+description = ["Phạm vi phát sáng lớn nhất tính bằng khối; giá trị trên 24 được tính là 24.", "Tác dụng: Giá trị cao hơn làm quặng xa hơn phát sáng nhưng mỗi lần quét đọc nhiều khối hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Số nguồn sáng tối đa"
+description = ["Số khối ánh sáng riêng tối đa mà một người chơi thấy cùng lúc; giá trị trên 256 được tính là 256.", "Tác dụng: Giá trị cao hơn chiếu sáng nhiều mặt quặng hơn nhưng gửi nhiều cập nhật khối hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Số khối đọc mỗi tick"
+description = ["Số khối thế giới tối đa được đọc mỗi tick cho lần quét của một người chơi; giá trị trên 8192 được tính là 8192.", "Tác dụng: Giá trị cao hơn hoàn tất lần quét sớm hơn nhưng tốn nhiều thời gian máy chủ hơn mỗi tick."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Ánh sáng mờ"
+description = ["Mức sáng của quặng than, đồng và thạch anh Nether.", "Tác dụng: Giá trị cao hơn làm các quặng phổ biến phát sáng mạnh hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Ánh sáng vừa"
+description = ["Mức sáng của quặng sắt, đá đỏ và lưu ly.", "Tác dụng: Giá trị cao hơn làm các quặng hạng trung phát sáng mạnh hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Ánh sáng mạnh"
+description = ["Mức sáng của quặng vàng và quặng vàng Nether.", "Tác dụng: Giá trị cao hơn làm các quặng vàng phát sáng mạnh hơn."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Ánh sáng rực rỡ"
+description = ["Mức sáng của quặng kim cương, quặng ngọc lục bảo và mảnh vỡ cổ đại.", "Tác dụng: Giá trị cao hơn làm các quặng hiếm nhất phát sáng mạnh hơn."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26299,6 +26417,14 @@ description = ["Các năng lực thích nghi người chơi phải học trướ
 label = "Xác suất trúng"
 description = ["Xác suất kích hoạt năng lực thích nghi “Thu Hồi Mũi Tên”.", "Tác dụng: Thêm hoặc xóa mục để kiểm soát giá trị nào được bao gồm."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Vũ khí phóng"
+description = ["ID vật phẩm hoặc #thẻ của cung, nỏ và vũ khí phóng khác mà nó áp dụng, kể cả từ mod; * cho tất cả.", "Tác dụng: Chỉ phát bắn từ vũ khí phóng trong danh sách mới kích hoạt; đinh ba Cuồng Lưu thì không bao giờ."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26362,6 +26488,10 @@ description = ["Số thực thể vật phẩm rơi tối đa được chuyển 
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Số hiệu ứng mục tiêu tối đa mỗi lần kích hoạt"
 description = ["Số lần thu hồi thành công tối đa nhận hiệu ứng vệt riêng.", "Tác dụng: Giá trị thấp hơn giảm việc gửi hạt và âm thanh; giá trị bị giới hạn ở mức tối đa tuyệt đối là 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -26431,6 +26561,10 @@ description = ["Giới hạn tối đa áp dụng cho năng lực thích nghi �
 label = "XP kỹ năng khi kích hoạt"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Đạn Nâng Bổng”."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26479,6 +26613,10 @@ description = ["Điều khiển phần thưởng thử thách bắn xa cho năng
 label = "Hệ số tốc độ"
 description = ["Hệ số tỷ lệ áp dụng cho năng lực thích nghi “Phát Bắn Mạnh”."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26523,9 +26661,13 @@ description = ["Các năng lực thích nghi người chơi phải học trướ
 label = "Bỏ qua sinh vật thụ động"
 description = ["Loại trừ sinh vật thụ động và trung lập khỏi việc khóa mục tiêu, chuỗi tự động và sát thương mũi tên tầm mục tiêu.", "Tác dụng: Khi bật, các phát trúng mũi tên thông thường không hỗ trợ không thay đổi."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Tầm khóa mục tiêu"
-description = ["Khoảng cách tối đa mà tại đó kéo cung có thể khóa vào một sinh vật.", "Tác dụng: Giá trị cao hơn cho phép khóa mục tiêu từ xa hơn."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Tầm khóa mục tiêu ban đầu"
+description = ["Khoảng cách mà tại đó kéo cung có thể khóa vào một sinh vật ở cấp 1.", "Tác dụng: Giá trị cao hơn cho phép khóa mục tiêu từ xa hơn ở cấp thấp."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Tầm khóa mục tiêu cuối"
+description = ["Khoảng cách mà tại đó kéo cung có thể khóa vào một sinh vật ở cấp tối đa.", "Tác dụng: Giá trị cao hơn cho phép khóa mục tiêu từ xa hơn ở cấp cao."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Thời gian hết hạn khóa (ms)"
@@ -26635,6 +26777,14 @@ description = ["XP nhận được khi một phát bắn tầm mục tiêu đư�
 label = "XP mỗi lần trúng"
 description = ["XP nhận được mỗi lần mũi tên tầm mục tiêu trúng.", "Tác dụng: Giá trị cao hơn thưởng nhiều hơn cho phát trúng tầm mục tiêu."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Vũ khí phóng"
+description = ["ID vật phẩm hoặc #thẻ của cung, nỏ và vũ khí phóng khác mà nó áp dụng, kể cả từ mod; * cho tất cả.", "Tác dụng: Chỉ phát bắn từ vũ khí phóng trong danh sách mới kích hoạt; đinh ba Cuồng Lưu thì không bao giờ."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26695,6 +26845,10 @@ description = ["Tỷ lệ sát thương thưởng ở cấp tối đa của năn
 label = "XP mỗi đòn nặng"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Kéo Cung Nặng”."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26739,6 +26893,10 @@ description = ["Các năng lực thích nghi người chơi phải học trướ
 label = "Hệ số"
 description = ["Hệ số tỷ lệ áp dụng cho năng lực thích nghi “Phát Bắn Lao”."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -26778,6 +26936,10 @@ description = ["Chi phí kiến thức cần để mua cấp 1.", "Tác dụng: 
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Yêu cầu"
 description = ["Các năng lực thích nghi người chơi phải học trước, mỗi mục viết dạng adaptationId:level.", "Tác dụng: Việc học hoặc nâng cấp năng lực thích nghi này bị từ chối cho đến khi mọi năng lực thích nghi trong danh sách được học ở cấp đó, và những năng lực đó không thể bỏ học xuống dưới cấp này khi năng lực này còn được học."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -26874,6 +27036,10 @@ description = ["Thời lượng hoặc mốc thời gian dùng cho năng lực t
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP khi kích hoạt"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Phát Bắn Ghim”."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -27010,6 +27176,10 @@ description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Áp dụng cho mọi vật phóng"
 description = ["Cho phép hành vi nảy áp dụng cho vật ném (cầu tuyết, trứng, ngọc, thuốc, chai kinh nghiệm) để mọi vật phóng được hỗ trợ của người chơi đều có thể nảy.", "Tác dụng: true bật nảy toàn diện cho hầu hết vật phóng do người chơi ném."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Đạn"
+description = ["ID thực thể hoặc vật phẩm hoặc #thẻ của loại đạn mà nó áp dụng, như minecraft:trident hoặc #minecraft:arrows; * cho tất cả.", "Tác dụng: Chỉ đạn trong danh sách bị thay đổi; tên tẩm thuốc và tên quang phổ giữ nguyên hiệu ứng."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -27190,6 +27360,10 @@ description = ["Phần trăm tải bộ đếm nhịp mà tại đó số đoạ
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Tỷ lệ đoạn khi tải cao"
 description = ["Tỷ lệ đoạn áp dụng khi giảm tải do tải cao đang hoạt động.", "Tác dụng: Giá trị thấp hơn giảm chi phí tính toán quỹ đạo mạnh hơn khi tải tăng đột biến."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Vũ khí phóng"
+description = ["ID vật phẩm hoặc #thẻ của cung, nỏ và vũ khí phóng khác mà nó áp dụng, kể cả từ mod; * cho tất cả.", "Tác dụng: Chỉ phát bắn từ vũ khí phóng trong danh sách mới kích hoạt; đinh ba Cuồng Lưu thì không bao giờ."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -34245,6 +34419,7 @@ weighted = "Đè nặng"
 keen = "Sắc bén"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Cúi người và phá một khúc gỗ bằng rìu"
 name = "Đốn Hạ Rừng"
 description = "Một nhát chặt đổ cả cây, gồm cả lá, thẳng vào túi đồ của bạn."
 lore1 = "Số Khúc Gỗ Mỗi Nhát"
@@ -34259,6 +34434,7 @@ lore2 = "Sát thương hình cung, phần trăm đòn của bạn"
 lore3 = "Xé Giáp Mỗi Tầng"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Nhấp chuột trái vào không khí khi cầm rìu"
 name = "Rìu Xẻ Đất"
 description = "Rìu ném ra đập mạnh xuống đất nơi nó rơi, rồi bay ngược về xuyên qua mọi thứ cản đường."
 lore1 = "Sát thương ném, hệ số sát thương cận chiến"
@@ -34312,6 +34488,7 @@ lore2 = "Cấp Bay Lên"
 lore3 = "Thời gian hồi nhốt lại mỗi mục tiêu"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Kéo cung khi nhìn vào một sinh vật"
 name = "Tên Bay Chuẩn Xác"
 description = "Mũi tên đã khóa bẻ cong về phía mục tiêu, Mũi Tên Nảy bật tiếp, và Loạt Bắn khóa được nhiều mục tiêu."
 lore1 = "Tầm Khóa"
@@ -34332,6 +34509,7 @@ name = "Mũi Tên Bẫy"
 name = "Mũi Tên Nảy"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Giơ khiên ngay trước khi đòn đánh trúng"
 name = "Hộ Vệ Gương"
 description = "Đỡ đúng lúc sẽ hủy đòn đánh và phản lại nó, dù là cận chiến hay đạn."
 lore1 = "Khoảng thời gian chuẩn xác sau khi giơ khiên"
@@ -34347,6 +34525,7 @@ lore3 = "Thời Gian Tường"
 lore4 = "Hồi Chiêu Tường"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Giơ khiên khi đang chạy nhảy"
 name = "Khiên Tôi Luyện"
 description = "Đòn đỡ được từ kẻ địch thật sửa khiên và giáp, rìu không thể vô hiệu khiên của bạn, và cú húc khi nhảy lúc chạy nhanh quật ngã kẻ địch."
 lore1 = "Sửa khiên mỗi đòn đỡ được"
@@ -34435,6 +34614,7 @@ lore2 = "Bán Kính Lan Dịch"
 lore3 = "Máu Xác Cộng Vào Sát Thương Tân Tinh"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Cúi người và nhấp chuột phải bằng xương để dựng một tôi tớ; cúi người và nhấp chuột phải vào tôi tớ bằng xương để đổi vai trò"
 name = "Bất Tử"
 description = "Xương hấp thụ đòn đánh, một lần thoát chết để lại cho bạn 1 máu, và lính xương trỗi dậy phục vụ bạn."
 lore1 = "Đòn Hấp Thụ Mỗi Xương"
@@ -34571,6 +34751,7 @@ lore4 = "Phần mỗi đòn bị hoãn"
 lore5 = "Giới hạn máu sau khi được cứu"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Cúi người + nhấp chuột phải vào hố nổ khi cầm đồng hồ"
 name = "Chúa Tể Thời Gian"
 description = "Chai chứa được nhiều hơn, hào quang tăng tốc cây trồng và bàn chế tác, hiệu ứng có lợi kéo dài hơn, và đồng hồ khôi phục thiệt hại do nổ."
 lore1 = "Sức Chứa Bình"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Một số vật phẩm rơi đã mất"
 restore_protected = "Bạn không thể xây ở đây"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Cúi người + nhấp chuột phải bằng mảnh thạch anh tím."
 name = "Khoảnh Khắc Đóng Băng"
 description = "Một vùng đình trệ có thể ném; đòn của bạn bên trong giữ chân mục tiêu."
 lore1 = "Bán Kính Trường"
@@ -34596,6 +34778,7 @@ lore4 = "Thời Gian Hồi Ném"
 lore5 = "Khoảng Nghỉ Sau Trường"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Cúi người và đào quặng"
 name = "Mạch Quặng Mẹ"
 description = "Cả mạch quặng vỡ cùng lúc, được nung sẵn, kèm thêm một quặng thưởng, và lồng sinh quái rơi ra cùng sinh vật của nó."
 lore1 = "Tầm mạch quặng"
@@ -34632,6 +34815,7 @@ worn = "Cuốc đã mòn"
 protected = "Dừng ở đất được bảo vệ"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Cúi người khi đào để đào giếng; cúi người + nhấp chuột phải vào mặt đất bằng xẻng để nện"
 name = "Kiến Tạo Địa Hình"
 description = "Đào mặt phẳng hoặc giếng trong đất mềm, nện một đường đất, và san phẳng mặt đất bằng Cọc San Nền."
 lore1 = "Số Khối Đào Quanh Mỗi Lần"
@@ -34676,6 +34860,7 @@ lore2 = "Số hạt gieo mỗi lần gieo"
 lore3 = "Độ đói mỗi giai đoạn lớn"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Nhấp chuột phải vào cây trồng bằng cuốc."
 name = "Trăng Mùa Gặt"
 description = "Thu hoạch và trồng lại cả cánh đồng cùng lúc, và Bù Nhìn chăm sóc cây trồng khi bạn ở gần."
 lore1 = "Bán Kính Cánh Đồng"
@@ -34702,11 +34887,11 @@ lore1 = "Kích thước mặt của đũa thợ xây"
 lore2 = "Khối mỗi lần lấp phấn"
 lore3 = "Bán kính vòng tròn phấn lớn nhất"
 lore4 = "Chiều cao tường phấn"
-lore5 = "Số lần lấp đĩa đặc đã mở khóa"
+lore5 = "Đã mở khóa lấp đặc"
 overcharge = "Khối Mỗi Lần Lấp"
 shape = "Hình dạng lấp phấn"
 shape_outline = "Đường viền"
-shape_disc = "Đĩa đặc"
+shape_disc = "Đặc"
 shape_wall = "Tường"
 built = "Đã đặt {placed}"
 stopped_protected = "Đã đặt {placed}, dừng ở khối được bảo vệ"
@@ -34814,6 +34999,7 @@ lore5 = "Cấp kinh nghiệm mỗi sách từ đá mài"
 library_needs = "Cần một cuốn sách và {levels} cấp"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Cúi người + nhấp chuột phải vào bàn phù phép"
 name = "Kẻ Dệt Số Phận"
 description = "Xem mọi đề nghị và đổi lại với sức mạnh kệ sách cao hơn."
 lore1 = "Cộng sức mạnh đề nghị"
@@ -34821,6 +35007,7 @@ lore2 = "Lapis Mỗi Lần Đổi Lại"
 lore3 = "Thời Gian Hồi Đổi Lại"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Cúi người + nhấp chuột phải vào đe khi cầm vật phẩm để liên kết; cúi người + nhấp chuột trái vào bàn phù phép để thăng cấp"
 name = "Rèn Bằng Linh Hồn"
 description = "Đồ được liên kết sống sót sau khi chết, mạnh lên khi bạn nhận kinh nghiệm, rũ bỏ lời nguyền và vượt qua cấp tối đa."
 lore1 = "Cấp kinh nghiệm để giữ khi chết"
@@ -35023,7 +35210,7 @@ protected = "Bạn không thể xây ở đây"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Kẻ Bước Qua Địa Ngục"
-description = "Sải bước trên dung nham Nether, bơi qua mọi dung nham mà vẫn nhìn rõ, phớt lờ lửa và giữ an toàn cho vật phẩm rơi."
+description = "Sải bước trên dung nham, bơi qua nó mà vẫn nhìn rõ, phớt lờ lửa và giữ an toàn cho vật phẩm rơi."
 lore1 = "Sức Mạnh Bước Dung Nham"
 lore2 = "Tốc Độ Thưởng Trên Cát Linh Hồn"
 lore3 = "Đói Mỗi Bước Dung Nham"
@@ -35032,6 +35219,7 @@ lore5 = "Thời Gian Trong Dung Nham Mỗi Điểm Đói"
 lore6 = "Thời gian vật phẩm vứt nổi trong dung nham"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Nhấp chuột phải khi cầm Sọ Bộ Xương Wither"
 name = "Vua Wither"
 description = "Ném đầu lâu wither, phớt lờ hiệu ứng Wither, và chịu nhiều hơn từ skeleton wither."
 lore1 = "Thời Gian Hồi Ném Đầu Lâu"
@@ -35417,7 +35605,7 @@ lore1 = "Phần thêm của mức kéo dài từ Chúa Tể Thời Gian"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Than Hồng Kéo Dài"
-description = "Ở Nether, Tăng Ca cho Kháng Lửa gấp đôi thời gian cộng thêm thường lệ, và Kháng Lửa từ đồ ăn uống, như của Yến Tiệc Đỏ Thẫm, kéo dài lâu hơn nữa."
+description = "Tăng Ca cho Kháng Lửa gấp đôi thời gian cộng thêm thường lệ, và Kháng Lửa từ đồ ăn uống, như của Yến Tiệc Đỏ Thẫm, kéo dài lâu hơn nữa."
 lore1 = "Kháng Lửa dài hơn"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Thời gian chờ mỗi golem"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Kẻ Phá Vỡ Bazan"
-description = "Golem Kẻ Phá Vỡ của bạn phá bazan, đá đen và đá Nether nhanh hơn ở Nether."
+description = "Golem Kẻ Phá Vỡ của bạn phá bazan, đá đen và đá Nether nhanh hơn."
 lore1 = "Dọn Đá Nether Nhanh Hơn"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "Tên và cấp"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Mắt Than Hồng"
-description = "Ở Nether, Mắt Tinh cũng viền mảnh vụn cổ đại, đá đen mạ vàng và rương xuyên qua đá quanh bạn, theo nhịp chậm."
+description = "Mắt Tinh cũng viền mảnh vụn cổ đại, đá đen mạ vàng và rương xuyên qua đá quanh bạn, theo nhịp chậm."
 lore1 = "Tầm xuyên đá"
 lore2 = "Thời gian giữa các nhịp"
 
@@ -39325,7 +39513,7 @@ lore1 = "Vật phẩm được bảo vệ mỗi phút"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Học Từ Lửa Địa Ngục"
-description = "Kinh nghiệm bạn nhận ở Nether nạp vào sách phù phép trên tay chính, nhanh hơn ở cấp cao hơn."
+description = "Kinh nghiệm bạn nhận được nạp vào sách phù phép trên tay chính, nhanh hơn ở cấp cao hơn."
 lore1 = "Hệ số nạp ở Nether"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "Cơ hội rơi hiếm"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Bẫy Than Hồng"
-description = "Bẫy của bạn ở Nether đốt cháy bất cứ thứ gì sập bẫy."
+description = "Bẫy của bạn đốt cháy bất cứ thứ gì sập bẫy."
 lore1 = "Cháy trong"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "Cơ hội chiến tích hiếm"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Mỏ Đá Nung"
-description = "Bị động: khi bạn đào netherrack, bazan hoặc đá đen ở Nether, khối có thể rơi ra đã được gia công: netherrack thành gạch Nether, bazan thành bazan mài nhẵn và đá đen thành gạch đá đen mài nhẵn."
+description = "Bị động: khi bạn đào netherrack, bazan hoặc đá đen, khối có thể rơi ra đã được gia công: netherrack thành gạch Nether, bazan thành bazan mài nhẵn và đá đen thành gạch đá đen mài nhẵn."
 lore1 = "Vật phẩm rơi đã gia công"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "Thêm cơ hội với Vận May Nhà Thám Hiểm"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Tìm Thấy Trong Đống Đổ Nát"
-description = "Bị động: đá Nether bạn phá ở Nether (netherrack, bazan, đá đen và dạng mài nhẵn của chúng) thỉnh thoảng lộ ra một món tìm thấy: thường là cục vàng hoặc thạch anh, đôi khi là mảnh gốm hoặc thỏi vàng."
+description = "Bị động: đá Nether bạn phá (netherrack, bazan, đá đen và dạng mài nhẵn của chúng) thỉnh thoảng lộ ra một món tìm thấy: thường là cục vàng hoặc thạch anh, đôi khi là mảnh gốm hoặc thỏi vàng."
 lore1 = "Số lần phá trung bình mỗi món tìm thấy"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "Cơ hội có sách mỗi lần đổi"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Kho Báu Tro Tàn"
-description = "Bị động: đá Nether bạn phá ở Nether (netherrack, bazan, đá đen và dạng mài nhẵn của chúng) có thể lộ ra món tìm thấy: cục vàng, thạch anh hoặc bột Blaze, và hiếm khi là mảnh vỡ cổ đại."
+description = "Bị động: đá Nether bạn phá (netherrack, bazan, đá đen và dạng mài nhẵn của chúng) có thể lộ ra món tìm thấy: cục vàng, thạch anh hoặc bột Blaze, và hiếm khi là mảnh vỡ cổ đại."
 lore1 = "Cơ hội tìm thấy mỗi lần phá"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "Quặng được nung chảy"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Da Lưu Huỳnh"
-description = "Bị động: mỗi khối đá Nether bạn phá ở Nether thêm một tầng, và cứ vài tầng nâng Kháng Cự của bạn một cấp, tới mức tối đa. Các tầng mờ đi vài giây sau lần phá cuối của bạn."
+description = "Bị động: mỗi khối đá Nether bạn phá thêm một tầng, và cứ vài tầng nâng Kháng Cự của bạn một cấp, tới mức tối đa. Các tầng mờ đi vài giây sau lần phá cuối của bạn."
 lore1 = "Số lần phá mỗi cấp Kháng Cự"
 lore2 = "Cấp Kháng Cự cao nhất"
 
@@ -40540,7 +40728,7 @@ lore1 = "Tầm golem"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Chó Săn Địa Ngục"
-description = "Bị động: khi bạn ở Nether hoặc đang cháy, thú cưng gần bạn không nhận sát thương lửa, dung nham hay magma, và đòn cận chiến của chúng có thể đốt cháy mục tiêu."
+description = "Bị động: thú cưng gần bạn không nhận sát thương lửa, dung nham hay magma, và đòn cận chiến của chúng có thể đốt cháy mục tiêu."
 lore1 = "Tầm thú cưng"
 lore2 = "Cơ hội bắt lửa khi cắn"
 
@@ -40669,7 +40857,7 @@ lore1 = "Đóng băng trong"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Phóng Bằng Ghast"
-description = "Bị động: ở Nether, quả cầu lửa ghast hoặc vụ nổ làm bạn đau hất bạn theo hướng bạn nhìn thay vì đẩy lùi bạn. Cú tiếp đất sau đó không gây sát thương rơi, tới một độ cao nhất định."
+description = "Bị động: quả cầu lửa ghast hoặc vụ nổ làm bạn đau hất bạn theo hướng bạn nhìn thay vì đẩy lùi bạn. Cú tiếp đất sau đó không gây sát thương rơi, tới một độ cao nhất định."
 lore1 = "Khoảng cách phóng"
 lore2 = "Độ cao rơi an toàn"
 
@@ -40735,7 +40923,7 @@ lore1 = "Kháng Lửa mỗi cây"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Người Chạy Trên Nấm"
-description = "Bị động: sau khi bạn ăn một cây Nether với Yến Tiệc Đỏ Thẫm, trong một lúc chạy nhanh ở Nether không tốn thanh đói, và bạn chạy nhanh hơn trên đá Nether, bazan, cát linh hồn và đất linh hồn."
+description = "Bị động: sau khi bạn ăn một cây Nether với Yến Tiệc Đỏ Thẫm, trong một lúc chạy nhanh không tốn thanh đói, và bạn chạy nhanh hơn trên đá Nether, bazan, cát linh hồn và đất linh hồn."
 lore1 = "Thời gian sau mỗi bữa cây"
 lore2 = "Tốc độ trên đá Nether"
 
@@ -40746,19 +40934,19 @@ lore1 = "Khoảng cách chớp"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Dây Dắt Dung Nham"
-description = "Bị động: khi bạn sải bước trên dung nham ở Nether với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó), vài thú cưng gần bạn bị kéo theo sau bạn và không nhận sát thương lửa hay dung nham."
+description = "Bị động: khi bạn sải bước trên dung nham với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó), vài thú cưng gần bạn bị kéo theo sau bạn và không nhận sát thương lửa hay dung nham."
 lore1 = "Thú cưng được mang theo"
 lore2 = "Tầm thú cưng"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lưỡi Cày Dung Nham"
-description = "Giơ khiên khi bạn sải bước trên dung nham ở Nether với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó) để đẩy một đợt sóng phía trước đốt cháy quái trước mặt bạn và hất chúng ra sau. Mỗi đợt sóng trúng tốn một điểm đói (nửa đùi gà)."
+description = "Giơ khiên khi bạn sải bước trên dung nham với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó) để đẩy một đợt sóng phía trước đốt cháy quái trước mặt bạn và hất chúng ra sau. Mỗi đợt sóng trúng tốn một điểm đói (nửa đùi gà)."
 lore1 = "Độ dài sóng"
 lore2 = "Thời gian cháy"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Người Trượt Trên Dung Nham"
-description = "Bị động: khi bạn sải bước trên dung nham ở Nether với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó), chạy nhanh trượt bạn đi với tốc độ gần bằng tốc độ chạy, và nhảy bật bạn lên khỏi dung nham."
+description = "Bị động: khi bạn sải bước trên dung nham với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó), chạy nhanh trượt bạn đi với tốc độ gần bằng tốc độ chạy, và nhảy bật bạn lên khỏi dung nham."
 lore1 = "Từ tốc độ chạy"
 lore2 = "Độ cao nảy"
 
@@ -41741,7 +41929,7 @@ lore2 = "Cần Chạy Trước"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Đường Tắt Qua Địa Ngục"
-description = "Lần niệm Cổng Khe Nứt bạn bắt đầu ở Nether tốn ít thời gian hơn, và ở cấp cao nhất không để lại Mù khi bạn tới nơi."
+description = "Lần niệm Cổng Khe Nứt tốn ít thời gian hơn, và ở cấp cao nhất không để lại Mù khi bạn tới nơi."
 lore1 = "Của Thời Gian Niệm Thường Lệ"
 lore2 = "Mù Sau Khi Đến"
 

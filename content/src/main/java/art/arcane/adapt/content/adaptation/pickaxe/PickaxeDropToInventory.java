@@ -37,6 +37,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -121,8 +122,8 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
     } else if (caught > 0) {
       Loc target = p.location().add(0, 1.1D, 0);
+      Looks.tether(this, e.block().center(), target, 8, null, FxKind.AESTHETIC, p);
       fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .line(Particles.WAX_ON, target.x(), target.y(), target.z(), 8)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.6f);
       addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
     }

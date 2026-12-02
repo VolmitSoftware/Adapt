@@ -11,11 +11,7 @@ final class InfusionVortex {
   static final float MAX_LIFT = 0.6F;
   static final float BOB = 0.06F;
   static final float MAX_SPIN = 30F;
-  static final int STREAM_CAP = 6;
   static final int CORE_CAP = 8;
-  static final int FRAME_CAP = ARMS * STREAM_CAP + CORE_CAP;
-  static final int BURST_CAP = 60;
-  static final int RING_POINTS = 32;
   static final int RING_TICKS = 10;
   static final int FIZZLE_TICKS = 10;
   private static final float CENTER_LIFT = 0.3F;
@@ -27,17 +23,12 @@ final class InfusionVortex {
   private static final double QUARTER_TURN = Math.PI / 2D;
   private static final double TIGHTEN_EXPONENT = 1.5D;
   private static final double LIFT_SPIN_SHARE = 0.15D;
-  private static final int LIFT_POINTS = 4;
-  private static final int SWIRL_POINTS = 5;
   private static final int MIN_CORE = 2;
   private static final float SWELL_LOW_PITCH = 0.6F;
   private static final float SWELL_PITCH_RISE = 1.3F;
   private static final float SWELL_LOW_VOLUME = 0.25F;
   private static final float SWELL_VOLUME_RISE = 0.5F;
-  private static final double RING_START = 0.4D;
-  private static final double RING_END = 3.6D;
   private static final double SCATTER_DISTANCE = 1.6D;
-  private static final int FIZZLE_START_POINTS = 3;
 
   private InfusionVortex() {
   }
@@ -94,17 +85,6 @@ final class InfusionVortex {
     return PlinthRenderer.IDLE_DEGREES_PER_TICK + ((MAX_SPIN - PlinthRenderer.IDLE_DEGREES_PER_TICK) * (float) share);
   }
 
-  static int streamPoints(Phase phase) {
-    return phase == Phase.LIFT ? LIFT_POINTS : SWIRL_POINTS;
-  }
-
-  static boolean accentDue(Phase phase, int elapsed) {
-    return switch (phase) {
-      case LIFT, SWIRL -> elapsed % 6 == 0;
-      case COLLIDE -> elapsed % 4 == 0;
-    };
-  }
-
   static int coreParticles(double progress) {
     if (phase(progress) != Phase.COLLIDE) {
       return 0;
@@ -120,16 +100,8 @@ final class InfusionVortex {
     return SWELL_LOW_VOLUME + (SWELL_VOLUME_RISE * (float) swirl(progress));
   }
 
-  static double ringRadius(double progress) {
-    return RING_START + ((RING_END - RING_START) * easeOut(progress));
-  }
-
   static double scatterRadius(double start, double progress) {
     return start + (SCATTER_DISTANCE * easeOut(progress));
-  }
-
-  static int fizzlePoints(int tick) {
-    return Math.max(1, FIZZLE_START_POINTS - ((tick * FIZZLE_START_POINTS) / FIZZLE_TICKS));
   }
 
   private static double swirl(double progress) {

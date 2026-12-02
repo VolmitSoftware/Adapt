@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -32,6 +33,7 @@ import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,7 +60,7 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !ArrowShots.fullDraw(e) || getActiveLevel(player) <= 0 || potion(player.inventory().offHand()) == null) {
       return;
     }
@@ -68,7 +70,7 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     Dose dose = DOSES.get(e.projectile());
-    PlayerRef player = dose == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = dose == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null) {
       return;
     }
@@ -136,6 +138,10 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
 
   @ConfigDescription("Fully drawn arrows carry the splash or lingering potion in your off hand and break it where they land.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Shots one potion lasts at levels 1, 2 and 3.", impact = "Higher values spend fewer potions.")
     int[] shotsPerPotionByLevel = {2, 3, 4};
     @ConfigDoc(value = "Share of the potion's strength each arrow's splash carries at levels 1, 2 and 3.", impact = "Higher values make each splash last longer.")

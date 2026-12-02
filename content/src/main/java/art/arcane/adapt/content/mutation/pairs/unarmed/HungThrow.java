@@ -6,19 +6,21 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -57,8 +59,11 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
     UnarmedFx.cue(this, target, UnarmedDeclarations.cue("hung"), FxArgs.builder().integer("ticks", ticks).build(),
-        use.player(), (FxEmitter fx) -> fx.ring(Particles.END_ROD, 0.8D, 10, target.height() / 2D + 0.1D)
-            .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F));
+        use.player(), (FxEmitter fx) -> {
+          Looks.waveRig(this, target.location().add(0D, target.height() / 2D, 0D), 0.8D, 0.8D, 14, Rgb.of(0xE8C878), FxKind.AESTHETIC,
+              use.player());
+          fx.sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F);
+        });
     if (UnarmedFx.timeScale(target, 0D, ticks)) {
       return Outcome.lasting(target, ticks);
     }

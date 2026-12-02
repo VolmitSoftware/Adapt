@@ -40,6 +40,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -53,6 +54,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.Queue;
@@ -66,6 +68,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
   public static final Id ID = Id.adapt("agility/armor_up");
   private static final int DECAY_BATCH_SIZE = 128;
   private static final String SLOT_PLATING = "plating";
+  private static final Id PLATE = Id.minecraft("iron_block");
   static final UUID LEGACY_MODIFIER = UUID.nameUUIDFromBytes("adapt-armor-up".getBytes());
   static final Id LEGACY_MODIFIER_KEY = Id.parse("adapt:armor-up");
   private static final Id LEGACY_UUID_MODIFIER_KEY = Id.minecraft(LEGACY_MODIFIER.toString());
@@ -281,10 +284,12 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     state.fullyArmored = false;
     AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
     LayerPort.current().hide(p, AgilityMotionIds.LAYER_WIND_PLATES);
-    cue(p.location(), new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().vector("direction", p.movement())
-            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .burst(Particles.SMOKE, 3, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F));
+    Loc shedAt = p.location();
+    cue(shedAt, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().vector("direction", p.movement())
+            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          MotionRigs.plating(this, shedAt, PLATE, true, 12, FxKind.AESTHETIC, p);
+          fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F);
+        });
   }
 
   private void emitPlatingFeedback(PlayerRef p, RuntimeState state, double progress) {
@@ -308,9 +313,12 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
         sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F, FxKind.FUNCTIONAL, p);
         return;
       }
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-          .dome(Particles.WAX_ON, 0.8D, 10)
-          .chord(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F);
+      Loc at = p.location();
+      cue(p, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().flag("don", true).build()), FxPriority.GAMEPLAY,
+          FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+            MotionRigs.plating(this, at, PLATE, false, 16, FxKind.FUNCTIONAL, p);
+            fx.chord(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F);
+          });
       return;
     }
 
@@ -327,9 +335,12 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch, FxKind.FUNCTIONAL, p);
       return;
     }
-    fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .helix(Particles.END_ROD, 0.6D, 1.4D, 6, 0)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch);
+    Loc at = p.location();
+    cue(p, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().flag("don", true).integer("bracket", bracket).build()),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          MotionRigs.plating(this, at, PLATE, false, 10, FxKind.FUNCTIONAL, p);
+          fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch);
+        });
   }
 
   private void emitDecayShimmer(PlayerRef p) {

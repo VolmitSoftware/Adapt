@@ -126,7 +126,7 @@ final class MaxCatalog {
             powers.add(level);
             stats.add(List.of("§a+ " + level * 10 + "% §7strength"));
         }
-        return new AdaptationView(id, skillId, "Adaptation " + number, "Does something useful.", IconRef.item(ITEMS[number % ITEMS.length]),
+        return new AdaptationView(id, skillId, "Adaptation " + number, "Does something useful.", "", IconRef.item(ITEMS[number % ITEMS.length]),
                 true, levels, false, costs, costs, powers, List.of(), stats, List.of(), List.of());
     }
 
@@ -182,7 +182,7 @@ final class MaxCatalog {
         }
         PreferenceGroupView group = new PreferenceGroupView("crops", "G".repeat(GROUP_LABEL_CHARS), IconRef.item("minecraft:wheat"), entries);
         return new AdaptationView(id, skillId, "N".repeat(NAME_CHARS),
-                "A very long description that goes on and on about what this adaptation does, well past any single line. ".repeat(5),
+                "A very long description that goes on and on about what this adaptation does, well past any single line. ".repeat(5), "",
                 IconRef.item("minecraft:wheat_seeds"), true, LEVELS, true, costs, costs, powers, requirements, stats, preferences,
                 entries.isEmpty() ? List.of() : List.of(group));
     }

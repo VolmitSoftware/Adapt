@@ -19,14 +19,13 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
 
 /**
- * Discovery leading Nether, first ability: in the Nether, Keen Eye also outlines ancient debris, gilded blackstone and
+ * Discovery leading Nether, first ability: Keen Eye also outlines ancient debris, gilded blackstone and
  * chests through the rock around you, on a slow pulse.
  */
 public final class EmberEye extends PassiveSurvey<EmberEye.Config> {
@@ -56,8 +55,7 @@ public final class EmberEye extends PassiveSurvey<EmberEye.Config> {
   public void onTick() {
     for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
       PlayerRef player = data.player();
-      if (player != null && player.world().environment() == Environment.NETHER
-          && pulses.isReady(player.uuid(), getConfig().pulseMillis)) {
+      if (player != null && pulses.isReady(player.uuid(), getConfig().pulseMillis)) {
         pulses.mark(player.uuid());
         AdaptApi.scheduler().runEntity(player, () -> survey(player));
       }
@@ -100,7 +98,7 @@ public final class EmberEye extends PassiveSurvey<EmberEye.Config> {
     return Math.max(1, byLevel(getConfig().reachByLevel, level));
   }
 
-  @ConfigDescription("In the Nether, Keen Eye also outlines ancient debris, gilded blackstone and chests through rock around you.")
+  @ConfigDescription("Keen Eye also outlines ancient debris, gilded blackstone and chests through rock around you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach through rock at levels 1, 2 and 3, in blocks.", impact = "Higher values find treasure farther away but scan more blocks.")
     int[] reachByLevel = {6, 10, 16};

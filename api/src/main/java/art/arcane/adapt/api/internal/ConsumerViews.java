@@ -418,6 +418,11 @@ final class ConsumerViews {
     public Collection<PlayerRef> chunkViewers(WorldRef world, int chunkX, int chunkZ) {
       return viewers.chunkViewers(world, chunkX, chunkZ);
     }
+
+    @Override
+    public boolean sendBlockState(PlayerRef viewer, Loc at, BlockStateRef state) {
+      return viewers.sendBlockState(viewer, at, state);
+    }
   }
 
   private static final class Menus implements MenuHost {

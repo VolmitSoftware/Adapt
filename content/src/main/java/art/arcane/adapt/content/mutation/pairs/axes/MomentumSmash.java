@@ -1,11 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -98,8 +97,8 @@ public final class MomentumSmash extends PairAbility<MomentumSmash.Config> {
       }
     }
     if (!ShockPort.current().available()) {
-      fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .trail(Particles.CLOUD, forward.x(), 0D, forward.z(), landed.smash().radius(), 10);
+      GearRigs.slash(this, center.add(0D, 0.3D, 0D), Vec3.UP, forward, landed.smash().radius(), 70D, 20D, GearRigs.ground(center, GearRigs.DUST), 8,
+          FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     }
     return Outcome.INSTANT;
   }

@@ -38,6 +38,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDeepCore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDropToInventory;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeGemPolish;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeGlowMiner;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeObsidianRush;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeRepairRhythm;
@@ -98,6 +99,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     registerAdaptation(PickaxeRepairRhythm.ID, PickaxeRepairRhythm::new);
     registerAdaptation(PickaxeGemPolish.ID, PickaxeGemPolish::new);
     registerAdaptation(PickaxeStoneSkin.ID, PickaxeStoneSkin::new);
+    registerAdaptation(PickaxeGlowMiner.ID, PickaxeGlowMiner::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.pickaxe"), Text.key("adapt.mutated.adjective.pickaxe"))
         .fuel(PickaxesFuel::new)
@@ -174,6 +176,10 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
         .build());
     registerMilestone("challenge_pick_ores_500", "pickaxe.ores", 500, () -> getConfig().emeraldBonus);
     registerMilestone("challenge_pick_ores_5k", "pickaxe.ores", 5000, () -> getConfig().emeraldBonus * 2);
+    registerGroup(Text.key("adapt.skill.pickaxe.group.mining"), List.of(Id.parseAdapt("adapt:pickaxe/veinminer"), Id.parseAdapt("adapt:pickaxe/tunnel_bore"), Id.parseAdapt("adapt:pickaxe/deep_core"), Id.parseAdapt("adapt:pickaxe/obsidian_rush"), Id.parseAdapt("adapt:pickaxe/stone_skin")));
+    registerGroup(Text.key("adapt.skill.pickaxe.group.yield"), List.of(Id.parseAdapt("adapt:pickaxe/autosmelt"), Id.parseAdapt("adapt:pickaxe/chisel"), Id.parseAdapt("adapt:pickaxe/drop_to_inventory"), Id.parseAdapt("adapt:pickaxe/silk_spawner"), Id.parseAdapt("adapt:pickaxe/gem_polish")));
+    registerGroup(Text.key("adapt.skill.pickaxe.group.senses"), List.of(Id.parseAdapt("adapt:pickaxe/quarry_sense"), Id.parseAdapt("adapt:pickaxe/glow_miner")));
+    registerGroup(Text.key("adapt.skill.pickaxe.group.upkeep"), List.of(Id.parseAdapt("adapt:pickaxe/unbreakable_pact"), Id.parseAdapt("adapt:pickaxe/repair_rhythm")));
   }
 
   @Handle(priority = EventPriority.MONITOR)

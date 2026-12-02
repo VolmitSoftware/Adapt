@@ -11,12 +11,12 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Unarmed leading Kinetics, third ability: a hit taken mid combo braces you as Quake Guard does. */
 public final class IronBrace extends PairAbility<IronBrace.Config> {
@@ -56,7 +57,7 @@ public final class IronBrace extends PairAbility<IronBrace.Config> {
     UnarmedKit.holdCombo(player);
     UnarmedFx.layer(player, SHEEN, 1, null, ticks, null);
     cue(player.location(), FxCue.of(UnarmedDeclarations.cue("brace")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.ring(Particles.CRIT, 0.8D, 10, 0.1D));
+        (FxEmitter fx) -> MotionRigs.gust(this, player.location(), 1.2D, 0.35D, 9, Rgb.of(0xDCE4EE), FxKind.AESTHETIC, player));
     return Outcome.lasting(player, ticks);
   }
 

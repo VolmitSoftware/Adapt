@@ -41,11 +41,13 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.content.fx.AuraBeam;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -74,7 +76,6 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
   public static final PlayerPreference<CommonPreferences.Toggle> GROWTH = CommonPreferences.toggle("growth", Text.key("adapt.herbalism.preferences.herbalismbeeshepherd.growth"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.herbalism.preferences.herbalismbeeshepherd.food-reserve"), CommonPreferences.Toggle.OFF);
 
-  private static final Rgb LIME = new Rgb(0, 255, 0);
   private static final Id BEE = Id.minecraft("bee");
   private static final Set<Id> FLOWERS = Set.of(Id.minecraft("dandelion"), Id.minecraft("poppy"),
       Id.minecraft("blue_orchid"), Id.minecraft("allium"), Id.minecraft("azure_bluet"), Id.minecraft("oxeye_daisy"),
@@ -98,7 +99,9 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
   private static final long IDLE_CHECK_MILLIS = 250L;
   private static final long BEE_STAT_TTL_MILLIS = 60_000L;
   private final Cooldowns pulseCooldown = cooldowns();
+  private static final Rgb HONEY = Rgb.of(0xF4C542);
   private final Cooldowns auraHint = cooldowns();
+  private final AuraBeam beam = new AuraBeam(this, Rgb.of(0xF4D860), 1500L);
   private final Map<UUID, Long> nextCheckAt = playerState();
   private final Map<UUID, Map<UUID, Long>> countedBees = playerState();
   private final Queue<UUID> playerQueue = new ConcurrentLinkedQueue<>();
@@ -174,6 +177,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     nextCheckAt.remove(id);
     pendingPulses.remove(id);
     countedBees.remove(id);
+    beam.release(id);
     if (queuedPlayers.remove(id)) {
       playerQueue.remove(id);
     }
@@ -225,6 +229,9 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
 
     long now = System.currentTimeMillis();
     int level = getActiveLevel(p);
+    if (level > 0 && isHoldingFlower(p)) {
+      beam.hold(p, getRadius(level));
+    }
     if (level <= 0 || !isHoldingFlower(p) || pendingPulses.contains(id)) {
       nextCheckAt.put(id, now + IDLE_CHECK_MILLIS);
       queuePlayer(id);
@@ -261,7 +268,6 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     if (auraHint.isReady(id, 8000L)) {
       auraHint.mark(id);
       fx(p.location(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
-          .dustRing(LIME, getRadius(level), 20, 1.0F)
           .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.4F, 1.1F);
     }
     queuePlayer(id);
@@ -439,10 +445,11 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     }
 
     HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "bee_pulse", FxArgs.EMPTY, FxPriority.AMBIENT,
-        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .ring(Particles.HAPPY_VILLAGER, 0.9D, 8, 0.2D)
-            .particle(Particles.COMPOSTER, 2, 0, 0.3D, 0, 0.2D, 0.02D)
-            .chord(Sounds.ENTITY_BEE_POLLINATE, 0.85F, 1.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.25F, 1.6F));
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          NatureLooks.bloomRig(this, p.location().add(0, 0.05D, 0), 0.7D, 18, HONEY, FxKind.AESTHETIC, p);
+          fx.particle(Particles.COMPOSTER, 2, 0, 0.3D, 0, 0.2D, 0.02D)
+              .chord(Sounds.ENTITY_BEE_POLLINATE, 0.85F, 1.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.25F, 1.6F);
+        });
     xp(p, grown * pulse.xpPerGrowth);
   }
 
@@ -541,7 +548,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     }
     if (pull.showTrail) {
       fx(pull.bee.location(), FxPriority.TRAIL, FxKind.AESTHETIC, pull.player)
-          .trail(Particles.HAPPY_VILLAGER, toward.x(), toward.y(), toward.z(), Math.min(3.0D, toward.length()), 3);
+          .particle(Particles.HAPPY_VILLAGER, 1, 0, 0.1D, 0, 0.05D, 0D);
     }
     toward = toward.normalize().multiply(pull.strength);
     pull.bee.setVelocity(pull.bee.velocity().multiply(0.6D).add(toward));

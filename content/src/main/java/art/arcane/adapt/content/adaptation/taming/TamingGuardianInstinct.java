@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -135,10 +136,11 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
 
   public static void leapFx(Adaptation<?> owner, PlayerRef p, LivingRef pet, Loc ownerChest) {
     GuardFx.cue(owner, pet, TamingDeclarations.CUE_INTERCEPT, FxArgs.builder().vector("to", ownerChest.position()).build(),
-        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter
-            .burst(Particles.CRIT, 6, 0.25D)
-            .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
-            .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.4F));
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> {
+          Looks.tetherRig(owner, pet.location().add(0D, pet.height() * 0.6D, 0D), ownerChest, 8, Rgb.of(0x8FD3FF),
+              FxKind.AESTHETIC, p);
+          emitter.burst(Particles.CRIT, 6, 0.25D).sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.4F);
+        });
   }
 
   private double getInterceptChance(int level) {

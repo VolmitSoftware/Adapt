@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,7 +21,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -40,7 +43,7 @@ public final class SightedOre extends PairAbility<SightedOre.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ArrowShots.holds(e.item(), ArrowShots.BOW) || getActiveLevel(player) <= 0
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
         || !underground(player)) {
       return;
     }
@@ -86,6 +89,8 @@ public final class SightedOre extends PairAbility<SightedOre.Config> {
 
   @ConfigDescription("Drawing a bow underground outlines the ore along the line you aim.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Blocks along the aim that are searched at levels 1, 2 and 3.", impact = "Higher values reveal ore farther along the aim.")
     double[] reachByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Ticks an outline stays.", impact = "Higher values keep the outlines up longer.")

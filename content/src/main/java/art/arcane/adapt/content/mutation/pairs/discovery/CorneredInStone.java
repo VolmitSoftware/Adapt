@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -23,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Discovery leading Hunter, second ability: World Armor rises for a few seconds after you take a hit. */
 public final class CorneredInStone extends PairAbility<CorneredInStone.Config> {
@@ -52,7 +54,9 @@ public final class CorneredInStone extends PairAbility<CorneredInStone.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "armor", Attributes.ARMOR, bonus(use.level()),
         AttributeOperation.ADD_VALUE, getConfig().durationTicks);
     cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_MOTES, FxArgs.builder().color("tint", STONE_GREY).number("snap", 1D).build()),
-        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.dustRing(new Rgb(150, 170, 190), 0.8D, 12, 1F));
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> TradeLooks.frameRig(this,
+            player.location().add(0D, 0.9D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.95D, 0.45D, 0D, 10,
+            new Rgb(150, 170, 190), FxKind.AESTHETIC, player));
     return Outcome.lasting(player, getConfig().durationTicks);
   }
 

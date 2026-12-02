@@ -135,10 +135,11 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
   /** Opens the player's ender chest where they stand, with the rift swirl. */
   public static void open(Adaptation<?> owner, PlayerRef p) {
     Loc origin = p.eyeLocation().add(p.location().direction().multiply(0.5));
-    RiftCues.play(owner, origin, RiftCues.POCKET, FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-        .helix(Particles.PORTAL, 0.4, 0.8, 8, 0)
-        .particle(Particles.REVERSE_PORTAL, 3, 0, 0, 0, 0.15, 0.02)
-        .chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f));
+    RiftCues.play(owner, origin, RiftCues.POCKET, FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.REVERSE_PORTAL, 3, 0, 0, 0, 0.15, 0.02)
+          .chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
+      RiftCues.coilRig(owner, origin.add(0D, -0.5D, 0D), p, 0.4D, 0.8D);
+    });
     p.openEnderChest();
   }
 

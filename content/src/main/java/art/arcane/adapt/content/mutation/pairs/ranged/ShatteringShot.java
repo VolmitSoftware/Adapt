@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,7 +29,9 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -62,7 +65,7 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileLaunchEvent e) {
-    PlayerRef player = ArrowShots.owner(e.projectile());
+    PlayerRef player = ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (e.isCancelled() || player == null || flights.size() >= TRACKED_LIMIT || getActiveLevel(player) <= 0) {
       return;
     }
@@ -121,6 +124,8 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
 
   @ConfigDescription("An arrow that meets a thrown splash potion in the air breaks it there with a wider cloud.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "How many times a normal splash radius the burst reaches at levels 1, 2 and 3.", impact = "Higher values spread the potion wider.")
     double[] radiusScaleByLevel = {1.5D, 1.75D, 2D};
     @ConfigDoc(value = "Radius of a normal splash, in blocks.", impact = "Higher values widen every burst.")

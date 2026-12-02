@@ -451,8 +451,7 @@ public final class ChronosStasis {
     FrozenProjectileState current = frozenProjectiles.get(projectileId);
     if (current != null) {
       if (current.bubbleId.equals(bubble.id) && !current.restorationQueued.get()) {
-        projectile.setGravity(false);
-        projectile.setVelocity(Vec3.ZERO);
+        TemporalFreezeRegistry.hold(projectile);
       }
       return;
     }
@@ -480,6 +479,7 @@ public final class ChronosStasis {
     projectile.setPersistent(false);
     projectile.setGravity(false);
     projectile.setVelocity(Vec3.ZERO);
+    TemporalFreezeRegistry.settle(projectile);
     AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()
         .runEntity(profile.player(), () -> profile.addStat("chronos.stasis-field.projectiles-frozen", 1D)));
     if (workBudget.tryFreezeFx()) {

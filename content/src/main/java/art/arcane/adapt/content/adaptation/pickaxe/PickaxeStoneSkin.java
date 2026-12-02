@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -43,10 +44,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Set;
 
 public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> {
+  private static final Rgb STONE = new Rgb(150, 146, 138);
   public static final Id ID = Id.adapt("pickaxe/stone_skin");
   private static final Set<Id> STONE_BLOCKS = Set.of(
       Id.minecraft("stone"), Id.minecraft("cobblestone"), Id.minecraft("mossy_cobblestone"),
@@ -102,14 +105,16 @@ public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> 
     int tier = step.tier();
     if (tier > 0 && step.rose()) {
       cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_SKIN_STACK, FxArgs.builder().integer("tier", tier)
-              .build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
-          .dome(Particles.CLOUD, 1.2D, Math.min(20, tier * 4))
-          .sound(Sounds.BLOCK_STONE_PLACE, 0.5f, 0.8f + ((tier - 1) * 0.2f)));
+              .build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
+        Looks.shellRig(this, p.location(), 1.0D + (tier * 0.1D), true, 12, STONE, FxKind.FUNCTIONAL, p);
+        fallback.sound(Sounds.BLOCK_STONE_PLACE, 0.5f, 0.8f + ((tier - 1) * 0.2f));
+      });
       if (step.reachedCap()) {
         cue(p.location(), new FxCue(PickaxesDeclarations.CUE_SKIN_CAP, FxArgs.EMPTY), FxPriority.TRANSITION,
-            FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
-            .dustRing(0.9D, 12, 1.0F)
-            .sound(Sounds.BLOCK_ANCIENT_DEBRIS_PLACE, 0.4f, 0.9f));
+            FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
+          Looks.waveRig(this, p.location(), 0.3D, 1.1D, 8, STONE, FxKind.FUNCTIONAL, p);
+          fallback.sound(Sounds.BLOCK_ANCIENT_DEBRIS_PLACE, 0.4f, 0.9f);
+        });
       }
     }
   }

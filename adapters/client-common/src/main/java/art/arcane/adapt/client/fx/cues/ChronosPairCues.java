@@ -27,7 +27,7 @@ final class ChronosPairCues {
 
     /** Borrowed Airtime: a ring of sand under the feet as the charge is spent or refilled; the HUD shows the charge. */
     private static void borrowedAirtime(CueKit k) {
-        k.ring(k.brush(ChronosArt.SAND), k.at(0.0D, 0.05D, 0.0D), 0.4D, 8, 0.1D, 0.04D);
+        ChronosArt.sandRing(k, k.at(0.0D, 0.03D, 0.0D), 0.35D, 0.08D);
         k.sound("minecraft:block.note_block.hat", 0.5D, 1.6D);
     }
 
@@ -38,7 +38,8 @@ final class ChronosPairCues {
 
     /** Escape Hour: sand bursts out from the feet as the player breaks into a sprint. */
     private static void escapeHour(CueKit k) {
-        k.ring(k.brush(ChronosArt.SAND), k.at(0.0D, 0.1D, 0.0D), 0.5D, 10, 0.12D, 0.05D);
+        ChronosArt.sandRing(k, k.at(0.0D, 0.03D, 0.0D), 0.45D, 0.13D);
+        k.scatter(k.brush(ChronosArt.SAND), k.at(0.0D, 0.2D, 0.0D), 3, 0.3D, 0.04D);
         k.sound("minecraft:item.armor.equip_leather", 0.6D, 1.4D);
         k.sound("minecraft:block.sand.step", 0.4D, 1.2D);
     }
@@ -50,7 +51,7 @@ final class ChronosPairCues {
 
     /** Hourglass Shelter: one ring marks the shelter's wall at the floor as it locks. */
     private static void hourglassShelter(CueKit k) {
-        k.ring(ChronosArt.sprite(k, ChronosArt.RING), k.at(0.0D, -0.9D, 0.0D), k.number("radius", 2.0D), 16, 0.0D, 0.0D);
+        ChronosArt.dial(k, k.at(0.0D, -0.9D, 0.0D), k.number("radius", 2.0D), 0.0D);
         k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 0.6D);
         k.sound("minecraft:block.stone.place", 0.7D, 0.7D);
     }
@@ -61,9 +62,9 @@ final class ChronosPairCues {
         k.sound("minecraft:item.shield.block", 0.5D, 1.6D);
     }
 
-    /** Patina Clock: one ring of verdigris across the block's top. */
+    /** Patina Clock: a verdigris ring creeps out across the block's top. */
     private static void patinaClock(CueKit k) {
-        k.ring(k.dust(VERDIGRIS, 0.8F), k.at(0.0D, 0.02D, 0.0D), 0.45D, 10, 0.01D, 0.0D);
+        MeshArt.ring(k, MeshArt.BAND, k.at(0.0D, 0.0D, 0.0D), 0.3D, 0.02D, 0.12D, 14, VERDIGRIS.packed());
         k.sound("minecraft:block.copper.place", 0.4D, 0.7D);
     }
 
@@ -75,7 +76,7 @@ final class ChronosPairCues {
 
     /** Petrified Bark's sunder: bark chips burst off the struck enemy. */
     private static void petrifiedBarkSunder(CueKit k) {
-        k.sphere(k.brush("adapt:bark"), k.anchor(), 0.2D, 5, 0.1D, false);
+        k.scatter(k.brush("adapt:bark"), k.anchor(), 5, 0.2D, 0.1D);
         k.sound("minecraft:block.deepslate.hit", 0.5D, 0.8D);
     }
 

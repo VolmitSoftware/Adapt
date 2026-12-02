@@ -39,6 +39,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -139,11 +140,11 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
       AxeFidelity.cue(this, struck.center(), PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().color("color", surge)
           .id("block", struck.type()).vector("direction", p.location().direction()).build(), FxPriority.TRANSITION,
           FxKind.AESTHETIC, p, () -> {
+            Looks.gatherRig(this, p.location(), 0.7D, 2.2D, 10, surge, FxKind.AESTHETIC, p);
             timeline(p, FxKind.AESTHETIC, p)
                 .duration(6)
                 .priority(FxPriority.TRANSITION)
                 .frame((fxE, tick, progress) -> {
-                  fxE.dustHelix(surge, 0.6D, 2.2D, 12, progress * Math.PI * 2.0D, 1.2F);
                   if (tick == 0 || tick == 2 || tick == 4) {
                     fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.7D + (progress * 0.4D)));
                   }

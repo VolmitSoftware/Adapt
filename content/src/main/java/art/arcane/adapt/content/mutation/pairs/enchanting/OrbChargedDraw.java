@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -29,6 +30,8 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -62,7 +65,8 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
   public void on(EntityDeathEvent e) {
     PlayerRef killer = e.killer();
     if (e.platformCancelled() || killer == null || e.droppedExp() <= 0 || getActiveLevel(killer) <= 0
-        || !(e.directDamager() instanceof ProjectileRef arrow) || !killer.uuid().equals(arrow.shooterId())) {
+        || !(e.directDamager() instanceof ProjectileRef arrow) || !killer.uuid().equals(arrow.shooterId())
+        || !ShotFilter.projectile(getConfig().projectiles, arrow)) {
       return;
     }
     fire(killer, null, e.entity().location(), Mutations.farmed(killer, e.entity()), e);
@@ -93,14 +97,15 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || e.projectile() == null) {
+    if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef shot)
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, shot)) {
       return;
     }
     Integer orbs = charged.remove(player.uuid());
     if (orbs != null && orbs > 0) {
-      e.projectile().data().set(BONUS, orbs * getConfig().damagePerOrb);
+      shot.data().set(BONUS, orbs * getConfig().damagePerOrb);
       if (HudStatus.capable(player.uuid())) {
-        e.projectile().setGlowing(true);
+        shot.setGlowing(true);
       }
     }
   }
@@ -128,5 +133,9 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
     double damagePerOrb = 1D;
     @ConfigDoc(value = "Most orbs stored for the next shot at levels 1, 2 and 3.", impact = "Higher values allow bigger charged shots.")
     int[] maximumOrbsByLevel = {3, 4, 5};
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
   }
 }

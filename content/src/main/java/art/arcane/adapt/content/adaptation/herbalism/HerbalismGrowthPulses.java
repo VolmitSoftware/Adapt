@@ -5,9 +5,11 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.fx.AuraBeam;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
@@ -38,8 +40,10 @@ public final class HerbalismGrowthPulses {
   private static final int MAX_QUEUED_COMPLETIONS = 2048;
   private static final long ROSTER_REFRESH_MILLIS = 5000L;
   private static final long PULSE_INTERVAL_MILLIS = 850L;
+  private static final Rgb AURA_GREEN = Rgb.of(0x9BE07A);
   private static final long IDLE_CHECK_MILLIS = 250L;
 
+  private final AuraBeam beam;
   private final Adaptation<?> owner;
   private final Planner planner;
   private final ObjIntConsumer<PlayerRef> onGrown;
@@ -80,6 +84,7 @@ public final class HerbalismGrowthPulses {
     this.nextCheckAt = nextCheckAt;
     this.planner = planner;
     this.onGrown = onGrown;
+    this.beam = new AuraBeam(owner, AURA_GREEN, 3500L);
   }
 
   public boolean hasDemand() {
@@ -104,6 +109,7 @@ public final class HerbalismGrowthPulses {
   }
 
   public void forget(UUID id) {
+    beam.release(id);
     nextCheckAt.remove(id);
     pendingPulses.remove(id);
     if (queuedPlayers.remove(id)) {
@@ -174,6 +180,9 @@ public final class HerbalismGrowthPulses {
 
     long now = System.currentTimeMillis();
     int level = owner.getActiveLevel(p);
+    if (level > 0) {
+      beam.hold(p, planner.plan(p, level).radius());
+    }
     if (level <= 0 || pendingPulses.contains(id) || AdaptApi.players().find(p).isEmpty()) {
       nextCheckAt.put(id, now + IDLE_CHECK_MILLIS);
       queuePlayer(id);

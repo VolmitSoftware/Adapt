@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -163,17 +164,11 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     addStat(player, "discovery.trailblazer.discoveries", 1);
 
     Rgb color = structure ? new Rgb(255, 200, 60) : new Rgb(0, 255, 255);
-    CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure), FxKind.AESTHETIC, player, 18, () -> timeline(player, FxKind.AESTHETIC, player)
-        .duration(18)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(28)
-        .frame((f, tick, progress) -> {
-          f.dustRing(color, 0.6D + (progress * 3.0D), 12, 1.0F);
-          if (tick == 0) {
-            f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, structure ? 1.0F : 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
-          }
-        })
-        .start());
+    CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure), FxKind.AESTHETIC, player, 18, () -> {
+      TradeLooks.pingRig(this, player.location(), 0.6D, 3.6D, 18, color, FxKind.AESTHETIC, player);
+      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, structure ? 1.0F : 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
+    });
   }
 
   private void flushDiscoveryXp(PlayerRef player) {

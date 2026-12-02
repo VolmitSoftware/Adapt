@@ -332,10 +332,11 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
 
     cue(loc.add(0.5, 0.5, 0.5), new FxCue(RiftCues.CONDUIT, RiftCues.facing(p.eyeLocation().direction())),
         FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0)
-        .particle(Particles.END_ROD, 6, 0, 0.6, 0, 0.05, 0.02)
-        .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.2f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.5f));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.END_ROD, 3, 0, 0.6, 0, 0.05, 0.02)
+              .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.2f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.5f);
+          RiftCues.ringRig(this, loc.add(0.5, 1.0, 0.5), p, 1.1D, 0.5D);
+        });
     p.sendMessage(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.msg_captured").resolve());
   }
 
@@ -536,11 +537,12 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
         FxPriority.TRANSITION,
         FxKind.AESTHETIC,
         p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 0.8, 12, 0.1)
-        .particle(Particles.REVERSE_PORTAL, 8, 0, 0.6, 0, 0.2, 0.03)
-        .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.6f, 1.1f,
-            Sounds.BLOCK_BEACON_ACTIVATE, 0.4f, 1.4f)));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.REVERSE_PORTAL, 4, 0, 0.6, 0, 0.2, 0.03)
+              .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.6f, 1.1f,
+                  Sounds.BLOCK_BEACON_ACTIVATE, 0.4f, 1.4f);
+          RiftCues.ringRig(this, operation.partner().add(0.5, 1.0, 0.5), p, 0.4D, 1.1D);
+        }));
   }
 
   private void failBind(PlayerRef p, Text messageKey) {

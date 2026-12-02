@@ -191,7 +191,7 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
   private static @Nullable Circle circle(PlayerRef player) {
     WandData wand = ArchitectChalkLine.plannedWand(player);
     ArchitectChalkLine chalk = ArchitectBuilds.find(ArchitectChalkLine.ID, ArchitectChalkLine.class);
-    if (wand == null || chalk == null || wand.tool() != ChalkWandItem.Tool.COMPASS) {
+    if (wand == null || chalk == null || wand.mode() != ChalkWandItem.Mode.CIRCLE) {
       return null;
     }
     List<Point> points = chalk.guide(player, wand);

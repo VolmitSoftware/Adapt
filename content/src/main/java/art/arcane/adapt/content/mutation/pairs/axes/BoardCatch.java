@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -76,8 +77,8 @@ public final class BoardCatch extends PairAbility<BoardCatch.Config> {
     int level = use.level();
     long ticks = Math.max(1L, Math.round(Math.ceil(impact.distance(player.location()) / getConfig().returnSpeed)));
     if (!ball.modded()) {
-      fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .line(Particles.CRIT, player.location().x(), player.location().y() + 1D, player.location().z(), 8);
+      GearRigs.streak(this, impact, player.location().add(0D, 1D, 0D).position(), GearRigs.STEEL, 0.06D, 8, FxKind.AESTHETIC, player,
+          GearRigs.EVERYONE);
     }
     ClientStatePort client = ClientStatePort.current();
     if (ball.modded() && client.renders(player)) {

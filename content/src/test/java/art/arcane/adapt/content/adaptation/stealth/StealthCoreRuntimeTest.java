@@ -67,11 +67,22 @@ class StealthCoreRuntimeTest {
 
   @Test
   void aggregateDetectionFailsClosedUntilACompleteClearSampleExists() {
-    assertThat(StealthCore.cachedUndetected(true, true, true, false)).isTrue();
-    assertThat(StealthCore.cachedUndetected(true, true, false, false)).isFalse();
-    assertThat(StealthCore.cachedUndetected(true, true, true, true)).isFalse();
-    assertThat(StealthCore.cachedUndetected(false, true, true, false)).isFalse();
-    assertThat(StealthCore.cachedUndetected(true, false, true, false)).isFalse();
+    assertThat(StealthCore.cachedUndetected(false, true, true, true, false)).isTrue();
+    assertThat(StealthCore.cachedUndetected(false, true, true, false, false)).isFalse();
+    assertThat(StealthCore.cachedUndetected(false, true, true, true, true)).isFalse();
+    assertThat(StealthCore.cachedUndetected(false, false, true, true, false)).isFalse();
+    assertThat(StealthCore.cachedUndetected(false, true, false, true, false)).isFalse();
+  }
+
+  @Test
+  void invisiblePlayerLookedAtStaysUndetected() {
+    assertThat(StealthCore.detectedAfterScan(true, true, true)).isFalse();
+    assertThat(StealthCore.detectedAfterScan(true, false, false)).isFalse();
+    assertThat(StealthCore.detectedAfterScan(false, true, true)).isTrue();
+    assertThat(StealthCore.detectedAfterScan(false, false, false)).isTrue();
+    assertThat(StealthCore.detectedAfterScan(false, true, false)).isFalse();
+    assertThat(StealthCore.cachedUndetected(true, true, true, true, true)).isTrue();
+    assertThat(StealthCore.cachedUndetected(true, true, true, false, true)).isTrue();
   }
 
   @Test

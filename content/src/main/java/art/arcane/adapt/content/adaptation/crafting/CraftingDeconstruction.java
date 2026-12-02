@@ -59,6 +59,7 @@ import java.util.Map;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
@@ -359,10 +360,12 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
         itemLocation.world().dropItem(itemLocation.position(), offerings.get(index));
       }
       cue(itemLocation, deconstructCue(forStuff, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-          (FxEmitter fx) -> fx
-              .particle(Particles.itemCrack(forStuff), 18, 0, 0, 0, 0.15D, 0.15D)
-              .ring(Particles.WAX_ON, 0.5D, 10, 0.2D)
-              .chord(Sounds.BLOCK_BASALT_BREAK, 1F, 0.2F, Sounds.BLOCK_BEEHIVE_SHEAR, 1F, 0.7F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F));
+          (FxEmitter fx) -> {
+            TradeLooks.fractureRig(this, itemLocation, 0.7D, null, 0, 12, FxKind.AESTHETIC, player);
+            fx.particle(Particles.itemCrack(forStuff), 12, 0, 0, 0, 0.15D, 0.15D)
+                .chord(Sounds.BLOCK_BASALT_BREAK, 1F, 0.2F, Sounds.BLOCK_BEEHIVE_SHEAR, 1F, 0.7F, Sounds.ITEM_SHIELD_BREAK,
+                    0.4F, 1.4F);
+          });
       xp(player, salvageValue, "deconstruct");
       addStat(player, "crafting.deconstruction.items-deconstructed", 1);
       Mutations.landed(this, player);

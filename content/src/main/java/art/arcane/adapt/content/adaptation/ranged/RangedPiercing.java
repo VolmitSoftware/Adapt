@@ -18,9 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -48,6 +50,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
@@ -87,11 +90,17 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     statLore(v, level, 1);
   }
 
+  /** Creatures a shot of {@code weapon} from {@code player} would pass through now. */
+  int previewPierce(PlayerRef player, Id weapon) {
+    int level = getActiveLevel(player);
+    return level > 0 && preference(player, RangedPreferences.SHOTS).accepts(weapon) ? level : 0;
+  }
+
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef arrow = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow)
-        || !RangedProjectiles.isArrowLike(arrow)
+        || !ShotFilter.projectile(getConfig().projectiles, arrow)
         || isPiercingInitialized(arrow)
         || !(arrow.shooter() instanceof PlayerRef player)) {
       return;
@@ -109,7 +118,7 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (RangedHeartseeker.isSeekingProjectile(e.damager())
         || !(e.damager() instanceof ProjectileRef arrow)
-        || !RangedProjectiles.isArrowLike(arrow)
+        || !ShotFilter.projectile(getConfig().projectiles, arrow)
         || !(arrow.shooter() instanceof PlayerRef player)
         || !(e.entity() instanceof LivingRef target)
         || !isPiercingInitialized(arrow)
@@ -172,10 +181,11 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
       cue(entry, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
               .vector("exit", exit.position())
               .integer("hits", hits)
-              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-          .line(Particles.CRIT, exit.x(), exit.y(), exit.z(), 6)
-          .dustBurst(WHITE, 4, 0.2D, 0.4F)
-          .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch));
+              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+        GearRigs.streak(this, entry, exit.position(), GearRigs.STEEL, 0.07D, 6, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+        emitter.dustBurst(WHITE, 3, 0.2D, 0.4F)
+            .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
+      });
       return;
     }
     cue(center, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
@@ -190,6 +200,8 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
 
   @ConfigDescription("Projectiles pierce through multiple targets.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     public Config() {
       baseCost = 3;
       costFactor = 0.6;

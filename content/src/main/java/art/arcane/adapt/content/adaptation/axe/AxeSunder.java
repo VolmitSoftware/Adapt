@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -98,10 +100,13 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   private void shredFx(LivingRef target) {
     cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SUNDER_SHRED, FxArgs.builder().color("color", SUNDER_ORANGE).number("radius", 0.7D)
         .flag("sound", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
-        (FxEmitter fallback) -> fallback
-            .dustRing(SUNDER_ORANGE, 0.7D, 10, 1.0F)
-            .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)
-            .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F));
+        (FxEmitter fallback) -> {
+          GearRigs.halo(this, target.location().add(0D, target.height() * 0.6D, 0D), Vec3.UP, 0.8D, 0.3D, GearRigs.glass(SUNDER_ORANGE), 8,
+              FxKind.FUNCTIONAL, null, GearRigs.FALLBACK);
+          fallback
+            .particle(Particles.CRIT, 4, 0D, 0D, 0D, 0.25D, 0.05D)
+            .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F);
+        });
   }
 
   private void rewardApplication(PlayerRef attacker) {

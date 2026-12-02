@@ -145,7 +145,7 @@ class LearnRulesTest {
 
     @Test
     void costsSaturateInsteadOfOverflowing() {
-        AdaptationView huge = new AdaptationView("huge", "big", "Huge", "", IconRef.item("minecraft:stone"), true, 2, false,
+        AdaptationView huge = new AdaptationView("huge", "big", "Huge", "", "", IconRef.item("minecraft:stone"), true, 2, false,
                 List.of(Integer.MAX_VALUE, Integer.MAX_VALUE), List.of(1, 1), List.of(1, 1), List.of(), List.of(List.of(), List.of()),
                 List.of(), List.of());
         SkillView skill = new SkillView("big", "Big", "", IconRef.item("minecraft:stone"), 0, true, List.of(), List.of(),

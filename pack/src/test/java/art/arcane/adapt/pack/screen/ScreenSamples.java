@@ -254,7 +254,7 @@ final class ScreenSamples implements PackViews, PackActions {
   }
 
   private static AdaptationView kitAdaptationView(String id, String kit) {
-    return new AdaptationView(id, skill(kit), "Ghost's Armor", "Gain strength as your health drops.", adaptationIcon(adaptation("hunter", "adrenaline")),
+    return new AdaptationView(id, skill(kit), "Ghost's Armor", "Gain strength as your health drops.", "", adaptationIcon(adaptation("hunter", "adrenaline")),
         true, 3, false, List.of(2, 4, 6), List.of(2, 4, 6), Collections.nCopies(3, 0), List.of(), List.of(List.of("+5% Armor"), List.of("+10% Armor"),
         List.of("+15% Armor")), List.of(), List.of());
   }
@@ -339,7 +339,7 @@ final class ScreenSamples implements PackViews, PackActions {
     for (String[] entry : new String[][]{{"graft", "Distilled Graft", "chisel"}, {"echo", "Distilled Echo", "deep-core"}}) {
       String id = MUTATED_ID + "/" + entry[0];
       List<List<String>> stats = List.of(List.of("+5% Ore Yield"), List.of("+10% Ore Yield"), List.of("+15% Ore Yield"));
-      own.add(new AdaptationView(id, MUTATED, entry[1], "A brew that works the stone.", adaptationIcon(adaptation("pickaxe", entry[2])), true, 3,
+      own.add(new AdaptationView(id, MUTATED, entry[1], "A brew that works the stone.", "", adaptationIcon(adaptation("pickaxe", entry[2])), true, 3,
           false, List.of(4, 6, 8), List.of(4, 6, 8), Collections.nCopies(3, 0), List.of(), stats, List.of(), List.of()));
     }
     return own;
@@ -366,7 +366,7 @@ final class ScreenSamples implements PackViews, PackActions {
         stats.add(List.of("+" + (level * 10) + "% Growth Chance", "+" + level + " Bee Radius"));
       }
       List<RequirementView> requirements = (boolean) row[6] ? List.of(new RequirementView(adaptation("herbalism", "bee-shepherd"), 5)) : List.of();
-      list.add(new AdaptationView(id, HERBALISM, (String) row[2], "Gives you the ability to craft Cobwebs in a Crafting Table",
+      list.add(new AdaptationView(id, HERBALISM, (String) row[2], "Gives you the ability to craft Cobwebs in a Crafting Table", "",
           adaptationIcon(id), true, max, false, costs, costs, Collections.nCopies(max, 0), requirements, stats, List.of(),
           List.of()));
     }
@@ -386,7 +386,7 @@ final class ScreenSamples implements PackViews, PackActions {
         stats.add(List.of(level * 5 + "% faster when hurt"));
       }
       List<PreferenceView> preferences = id.equals(ADRENALINE) ? List.of(enabled(), mode(), locked()) : List.of();
-      list.add(new AdaptationView(id, skill(skill), title, "Gain strength as your health drops. Lower health means more damage dealt.",
+      list.add(new AdaptationView(id, skill(skill), title, "Gain strength as your health drops. Lower health means more damage dealt.", "",
           adaptationIcon(id), true, max, false, costs, costs, Collections.nCopies(max, 0), List.of(), stats, preferences,
           List.of()));
     }

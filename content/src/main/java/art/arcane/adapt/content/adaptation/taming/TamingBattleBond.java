@@ -38,6 +38,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -174,9 +176,10 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     if (preferenceEnabled(owner, TamingPreferences.VISUALS) && fxCd.isReady(ownerId, 800L)) {
       fxCd.mark(ownerId);
       cue(owner.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_BATTLE_BOND, FxArgs.EMPTY),
-          FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
-          .dustRing(Rgb.of(0xFF5B4A), 1.6D, 10, 1.0F)
-          .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.8F, 1.25F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.5F));
+          FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> {
+            NatureLooks.pawsRig(this, owner.location(), 0.6D, 1.6D, 16, FxKind.AESTHETIC, owner);
+            fallback.chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.8F, 1.25F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.5F);
+          });
     }
 
     addStat(owner, "taming.battle-bond.kills", 1);
@@ -227,10 +230,11 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
       applyGlow(pet, batch.glowTicks());
     }
     GuardFx.cue(this, pet, TamingDeclarations.CUE_FLARE, FxArgs.builder().vector("to", batch.ownerChest().position()).build(),
-        FxPriority.COMBAT, ownerPlayer, (FxEmitter emitter) -> emitter
-            .burst(Particles.ELECTRIC_SPARK, 5, 0.25D)
-            .line(Particles.END_ROD, batch.ownerChest().x(), batch.ownerChest().y(), batch.ownerChest().z(), 10)
-            .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.45F, 1.6F));
+        FxPriority.COMBAT, ownerPlayer, (FxEmitter emitter) -> {
+          Looks.tetherRig(this, pet.location().add(0D, pet.height() * 0.6D, 0D), batch.ownerChest(), 10, BOND_OUTLINE,
+              FxKind.AESTHETIC, ownerPlayer);
+          emitter.burst(Particles.ELECTRIC_SPARK, 5, 0.25D).sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.45F, 1.6F);
+        });
   }
 
   private void applyGlow(LivingRef pet, int glowTicks) {

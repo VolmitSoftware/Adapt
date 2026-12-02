@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.fx.SigilRig;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -46,6 +47,7 @@ import java.util.UUID;
  * Helpful effects land on you, nearby players and your pets; harmful ones on the mobs around you.
  */
 public final class ArrivalSplash extends PairAbility<ArrivalSplash.Config> {
+  private static final Id SPLASH_GLASS = Id.minecraft("magenta_stained_glass");
   private static final Id CUE = Id.adapt("rift/arrival_splash");
 
   private static final Set<Id> POTIONS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
@@ -154,10 +156,10 @@ public final class ArrivalSplash extends PairAbility<ArrivalSplash.Config> {
         RiftFidelity.layer(ally, RiftFidelity.SHELL_LAYER, 0, HELP_TINT, 30);
       }
     }
-    cue(at.add(0D, 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.SPLASH, 24, 0D, 0D, 0D, radius * 0.4D, 0.1D)
-        .ring(Particles.WITCH, radius, 16, 0.1D)
-        .sound(Sounds.BLOCK_GLASS_BREAK, 1F, 1.2F));
+    cue(at.add(0D, 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.SPLASH, 12, 0D, 0D, 0D, radius * 0.4D, 0.1D).sound(Sounds.BLOCK_GLASS_BREAK, 1F, 1.2F);
+      SigilRig.ring(this, at, FxKind.AESTHETIC, player, SPLASH_GLASS, 16, 0.5D, radius, 12);
+    });
     return landed;
   }
 

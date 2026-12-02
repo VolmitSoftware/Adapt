@@ -29,8 +29,8 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Nether leading Taming, first ability: while you are in the Nether or on fire, your pets near you take no fire, lava
- * or magma damage, and their bites can set targets alight as Magma Skin does.
+ * Nether leading Taming, first ability: your pets near you take no fire, lava or magma
+ * damage, and their bites can set targets alight as Magma Skin does.
  */
 public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
   public HoundsOfHell(MutationSlot slot) {
@@ -94,14 +94,14 @@ public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
 
   private PlayerRef guarding(EntityRef pet) {
     PlayerRef owner = NetherKit.petOwner(pet);
-    if (owner == null || (!NetherKit.inNether(owner) && !NetherKit.burning(owner))) {
+    if (owner == null) {
       return null;
     }
     int level = getActiveLevel(owner);
     return level > 0 && NetherKit.within(owner, pet, byLevel(getConfig().rangeByLevel, level)) ? owner : null;
   }
 
-  @ConfigDescription("In the Nether or on fire, your nearby pets ignore fire and their bites ignite.")
+  @ConfigDescription("Your nearby pets ignore fire and their bites ignite.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How near your pets must be, in blocks, at levels 1, 2 and 3.", impact = "Higher values cover pets further away.")
     double[] rangeByLevel = {6D, 9D, 12D};

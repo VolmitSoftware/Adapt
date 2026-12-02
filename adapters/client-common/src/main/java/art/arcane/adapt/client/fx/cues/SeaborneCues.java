@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** Seaborne's coded cues. */
 public final class SeaborneCues {
+    private static final int SEEK_TIDE = 0x5CBEE6;
     private static final Rgb TIDE = new Rgb(70, 180, 230);
     private static final Rgb FOAM = new Rgb(220, 240, 250);
     private static final Rgb INK = new Rgb(25, 25, 40);
@@ -82,8 +83,9 @@ public final class SeaborneCues {
         });
         cues.cue("dolphin_kick", 10, (CueKit k) -> {
             Vec3 back = k.motion().multiply(-1.0D);
+            Vec3 axis = back.lengthSquared() > 1.0E-6D ? back : CueKit.flat(k.look()).multiply(-1.0D);
+            ElementLooks.ring(k, 0, k.at(0.0D, 0.4D, 0.0D).add(axis.normalize().multiply(0.3D + k.age() * 0.06D)), axis, 0.25D, 0.85D, 0xCFEFFF);
             if (k.at(0)) {
-                k.disc(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.at(0.0D, 0.4D, 0.0D), back, 0.4D, 10, 0.12D, 0.1D);
                 k.sound("minecraft:entity.dolphin.swim", 0.6D, 1.2D);
             }
             if (k.during(1, 5) && k.every(2)) {
@@ -92,22 +94,21 @@ public final class SeaborneCues {
         });
         cues.cue("tide_dash", 10, (CueKit k) -> {
             Vec3 back = k.motion().multiply(-1.0D);
-            if (k.during(0, 5)) {
-                k.line(k.brush("adapt:tide_glint", "minecraft:glow"), k.at(0.0D, 0.6D, 0.0D), k.at(0.0D, 0.6D, 0.0D).add(back.multiply(1.5D)), 3, Vec3.ZERO);
-            }
+            Vec3 axis = back.lengthSquared() > 1.0E-6D ? back : CueKit.flat(k.look()).multiply(-1.0D);
+            Vec3 chest = k.at(0.0D, 0.6D, 0.0D);
+            Looks.tether(k, 2, chest, chest.add(axis.normalize().multiply(1.6D)), 0.07D, Looks.strength(k, 1.0D, 6.0D), 0x9FE8FF);
+            ElementLooks.ring(k, 0, chest, axis, 0.3D, 1.0D, 0xD6EEFF);
             if (k.at(0)) {
-                k.disc(k.brush("minecraft:splash"), k.at(0.0D, 0.6D, 0.0D), back, 0.5D, 10, 0.15D, 0.05D);
                 k.sound("minecraft:entity.player.swim", 0.7D, 1.4D);
             }
         });
         cues.cue("breach", 12, (CueKit k) -> {
+            double life = (k.age() + 1.0D) / k.lifetime();
+            ElementLooks.splash(k, 0, k.anchor(), 0.45D + 0.4D * life, 1.3D * Math.sin(Math.PI * Math.min(1.0D, life * 1.3D)),
+                    Shells.ease((k.lifetime() - k.age()) / 6.0D));
             if (k.at(0)) {
-                k.ring(k.brush("minecraft:splash"), k.anchor(), 0.5D, 12, 0.2D, 0.3D);
                 k.cone(k.brush("minecraft:bubble"), k.anchor(), Vec3.UP, 20.0D, 6, 0.2D, 0.5D);
                 k.sound("minecraft:entity.player.splash.high_speed", 0.8D, 1.0D);
-            }
-            if (k.at(3) || k.at(6)) {
-                k.ring(k.dust(FOAM, 1.0F), k.anchor(), 0.5D + k.age() * 0.25D, 10, 0.0D, 0.0D);
             }
         });
         cues.cue("jet", 10, (CueKit k) -> {
@@ -117,10 +118,8 @@ public final class SeaborneCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.bubble_column.whirlpool_inside", 0.6D, 1.4D);
             }
-            if (k.at(0) || k.at(4)) {
-                Vec3 heading = k.heading();
-                k.disc(k.dust(FOAM, 0.9F), CueMotifs.ahead(k, 1.7D, 0.9D), heading, 0.35D, 10, 0.05D, -0.15D);
-            }
+            Vec3 heading = k.heading();
+            ElementLooks.ring(k, 0, CueMotifs.ahead(k, 1.2D, 0.9D), heading, 0.25D, 0.7D, 0xE4F4FF);
         });
         cues.cue("jet_wake", 1, (CueKit k) -> {
             Vec3 back = k.motion().multiply(-1.0D);
@@ -134,9 +133,9 @@ public final class SeaborneCues {
                 k.sound("minecraft:block.bubble_column.upwards_ambient", 0.4D, 1.2D);
             }
         });
-        cues.cue("current_wind", 1, (CueKit k) -> {
+        cues.cue("current_wind", 10, (CueKit k) -> {
+            ElementLooks.ring(k, 0, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 0.3D, 0.9D, 0x8FD8F0);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:tide_glint", "minecraft:glow"), k.at(0.0D, 0.1D, 0.0D), 0.5D, 10, 0.08D, 0.02D);
                 k.sound("minecraft:item.trident.riptide_1", 0.4D, 1.6D);
             }
         });
@@ -149,8 +148,8 @@ public final class SeaborneCues {
         });
         cues.cue("kelp_garden", 20, (CueKit k) -> {
             double radius = k.number("radius", 3.0D);
+            Looks.wave(k, 0, k.anchor(), 0.4D, radius, 0, 10, 9, 0x6FBF6A);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:tide_glint", "minecraft:glow"), k.anchor(), radius, (int) Math.min(40, 10 + radius * 4), 0.0D, 0.05D);
                 k.sound("minecraft:block.wet_grass.place", 0.6D, 1.0D);
             }
             if (k.flag("grow") && k.age() < 14 && k.every(2)) {
@@ -161,9 +160,7 @@ public final class SeaborneCues {
             }
         });
         cues.cue("salvage", 14, (CueKit k) -> {
-            if (k.at(0) || k.at(3) || k.at(6)) {
-                k.ring(k.brush("adapt:tide_glint", "minecraft:glow"), k.at(0.0D, 0.3D, 0.0D), 0.8D - k.age() * 0.08D, 8, 0.0D, 0.05D);
-            }
+            Looks.gather(k, 0, k.at(0.0D, -0.2D, 0.0D), 0.8D, 1.1D, 0x5CBEE6);
             if (k.at(8)) {
                 k.cone(k.brush("adapt:ore_glint", "minecraft:wax_on"), k.at(0.0D, 0.5D, 0.0D), Vec3.UP, 30.0D, 5, 0.06D, 0.12D);
                 k.sound("minecraft:item.armor.equip_chain", 0.6D, 1.3D);
@@ -185,10 +182,10 @@ public final class SeaborneCues {
         });
         cues.cue("seek_line", 60, (CueKit k) -> {
             Vec3 target = k.entity("target");
-            if (target == null || !k.every(5)) {
+            if (target == null) {
                 return;
             }
-            k.line(k.brush("adapt:tide_glint", "minecraft:glow"), k.anchor(), target.add(0.0D, 1.0D, 0.0D), 6, Vec3.ZERO);
+            Looks.tether(k, 0, k.anchor(), target.add(0.0D, 1.0D, 0.0D), 0.04D, 0.8D * Looks.strength(k, 4.0D, 10.0D), SEEK_TIDE);
         });
         cues.cue("harpoon", 1, (CueKit k) -> {
             Vec3 from = k.entity("from");
@@ -209,20 +206,15 @@ public final class SeaborneCues {
             Vec3 to = k.entity("to");
             Vec3 a = from == null ? k.anchor() : from.add(0.0D, 1.0D, 0.0D);
             Vec3 b = to == null ? k.at(0.0D, 1.0D, 0.0D) : to.add(0.0D, 1.0D, 0.0D);
-            if (to != null && k.age() < 3) {
-                Vec3 feet = to.add(0.0D, 0.1D, 0.0D);
-                k.line(k.brush("adapt:shock_arc", "minecraft:electric_spark"), feet.add(k.gauss(0.15D), 2.6D, k.gauss(0.15D)), b, 6, Vec3.ZERO);
-                k.ring(k.brush("adapt:shock_arc", "minecraft:electric_spark"), feet, 0.4D + 0.2D * k.age(), 8, 0.04D, 0.0D);
+            double strike = ElementLooks.strike(k, 2);
+            if (a.distanceSquared(b) > 0.6D) {
+                ElementLooks.bolt(k, 0, a, b, 0.045D, strike, ElementLooks.STORM);
             }
-            if (k.age() < 4) {
-                Vec3 span = b.subtract(a);
-                Vec3 side = CueKit.side(span);
-                Vec3 last = a;
-                for (int index = 1; index <= 6; index++) {
-                    Vec3 next = a.add(span.multiply(index / 6.0D)).add(side.multiply(index < 6 ? k.gauss(0.25D) : 0.0D)).add(0.0D, index < 6 ? k.gauss(0.2D) : 0.0D, 0.0D);
-                    k.line(k.brush("adapt:shock_arc", "minecraft:electric_spark"), last, next, 3, Vec3.ZERO);
-                    last = next;
-                }
+            Vec3 feet = to == null ? k.at(0.0D, 0.0D, 0.0D) : to;
+            ElementLooks.bolt(k, ElementLooks.BOLT_SLOTS, feet.add(0.0D, 3.2D, 0.0D), b, 0.05D, strike, ElementLooks.STORM);
+            ElementLooks.scorch(k, 2 * ElementLooks.BOLT_SLOTS, feet, 0.35D + 0.5D * Shells.ease((k.age() + 1.0D) / 4.0D), 0.35D, strike * 0.8D);
+            if (k.at(0)) {
+                k.scatter(k.brush("adapt:shock_arc", "minecraft:electric_spark"), b, 4, 0.25D, 0.05D);
             }
             if (k.at(0)) {
                 k.sound(k.flag("thunder") ? "minecraft:entity.lightning_bolt.thunder" : "minecraft:entity.lightning_bolt.impact", 0.5D, 1.4D);
@@ -234,54 +226,56 @@ public final class SeaborneCues {
                 double t = k.age() / 7.0D;
                 k.point(k.brush("adapt:tide_glint", "minecraft:glow"), from.add(k.anchor().subtract(from).multiply(t)), Vec3.ZERO);
             }
+            if (k.age() >= 8) {
+                double after = (k.age() - 7.0D) / 6.0D;
+                ElementLooks.splash(k, 0, k.at(0.0D, -0.3D, 0.0D), 0.3D + 0.3D * after, 0.6D * Math.sin(Math.PI * Math.min(1.0D, after * 1.2D)),
+                        Shells.ease((k.lifetime() - k.age()) / 4.0D));
+            }
             if (k.at(8)) {
-                k.sphere(k.brush("minecraft:bubble"), k.anchor(), 0.4D, 12, 0.1D, false);
                 k.sound("minecraft:item.trident.hit", 0.6D, 1.4D);
             }
         });
-        cues.cue("frozen_bolt", 1, (CueKit k) -> {
+        cues.cue("frozen_bolt", 16, (CueKit k) -> {
+            double rise = ElementLooks.stand(k, 3.0D, 6.0D);
+            ElementLooks.spikes(k, 0, k.at(0.0D, -0.6D, 0.0D), ElementLooks.ICE_TEXTURE, 0.75D, 1.1D * rise, 0.45D, 0.9D,
+                    Math.min(1.0D, rise * 2.0D), 0xFFFFFF);
             if (k.at(0)) {
-                k.ring(k.brush("minecraft:snowflake"), k.at(0.0D, 0.2D, 0.0D), 0.5D, 8, 0.0D, 0.01D);
                 k.sound("minecraft:block.glass.place", 0.5D, 0.7D);
             }
         });
         cues.cue("riptide_cut", 6, (CueKit k) -> {
             Vec3 heading = k.vector("heading", k.look());
-            if (k.age() < 4) {
-                k.arc(k.brush("minecraft:splash"), k.anchor(), CueKit.turn(heading, -40.0D + k.age() * 26.0D), 1.4D, 40.0D, 8, 0.1D, 0.04D);
-            }
+            double swing = Shells.ease((k.age() + 1.0D) / 4.0D);
+            ElementLooks.slash(k, 0, k.anchor(), Vec3.UP, CueKit.flat(heading), 1.4D, 0.5D, Math.toRadians(-50.0D + 100.0D * swing),
+                    Looks.strength(k, 1.0D, 3.0D), 0xCFEFFF);
             if (k.at(0)) {
                 k.sound("minecraft:item.trident.riptide_1", 0.6D, 1.3D);
             }
         });
         cues.cue("pearl_ride", 12, (CueKit k) -> {
             Vec3 from = k.vector("from", k.at(0.0D, 0.0D, -3.0D));
-            if (k.age() < 6) {
-                k.disc(k.brush("adapt:pocket_rift", "minecraft:portal"), k.anchor(), k.anchor().subtract(from), 0.3D + k.age() * 0.1D, 12, 0.0D, 0.0D);
-            }
+            ElementLooks.ring(k, 0, k.anchor(), k.anchor().subtract(from), 0.2D, 0.9D, 0x2FC9A8);
             if (k.at(0)) {
                 k.cone(k.brush("minecraft:splash"), k.anchor(), Vec3.UP, 40.0D, 8, 0.1D, 0.25D);
                 k.sound("minecraft:entity.enderman.teleport", 0.5D, 1.2D);
             }
         });
         cues.cue("rift_hook", 10, (CueKit k) -> {
-            if (k.every(2)) {
-                double open = Math.sin(Math.PI * k.progress());
-                k.disc(k.brush("adapt:tear_edge", "minecraft:portal"), k.anchor(), k.look(), 0.2D + 0.4D * open, 8, 0.0D, 0.0D);
-                k.disc(k.brush("adapt:tear_edge", "minecraft:portal"), k.vector("exit", k.anchor()), k.look(), 0.2D + 0.4D * open, 8, 0.0D, 0.0D);
-            }
+            double open = Math.sin(Math.PI * k.progress());
+            ElementLooks.ring(k, 0, k.anchor(), k.look(), 0.15D + 0.4D * open, 0.12D, Math.min(1.0D, open * 1.5D), 0xA060D8);
+            ElementLooks.ring(k, 1, k.vector("exit", k.anchor()), k.look(), 0.15D + 0.4D * open, 0.12D, Math.min(1.0D, open * 1.5D), 0xA060D8);
             if (k.at(0)) {
                 k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.5D);
             }
         });
         cues.cue("prow_guard", 8, (CueKit k) -> {
             Vec3 to = k.at(k.number("dx", 0.0D), k.number("dy", 0.0D), k.number("dz", 0.0D));
+            ElementLooks.ring(k, 2, k.anchor().add(k.look().multiply(0.4D)), k.look(), 0.3D, 0.75D, 0xCDEEFF);
             if (k.at(0)) {
-                k.disc(k.brush("minecraft:bubble"), k.anchor(), k.look(), 0.5D, 14, 0.08D, 0.0D);
                 k.sound("minecraft:item.shield.block", 0.5D, 1.3D);
             }
-            if (k.flag("beam") && k.age() < 4) {
-                k.line(k.brush("minecraft:bubble_pop"), k.anchor(), to, 8, Vec3.ZERO);
+            if (k.flag("beam")) {
+                Looks.tether(k, 0, k.anchor(), to, 0.06D, Looks.strength(k, 1.0D, 5.0D), 0xCDEEFF);
             }
         });
         cues.cue("tide_shrine", 1, (CueKit k) -> {
@@ -300,10 +294,9 @@ public final class SeaborneCues {
                 return;
             }
             Vec3 chest = to.add(0.0D, 1.1D, 0.0D);
-            if (k.age() <= 10 && k.every(2)) {
-                double t = k.age() / 10.0D;
-                k.line(k.dust(BLOOD, 0.5F), k.anchor(), k.anchor().add(chest.subtract(k.anchor()).multiply(t)), 5, Vec3.ZERO);
-            }
+            double reach = Shells.ease((k.age() + 1.0D) / 10.0D);
+            Looks.tether(k, 0, k.anchor(), k.anchor().add(chest.subtract(k.anchor()).multiply(reach)), 0.05D,
+                    Looks.strength(k, 1.0D, 4.0D), BLOOD.packed());
             if (k.at(11)) {
                 k.point(k.brush("minecraft:heart"), chest.add(0.0D, 0.6D, 0.0D), new Vec3(0.0D, 0.03D, 0.0D));
             }
@@ -331,33 +324,34 @@ public final class SeaborneCues {
         cues.cue("storm_bite", 8, (CueKit k) -> {
             Vec3 pet = k.entity("source");
             Vec3 mouth = pet == null ? k.at(0.0D, 0.5D, 1.0D) : pet.add(0.0D, 0.6D, 0.0D);
-            if (k.age() < 3) {
-                Vec3 span = k.anchor().subtract(mouth);
-                Vec3 side = CueKit.side(span);
-                Vec3 last = mouth;
-                for (int index = 1; index <= 4; index++) {
-                    Vec3 next = mouth.add(span.multiply(index / 4.0D)).add(side.multiply(index < 4 ? k.gauss(0.2D) : 0.0D));
-                    k.line(k.brush("adapt:shock_arc", "minecraft:electric_spark"), last, next, 3, Vec3.ZERO);
-                    last = next;
-                }
+            if (k.anchor().distanceSquared(mouth) > 0.2D) {
+                ElementLooks.bolt(k, 0, mouth, k.anchor(), 0.035D, ElementLooks.strike(k, 2), ElementLooks.STORM);
             }
             if (k.at(0)) {
                 k.sound("minecraft:entity.lightning_bolt.impact", 0.3D, 1.8D);
             }
         });
-        cues.cue("thunder_fist", 4, (CueKit k) -> {
+        cues.cue("thunder_fist", 8, (CueKit k) -> {
+            double strike = ElementLooks.strike(k, 2);
+            ElementLooks.bolt(k, 0, k.at(0.0D, 2.8D, 0.0D), k.anchor(), 0.045D, strike, ElementLooks.STORM);
+            ElementLooks.ring(k, ElementLooks.BOLT_SLOTS, k.anchor(), k.look(), 0.15D, 0.6D, 0xDCE8FF);
             if (k.at(0)) {
-                k.sphere(k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(), 0.35D, 8, 0.2D, false);
+                k.scatter(k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(), 4, 0.2D, 0.08D);
                 k.sound("minecraft:entity.lightning_bolt.impact", 0.4D, 1.6D);
             }
         });
-        cues.cue("tide_mend", 12, (CueKit k) -> {
+        cues.cue("tide_mend", 14, (CueKit k) -> {
             Vec3 from = k.entity("source");
             Vec3 start = from == null ? k.at(0.0D, 1.0D, 0.0D) : from.add(0.0D, 1.0D, 0.0D);
             double t = Math.min(1.0D, k.age() / 8.0D);
-            k.point(k.brush("adapt:tide_glint", "minecraft:glow"), start.add(k.anchor().subtract(start).multiply(t)), Vec3.ZERO);
+            if (k.age() < 9) {
+                k.point(k.brush("adapt:tide_glint", "minecraft:glow"), start.add(k.anchor().subtract(start).multiply(t)), Vec3.ZERO);
+            } else {
+                double after = (k.age() - 8.0D) / 5.0D;
+                ElementLooks.ring(k, 0, k.at(0.0D, -0.5D, 0.0D), Vec3.UP, 0.2D + 0.5D * Shells.ease(after), 0.2D,
+                        Shells.ease((k.lifetime() - k.age()) / 4.0D), TIDE.packed());
+            }
             if (k.at(8)) {
-                k.sphere(k.dust(TIDE, 0.7F), k.anchor(), 0.25D, 8, 0.04D, false);
                 k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
             }
         });
@@ -387,7 +381,8 @@ public final class SeaborneCues {
                 case 3 -> {
                     if (t > 0.6D) {
                         double close = (t - 0.6D) / 0.4D;
-                        k.disc(k.dust(ENDER, 0.8F), at, chest.subtract(k.anchor()), 0.4D * (1.0D - close), 8, 0.0D, 0.0D);
+                        ElementLooks.ring(k, 0, at, chest.subtract(k.anchor()), Math.max(0.08D, 0.4D * (1.0D - close)), 0.1D,
+                                1.0D - close * 0.7D, ENDER.packed());
                     } else {
                         k.point(k.brush("adapt:tide_glint", "minecraft:glow"), at, Vec3.ZERO);
                     }
@@ -425,9 +420,13 @@ public final class SeaborneCues {
                 k.sound("minecraft:entity.fishing_bobber.splash", 0.4D, 0.9D);
             }
         });
-        cues.cue("pond_ripple", 10, (CueKit k) -> {
-            if (k.at(0) || k.at(4) || k.at(8)) {
-                k.ring(k.dust(ARCHITECT, 0.8F), k.anchor(), 0.3D + k.age() * 0.12D, 10, 0.0D, 0.0D);
+        cues.cue("pond_ripple", 14, (CueKit k) -> {
+            for (int wave = 0; wave < 2; wave++) {
+                int age = k.age() - wave * 4;
+                if (age >= 0 && age < 10) {
+                    ElementLooks.ring(k, wave, k.anchor(), Vec3.UP, 0.25D + age * 0.11D, 0.14D,
+                            Math.min(Shells.ease((age + 1.0D) / 2.0D), Shells.ease((10.0D - age) / 5.0D)), ARCHITECT.packed());
+                }
             }
             if (k.at(0)) {
                 k.sound("minecraft:entity.fishing_bobber.splash", 0.5D, 1.2D);
@@ -459,10 +458,10 @@ public final class SeaborneCues {
             k.point(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(new Rgb(250, 220, 120)), at, Vec3.ZERO);
             k.point(k.dust(new Rgb(250, 230, 150), 1.0F), at, Vec3.ZERO);
         });
-        cues.cue("study_glyph", 4, (CueKit k) -> {
-            if (k.at(0)) {
-                k.ring(k.brush("adapt:glyph", "minecraft:enchant"), k.anchor(), 0.5D, 6, 0.0D, 0.0D);
-            }
+        cues.cue("study_glyph", 12, (CueKit k) -> {
+            double rise = Shells.ease((k.age() + 1.0D) / k.lifetime());
+            k.mesh(0, Shells.hoop(Shells.texture("rune_band"), k.at(0.0D, 0.2D * rise, 0.0D), 0.5D).turn(k.age() * 0.05D)
+                    .tint(0x9FD8F0).alpha(Looks.strength(k, 2.0D, 6.0D)));
         });
         cues.cue("wet_splash", 1, (CueKit k) -> { });
         cues.cue("rain_feed", 1, (CueKit k) -> { });
@@ -485,10 +484,8 @@ public final class SeaborneCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.conduit.ambient.short", 0.4D, 1.2D);
             }
-            if (k.every(2)) {
-                double height = k.age() * 0.07D;
-                k.spiral(k.brush("minecraft:splash"), k.anchor(), Vec3.UP, 0.7D, height, 1.0D, 3, k.age() * 30.0D, 0.0D, -0.01D);
-            }
+            double rise = 0.3D + 0.9D * Shells.ease((k.age() + 1.0D) / k.lifetime());
+            Looks.swirl(k, 0, k.anchor(), 0.75D, rise, k.age() * 0.05D, Looks.strength(k, 3.0D, 5.0D), 0xB8E0F0);
         });
         cues.cue("brine_sheen", 1, (CueKit k) -> { });
         cues.cue("lucky_bite", 1, (CueKit k) -> { });

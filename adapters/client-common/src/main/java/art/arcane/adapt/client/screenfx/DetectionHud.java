@@ -30,8 +30,15 @@ public final class DetectionHud {
     private static final double FOLLOW_PER_SECOND = 8.0D;
     private static final double WEDGE_SPREAD = 26.0D;
     private static final float WEDGE_REACH = 0.22F;
-    /** GUI units of short screen side per unit of wedge cell, so a large GUI draws as many cells as a small one. */
-    private static final int WEDGE_CELLS = 270;
+    /** Segments along the short screen side, so a large GUI draws as many segments as a small one. */
+    private static final int WEDGE_SPANS = 60;
+    /** Rows inward at the deepest point of a wedge; each row is at least one GUI unit. */
+    private static final int WEDGE_ROWS = 24;
+    /**
+     * Fills per GUI layer. The GUI checks each new element against every element already in its layer, so a wedge
+     * starts a fresh layer this often to keep that check short.
+     */
+    static final int FILLS_PER_LAYER = 96;
     private static final int EYE_HALF_WIDTH = 7;
     private static final int EYE_RISE = 14;
     private static final int LID = 0xFF2E2840;
@@ -208,32 +215,45 @@ public final class DetectionHud {
         int height = draw.height();
         int depth = Math.max(4, Math.round(Math.min(width, height) * WEDGE_REACH * (0.6F + 0.4F * aware)));
         int rgb = mix(WARY_EDGE, THREAT_EDGE, aware >= 1.0F ? 1.0F : aware * 0.6F);
-        int cell = Math.max(2, Math.min(width, height) / WEDGE_CELLS);
-        for (int along = 0; along < width; along += cell) {
-            int right = Math.min(width, along + cell);
-            band(draw, bearing, aware, rgb, depth, cell, along, right, true, true);
-            band(draw, bearing, aware, rgb, depth, cell, along, right, true, false);
+        int span = Math.max(2, Math.min(width, height) / WEDGE_SPANS);
+        int row = Math.max(1, (depth + WEDGE_ROWS - 1) / WEDGE_ROWS);
+        draw.nextLayer();
+        int layered = 0;
+        for (int along = 0; along < width; along += span) {
+            int right = Math.min(width, along + span);
+            layered = layer(draw, layered + band(draw, bearing, aware, rgb, depth, row, along, right, true, true));
+            layered = layer(draw, layered + band(draw, bearing, aware, rgb, depth, row, along, right, true, false));
         }
-        for (int along = 0; along < height; along += cell) {
-            int bottom = Math.min(height, along + cell);
-            band(draw, bearing, aware, rgb, depth, cell, along, bottom, false, true);
-            band(draw, bearing, aware, rgb, depth, cell, along, bottom, false, false);
+        for (int along = 0; along < height; along += span) {
+            int bottom = Math.min(height, along + span);
+            layered = layer(draw, layered + band(draw, bearing, aware, rgb, depth, row, along, bottom, false, true));
+            layered = layer(draw, layered + band(draw, bearing, aware, rgb, depth, row, along, bottom, false, false));
         }
+    }
+
+    /** Starts a new layer once {@code layered} fills share the current one; returns the fills now in it. */
+    private static int layer(UiDraw draw, int layered) {
+        if (layered < FILLS_PER_LAYER) {
+            return layered;
+        }
+        draw.nextLayer();
+        return 0;
     }
 
     /**
      * One edge segment from {@code from} to {@code to}, inwards up to {@code depth} in rows {@code step} deep; the
-     * top and bottom edges own each point nearer them than a side, the sides the rest.
+     * top and bottom edges own each point nearer them than a side, the sides the rest. Returns the fills drawn.
      */
-    private static void band(UiDraw draw, double bearing, float aware, int rgb, int depth, int step, int from, int to,
+    private static int band(UiDraw draw, double bearing, float aware, int rgb, int depth, int step, int from, int to,
                              boolean horizontal, boolean leading) {
         int width = draw.width();
         int height = draw.height();
         double mid = (from + to) / 2.0D;
         if (!near(bearing, at(mid, 0.0D, horizontal, leading, width, height),
                 at(mid, depth, horizontal, leading, width, height))) {
-            return;
+            return 0;
         }
+        int fills = 0;
         for (int inner = 0; inner < depth; inner += step) {
             int outer = inner + step;
             float weight = weight(at(mid, (inner + outer) / 2.0D, horizontal, leading, width, height), bearing);
@@ -253,6 +273,7 @@ public final class DetectionHud {
                 int right = Math.min(to, width - inner);
                 if (right > left) {
                     draw.fill(left, top, right, bottom, color);
+                    fills++;
                 }
             } else {
                 int left = leading ? inner : width - outer;
@@ -261,9 +282,11 @@ public final class DetectionHud {
                 int bottom = Math.min(to, height - outer);
                 if (bottom > top) {
                     draw.fill(left, top, right, bottom, color);
+                    fills++;
                 }
             }
         }
+        return fills;
     }
 
     /**

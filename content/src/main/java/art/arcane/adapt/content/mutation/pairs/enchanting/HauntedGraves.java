@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -17,6 +18,8 @@ import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
@@ -35,6 +38,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -48,6 +52,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * fused into Gravekeeper, which opens no graves, so earthen shovel digs open the ability's own.
  */
 public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
+  private static final Rgb SIPHON = new Rgb(170, 110, 240);
   private static final DataKey<String> HAUNT = DataKey.adapt("enchanting-haunted-grave", DataCodecs.STRING);
   private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
   private static final List<Piece> PIECES = List.of(
@@ -153,7 +158,11 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
     EnchantingCues.play(this, corpse, EnchantingDeclarations.CUE_SIPHON, FxArgs.builder().integer("glyphs", 6)
             .integer("book", death.drops().isEmpty() ? 0 : 8).number("x", to.x() - corpse.x()).number("y", to.y() - corpse.y())
             .number("z", to.z() - corpse.z()).build(), FxPriority.COMBAT, use.player(),
-        (FxEmitter fx) -> fx.helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0));
+        (FxEmitter fx) -> {
+          TradeLooks.glyphsRig(this, death.entity().location(), 0.75D, 0.3D, 1.2D, true, 10, SIPHON, FxKind.AESTHETIC,
+              use.player());
+          Looks.tetherRig(this, corpse, to, 10, SIPHON, FxKind.AESTHETIC, use.player());
+        });
     return Outcome.INSTANT;
   }
 

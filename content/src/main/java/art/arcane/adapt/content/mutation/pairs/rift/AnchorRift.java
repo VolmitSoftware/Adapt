@@ -244,10 +244,11 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
       }
     }
     cue(at, new FxCue(CUE, RiftCues.radius(radius)), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, radius, 24, 0.1D)
-        .particle(Particles.EXPLOSION, 2, 0, 0.2D, 0, 0.4D, 0D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.7F, 0.6F));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.EXPLOSION, 1, 0, 0.2D, 0, 0.4D, 0D).sound(Sounds.BLOCK_ANVIL_LAND, 0.7F, 0.6F);
+          RiftCues.ringRig(this, at, player, radius * 0.4D, radius);
+          RiftCues.crackRig(this, at, player, radius * 0.6D, 4, 20);
+        });
   }
 
   private void end(PlayerRef player) {

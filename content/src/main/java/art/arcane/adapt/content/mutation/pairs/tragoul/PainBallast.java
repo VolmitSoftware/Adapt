@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -20,6 +19,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -138,9 +139,10 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
         player)) {
       fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
     } else if (target != null) {
+      Looks.wave(this, target.location(), 0.3D, 1.2D, 10, new Rgb(230, 230, 234), FxKind.AESTHETIC, player);
       fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .ring(Particles.CLOUD, 1.2D, 14, 0.1D)
-          .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
+          .sound(
+Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
     }
     return Outcome.INSTANT;
   }

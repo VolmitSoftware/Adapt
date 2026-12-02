@@ -20,9 +20,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.world.Environment;
 
-/** Rift leading Nether, first ability: a Rift Gate channelled in the Nether takes less time and, at the top level, no Blindness. */
+/** Rift leading Nether, first ability: a Rift Gate channel takes less time and, at the top level, no Blindness. */
 public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.Config> {
   private static final Id CUE = Id.adapt("rift/shortcut_through_hell");
 
@@ -52,7 +51,7 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !watch.started(player) || player.world().environment() != Environment.NETHER) {
+    if (getActiveLevel(player) <= 0 || !watch.started(player)) {
       return;
     }
     fire(player, null, player.location(), false);
@@ -74,11 +73,11 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
     return level >= getConfig().noBlindnessLevel;
   }
 
-  @ConfigDescription("Rift Gate channels started in the Nether run shorter.")
+  @ConfigDescription("Rift Gate channels run shorter.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Share of a Nether Rift Gate channel kept at levels 1, 2 and 3.", impact = "Lower values make the channel shorter.")
+    @ConfigDoc(value = "Share of a Rift Gate channel kept at levels 1, 2 and 3.", impact = "Lower values make the channel shorter.")
     double[] channelShareByLevel = {0.75D, 0.6D, 0.5D};
-    @ConfigDoc(value = "Level from which a Nether channel leaves no Blindness after arrival.", impact = "Lower values remove the Blindness sooner; 4 never removes it.")
+    @ConfigDoc(value = "Level from which a channel leaves no Blindness after arrival.", impact = "Lower values remove the Blindness sooner; 4 never removes it.")
     int noBlindnessLevel = 3;
   }
 }

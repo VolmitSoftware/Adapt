@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -99,9 +99,10 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
       RiftBlinkShifts.redirect(e, floor);
     }
     cue(ground.location().add(0.5D, 1D, 0.5D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CLOUD, 1.0D, 10, 0.1D)
-        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.6F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.2F));
+        (FxEmitter cueFx) -> {
+          cueFx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.6F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.2F);
+          RiftCues.dirtRig(this, ground.location().add(0.5D, 1D, 0.5D), player, 0.3D, 1.2D);
+        });
     return Outcome.INSTANT;
   }
 

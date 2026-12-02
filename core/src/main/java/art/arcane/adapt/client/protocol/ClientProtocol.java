@@ -11,9 +11,9 @@ public final class ClientProtocol {
    * The one wire version this codec speaks; version 3 sends enums by name, version 4 carries the player-wide
    * preferences in the catalog and their values under {@code PreferenceOwner.PLAYER}, version 5 sends the items a recipe
    * slot also takes and no tool ingredients, version 6 carries the server tier and build stamps in the hello and
-   * accept.
+   * accept, version 7 carries each adaptation's usage line.
    */
-  public static final int VERSION = 6;
+  public static final int VERSION = 7;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

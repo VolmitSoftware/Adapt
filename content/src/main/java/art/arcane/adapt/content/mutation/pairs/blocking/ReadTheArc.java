@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -87,7 +88,8 @@ public final class ReadTheArc extends ShieldAbility<ReadTheArc.Config> {
             continue;
           }
           Loc eye = p.eyeLocation();
-          fx(shot.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, p).line(Particles.END_ROD, eye.x(), eye.y(), eye.z(), 12);
+          GearRigs.streak(this, shot.location(), eye.position(), GearRigs.ROD, 0.05D, 6, FxKind.FUNCTIONAL, p,
+              (PlayerRef viewer) -> viewer.uuid().equals(p.uuid()));
         }
       }
     }

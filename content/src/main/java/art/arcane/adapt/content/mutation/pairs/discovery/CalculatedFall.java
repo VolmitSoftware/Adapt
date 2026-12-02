@@ -8,13 +8,13 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilityRoll;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 
@@ -32,6 +33,7 @@ import java.util.Map;
  * you out of it as a Roll Landing would, no sneak needed, paid in levels instead of food.
  */
 public final class CalculatedFall extends PairAbility<CalculatedFall.Config> {
+  private static final Rgb FALL_WHITE = new Rgb(236, 240, 248);
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
 
   public CalculatedFall(MutationSlot slot) {
@@ -66,7 +68,8 @@ public final class CalculatedFall extends PairAbility<CalculatedFall.Config> {
           "minFallSpeed", getConfig().predictFallSpeed)));
       motion.charge(player, DiscoveryDeclarations.KERNEL_CALCULATED_FALL, 1, (int) (cooldownMillis(use.level()) / 50L));
       cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_XP_SHIELD, FxArgs.builder().integer("levels", levelCost(use.level())).build()),
-          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter ring) -> ring.ring(Particles.CLOUD, 1D, 12, 0.1D));
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter ring) -> TradeLooks.pingRig(this, player.location(), 0.3D,
+              1.2D, 10, FALL_WHITE, FxKind.AESTHETIC, player));
       return Outcome.INSTANT;
     }
     double absorbed = e.damage() * Math.max(0D, Math.min(1D, getConfig().reduction));
@@ -75,7 +78,7 @@ public final class CalculatedFall extends PairAbility<CalculatedFall.Config> {
       e.setCancelled(true);
     }
     roll.roll(player, getConfig().proneTicks, absorbed);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 1D, 12, 0.1D);
+    TradeLooks.ping(this, player.location(), 0.3D, 1.2D, 10, FALL_WHITE, FxKind.AESTHETIC, player);
     return Outcome.INSTANT;
   }
 

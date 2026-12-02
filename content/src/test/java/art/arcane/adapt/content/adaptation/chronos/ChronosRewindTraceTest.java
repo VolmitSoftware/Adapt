@@ -104,4 +104,74 @@ class ChronosRewindTraceTest {
     assertThat(kernel.step(world, world, state, MotionTuning.ofLevel(1)).acted()).isFalse();
     assertThat(kernel.step(world, world, MotionState.IDLE, MotionTuning.ofLevel(1)).acted()).isFalse();
   }
+
+  private static List<Vec3> line(double... xs) {
+    List<Vec3> way = new ArrayList<>();
+    for (double x : xs) {
+      way.add(new Vec3(x, 64D, 0D));
+    }
+    return way;
+  }
+
+  @Test
+  void runIsPacedByDistanceNotByWaypoint() {
+    List<Vec3> bunched = line(0D, 0.1D, 0.2D, 0.3D, 10D);
+    List<Vec3> even = line(0D, 2.5D, 5D, 7.5D, 10D);
+
+    for (int step = 0; step <= 20; step++) {
+      double share = step / 20D;
+      assertThat(ChronosTraceKernel.along(bunched, share).x())
+          .isCloseTo(ChronosTraceKernel.along(even, share).x(), within(1.0E-9D));
+    }
+    assertThat(ChronosTraceKernel.along(bunched, 0.5D).x()).isCloseTo(5D, within(1.0E-9D));
+  }
+
+  @Test
+  void runEasesInAndOutAndNeverTurnsBack() {
+    List<Vec3> way = line(0D, 1D, 4D, 4D, 9D, 10D);
+    double first = ChronosTraceKernel.along(way, 0.05D).x();
+    double middle = ChronosTraceKernel.along(way, 0.525D).x() - ChronosTraceKernel.along(way, 0.475D).x();
+    double last = 10D - ChronosTraceKernel.along(way, 0.95D).x();
+
+    assertThat(first).isLessThan(middle);
+    assertThat(last).isCloseTo(first, within(1.0E-9D));
+    double before = -1D;
+    for (int step = 0; step <= 40; step++) {
+      double x = ChronosTraceKernel.along(way, step / 40D).x();
+      assertThat(x).isGreaterThan(before);
+      before = x;
+    }
+  }
+
+  @Test
+  void runStartsAndEndsOnItsWaypoints() {
+    List<Vec3> way = line(3D, 3D, 5D, 8D, 8D);
+
+    assertThat(ChronosTraceKernel.along(way, 0D)).isEqualTo(way.get(0));
+    assertThat(ChronosTraceKernel.along(way, 1D)).isEqualTo(way.get(4));
+    assertThat(ChronosTraceKernel.along(way, -1D)).isEqualTo(way.get(0));
+    assertThat(ChronosTraceKernel.along(way, 2D)).isEqualTo(way.get(4));
+  }
+
+  @Test
+  void runStepsNeverExceedTheEasedPeakOnAnUnevenWay() {
+    List<Vec3> way = line(0D, 0D, 0D, 6D, 6.2D, 6.4D, 12D);
+    int ticks = 20;
+    double peak = 12D * 1.5D / ticks;
+    Vec3 at = way.get(0);
+    for (int tick = 1; tick <= ticks; tick++) {
+      Vec3 next = ChronosTraceKernel.along(way, (double) tick / ticks);
+      assertThat(next.distance(at)).isLessThanOrEqualTo(peak + 1.0E-9D);
+      at = next;
+    }
+  }
+
+  @Test
+  void aWayWithNoLengthIsPacedByWaypoint() {
+    List<Vec3> still = line(2D, 2D, 2D);
+
+    assertThat(ChronosTraceKernel.pace(still, 0.5D)).containsExactly(1D, 0D);
+    assertThat(ChronosTraceKernel.along(still, 0.5D)).isEqualTo(new Vec3(2D, 64D, 0D));
+    assertThat(ChronosTraceKernel.pace(line(1D), 0.7D)).containsExactly(0D, 0D);
+  }
 }

@@ -1,11 +1,16 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Rift's coded cues for taglocks, tethers, links to golems and pets, and the void saves. */
 final class RiftLinkCues {
     private static final double[] SPLIT_ANGLES = {15.0D, 75.0D, 135.0D, 195.0D, 255.0D, 315.0D};
+    private static final int BRIMSTONE = 0xF07A2A;
+    private static final int SEA = 0x7FD8F0;
+    private static final Id WAYSTONE_RING = Shells.texture("gate_ring");
 
     private RiftLinkCues() {
     }
@@ -45,7 +50,7 @@ final class RiftLinkCues {
     /** The golem steps through: an upright tear its height opens and pinches shut. */
     private static void retinueRift(CueKit k) {
         double open = k.age() <= 2 ? (k.age() + 1) / 3.0D : (6 - k.age()) / 3.0D;
-        RiftArt.tear(k, k.at(0.0D, 1.35D, 0.0D), k.look(), 2.7D, 1.3D, open, 14, 0.0D);
+        RiftArt.tear(k, k.at(0.0D, 1.35D, 0.0D), k.look(), 2.7D, 1.3D, open);
         if (k.at(0)) {
             k.sound("minecraft:entity.enderman.teleport", 0.5D, 0.7D);
         }
@@ -53,22 +58,24 @@ final class RiftLinkCues {
 
     /** The compass locks on the sunken container: one ring of edges on it. */
     private static void salvagePortkey(CueKit k) {
-        k.ring(k.brush(RiftArt.TEAR), k.anchor(), 0.4D, 10, -0.05D, 0.0D);
+        RiftArt.ring(k, k.anchor(), 0.4D, -0.05D);
         k.sound("minecraft:item.lodestone_compass.lock", 0.6D, 1.2D);
     }
 
     /** The servant rises: a grave tear opens at its feet and closes. */
     private static void servantGate(CueKit k) {
         double open = k.age() <= 2 ? (k.age() + 1) / 3.0D : (6 - k.age()) / 3.0D;
-        RiftArt.floorTear(k, k.at(0.0D, 0.05D, 0.0D), k.look(), 1.4D, 0.8D, open, 10, 0.0D);
+        RiftArt.floorTear(k, k.at(0.0D, 0.05D, 0.0D), k.look(), 1.4D, 0.8D, open);
         if (k.at(0)) {
             k.sound("minecraft:particle.soul_escape", 0.7D, 1.0D);
         }
     }
 
-    /** The gate's doorway opens burning: one brimstone ring at the feet. */
+    /** The gate's doorway opens burning: a brimstone ring spreads at the feet and a few embers lift off it. */
     private static void shortcutThroughHell(CueKit k) {
-        k.ring(k.brush("adapt:brimstone"), k.at(0.0D, 0.05D, 0.0D), 0.8D, 14, 0.03D, 0.02D);
+        Vec3 feet = k.at(0.0D, 0.05D, 0.0D);
+        MeshArt.ring(k, MeshArt.BAND, feet, 0.5D, 0.06D, 0.22D, 10, BRIMSTONE);
+        k.scatter(k.brush("adapt:brimstone"), feet, 2, 0.4D, 0.03D);
         k.sound("minecraft:item.firecharge.use", 0.4D, 1.4D);
     }
 
@@ -76,32 +83,32 @@ final class RiftLinkCues {
     private static void slingshotBlink(CueKit k) {
         Vec3 path = RiftArt.path(k);
         if (path != null) {
-            RiftArt.streak(k, RiftArt.STREAK, k.anchor(), k.anchor().add(path), 14, 0.25D);
+            RiftArt.streak(k, k.anchor(), k.anchor().add(path));
         }
         k.sound("minecraft:item.crossbow.shoot", 0.55D, 1.3D);
     }
 
-    /** The axe lands and the ground splits: six crack lines run out to the smash radius. */
+    /** The axe lands and the ground splits: six cracks of void run out to the smash radius and close up slowly. */
     private static void splittingArrival(CueKit k) {
-        Vec3 base = k.at(0.0D, 0.05D, 0.0D);
+        Vec3 base = k.at(0.0D, 0.04D, 0.0D);
         double radius = Math.max(1.0D, k.number("radius", 2.5D));
-        CueKit.Brush edge = k.brush(RiftArt.TEAR);
         for (int index = 0; index < SPLIT_ANGLES.length; index++) {
             double length = radius * (index % 2 == 0 ? 1.0D : 0.75D);
             double angle = Math.toRadians(SPLIT_ANGLES[index]);
             Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-            k.line(edge, base.add(spoke.multiply(length * 0.3D)), base.add(spoke.multiply(length)), 4,
-                    spoke.multiply(0.03D));
+            RiftArt.crack(k, base.add(spoke.multiply(0.25D)), spoke, length - 0.25D, 0.32D, 30);
         }
+        RiftArt.ring(k, base, 0.4D, radius * 0.08D);
         k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.7D);
         k.sound("minecraft:block.deepslate.break", 0.7D, 0.7D);
     }
 
-    /** A drowning player is shifted up: a bubble streak runs the path to the surface. */
+    /** A drowning player is shifted up: a sea-tinted dart runs the path to the surface with a few bubbles off it. */
     private static void surfaceShift(CueKit k) {
         Vec3 path = RiftArt.path(k);
         Vec3 end = path == null ? k.at(0.0D, 2.6D, 0.0D) : k.anchor().add(path);
-        RiftArt.streak(k, "adapt:bubble_stream", k.anchor(), end, 8, 0.12D);
+        RiftArt.streak(k, k.anchor(), end, SEA);
+        k.scatter(k.brush("adapt:bubble_stream"), k.anchor().add(end.subtract(k.anchor()).multiply(0.5D)), 3, 0.3D, 0.04D);
         k.sound("minecraft:block.bubble_column.upwards_inside", 0.5D, 1.4D);
     }
 
@@ -112,7 +119,7 @@ final class RiftLinkCues {
 
     /** The creature is caught: a thread ring cinches round its waist. */
     private static void taglockBind(CueKit k) {
-        k.ring(k.brush(RiftArt.THREAD), k.at(0.0D, 1.0D, 0.0D), 1.0D - 0.3D * k.age(), 10, -0.04D, 0.0D);
+        RiftArt.ring(k, k.at(0.0D, 1.0D, 0.0D), 1.0D - 0.3D * k.age(), -0.04D);
         if (k.at(0)) {
             k.sound("minecraft:block.respawn_anchor.charge", 0.55D, 1.4D);
         }
@@ -120,7 +127,7 @@ final class RiftLinkCues {
 
     /** The block is marked: a thread ring closes on it. */
     private static void taglockMark(CueKit k) {
-        k.ring(k.brush(RiftArt.THREAD), k.anchor(), 0.7D, 10, -0.04D, 0.0D);
+        RiftArt.ring(k, k.anchor(), 0.7D, -0.04D);
         k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
     }
 
@@ -137,16 +144,16 @@ final class RiftLinkCues {
         }
     }
 
-    /** Places trade: a flash of shards at each body. */
+    /** Places trade: a shell of void shards pops round each body. */
     private static void taglockSwap(CueKit k) {
-        k.sphere(k.brush(RiftArt.SHARD), k.at(0.0D, 1.0D, 0.0D), 0.4D, 8, 0.1D, false);
+        RiftArt.pop(k, k.at(0.0D, 1.0D, 0.0D), 0.5D, 1.1D, 0xC8A0FF);
         k.sound("minecraft:entity.enderman.teleport", 0.5D, 1.1D);
     }
 
     /** A small tear opens and pinches shut; the flying item it goes with is the read. */
     private static void tear(CueKit k) {
         double open = k.age() <= 2 ? (k.age() + 1) / 3.0D : (5 - k.age()) / 3.0D;
-        RiftArt.tear(k, k.at(0.0D, 0.5D, 0.0D), k.look(), 0.8D, 0.35D, open, 8, 0.0D);
+        RiftArt.tear(k, k.at(0.0D, 0.5D, 0.0D), k.look(), 0.8D, 0.35D, open);
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.6D);
         }
@@ -170,11 +177,10 @@ final class RiftLinkCues {
         }
         Vec3 end = target.add(0.0D, 0.9D, 0.0D);
         double length = end.distance(pearl);
-        if (length < 0.2D || !k.every(3)) {
+        if (length < 0.2D) {
             return;
         }
-        int points = (int) Math.max(4, Math.min(12, Math.round(length * 1.2D)));
-        RiftArt.thread(k, pearl, end, points, Math.min(0.6D, length * 0.04D));
+        RiftArt.thread(k, pearl, end, Math.min(0.6D, length * 0.04D));
     }
 
     /** The blink passes through and cuts: a speedline slash across the body. */
@@ -182,7 +188,7 @@ final class RiftLinkCues {
         Vec3 at = k.anchor();
         Vec3 slash = new Vec3(0.7D, 0.5D, 0.2D);
         if (k.at(0)) {
-            RiftArt.streak(k, RiftArt.STREAK, at.subtract(slash), at.add(slash), 12, 0.3D);
+            RiftArt.streak(k, at.subtract(slash), at.add(slash));
             k.sound("minecraft:entity.player.attack.sweep", 0.6D, 1.4D);
         }
         if (k.at(1)) {
@@ -192,6 +198,10 @@ final class RiftLinkCues {
 
     /** The trail's scent rises off the ground where the pearl will land. */
     private static void trailPearl(CueKit k) {
+        if (k.attached()) {
+            TrailPearlTether.draw(k);
+            return;
+        }
         k.scatter(k.brush("adapt:scent"), k.at(0.0D, 0.6D, 0.0D), 4, 0.6D, 0.02D);
         k.sound("minecraft:entity.fox.sniff", 0.5D, 1.0D);
     }
@@ -200,21 +210,22 @@ final class RiftLinkCues {
     private static void treeTaglock(CueKit k) {
         Vec3 path = RiftArt.path(k);
         if (path != null) {
-            RiftArt.thread(k, k.anchor(), k.anchor().add(path), 8, Math.min(0.5D, path.length() * 0.05D));
+            RiftArt.thread(k, k.anchor(), k.anchor().add(path), Math.min(0.5D, path.length() * 0.05D));
         }
         k.sound("minecraft:block.wood.break", 0.6D, 0.8D);
     }
 
-    /** The void lets go: the body breaks into shards with the sound of glass. */
+    /** The void lets go: a dart runs up the body, then a shell of shards breaks off it with the sound of glass. */
     private static void voidEscape(CueKit k) {
         Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
         if (k.at(0)) {
             k.sound("minecraft:entity.enderman.teleport", 0.6D, 0.8D);
-            k.line(k.brush(RiftArt.SHARD), k.anchor(), k.at(0.0D, 1.8D, 0.0D), 8, new Vec3(0.0D, 0.03D, 0.0D));
+            RiftArt.streak(k, k.anchor(), k.at(0.0D, 1.9D, 0.0D));
         }
         if (k.at(1)) {
             k.sound("minecraft:block.glass.break", 0.35D, 1.6D);
-            k.sphere(k.brush(RiftArt.SHARD), chest, 0.3D, 12, 0.13D, false);
+            RiftArt.pop(k, chest, 0.35D, 1.0D, 0xFFFFFF);
+            RiftArt.fling(k, chest, Vec3.UP, 80.0D, 4, 0.08D, 0.15D);
         }
     }
 
@@ -225,7 +236,7 @@ final class RiftLinkCues {
 
     /** The kip launches out of the void: one tear ring races out along the ground. */
     private static void voidKip(CueKit k) {
-        k.ring(k.brush(RiftArt.TEAR), k.at(0.0D, 0.05D, 0.0D), 0.7D, 14, 0.08D, 0.0D);
+        RiftArt.ring(k, k.at(0.0D, 0.05D, 0.0D), 0.7D, 0.08D);
         k.sound("minecraft:entity.breeze.jump", 0.45D, 1.2D);
     }
 
@@ -239,27 +250,18 @@ final class RiftLinkCues {
         k.sound("minecraft:item.armor.equip_iron", 0.5D, 1.2D);
     }
 
-    /** A floating waystone shard: three shards circle the point slowly so the stone can be found. */
+    /** A floating waystone shard: a slow band of ender eyes turns level round the point so the stone can be found. */
     private static void waystone(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.25D, 1.2D);
         }
-        if (k.every(4)) {
-            orbit(k, k.brush(RiftArt.SHARD), k.anchor(), 0.45D, 3, 15.0D * k.age(), 0.03D, 0.0D);
-        }
-    }
-
-    /**
-     * {@code arms} evenly spaced points on a level circle around {@code center}, turned to {@code degrees}, each moving
-     * along the circle at {@code spin} and up at {@code rise}.
-     */
-    private static void orbit(CueKit k, CueKit.Brush brush, Vec3 center, double radius, int arms, double degrees,
-                              double spin, double rise) {
-        for (int arm = 0; arm < arms; arm++) {
-            double angle = Math.toRadians(degrees + 360.0D * arm / arms);
-            Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-            Vec3 along = new Vec3(-spoke.z(), 0.0D, spoke.x());
-            k.point(brush, center.add(spoke.multiply(radius)), along.multiply(spin).add(0.0D, rise, 0.0D));
+        double strength = Math.min(1.0D, (k.age() + 1.0D) / 6.0D);
+        double bob = Math.sin(k.age() * 0.12D) * 0.05D;
+        k.mesh(0, WorldMeshes.disc(WAYSTONE_RING, k.anchor().add(0.0D, bob, 0.0D), 0.3D, 0.5D).segments(24).repeat(2.0D)
+                .turn(k.age() * 0.04D).alpha(0.9D * strength));
+        if (k.every(10)) {
+            k.point(k.brush(RiftArt.MOTE, "minecraft:portal"), k.anchor().add(k.gauss(0.1D), 0.0D, k.gauss(0.1D)),
+                    new Vec3(0.0D, 0.02D, 0.0D));
         }
     }
 }

@@ -59,6 +59,7 @@ class KickShotTest {
     bench.ability("ranged", "agility", AbilitySlot.SECOND, 1);
     shoot();
     bench.player.setVelocity(Vec3.ZERO);
+    bench.advance(1);
 
     shoot();
     assertThat(bench.player.velocity().lengthSquared()).isZero();
@@ -66,6 +67,7 @@ class KickShotTest {
     bench.player.setOnGround(true);
     bench.adapt.post(new PlayerMoveEvent(bench.player, bench.player.location(), bench.player.location()));
     bench.player.setOnGround(false);
+    bench.advance(1);
     shoot();
     assertThat(bench.player.velocity().z()).isLessThan(0D);
   }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -95,9 +96,11 @@ public final class ShatteredStillness extends PairAbility<ShatteredStillness.Con
         new ShockSpec(smash.field().radius(), 0.6D, 8, player));
     FxArgs size = FxArgs.builder().number("radius", smash.field().radius()).build();
     cue(smash.field().center(), new FxCue(CUE, size), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, smash.field().radius(), 24, 0.1D)
-        .burst(Particles.CRIT, 16, smash.field().radius() / 2D));
+        (FxEmitter cueFx) -> {
+          cueFx.burst(Particles.CRIT, 8, smash.field().radius() / 2D);
+          ChronosCues.shatterRig(this, smash.field().center(), player, smash.field().radius() * 0.4D,
+              smash.field().radius());
+        });
     return Outcome.INSTANT;
   }
 

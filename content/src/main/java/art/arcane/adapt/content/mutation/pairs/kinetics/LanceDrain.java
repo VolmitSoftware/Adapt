@@ -8,7 +8,6 @@ import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -16,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -94,9 +95,8 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
     charge.hit().setDamage(charge.hit().damage() + drain);
     p.regainHealth(drain, EntityRegainHealthEvent.Reason.MAGIC);
     cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_THREAD, KineticsKit.args(this).number("dx", p.location().x() - target.location().x())
-        .number("dz", p.location().z() - target.location().z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .line(Particles.DAMAGE_INDICATOR, p.location().x() - target.location().x(), 1D,
-            p.location().z() - target.location().z(), 6));
+        .number("dz", p.location().z() - target.location().z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.tetherRig(this, target.location().add(0D, target.height() * 0.5D, 0D),
+        p.location().add(0D, 1D, 0D), 10, Rgb.of(0x96121A), FxKind.AESTHETIC, p));
     return Outcome.INSTANT;
   }
 

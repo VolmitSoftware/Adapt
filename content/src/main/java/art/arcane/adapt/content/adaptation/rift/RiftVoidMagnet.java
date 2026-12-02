@@ -232,9 +232,10 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
 
     engageThrottle.mark(p.uuid());
     cue(p, new FxCue(RiftCues.MAGNET, RiftCues.radius(getRadius(level))), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, getRadius(level), 24, 0.1)
-        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f);
+          RiftCues.ringRig(this, p.location(), p, getRadius(level), getRadius(level) * 0.35D);
+        });
   }
 
   @Handle(priority = EventPriority.MONITOR)

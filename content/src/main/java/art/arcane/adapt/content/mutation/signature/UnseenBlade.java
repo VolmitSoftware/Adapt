@@ -158,9 +158,10 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
         ticks, 0).withParticles(false).withIcon(false));
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().vanishMillis);
     StealthSmoke.shakeOff(player, getConfig().huntRadius);
-    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_UNSEEN_VANISH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-        .burst(Particles.SMOKE, 12, 0.4D)
-        .ring(Particles.SQUID_INK, 0.7D, 10, 0.05D));
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_UNSEEN_VANISH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+      SignatureRigs.ink(this, player.location().add(0, 1, 0), 0.7D, 16, player);
+      emitter.burst(Particles.SMOKE, 6, 0.4D);
+    });
   }
 
   /** Witherblade, whose no-healing the strike borrows; null when it is missing or disabled. */

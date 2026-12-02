@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,6 +17,7 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClods;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -125,7 +125,8 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
         Loc to = next.location().add(0D, 1D, 0D);
         ExcavationFidelity.cue(this, from, "clod_ricochet", FxArgs.builder().vector("span", new Vec3(to.x() - from.x(),
                 to.y() - from.y(), to.z() - from.z())).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-            (FxEmitter fx) -> fx.line(Particles.CRIT, to.x() - from.x(), to.y() - from.y(), to.z() - from.z(), 8));
+            (FxEmitter fx) -> TradeLooks.chipsRig(this, from, to, Id.minecraft("coarse_dirt"), 5, 8, FxKind.AESTHETIC,
+                player));
       }
     }
     return Outcome.INSTANT;

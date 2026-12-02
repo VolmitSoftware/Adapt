@@ -304,7 +304,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.architect.masons_template.no_guide").resolve());
       return;
     }
-    List<Point> path = ArchitectChalkFill.path(wand.tool(), wand.plan(), chalk.arcRadiusLimit());
+    List<Point> path = ArchitectChalkFill.path(wand.mode(), wand.plan(), chalk.arcRadiusLimit());
     int spacing = Math.max(data.pattern.width(), data.pattern.depth()) + preference(player, GAP).blocks();
     if (BuildBatches.isRunning(player)) {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());

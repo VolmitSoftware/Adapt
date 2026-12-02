@@ -11,11 +11,11 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.HashSet;
@@ -146,7 +147,8 @@ public final class SeekingTrident extends PairAbility<SeekingTrident.Config> {
     AdaptApi.scheduler().runEntity(to, () -> AbilityDamage.deal(to, damage, player));
     Loc a = from.location().add(0D, from.height() * 0.5D, 0D);
     Loc b = to.location().add(0D, to.height() * 0.5D, 0D);
-    cue(a, new FxCue(SeaborneDeclarations.Cues.SEEK_STRIKE, FxArgs.builder().vector("to", b.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.line(Particles.CRIT, b.x(), b.y(), b.z(), 8));
+    cue(a, new FxCue(SeaborneDeclarations.Cues.SEEK_STRIKE, FxArgs.builder().vector("to", b.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> Looks.tetherRig(this, a, b, 8, new Rgb(92, 190, 230), FxKind.AESTHETIC, player));
+
   }
 
   @ConfigDescription("Thrown tridents pierce to the mob behind, then ricochet, then home on what you look at.")

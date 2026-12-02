@@ -145,7 +145,7 @@ with_levels = "Names and levels"
 
 [mutated.signature.discovery.nether.first]
 name = "Ember Eye"
-description = "In the Nether, Keen Eye also outlines ancient debris, gilded blackstone and chests through the rock around you, on a slow pulse."
+description = "Keen Eye also outlines ancient debris, gilded blackstone and chests through the rock around you, on a slow pulse."
 lore1 = "Reach through rock"
 lore2 = "Time between pulses"
 

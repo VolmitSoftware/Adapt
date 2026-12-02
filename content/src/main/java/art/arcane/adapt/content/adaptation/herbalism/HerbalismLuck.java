@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -143,11 +144,12 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
 
   /** The bonus pop as a glint of {@code particle} in {@code tint} where clients play cues, else the sparkle. */
   public static void luckySparkle(Adaptation<?> owner, PlayerRef cause, Loc loc, Id particle, Rgb tint, Id sound) {
-    luckySparkle(owner, cause, loc, particle, tint, sound, (FxEmitter emitter) -> emitter
-        .dustRing(new Rgb(120, 230, 120), 0.5D, 12, 1.0F)
-        .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.3D, 0, 0.35D, 0.05D)
-        .particle(Particles.WAX_ON, 2, 0, 0.3D, 0, 0.3D, 0.02D)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.4F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.8F));
+    luckySparkle(owner, cause, loc, particle, tint, sound, (FxEmitter emitter) -> {
+      NatureLooks.bloomRig(owner, loc.add(0.5, 0.5, 0.5), 0.4D, 16, new Rgb(120, 230, 120), FxKind.AESTHETIC, cause);
+      emitter.particle(Particles.VILLAGER_HAPPY, 3, 0, 0.3D, 0, 0.35D, 0.05D)
+          .particle(Particles.WAX_ON, 2, 0, 0.3D, 0, 0.3D, 0.02D)
+          .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.4F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.8F);
+    });
   }
 
   /** As the glint above, with {@code fallback} where clients do not play it. */

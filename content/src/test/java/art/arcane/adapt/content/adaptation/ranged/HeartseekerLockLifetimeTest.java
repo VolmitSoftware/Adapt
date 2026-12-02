@@ -47,6 +47,16 @@ class HeartseekerLockLifetimeTest {
   }
 
   @Test
+  void lockRangeGrowsFromStartToEndWithLevel() {
+    int maxLevel = heartseeker.getMaxLevel();
+
+    assertThat(heartseeker.getLockRange(1)).isEqualTo(20D);
+    assertThat(heartseeker.getLockRange(maxLevel)).isEqualTo(40D);
+    assertThat(heartseeker.getLockRange(2)).isGreaterThan(heartseeker.getLockRange(1))
+        .isLessThan(heartseeker.getLockRange(maxLevel));
+  }
+
+  @Test
   void lockOutlivesTheTimeoutWhileTheBowIsStillDrawn() throws ReflectiveOperationException {
     player.setHandRaised(true);
     player.setActiveItem(FakeItem.of("bow"));

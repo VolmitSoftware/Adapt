@@ -35,7 +35,6 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -123,7 +122,7 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
       }
       if (swimming(p) && to != null) {
         swim(p, e.from(), to, level);
-      } else if (p.world().environment() == Environment.NETHER && NetherLavaStride.canStride(p) && NetherLavaStride.onLava(p)) {
+      } else if (NetherLavaStride.canStride(p) && NetherLavaStride.onLava(p)) {
         lavaStride(p, level);
       }
     });
@@ -173,8 +172,7 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     PredictedMotion.sync(p, NetherDeclarations.Kernels.LAVA_SWIM, new MotionTuning(level, Map.of(
         "speed", getConfig().waterSwimSpeed * getSwimShare(level), "sprint", getConfig().sprintSwimFactor,
         "buoyancy", getConfig().lavaBuoyancy)));
-    boolean nether = p.world().environment() == Environment.NETHER;
-    boolean walk = nether && NetherLavaStride.canStride(p) && !(preferenceEnabled(p, NetherLavaWalker.SNEAK_DROP) && NetherLavaWalker.dropping(p))
+    boolean walk = NetherLavaStride.canStride(p) && !(preferenceEnabled(p, NetherLavaWalker.SNEAK_DROP) && NetherLavaWalker.dropping(p))
         && !NetherLavaSwim.eyesInLava(p);
     if (!NetherLavaWalk.hold(p, SURFACE, walk) || !NetherLavaWalk.walking(p, SURFACE) || to == null) {
       return;
@@ -264,7 +262,7 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     if (p.isFlying() || p.vehicle() != null || p.foodLevel() <= 0 || !NetherLavaSwim.inLava(p)) {
       return false;
     }
-    return p.world().environment() != Environment.NETHER || NetherLavaSwim.eyesInLava(p);
+    return NetherLavaSwim.eyesInLava(p);
   }
 
   private void swim(PlayerRef p, Loc from, Loc to, int level) {

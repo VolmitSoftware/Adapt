@@ -51,7 +51,9 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.List;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.platform.value.Vec3;
 
 public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> {
   public static final Id ID = Id.adapt("crafting/stations");
@@ -173,12 +175,11 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
         .frame((fx, tick, progress) -> {
           fx.particle(Particles.REVERSE_PORTAL, 3, 0, 0, 0, 0.25D * (1.0D - progress), 0.02D);
           if (tick == 0) {
-            fx.particle(Particles.ENCHANT, 8, 0, 0, 0, 0.3D, 0.05D);
+            TradeLooks.frame(this, handTip, Vec3.UP, TradeLooks.Frame.PLANKS, 0.7D, 0.3D, 0.15D, 10, null,
+                FxKind.AESTHETIC, p);
+            fx.particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.05D);
             fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 1F, 0.10F, Sounds.BLOCK_ENDER_CHEST_OPEN, 1F, 0.10F);
             fx.chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.8F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.4F, 1.0F);
-          }
-          if (tick >= 4) {
-            fx.ring(Particles.CRIT, 0.5D, 10, 0.0D);
           }
         })
         .start();

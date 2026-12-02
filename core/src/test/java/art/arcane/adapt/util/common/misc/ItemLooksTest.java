@@ -50,9 +50,9 @@ class ItemLooksTest {
         }
       }
     }
-    for (ChalkWandItem.Tool wand : ChalkWandItem.Tool.values()) {
-      if (ItemLooks.number("chalk-" + wand.id().replace('_', '-')) == 0) {
-        wrong.add("chalk " + wand.id());
+    for (String chalk : List.of(ChalkWandItem.WAND_LOOK, ChalkWandItem.TAPE_LOOK)) {
+      if (ItemLooks.number(chalk) == 0) {
+        wrong.add(chalk);
       }
     }
     assertThat(wrong).as("tools without a look").isEmpty();

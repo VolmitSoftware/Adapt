@@ -5,17 +5,18 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -24,9 +25,13 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Architect leading Ranged, second ability: a shot fired through a one block gap in a wall you built hits harder and
@@ -54,7 +59,8 @@ public final class ArrowSlit extends PairAbility<ArrowSlit.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!e.isCancelled() && e.shooter() instanceof PlayerRef player && e.projectile() != null
+    if (!e.isCancelled() && e.shooter() instanceof PlayerRef player && e.projectile() instanceof ProjectileRef shot
+        && ShotFilter.launcher(getConfig().launchers, e.bow()) && ShotFilter.projectile(getConfig().projectiles, shot)
         && getActiveLevel(player) > 0 && throughSlit(player)) {
       fire(player, null, player.eyeLocation(), false, e);
     }
@@ -87,9 +93,8 @@ public final class ArrowSlit extends PairAbility<ArrowSlit.Config> {
     Loc eye = use.player().eyeLocation();
     if (!ArchitectMarks.stroke(use.player(), getId().toString(), arrow.uuid().toString(), eye, eye.add(path),
         ArchitectMarks.CHALK, 20)) {
-      fx(eye, FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-          .only(use.player())
-          .line(Particles.CRIT, path.x(), path.y(), path.z(), 24);
+      Looks.tetherRig(this, eye.add(0D, -0.2D, 0D), eye.add(path), 20, new Rgb(236, 236, 228), FxKind.FUNCTIONAL,
+          use.player());
     }
     return Outcome.INSTANT;
   }
@@ -128,5 +133,9 @@ public final class ArrowSlit extends PairAbility<ArrowSlit.Config> {
     double reach = 2D;
     @ConfigDoc(value = "Length of the shown shot path, in blocks.", impact = "Higher values show more of the path.")
     double pathLength = 16D;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
   }
 }

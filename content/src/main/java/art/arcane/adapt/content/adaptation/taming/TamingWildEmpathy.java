@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -55,6 +56,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,6 +65,8 @@ import java.util.UUID;
 public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config> {
   public static final Id ID = Id.adapt("tame/wild_empathy");
   private static final Id WOLF = Id.minecraft("wolf");
+  private static final Rgb CALM = Rgb.of(0x8FD16A);
+  private static final Rgb BOND = Rgb.of(0xFFB35A);
   private static final Map<Id, Set<Id>> TAME_FOODS = Map.of(
       WOLF, Set.of(Id.minecraft("bone")),
       Id.minecraft("cat"), Set.of(Id.minecraft("cod"), Id.minecraft("salmon")),
@@ -164,8 +168,11 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     if (angerFxCd.isReady(p.uuid(), 1500L)) {
       angerFxCd.mark(p.uuid());
       GuardFx.cue(this, e.entity().location().add(0, 0.6, 0), TamingDeclarations.CUE_CALM, FxArgs.builder().build(),
-          FxPriority.AMBIENT, p, (FxEmitter fx) -> fx.ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.2D)
-              .sound(Sounds.ENTITY_VILLAGER_YES, 0.35F, 1.4F));
+          FxPriority.AMBIENT, p, (FxEmitter fx) -> {
+            NatureLooks.bloomRig(this, e.entity().location().add(0, e.entity().height() + 0.15D, 0), 0.3D, 14, CALM,
+                FxKind.AESTHETIC, p);
+            fx.sound(Sounds.ENTITY_VILLAGER_YES, 0.35F, 1.4F);
+          });
     }
   }
 
@@ -183,10 +190,11 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     }
 
     cue(target, new FxCue(TamingDeclarations.CUE_EMPATHY, FxArgs.EMPTY),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .ring(Particles.VILLAGER_HAPPY, 0.6D, 10, 0.4D)
-        .burst(Particles.HEART, 4, 0.2D)
-        .chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F));
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          NatureLooks.collarRig(this, target, 24, BOND, FxKind.AESTHETIC, p);
+          fallback.burst(Particles.HEART, 4, 0.2D)
+              .chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F);
+        });
 
     AdaptApi.scheduler().runEntity(p, () -> completeForcedTame(p, food, ownerId));
   }

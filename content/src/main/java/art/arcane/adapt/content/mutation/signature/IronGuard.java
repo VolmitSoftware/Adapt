@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingRetaliation;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -171,8 +172,10 @@ public final class IronGuard extends Signature<IronGuard.Config> {
     if (hit.damager() instanceof ProjectileRef projectile) {
       if (mirror.accepting() && !BlockingMirror.reflected(projectile)) {
         mirror.reflect(defender, projectile, new BlockingMirror.Shot(1D, share, 0L, 0.08D, 1.2D));
-        BoltPort.current().adopt(projectile, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
-            .trail(AdaptParticles.KNUCKLE_SPARK.type()).build());
+        if (!RangedProjectiles.TRIDENT.equals(projectile.type())) {
+          BoltPort.current().adopt(projectile, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+              .trail(AdaptParticles.KNUCKLE_SPARK.type()).build());
+        }
       }
     } else if (attacker != null && retaliation.accepting()) {
       retaliation.strike(defender, attacker, damage * share, () -> {

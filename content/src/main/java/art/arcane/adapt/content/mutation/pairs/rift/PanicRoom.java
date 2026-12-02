@@ -104,9 +104,10 @@ public final class PanicRoom extends PairAbility<PanicRoom.Config> {
     if (raised == 0) {
       return Outcome.MISSED;
     }
-    cue(feet.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .dustRing(1.2D, 16, 1.0F)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 0.9F));
+    cue(feet.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 0.9F);
+      RiftCues.ringRig(this, feet.center(), player, 0.4D, 1.4D);
+    });
     return Outcome.INSTANT;
   }
 

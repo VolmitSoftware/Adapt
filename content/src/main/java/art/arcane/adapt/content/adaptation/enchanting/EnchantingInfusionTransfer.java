@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -179,8 +180,8 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.ENCHANT, (0.7D * (1.0D - progress)) + 0.15D, 1.5D, 3, progress * Math.PI * 2.0D);
           if (tick == 0) {
+            Looks.gatherRig(this, p.location(), 0.85D, 1.5D, 8, f.color(), FxKind.AESTHETIC, p);
             f.particle(Particles.CRIT, 4, 0, 0.5D, 0, 0.3D, 0.05D)
                 .sound(Sounds.BLOCK_ANVIL_USE, 0.6F, 1.3F);
           }

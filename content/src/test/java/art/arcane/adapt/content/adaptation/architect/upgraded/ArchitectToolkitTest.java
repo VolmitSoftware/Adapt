@@ -14,7 +14,7 @@ import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillCrafting;
@@ -188,7 +188,7 @@ class ArchitectToolkitTest {
     learn(MasterBuilder.class, 1);
     profile.getData().getPreferences().set(MasterBuilder.ID.toString(), "shape", ArchitectChalkFill.Shape.DISC.name());
     Plan circle = new Plan(world.uid(), List.of(new Point(10, Y, 10), new Point(12, Y, 10)), Plane.XZ);
-    holdGuide(Tool.COMPASS, circle);
+    holdGuide(Mode.CIRCLE, circle);
     player.inventory().setOffHand(new FakeItem(STONE, 64));
 
     fill();
@@ -201,6 +201,46 @@ class ArchitectToolkitTest {
     assertThat(centerAtLevelOne).isFalse();
     assertThat(world.blockAt(10, Y, 10).type()).isEqualTo(STONE);
     assertThat(world.blockAt(11, Y, 11).type()).isEqualTo(STONE);
+  }
+
+  @Test
+  void aSphereFillsItsShellAndASolidBallOnceSolidFillsUnlock() {
+    mutate();
+    learn(MasterBuilder.class, 2);
+    Plan sphere = new Plan(world.uid(), List.of(new Point(10, Y + 4, 10), new Point(12, Y + 4, 10)), Plane.XZ);
+    holdGuide(Mode.SPHERE, sphere);
+    player.inventory().setOffHand(new FakeItem(STONE, 64));
+    player.inventory().setItem(20, new FakeItem(STONE, 64));
+
+    fill();
+    platform.scheduler().advance(40);
+    boolean hollow = world.blockAt(10, Y + 4, 10).isAir();
+    profile.getData().getPreferences().set(MasterBuilder.ID.toString(), "shape", ArchitectChalkFill.Shape.DISC.name());
+    fill();
+    platform.scheduler().advance(40);
+
+    assertThat(world.blockAt(12, Y + 4, 10).type()).isEqualTo(STONE);
+    assertThat(world.blockAt(10, Y + 6, 10).type()).isEqualTo(STONE);
+    assertThat(hollow).isTrue();
+    assertThat(world.blockAt(10, Y + 4, 10).type()).isEqualTo(STONE);
+  }
+
+  @Test
+  void aCubeFillsItsSidesAndLeavesTheInsideOpen() {
+    mutate();
+    learn(MasterBuilder.class, 1);
+    profile.getData().getPreferences().set(MasterBuilder.ID.toString(), "shape", ArchitectChalkFill.Shape.WALL.name());
+    Plan box = new Plan(world.uid(), List.of(new Point(10, Y, 10), new Point(12, Y + 1, 12)), Plane.XZ);
+    holdGuide(Mode.CUBE, box);
+    player.inventory().setOffHand(new FakeItem(STONE, 64));
+
+    fill();
+    platform.scheduler().advance(40);
+
+    assertThat(world.blockAt(10, Y, 10).type()).isEqualTo(STONE);
+    assertThat(world.blockAt(12, Y + 1, 11).type()).isEqualTo(STONE);
+    assertThat(world.blockAt(11, Y, 11).isAir()).isTrue();
+    assertThat(count(STONE)).isEqualTo(64 - 16);
   }
 
   @Test
@@ -438,7 +478,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(20, new FakeItem(STONE, 64));
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
     click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    ItemRef wand = ChalkWandItem.create(Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(world.uid(), List.of(new Point(0, Y, 8), new Point(20, Y, 8)), Plane.XZ));
     player.inventory().setItem(1, wand);
     player.setSneaking(true);
@@ -463,7 +503,7 @@ class ArchitectToolkitTest {
     player.inventory().setItem(22, new FakeItem(Id.minecraft("iron_nugget"), 9));
     click(InteractAction.LEFT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
     click(InteractAction.RIGHT_CLICK_BLOCK, world.blockAt(20, Y, 0), BlockFace.UP);
-    ItemRef wand = ChalkWandItem.create(Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(world.uid(), List.of(new Point(0, Y, 8), new Point(20, Y, 8)), Plane.XZ));
     player.inventory().setItem(1, wand);
     player.setSneaking(true);
@@ -604,11 +644,11 @@ class ArchitectToolkitTest {
   }
 
   private void holdGuide(Plan plan) {
-    holdGuide(Tool.STRAIGHTEDGE, plan);
+    holdGuide(Mode.LINE, plan);
   }
 
-  private void holdGuide(Tool tool, Plan plan) {
-    ItemRef wand = ChalkWandItem.create(tool);
+  private void holdGuide(Mode mode, Plan plan) {
+    ItemRef wand = ChalkWandItem.create(mode);
     ChalkWandItem.writePlan(wand, plan);
     player.holding(wand);
     player.setSneaking(true);

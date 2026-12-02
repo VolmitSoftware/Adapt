@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -36,6 +37,7 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -53,6 +55,7 @@ import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
  * it names its mob and can be placed only where the placer may build. A placed spawner never drops XP.
  */
 public class Motherlode extends SkillUpgrade<Motherlode.Config> {
+  private static final Rgb LODE_GOLD = new Rgb(250, 214, 90);
   public static final Id ID = Id.adapt("pickaxe/upgrade/motherlode");
 
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
@@ -157,7 +160,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     addStat(player, "pickaxe.motherlode.spawners-kept", 1);
     cue(player, MutationCue.WORK);
     cue(e.block().center(), new FxCue(PickaxesDeclarations.CUE_SPAWNER_SOUL, FxArgs.EMPTY), FxPriority.GAMEPLAY,
-        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.ring(Particles.SOUL, 1.2D, 14, 0.4D));
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> TradeLooks.crownRig(this, e.block().center().add(0D, -0.5D, 0D),
+            0.7D, 16, FxKind.AESTHETIC, player));
   }
 
   @ReceiveCancelledEvents
@@ -247,7 +251,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     int points = Math.min(24, 8 + broken);
     cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_LODE_RING, FxArgs.builder().number("radius", radius)
             .integer("count", points).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.ring(Particles.WAX_ON, radius, points, 0.2D));
+        (FxEmitter fallback) -> TradeLooks.pingRig(this, origin.center().add(0D, -0.3D, 0D), 0.3D, radius, 14, LODE_GOLD,
+            FxKind.AESTHETIC, player));
   }
 
   /** The siblings that may count toward the bonus, or null when the origin was placed or the tool has silk touch. */

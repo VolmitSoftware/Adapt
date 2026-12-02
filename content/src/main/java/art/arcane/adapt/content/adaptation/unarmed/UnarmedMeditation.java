@@ -45,6 +45,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -60,6 +61,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -367,10 +369,12 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     }
     HudStatus.toggle(id, this, true);
 
-    cue(p.location().add(0, 0.1D, 0), FxCue.of(UnarmedDeclarations.cue("meditation_settle")), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-            .ring(Particles.END_ROD, 0.6D, 6, 0.1D)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F));
+    Loc settle = p.location().add(0, 0.1D, 0);
+    cue(settle, FxCue.of(UnarmedDeclarations.cue("meditation_settle")), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          MotionRigs.gust(this, settle, 1.2D, 0.5D, 16, Rgb.of(0x96E8D6), FxKind.AESTHETIC, p);
+          fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F);
+        });
   }
 
   private void breakMeditation(PlayerRef p, UUID id) {

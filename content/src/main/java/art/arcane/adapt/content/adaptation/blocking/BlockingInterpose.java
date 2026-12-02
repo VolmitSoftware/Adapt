@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -148,9 +149,10 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
 
     Loc shield = blocker.eyeLocation();
     GuardFx.cue(this, shield, BlockingDeclarations.CUE_INTERPOSE, FxArgs.builder().vector("to", allyImpact.position()).build(),
-        FxPriority.COMBAT, blocker, (FxEmitter emitter) -> emitter
-            .line(Particles.END_ROD, allyImpact.x(), allyImpact.y(), allyImpact.z(), 6)
-            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.3F));
+        FxPriority.COMBAT, blocker, (FxEmitter emitter) -> {
+          GearRigs.streak(this, shield, allyImpact.position(), GearRigs.ROD, 0.12D, 8, FxKind.AESTHETIC, blocker, GearRigs.FALLBACK);
+          emitter.chord(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.3F);
+        });
   }
 
   private double getRange(int level) {

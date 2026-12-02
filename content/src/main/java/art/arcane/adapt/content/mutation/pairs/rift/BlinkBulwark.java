@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -133,10 +134,10 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
     e.setCancelled(true);
     RiftFidelity.layer(player, FLASH_LAYER, 0, RiftFidelity.TEAR, 4);
     cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.7D, 10, 0D)
-        .burst(Particles.CRIT, 6, 0.35D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.3F));
+        (FxEmitter cueFx) -> {
+          cueFx.burst(Particles.CRIT, 4, 0.35D).sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.3F);
+          RiftCues.shellRig(this, player.location().add(0D, 1D, 0D), player, 1.0D);
+        });
     return Outcome.INSTANT;
   }
 

@@ -9,13 +9,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -76,9 +76,10 @@ public final class QuarryLegs extends PairAbility<QuarryLegs.Config> {
     if (LayerPort.current().available()) {
       LayerPort.current().show(player, LayerSpec.of(LAYER_SHEEN).tint(STONE).forTicks(ticks));
     }
-    cue(player.location(), AgilityMoves.cue(CUE_SHEEN, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .dome(Particles.WAX_ON, 0.8D, 8)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6F, 0.9F));
+    cue(player.location(), AgilityMoves.cue(CUE_SHEEN, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.plating(this, player.location(), Id.minecraft("stone"), false, 16, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6F, 0.9F);
+    });
     return Outcome.lasting(player, ticks);
   }
 

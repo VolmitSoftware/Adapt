@@ -87,9 +87,10 @@ public final class StalledGraves extends PairAbility<StalledGraves.Config> {
     }
     int heldTicks = byLevel(getConfig().heldTicksByLevel, use.level());
     hold(player, living, heldTicks);
-    cue(spawnAt.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.SOUL, 12, 0D, 0.6D, 0D, 0.3D, 0.01D)
-        .ring(Particles.END_ROD, 0.8D, 10, 0.05D));
+    cue(spawnAt.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.SOUL, 6, 0D, 0.6D, 0D, 0.3D, 0.01D);
+      ChronosCues.marksRig(this, spawnAt, FxKind.AESTHETIC, player, 1.2D, 0.7D);
+    });
     return Outcome.lasting(living, heldTicks);
   }
 

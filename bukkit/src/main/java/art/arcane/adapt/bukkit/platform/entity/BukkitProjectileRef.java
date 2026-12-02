@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.platform.entity;
 
+import art.arcane.adapt.bukkit.packet.EntitySync;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.BukkitResolve;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -154,6 +155,7 @@ public final class BukkitProjectileRef extends BukkitEntityRef implements Projec
   @Override
   public void setRotation(float yaw, float pitch) {
     projectile().setRotation(yaw, pitch);
+    EntitySync.mark(projectile());
   }
 
   @Override

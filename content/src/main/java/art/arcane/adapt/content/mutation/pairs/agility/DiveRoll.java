@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.world.ShockPort;
@@ -15,7 +17,6 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -79,9 +80,11 @@ public final class DiveRoll extends PairAbility<DiveRoll.Config> {
     if (ShockPort.current().available()) {
       ShockPort.current().shock(impact, new ShockSpec(getConfig().shockRadius, 0D, 4, player));
     }
-    cue(impact, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.CRIT, 1.2D, 12, 0.1D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.6F));
+    cue(impact, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.gust(this, impact, 0.3D, 1.9D, 9, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, player);
+      MotionRigs.crack(this, impact, 0.9D, 12, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.6F);
+    });
     return Outcome.lasting(player, ticks);
   }
 

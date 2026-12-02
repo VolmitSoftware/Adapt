@@ -6,13 +6,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -70,8 +69,8 @@ public final class ReturnedFire extends PairAbility<ReturnedFire.Config> {
     AdaptApi.scheduler().runEntity(shooter, () -> shooter.damage(damage, golem));
     if (!Golems.shot(golem, shooter.location().add(0, shooter.height() * 0.5D, 0), AdaptParticles.ARROW_WAKE.type())) {
       Vec3 path = shooter.location().position().subtract(from.position());
-      fx(from.add(0, golem.height() * 0.7D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .line(Particles.CRIT, path.x(), path.y(), path.z(), 12);
+      GolemRigs.beam(this, from.add(0, golem.height() * 0.7D, 0), path, Golems.SHOT_GLASS, 0.05D, 5, FxKind.AESTHETIC,
+          use.player(), GolemRigs::everyone);
     }
     return Outcome.INSTANT;
   }

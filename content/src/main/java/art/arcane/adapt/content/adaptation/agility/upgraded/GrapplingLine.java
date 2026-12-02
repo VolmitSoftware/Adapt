@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.item.ToolItems;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.RayHit;
@@ -133,9 +138,12 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
       return;
     }
     reel.task = task;
-    Fx.now(owner, new Loc(p.world(), hook.x(), hook.y(), hook.z()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .ring(Particles.CRIT, 0.4D, 8, 0.05D)
-        .chord(Sounds.ENTITY_FISHING_BOBBER_THROW, 0.7F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.8F);
+    Loc anchor = new Loc(p.world(), hook.x(), hook.y(), hook.z());
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_GRAPPLE_FIRE, FxArgs.builder().vector("anchor", hook).build()),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          MotionRigs.impact(owner, anchor, 0.7D, Rgb.of(0xFFFFFF), 6, FxKind.FUNCTIONAL, p);
+          fx.chord(Sounds.ENTITY_FISHING_BOBBER_THROW, 0.7F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.8F);
+        });
     owner.grappled(p);
   }
 

@@ -46,22 +46,13 @@ final class PickaxeDetailCues {
             Vec3 center = k.anchor();
             Vec3 into = k.vector("direction", k.look());
             Vec3 face = center.subtract(into.multiply(0.5D));
-            Vec3 right = CueKit.side(into);
-            Vec3 up = into.cross(right).normalize();
-            if (k.during(0, 3)) {
-                double reach = 0.12D * (k.age() + 1);
-                for (int branch = 0; branch < 6; branch++) {
-                    double angle = Math.toRadians(branch * 60.0D + 20.0D * Math.sin(branch * 1.7D));
-                    Vec3 spoke = right.multiply(Math.cos(angle)).add(up.multiply(Math.sin(angle)));
-                    k.point(k.dust(ASH, 0.5F), face.add(spoke.multiply(reach)), Vec3.ZERO);
-                }
-            }
+            TradeArt.fracture(k, 0, face, into.multiply(-1.0D), 0.2D + 0.4D * Shells.ease((k.age() + 1.0D) / 4.0D),
+                    Shells.ease((12.0D - k.age()) / 5.0D));
             if (k.at(0)) {
                 k.sound("minecraft:block.basalt.break", 1.0D, 0.4D);
             }
             if (k.at(3)) {
-                k.cone(k.block(k.id("block", null)), center, into, 50.0D, 14, 0.08D, 0.22D);
-                k.disc(k.brush("adapt:rock_chip", "minecraft:crit"), face, into, 0.45D, 10, 0.14D, -0.05D);
+                k.cone(k.block(k.id("block", null)), center, into, 50.0D, 10, 0.08D, 0.22D);
                 k.sound("minecraft:block.deepslate.place", 1.0D, 0.887D);
             }
         });
@@ -81,11 +72,13 @@ final class PickaxeDetailCues {
 
     /** Blocks breaking under bores, veins, shafts and fills. */
     private static void breaks(CueSet cues) {
-        cues.cue("bore_start", 10, (CueKit k) -> {
+        cues.cue("bore_start", 12, (CueKit k) -> {
+            Vec3 axis = k.vector("direction", k.look());
+            Vec3 face = k.anchor().subtract(axis.multiply(0.5D));
+            TradeArt.fracture(k, 0, face, axis.multiply(-1.0D), k.number("radius", 0.9D) * (0.4D + 0.6D * Shells.ease((k.age() + 1.0D) / 3.0D)),
+                    Shells.ease((12.0D - k.age()) / 5.0D));
+            TradeArt.chipsOut(k, 1, face, axis.multiply(-1.0D), Id.minecraft("stone"), 4, 0.1D, k.age(), 12);
             if (k.at(0)) {
-                Vec3 axis = k.vector("direction", k.look());
-                k.disc(k.brush("adapt:rock_chip", "minecraft:crit"), k.anchor().subtract(axis.multiply(0.5D)), axis,
-                        k.number("radius", 0.9D), 12, 0.12D, -0.04D);
                 if (!k.flag("quiet")) {
                     k.sound("minecraft:block.stone.break", 0.5D, 0.7D);
                 }
@@ -129,14 +122,10 @@ final class PickaxeDetailCues {
         });
         cues.cue("lode_ring", 16, (CueKit k) -> {
             double radius = k.number("radius", 1.5D);
-            int points = Math.max(8, k.integer("count", 12));
             if (k.at(0)) {
                 k.sound("minecraft:block.amethyst_cluster.break", 0.4D, 1.3D);
             }
-            if (k.age() <= 8 && k.every(2)) {
-                double ring = radius * (k.age() + 1) / 9.0D;
-                k.ring(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), k.anchor(), ring, points, 0.0D, 0.0D);
-            }
+            Looks.wave(k, 0, k.anchor(), 0.2D, radius, 0, 8, 7, GOLD.packed());
         });
         cues.cue("spawner_soul", 20, (CueKit k) -> {
             if (k.at(0)) {
@@ -218,10 +207,10 @@ final class PickaxeDetailCues {
             }
         });
         cues.cue("skin_cap", 14, (CueKit k) -> {
+            double share = TradeArt.eased(k);
+            TradeArt.heave(k, 0, k.anchor(), 0.3D + share * 0.7D, 0.4D, 0.16D * Math.sin(share * Math.PI),
+                    Looks.strength(k, 2.0D, 5.0D), Id.minecraft("stone"));
             if (k.at(0)) {
-                Vec3 feet = k.anchor();
-                k.ring(k.dust(ASH, 1.2F), feet.add(0.0D, 0.1D, 0.0D), 0.3D, 14, 0.18D, 0.0D);
-                k.ring(k.brush("adapt:dustwave", "minecraft:cloud"), feet.add(0.0D, 0.05D, 0.0D), 0.9D, 6, 0.0D, 0.0D);
                 k.sound("minecraft:block.ancient_debris.place", 0.4D, 0.9D);
             }
         });
@@ -253,18 +242,16 @@ final class PickaxeDetailCues {
             double radius = k.number("radius", 1.2D);
             if (k.at(0)) {
                 k.sound("minecraft:block.fire.extinguish", 0.6D, 0.8D);
-                k.ring(k.brush("adapt:ember", "minecraft:small_flame"), feet.add(0.0D, 0.05D, 0.0D), radius, 8, 0.0D, 0.0D);
             }
-            if (k.age() <= 10 && k.every(2)) {
-                double t = k.age() / 10.0D;
-                k.ring(k.dust(STEAM, 1.2F - (float) (t * 0.6D)), feet.add(0.0D, 0.1D + t * 1.2D, 0.0D), radius + t * 0.4D, 10,
-                        0.0D, 0.02D);
-            }
+            double share = TradeArt.eased(k);
+            TradeArt.heave(k, 0, feet, 0.4D + share * (radius - 0.4D), 0.45D, 0.15D * Math.sin(Math.min(1.0D, share * 1.4D) * Math.PI),
+                    Looks.strength(k, 2.0D, 6.0D), Id.minecraft("basalt"));
+            Looks.wave(k, 1, feet.add(0.0D, 0.15D, 0.0D), radius, radius + 0.5D, 2, 12, 4, STEAM.packed());
         });
         cues.cue("pit_snap", 10, (CueKit k) -> {
             Vec3 feet = k.anchor();
+            TradeArt.fracture(k, 0, feet, 0.4D + 0.5D * Shells.ease((k.age() + 1.0D) / 3.0D), Shells.ease((10.0D - k.age()) / 4.0D));
             if (k.at(0)) {
-                k.ring(k.brush("adapt:rock_chip", "minecraft:crit"), feet.add(0.0D, 0.1D, 0.0D), 0.7D, 8, -0.1D, -0.05D);
                 k.sound("minecraft:block.gravel.break", 0.5D, 0.8D);
             }
             if (k.during(1, 6)) {
@@ -290,17 +277,12 @@ final class PickaxeDetailCues {
         cues.cue("seam_line", 8, (CueKit k) -> {
             Vec3 from = k.anchor().add(0.0D, 1.0D, 0.0D);
             Vec3 to = k.vector("to", from);
-            double t = Math.min(1.0D, (k.age() + 1) / 5.0D);
-            Vec3 tip = from.add(to.subtract(from).multiply(t));
             if (k.at(0)) {
                 k.sound("minecraft:item.trident.riptide_1", 0.5D, 1.4D);
             }
-            if (k.age() <= 4) {
-                k.line(k.brush("adapt:thread", "minecraft:crit"), from.add(to.subtract(from).multiply(t * 0.6D)), tip, 3, Vec3.ZERO);
-                k.point(k.brush("adapt:steel_spark", "minecraft:crit"), tip, Vec3.ZERO);
-            }
+            TradeArt.chipTrail(k, 0, from, to, Id.minecraft("stone"), 4, (k.age() + 1.0D) / 6.0D, 0.1D);
             if (k.at(5)) {
-                k.disc(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), to, towards(to, from), 0.3D, 8, 0.03D, 0.0D);
+                k.point(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), to, Vec3.ZERO);
             }
         });
     }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -61,8 +61,10 @@ public final class QuickGate extends PairAbility<QuickGate.Config> {
     if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, use.level()), false, CLOCK_RIM)) {
       return Outcome.MISSED;
     }
-    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 0.8D, 10, 0.1D));
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      RiftCues.riseRig(this, player.location(), player, 2.1D);
+      RiftCues.ringRig(this, player.location(), player, 0.9D, 0.3D);
+    });
     return Outcome.INSTANT;
   }
 

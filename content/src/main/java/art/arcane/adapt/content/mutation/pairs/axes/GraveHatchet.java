@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -105,8 +105,8 @@ public final class GraveHatchet extends PairAbility<GraveHatchet.Config> {
       Loc end = next.location().add(0D, next.height() * 0.5D, 0D);
       AxesKit.cue(this, start, AxesDeclarations.CUE_GRAVE_RICOCHET, FxArgs.builder()
               .number("x", end.x() - start.x()).number("y", end.y() - start.y()).number("z", end.z() - start.z()).build(),
-          FxPriority.COMBAT, player, () -> fx(start, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-              .line(Particles.CRIT, end.x(), end.y(), end.z(), 10));
+          FxPriority.COMBAT, player, () -> GearRigs.streak(this, start, end.position(), Id.minecraft("bone_block"), 0.08D, 8, FxKind.AESTHETIC,
+              player, GearRigs.FALLBACK));
       bounces++;
       if (!kills) {
         break;

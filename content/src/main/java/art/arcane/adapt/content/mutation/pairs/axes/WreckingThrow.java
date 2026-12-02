@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -10,7 +11,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -129,9 +129,10 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     }
     cue(origin.center(), new FxCue(AxesDeclarations.CUE_WRECK_RING, FxArgs.builder().id("block", type).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
-            .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 1.1F));
+        (FxEmitter fallback) -> {
+          GearRigs.shock(this, origin.center().add(0D, -0.5D, 0D), 0.3D, 1.6D, type, 10, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          fallback.sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 1.1F);
+        });
     return Outcome.INSTANT;
   }
 

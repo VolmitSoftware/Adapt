@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -77,8 +77,9 @@ public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
           FxArgs.builder().number("ticks", ticks).build(), FxPriority.TRAIL, player, () -> {
           });
     } else {
+      GearRigs.streak(this, impact, player.location().add(0D, 1D, 0D).position(), GearRigs.WATER, 0.1D, 8, FxKind.AESTHETIC, player,
+          GearRigs.EVERYONE);
       fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .line(Particles.BUBBLE, player.location().x(), player.location().y() + 1D, player.location().z(), 8)
           .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.2F);
     }
     if (use.level() >= getConfig().lightningLevel) {

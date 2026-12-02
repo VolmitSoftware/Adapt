@@ -6,7 +6,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -14,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Seaborne leading Swords, second ability: sword kills while wet put absorption back into your Tidal Ward. */
 public final class TidalEdgeWard extends PairAbility<TidalEdgeWard.Config> {
@@ -56,8 +57,10 @@ public final class TidalEdgeWard extends PairAbility<TidalEdgeWard.Config> {
     }
     AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
         FxKind.AESTHETIC, player,
-        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.BUBBLE, 0.7D, 10, 0D));
+        () -> {
+          Looks.shellRig(this, player.location().add(0D, 1D, 0D), 0.7D, false, 12, new Rgb(92, 190, 230), FxKind.AESTHETIC,
+              player);
+        });
     return Outcome.INSTANT;
   }
 

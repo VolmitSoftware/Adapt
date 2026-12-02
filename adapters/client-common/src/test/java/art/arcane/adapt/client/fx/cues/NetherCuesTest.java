@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -25,6 +26,7 @@ class NetherCuesTest {
 
     private static final class Recorder implements CueKit.Sink {
         private final List<Drawn> drawn = new ArrayList<>();
+        private final List<WorldMeshes.Mesh> meshes = new ArrayList<>();
         private double density = 1.0D;
         private Vec3 look = new Vec3(0.0D, -0.8D, 0.6D);
 
@@ -35,6 +37,11 @@ class NetherCuesTest {
 
         @Override
         public void sound(Id sound, Vec3 at, float volume, float pitch) {
+        }
+
+        @Override
+        public void mesh(Object key, WorldMeshes.Mesh mesh) {
+            meshes.add(mesh);
         }
 
         @Override
@@ -68,93 +75,160 @@ class NetherCuesTest {
         }
     }
 
-    private static List<Drawn> hour(int age, double density, double radius) {
+    private static final Id RIBS = Id.adapt("textures/fx/hour_ribs.png");
+    private static final double RADIUS = 3.0D;
+
+    private static Recorder hour(int age, double density) {
         Recorder recorder = new Recorder();
         recorder.density = density;
-        FxArgs args = FxArgs.builder().number("radius", radius).integer("ticks", FIELD_TICKS).build();
+        FxArgs args = FxArgs.builder().number("radius", RADIUS).integer("ticks", FIELD_TICKS).build();
         NetherCues.witheringHour(new CueKit(recorder, age, 1, true, ANCHOR, args, 7, Id.adapt("nether"), new Random(age)));
-        return recorder.drawn;
+        return recorder;
     }
 
-    private static int hourOver(int from, int until, double density) {
+    /** The quads the look's surfaces draw at {@code age}, by texture, with the field's foot at the origin. */
+    private static List<WorldMeshes.Batch> surfaces(int age) {
+        WorldMeshes.clear();
+        List<WorldMeshes.Mesh> meshes = hour(age, 1.0D).meshes;
+        for (int index = 0; index < meshes.size(); index++) {
+            WorldMeshes.show(index, meshes.get(index));
+        }
+        List<WorldMeshes.Batch> frame = WorldMeshes.frame(ANCHOR.x(), ANCHOR.y(), ANCHOR.z(), 1.0F);
+        WorldMeshes.clear();
+        return frame;
+    }
+
+    private static WorldMeshes.Batch ribs(int age) {
+        for (WorldMeshes.Batch batch : surfaces(age)) {
+            if (batch.texture().equals(RIBS)) {
+                return batch;
+            }
+        }
+        return null;
+    }
+
+    /** The strongest alpha of the rib cage at {@code age}, 0 when it is not drawn. */
+    private static int ribAlpha(int age) {
+        WorldMeshes.Batch ribs = ribs(age);
+        int alpha = 0;
+        if (ribs != null) {
+            for (int color : ribs.colors()) {
+                alpha = Math.max(alpha, color >>> 24);
+            }
+        }
+        return alpha;
+    }
+
+    /** Which hours of the cage stand at {@code age}, sunwise from the hand's start; a vertex on an hour's edge counts for neither. */
+    private static boolean[] hoursStanding(int age) {
+        boolean[] standing = new boolean[NetherCues.HOUR_MARKS];
+        WorldMeshes.Batch ribs = ribs(age);
+        if (ribs == null) {
+            return standing;
+        }
+        float[] vertices = ribs.vertices();
+        for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
+            double x = vertices[vertex * WorldMeshes.STRIDE];
+            double y = vertices[vertex * WorldMeshes.STRIDE + 1];
+            double z = vertices[vertex * WorldMeshes.STRIDE + 2];
+            if (y < 1.0D || y > 2.5D) {
+                continue;
+            }
+            double sunwise = (Math.toDegrees(Math.atan2(z, x)) + 360.0D) % 360.0D;
+            double within = sunwise % 30.0D;
+            if (within > 1.0D && within < 29.0D) {
+                standing[(int) (sunwise / 30.0D)] = true;
+            }
+        }
+        return standing;
+    }
+
+    private static int particles(int from, int until, double density) {
         int total = 0;
         for (int age = from; age < until; age++) {
-            total += hour(age, density, 3.0D).size();
+            total += hour(age, density).drawn.size();
         }
         return total;
     }
 
     @Test
-    void witheringHourThinsInHoldsAndThinsOut() {
-        int opening = hour(1, 1.0D, 3.0D).size();
-        int held = hourOver(20, 28, 1.0D);
-        int closing = hourOver(FIELD_TICKS - NetherCues.HOUR_TAIL - 8, FIELD_TICKS - NetherCues.HOUR_TAIL, 1.0D);
+    void witheringHourFadesInHoldsAndFadesOut() {
+        int opening = ribAlpha(0);
+        int held = ribAlpha(24);
+        int closing = ribAlpha(FIELD_TICKS - NetherCues.HOUR_TAIL - 2);
         assertTrue(opening > 0);
-        assertTrue(opening * 8 < held, "the first ticks draw less than the hold");
-        assertTrue(closing < held / 2, "the last ticks draw less than the hold");
+        assertTrue(opening < held, "the cage is fainter on its first tick than in the hold");
+        assertEquals(255, held);
+        assertTrue(closing > 0 && closing < held, "the cage is fainter on its last ticks than in the hold");
     }
 
     @Test
     void witheringHourStopsDrawingBeforeTheFieldEnds() {
         for (int age = FIELD_TICKS - NetherCues.HOUR_TAIL; age < FIELD_TICKS + 5; age++) {
-            assertTrue(hour(age, 1.0D, 3.0D).isEmpty(), "tick " + age);
+            Recorder look = hour(age, 1.0D);
+            assertTrue(look.drawn.isEmpty() && look.meshes.isEmpty(), "tick " + age);
         }
     }
 
     @Test
-    void witheringHourDrawsEveryTickOfTheHold() {
+    void witheringHourDrawsItsCageEveryTickOfTheHold() {
         for (int age = NetherCues.HOUR_IN; age < FIELD_TICKS - NetherCues.HOUR_TAIL - NetherCues.HOUR_OUT; age++) {
-            assertFalse(hour(age, 1.0D, 3.0D).isEmpty(), "tick " + age);
+            assertEquals(255, ribAlpha(age), "tick " + age);
         }
     }
 
     @Test
-    void witheringHourFollowsTheParticleSetting() {
-        assertTrue(hourOver(20, 28, 0.25D) < hourOver(20, 28, 1.0D));
+    void witheringHourScalesItsMotesNotItsCageWithTheParticleSetting() {
+        assertTrue(particles(0, FIELD_TICKS, 0.25D) < particles(0, FIELD_TICKS, 1.0D));
+        assertEquals(hour(20, 1.0D).meshes.size(), hour(20, 0.25D).meshes.size());
+        assertEquals(3, hour(20, 0.25D).meshes.size());
     }
 
     @Test
     void witheringHourStaysInsideTheField() {
         for (int age = 0; age < FIELD_TICKS; age++) {
-            for (Drawn drawn : hour(age, 1.0D, 3.0D)) {
-                assertTrue(drawn.at().subtract(ANCHOR).length() <= 3.0D + 0.61D, "tick " + age);
+            for (Drawn drawn : hour(age, 1.0D).drawn) {
+                assertTrue(drawn.at().subtract(ANCHOR).length() <= RADIUS + 0.61D, "tick " + age);
                 assertTrue(drawn.at().y() >= ANCHOR.y());
             }
+            for (WorldMeshes.Batch batch : surfaces(age)) {
+                float[] vertices = batch.vertices();
+                for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
+                    double x = vertices[vertex * WorldMeshes.STRIDE];
+                    double y = vertices[vertex * WorldMeshes.STRIDE + 1];
+                    double z = vertices[vertex * WorldMeshes.STRIDE + 2];
+                    assertTrue(Math.sqrt(x * x + y * y + z * z) <= RADIUS + 0.61D, "tick " + age);
+                    assertTrue(y >= -1.0E-4D, "tick " + age);
+                }
+            }
         }
-    }
-
-    private static int hourOf(Drawn drawn) {
-        Vec3 offset = drawn.at().subtract(ANCHOR);
-        double degrees = Math.toDegrees(Math.atan2(offset.z(), offset.x()));
-        return (int) Math.round((degrees + 360.0D) % 360.0D / 30.0D) % 12;
     }
 
     @Test
     void witheringHourOpensWithAllTwelveHours() {
-        boolean[] seen = new boolean[12];
-        for (int age = NetherCues.HOUR_IN; age < NetherCues.HOUR_IN + 3; age++) {
-            for (Drawn drawn : hour(age, 1.0D, 3.0D)) {
-                Vec3 offset = drawn.at().subtract(ANCHOR);
-                if (drawn.spec().type().equals(Id.minecraft("dust")) && offset.y() > 1.0D && offset.y() < 2.9D) {
-                    seen[hourOf(drawn)] = true;
-                }
-            }
+        boolean[] standing = hoursStanding(NetherCues.HOUR_IN);
+        for (int hour = 0; hour < NetherCues.HOUR_MARKS; hour++) {
+            assertTrue(standing[hour], "rib " + hour);
         }
-        for (int hour = 0; hour < 12; hour++) {
-            assertTrue(seen[hour], "rib " + hour);
+    }
+
+    @Test
+    void witheringHourEmptiesSunwiseAsTheHandPasses() {
+        int half = NetherCues.HOUR_IN + (FIELD_TICKS - NetherCues.HOUR_TAIL - NetherCues.HOUR_IN) / 2;
+        boolean[] standing = hoursStanding(half);
+        for (int hour = 0; hour < NetherCues.HOUR_MARKS; hour++) {
+            assertEquals(hour >= NetherCues.HOUR_MARKS / 2, standing[hour], "rib " + hour);
         }
     }
 
     @Test
     void witheringHourKeepsItsLastHourUntilTheLookStops() {
-        boolean last = false;
         for (int age = FIELD_TICKS - NetherCues.HOUR_TAIL - 3; age < FIELD_TICKS - NetherCues.HOUR_TAIL; age++) {
-            for (Drawn drawn : hour(age, 1.0D, 3.0D)) {
-                Vec3 offset = drawn.at().subtract(ANCHOR);
-                last |= offset.y() > 1.0D && offset.y() < 2.9D && hourOf(drawn) == 11;
+            boolean[] standing = hoursStanding(age);
+            for (int hour = 0; hour < NetherCues.HOUR_MARKS; hour++) {
+                assertEquals(hour == NetherCues.HOUR_MARKS - 1, standing[hour], "tick " + age + " rib " + hour);
             }
         }
-        assertTrue(last);
     }
 
     private static List<Drawn> launch(int age) {

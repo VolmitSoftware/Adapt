@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -22,6 +23,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -44,6 +46,7 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -56,6 +59,7 @@ import java.util.UUID;
  * player carrying the item has this upgrade.
  */
 public class Soulforged extends SkillUpgrade<Soulforged.Config> {
+  private static final Rgb SOUL_GOLD = new Rgb(250, 214, 90);
   public static final Id ID = Id.adapt("enchanting/upgrade/soulforged");
 
   private final EnchantingSoulVault vault = new EnchantingSoulVault(this, new EnchantingSoulVault.Feedback() {
@@ -333,9 +337,11 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   private void glow(PlayerRef p) {
     EnchantingCues.play(this, p.location().add(0D, 1.0D, 0D), EnchantingDeclarations.CUE_SOULFORGED_AWAKE, FxArgs.EMPTY,
-        FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
-            .ring(Particles.TOTEM, 0.8D, 12, 0.6D)
-            .particle(Particles.ENCHANT, 8, 0, 0.6D, 0, 0.4D, 0.05D));
+        FxPriority.TRANSITION, p, (FxEmitter fx) -> {
+          TradeLooks.glyphsRig(this, p.location().add(0D, 0.1D, 0D), 0.7D, 0.55D, 1.1D, true, 12, SOUL_GOLD,
+              FxKind.AESTHETIC, p);
+          fx.particle(Particles.ENCHANT, 4, 0, 0.6D, 0, 0.4D, 0.05D);
+        });
   }
 
   int getSaveCost(int level) {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.fx.NatureLooks;
 import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -111,9 +112,11 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
     }
     if (use.at() != null) {
       cue(use.at().add(0D, 0.2D, 0D), FxCue.of(BrewingDeclarations.Cues.SOULFIRE_DISTILLERY), FxPriority.TRANSITION,
-          FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-              .ring(Particles.SOUL_FIRE_FLAME, 0.5D, 12, 0D)
-              .burst(Particles.SOUL, 4, 0.2D));
+          FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
+            NatureLooks.sproutsRig(this, use.at().add(0D, -0.2D, 0D), 0.3D, 0.75D, 18, Id.minecraft("soul_fire"),
+                FxKind.AESTHETIC, use.player());
+            fallback.burst(Particles.SOUL, 4, 0.2D);
+          });
     }
     return Outcome.INSTANT;
   }

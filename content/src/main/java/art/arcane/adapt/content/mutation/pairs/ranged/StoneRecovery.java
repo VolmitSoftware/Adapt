@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,8 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -45,9 +48,9 @@ public final class StoneRecovery extends PairAbility<StoneRecovery.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     ProjectileRef arrow = e.projectile();
-    if (player == null || !arrow.isValid() || !ArrowShots.ARROW.equals(arrow.type()) || arrow.pickupRule() != ArrowPickup.ALLOWED
+    if (player == null || !arrow.isValid() || !ArrowShots.movable(arrow) || arrow.pickupRule() != ArrowPickup.ALLOWED
         || !ArrowShots.stony(e.hitBlock().type()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -68,7 +71,7 @@ public final class StoneRecovery extends PairAbility<StoneRecovery.Config> {
     hits.remove(player.uuid());
     ProjectileRef arrow = e.projectile();
     arrow.setPickupRule(ArrowPickup.DISALLOWED);
-    ItemRef returned = AdaptApi.platform().host().items().create(ArrowShots.ARROW, 1);
+    ItemRef returned = returned(arrow);
     ArrowShots.flyHome(arrow.item(), arrow.location(), player);
     for (ItemRef leftover : player.inventory().addItem(returned)) {
       player.world().dropItemNaturally(player.location().position(), leftover);
@@ -79,8 +82,17 @@ public final class StoneRecovery extends PairAbility<StoneRecovery.Config> {
     return Outcome.INSTANT;
   }
 
+  /** The arrow as it was loosed, tipped, spectral or modded; a plain arrow when it carries no item. */
+  private static ItemRef returned(ProjectileRef arrow) {
+    ItemRef carried = arrow.item();
+    return carried == null || carried.isEmpty() ? AdaptApi.platform().host().items().create(ArrowShots.ARROW, 1)
+        : carried.copyWithAmount(1);
+  }
+
   @ConfigDescription("Arrows that hit stone, deepslate or ore come back to you instead of breaking or sticking.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(List.of("minecraft:arrow"));
     @ConfigDoc(value = "One in this many arrows that hit stone come back, at levels 1, 2 and 3.", impact = "Lower values return more arrows; 1 returns every one.")
     int[] returnEveryByLevel = {3, 2, 1};
   }

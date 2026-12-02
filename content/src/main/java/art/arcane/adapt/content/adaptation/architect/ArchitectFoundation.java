@@ -42,6 +42,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.event.Cancellable;
@@ -60,6 +61,7 @@ import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -208,9 +210,11 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     if (power != startPower) {
       float pitch = (float) (0.8D + (0.8D * (power / (double) Math.max(1, getConfig().maxBlocks))));
       cue(location, new FxCue(ArchitectDeclarations.Cues.FOUNDATION_FORM, FxArgs.builder().number("pitch", pitch).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
-          (FxEmitter fallback) -> fallback
-              .dustRing(new Rgb(120, 255, 200), 0.6D, 12, 0.8F)
-              .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch));
+          (FxEmitter fallback) -> {
+            TradeLooks.frameRig(this, location, Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.8D, 0.5D, 0D, 8,
+                new Rgb(120, 255, 200), FxKind.AESTHETIC, p);
+            fallback.sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch);
+          });
     }
 
     blockPower.put(id, power);
@@ -311,9 +315,11 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     } else {
       cooldowns.remove(playerId);
     }
-    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_SPENT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-        .dustRing(new Rgb(128, 128, 128), 1.0D, 16, 1.0F)
-        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_SCULK_CATALYST_BREAK, 1.0f, 0.81f));
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_SPENT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> {
+      TradeLooks.frameRig(this, player.location(), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.6D, 1.2D, 0D, 12,
+          new Rgb(128, 128, 128), FxKind.FUNCTIONAL, player);
+      fallback.chord(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_SCULK_CATALYST_BREAK, 1.0f, 0.81f);
+    });
   }
 
   private void scheduleCooldownReady(PlayerRef player, UUID playerId, long deadline) {
@@ -337,9 +343,11 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     cooldowns.remove(playerId, deadline);
     if (player.isOnline() && hasActiveAdaptation(player)) {
-      cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_READY), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-          .dustRing(new Rgb(120, 255, 200), 1.2D, 16, 1.0F)
-          .chord(Sounds.BLOCK_BEACON_ACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.81f));
+      cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_READY), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> {
+        TradeLooks.frameRig(this, player.location(), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 1.4D, 0.6D, 0D, 12,
+            new Rgb(120, 255, 200), FxKind.FUNCTIONAL, player);
+        fallback.chord(Sounds.BLOCK_BEACON_ACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.81f);
+      });
     }
   }
 

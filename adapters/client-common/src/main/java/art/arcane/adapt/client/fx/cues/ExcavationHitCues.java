@@ -10,8 +10,8 @@ final class ExcavationHitCues {
     }
 
     static void register(CueSet cues) {
-        cues.cue("tool_strain", 2, ExcavationHitCues::toolStrain);
-        cues.cue("shaft_floor", 2, ExcavationHitCues::shaftFloor);
+        cues.cue("tool_strain", 10, ExcavationHitCues::toolStrain);
+        cues.cue("shaft_floor", 10, ExcavationHitCues::shaftFloor);
         cues.cue("shaft_dig", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:item.shovel.flatten", 0.4D, k.number("pitch", 1.0D)));
         cues.cue("drop_catch", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:entity.item.pickup", 0.3D, 1.4D));
         cues.cue("drop_overflow", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:block.dispenser.fail", 0.4D, 1.0D));
@@ -20,14 +20,14 @@ final class ExcavationHitCues {
         cues.cue("sonar_fizzle", 2, ExcavationHitCues::sonarFizzle);
         cues.cue("omni_split", 2, ExcavationHitCues::omniSplit);
         cues.cue("omni_merge", 2, ExcavationHitCues::omniMerge);
-        cues.cue("grade_settle", 2, ExcavationHitCues::gradeSettle);
+        cues.cue("grade_settle", 12, ExcavationHitCues::gradeSettle);
         cues.cue("barb_shred", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:item.armor.equip_chain", 0.6D, 0.7D));
         cues.cue("focused_strike", 2, ExcavationHitCues::focusedStrike);
-        cues.cue("ender_lift", 2, ExcavationHitCues::enderLift);
-        cues.cue("clod_ricochet", 6, ExcavationHitCues::clodRicochet);
+        cues.cue("ender_lift", 10, ExcavationHitCues::enderLift);
+        cues.cue("clod_ricochet", 10, ExcavationHitCues::clodRicochet);
         cues.cue("mud_splat", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:block.mud.place", 0.6D, 0.9D));
         cues.cue("plague_seep", 2, (CueKit k) -> ExcavationCues.once(k, "minecraft:entity.slime.squish_small", 0.5D, 0.6D));
-        cues.cue("grave_return", 2, ExcavationHitCues::graveReturn);
+        cues.cue("grave_return", 10, ExcavationHitCues::graveReturn);
     }
 
     private static CueKit.Brush soil(CueKit k) {
@@ -42,10 +42,11 @@ final class ExcavationHitCues {
 
     /** A worn tool strains: a hairline crack star at its head with the server's warning sound. */
     private static void toolStrain(CueKit k) {
+        Vec3 facing = k.heading();
+        Vec3 head = toolHead(k, facing);
+        TradeArt.fracture(k, 0, head, facing.multiply(-1.0D), 0.15D + 0.1D * Shells.ease((k.age() + 1.0D) / 3.0D),
+                Shells.ease((10.0D - k.age()) / 4.0D));
         if (k.at(0)) {
-            Vec3 facing = k.heading();
-            Vec3 head = toolHead(k, facing);
-            CueMotifs.star(k, k.brush("adapt:steel_spark", "minecraft:crit"), head, facing, 5, 0.22D, 2);
             Id sound = k.id("sound", null);
             if (sound != null) {
                 k.sound(sound, head, 0.4D, k.number("pitch", 1.0D));
@@ -55,8 +56,8 @@ final class ExcavationHitCues {
 
     /** The shaft bottoms out: its rim caves in once with a thud. */
     private static void shaftFloor(CueKit k) {
+        TradeArt.heaveRun(k, 0, k.anchor(), 0.9D, 0.35D, 0.2D, 0, 9, k.id("block", Id.minecraft("dirt")));
         if (k.at(0)) {
-            k.ring(soil(k), k.at(0, 0.1D, 0), 0.7D, 8, -0.08D, 0.02D);
             k.sound("minecraft:block.rooted_dirt.break", 0.8D, 0.6D);
             k.sound("minecraft:block.gravel.fall", 0.5D, 0.6D);
         }
@@ -104,10 +105,10 @@ final class ExcavationHitCues {
 
     /** The grade settles flat in one dust sweep over its area. */
     private static void gradeSettle(CueKit k) {
+        double hx = Math.max(0.5D, k.number("hx", 2.0D));
+        double hz = Math.max(0.5D, k.number("hz", 2.0D));
+        Looks.wave(k, 0, k.at(0, 0.02D, 0), 0.3D, Math.min(hx, hz), 0xD8CCA8);
         if (k.at(0)) {
-            double hx = Math.max(0.5D, k.number("hx", 2.0D));
-            double hz = Math.max(0.5D, k.number("hz", 2.0D));
-            k.disc(k.brush("adapt:sand_grain", "minecraft:cloud"), k.anchor(), Vec3.UP, Math.min(hx, hz), 12, 0.02D, 0.0D);
             k.sound("minecraft:block.rooted_dirt.place", 0.6D, 0.9D);
         }
     }
@@ -122,8 +123,8 @@ final class ExcavationHitCues {
 
     /** The shaft lifts its digger: one ender ring at the floor as the rise starts. */
     private static void enderLift(CueKit k) {
+        Looks.wave(k, 0, k.at(0, 0.05D, 0), 0.9D, 0.15D, 0xB070E8);
         if (k.at(0)) {
-            k.ring(k.brush("minecraft:reverse_portal"), k.at(0, 0.1D, 0), 0.6D, 10, -0.04D, 0.02D);
             k.sound("minecraft:entity.enderman.teleport", 0.6D, 1.2D);
         }
     }
@@ -131,13 +132,7 @@ final class ExcavationHitCues {
     /** A clod ricochets: a chip streak skips in a low arc from one target to the next. */
     private static void clodRicochet(CueKit k) {
         Vec3 span = k.vector("span", Vec3.ZERO);
-        if (k.during(0, 3)) {
-            for (int i = 0; i < 3; i++) {
-                double t = (k.age() * 3 + i) / 12.0D;
-                Vec3 at = k.anchor().add(span.multiply(t)).add(0.0D, 0.8D * t * (1.0D - t), 0.0D);
-                k.point(k.brush("adapt:rock_chip", "minecraft:crit"), at, Vec3.ZERO);
-            }
-        }
+        TradeArt.chipTrail(k, 0, k.anchor(), k.anchor().add(span), Id.minecraft("coarse_dirt"), 4, (k.age() + 1.0D) / 5.0D, 0.1D);
         if (k.at(4)) {
             k.scatter(k.brush("adapt:dirt_clod", "minecraft:crit"), k.anchor().add(span), 4, 0.15D, 0.06D);
             k.sound("minecraft:block.gravel.hit", 0.6D, 1.2D);
@@ -149,8 +144,8 @@ final class ExcavationHitCues {
 
     /** A risen servant goes back down: soil closes round its feet once. */
     private static void graveReturn(CueKit k) {
+        TradeArt.heaveRun(k, 0, k.anchor(), 0.8D, 0.25D, 0.2D, 0, 9, Id.minecraft("dirt"));
         if (k.at(0)) {
-            k.ring(k.brush("adapt:dirt_clod", "minecraft:ash"), k.at(0, 0.1D, 0), 0.6D, 8, -0.04D, 0.03D);
             k.sound("minecraft:block.rooted_dirt.place", 0.7D, 0.6D);
         }
     }

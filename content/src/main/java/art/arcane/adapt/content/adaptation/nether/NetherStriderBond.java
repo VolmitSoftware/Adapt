@@ -39,6 +39,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -258,10 +260,12 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
       addStat(p, "nether.strider-bond.lava-rescues", 1);
       xp(p, getConfig().xpPerRescue);
       cue(p.location(), FxCue.of(NetherDeclarations.Cues.RESCUE), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-          (FxEmitter fx) -> fx
-              .dustRing(0.8D, 12, 1.0F)
-              .particle(Particles.CLOUD, 6, 0D, 0.2D, 0D, 0.3D, 0.02D)
-              .chord(Sounds.ENTITY_STRIDER_HAPPY, 0.6F, 1.2F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F));
+          (FxEmitter fx) -> {
+            Looks.waveRig(this, p.location(), 0.4D, 1.6D, 12, new Rgb(230, 230, 234), FxKind.AESTHETIC, p);
+            fx.particle(Particles.CLOUD, 6, 0D, 0.2D, 0D, 0.3D, 0.02D)
+                .chord(Sounds.ENTITY_STRIDER_HAPPY, 0.6F, 1.2F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F);
+          });
+
       if (AdaptApi.settings().advancements() && !adaptPlayer.isGranted(getId(), "challenge_nether_strider_rescue")) {
         adaptPlayer.grant(getId(), "challenge_nether_strider_rescue");
       }

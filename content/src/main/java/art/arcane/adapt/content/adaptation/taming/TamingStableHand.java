@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -198,10 +199,11 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
   /** The rings, hearts and breath of an animal taking a stable-hand bias. */
   public static void shapedFx(Adaptation<?> owner, @Nullable PlayerRef p, LivingRef animal) {
     Fx.cue(owner, animal, FxCue.of(TamingDeclarations.CUE_STABLE_BIAS), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx
-            .ring(Particles.VILLAGER_HAPPY, 0.6D, 8, 0.3D)
-            .column(Particles.HEART, 3, 1.0D)
-            .sound(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 1.2F));
+        (FxEmitter fx) -> {
+          NatureLooks.collarRig(owner, animal, 18, null, FxKind.AESTHETIC, p);
+          fx.column(Particles.HEART, 3, 1.0D)
+              .sound(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 1.2F);
+        });
   }
 
   private boolean applyModifier(LivingRef animal, Id attribute, LegacyModifierKey key, double amount, AttributeOperation operation) {

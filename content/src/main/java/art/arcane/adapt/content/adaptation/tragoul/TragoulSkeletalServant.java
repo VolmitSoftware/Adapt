@@ -51,6 +51,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -1699,9 +1700,10 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          if (tick < 4) {
-            fx.dustRing(SERVANT_BONE, 1.2 - (0.2 * tick), 12, 0.1F);
-          } else {
+          if (tick == 0) {
+            Looks.wave(this, spawn, 1.3D, 0.3D, 6, SERVANT_BONE, FxKind.AESTHETIC, cause);
+          }
+          if (tick >= 4) {
             double rise = (tick - 4) * 0.15;
             fx.particle(Particles.SOUL, 3, 0, 0.5 + rise, 0, 0.25, 0.03);
             fx.particle(Particles.SCULK_SOUL, 2, 0, 0.5 + rise, 0, 0.2, 0.02);

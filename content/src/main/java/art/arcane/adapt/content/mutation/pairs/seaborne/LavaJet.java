@@ -14,6 +14,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneJet;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -56,9 +57,11 @@ public final class LavaJet extends PairAbility<LavaJet.Config> {
     PlayerRef player = use.player();
     Vec3 direction = SeaborneJet.launch(player, getConfig().jetForce * byLevel(getConfig().shareByLevel, use.level()),
         getConfig().hungerCost);
+    ElementLooks.scorch(this, player.location(), 0.3D, 1.3D, 12, FxKind.AESTHETIC, player);
     fx(player.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .trail(Particles.LAVA, -direction.x(), -direction.y(), -direction.z(), 1.4D, 8)
-        .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F);
+        .particle(Particles.LAVA, 3, 0D, 0D, 0D, 0.3D, 0D)
+        .sound(
+Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F);
     return Outcome.INSTANT;
   }
 

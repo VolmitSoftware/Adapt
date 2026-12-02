@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -9,7 +10,6 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -64,12 +65,13 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   public void onEntityShootBow(EntityShootBowEvent event) {
     if (!RangedHeartseeker.isSeekingProjectile(event.projectile())
         && event.shooter() instanceof PlayerRef player
-        && hasActiveAdaptation(player)) {
-      if (event.bow().enchantmentLevel(INFINITY) <= 0) {
-        if (event.projectile() instanceof ProjectileRef arrow && arrow.type().equals(RangedProjectiles.ARROW)) {
-          arrow.data().set(RECOVERY_KEY, (byte) 1);
-        }
-      }
+        && hasActiveAdaptation(player)
+        && ShotFilter.launcher(getConfig().launchers, event.bow())
+        && event.bow().enchantmentLevel(INFINITY) <= 0
+        && event.projectile() instanceof ProjectileRef arrow
+        && ShotFilter.projectile(getConfig().projectiles, arrow)
+        && arrow.pickupRule() == ArrowPickup.ALLOWED) {
+      arrow.data().set(RECOVERY_KEY, (byte) 1);
     }
   }
 
@@ -77,7 +79,7 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   public void onProjectileHit(ProjectileHitEvent event) {
     ProjectileRef arrow = event.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow)
-        || !arrow.type().equals(RangedProjectiles.ARROW)
+        || RangedProjectiles.TRIDENT.equals(arrow.type())
         || !isRecoverable(arrow)) {
       return;
     }
@@ -101,7 +103,10 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
       return;
     }
 
-    ItemRef recovered = AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1);
+    ItemRef carried = arrow.item();
+    ItemRef recovered = carried == null || carried.isEmpty()
+        ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1)
+        : carried.copyWithAmount(1);
     boolean flown = RangedFidelity.flyTo(arrow.item(), impact, shooter, RangedFidelity.RETURN_FLIGHT);
     deliverRecoveredArrow(shooter, recovered);
     addStat(shooter, "ranged.arrow-recovery.arrows-recovered", 1);
@@ -109,9 +114,9 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
       return;
     }
     Loc eye = shooter.eyeLocation();
+    GearRigs.streak(this, impact, eye.position(), GearRigs.glass(new Rgb(120, 220, 90)), 0.06D, 8, FxKind.AESTHETIC, shooter, GearRigs.EVERYONE);
     fx(impact, FxPriority.AMBIENT, FxKind.AESTHETIC, shooter)
-        .dustBurst(new Rgb(120, 220, 90), 5, 0.2D, 0.9F)
-        .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 4)
+        .dustBurst(new Rgb(120, 220, 90), 3, 0.2D, 0.9F)
         .chord(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.8F);
   }
 
@@ -156,6 +161,10 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Hit Chance for the Ranged Arrow Recovery adaptation.", impact = "Add or remove entries to control which values are included.")
     double[] hitChance = {10, 20, 30, 40, 50, 60, 70, 80};
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(List.of("minecraft:arrow"));
 
     public Config() {
       baseCost = 2;

@@ -61,13 +61,13 @@ class HellfireStudyTest {
   }
 
   @Test
-  void theOverworldChargesNothing() {
-    bench.ability("enchanting", "nether", AbilitySlot.THIRD, 3);
+  void overworldExperienceChargesTheBookToo() {
+    bench.ability("enchanting", "nether", AbilitySlot.THIRD, 1);
     bench.player.holding(Moves.book("sharpness", 1));
 
-    collect(10);
+    collect(5);
 
-    assertThat(level()).isEqualTo(1);
+    assertThat(level()).isEqualTo(2);
   }
 
   private void collect(int times) {

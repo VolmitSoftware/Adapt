@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,13 +15,13 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungerShield;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -86,8 +85,8 @@ public final class HungryReservoir extends PairAbility<HungryReservoir.Config> {
     }
     e.setDamage(Math.max(0D, e.damage() - absorbed));
     cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/blood_absorb"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter
-            .dustRing(new Rgb(170, 20, 30), 0.8D, 12, 1.0F));
+        (FxEmitter emitter) -> NatureLooks.creepRig(this, player.location(), 0.2D, 0.8D, 12, Id.minecraft("red_carpet"),
+            FxKind.AESTHETIC, player));
     return Outcome.INSTANT;
   }
 

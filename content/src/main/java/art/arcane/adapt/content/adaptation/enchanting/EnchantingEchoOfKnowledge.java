@@ -36,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -160,10 +161,9 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
         .priority(FxPriority.TRANSITION)
         .cullRadius(18.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.ENCHANT, (0.8D * (1.0D - progress)) + 0.15D, 1.6D, 4, progress * Math.PI * 3.0D);
           if (tick == 0) {
-            f.dome(Particles.END_ROD, 1.3D, 12)
-                .chord(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.5F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.6F);
+            Looks.gatherRig(this, p.location(), 0.95D, 1.6D, 10, f.color(), FxKind.AESTHETIC, p);
+            f.chord(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.5F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.6F);
           }
           if (tick == 5) {
             f.column(Particles.CRIT, 5, 1.5D)

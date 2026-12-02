@@ -110,7 +110,7 @@ public final class ClientUiService implements ClientFrameHandler {
   };
 
   /** How long a joining player's client has to negotiate on a modded server before the player is disconnected. */
-  static final int CLIENT_WINDOW_TICKS = 100;
+  static final int CLIENT_WINDOW_TICKS = 600;
   /** How long permissions, config and region bonuses may go unchecked while the player's own numbers stand still. */
   private static final long ACCESS_REFRESH_MS = 5_000L;
 

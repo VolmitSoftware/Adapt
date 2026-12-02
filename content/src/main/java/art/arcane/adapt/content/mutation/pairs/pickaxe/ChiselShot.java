@@ -22,6 +22,7 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -100,8 +101,8 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     if (BoltPort.current().available() && shoot(player, eye, center, chip)) {
       return Outcome.INSTANT;
     }
+    TradeLooks.chips(this, eye.add(0D, -0.3D, 0D), center, target.type(), 4, 8, FxKind.AESTHETIC, player);
     fx(eye, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, center.x(), center.y(), center.z(), 12)
         .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F);
     if (ThreadLocalRandom.current().nextDouble() < getConfig().chipChance) {
       target.world().dropItemNaturally(center.position(), chip);

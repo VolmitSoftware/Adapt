@@ -6,6 +6,7 @@ import art.arcane.adapt.mod.fidelity.world.TickScaleLedger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 /** Paces entity and block animation to synced tick scales. */
 public final class TimeClient {
@@ -51,6 +52,12 @@ public final class TimeClient {
         }
         int runs = ENTITIES.advance(id);
         if (runs <= 0) {
+            // A skipped tick still closes the last step, or every frame would replay it from its start.
+            entity.setOldPosAndRot();
+            if (entity instanceof LivingEntity living) {
+                living.yBodyRotO = living.yBodyRot;
+                living.yHeadRotO = living.yHeadRot;
+            }
             return true;
         }
         if (runs > 1) {

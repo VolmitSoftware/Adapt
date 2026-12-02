@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -12,7 +14,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -81,8 +82,8 @@ public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
                 .lifetimeTicks((int) Math.ceil(aim.length() / 0.9D) + 1).build());
       }
       cue(from, new FxCue(CUE_SHARD, KineticsKit.args(this).id("block", off.type()).vector("direction", aim)
-          .number("distance", aim.length()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.CRIT, foe.location().x() - from.x(),
-          foe.location().y() + 1D - from.y(), foe.location().z() - from.z(), 6));
+          .number("distance", aim.length()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.tetherRig(this, from, foe.location().add(0D, 1D, 0D), 7, Rgb.of(0xFFFFFF),
+          FxKind.AESTHETIC, p));
     }
     int left = off.amount() - foes.size();
     p.inventory().setOffHand(left > 0 ? off.copyWithAmount(left) : AdaptApi.platform().host().items().empty());

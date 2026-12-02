@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntFunction;
 
 /**
  * One tick of a coded cue: its age, anchor and arguments, plus shapes that give each particle its own velocity and
@@ -53,6 +54,11 @@ public final class CueKit {
          */
         boolean firstPersonActor(int entityId, Vec3 anchor);
 
+        /** Whether {@code entityId} is this client's own player; false by default. */
+        default boolean self(int entityId) {
+            return false;
+        }
+
         /**
          * Whether {@code particle} is a sprite laid in the world along its spawn velocity; a fallback particle is not,
          * and would fly off along it.
@@ -75,6 +81,10 @@ public final class CueKit {
 
         /** Shows a world mesh under {@code key} for this tick. Nothing by default. */
         default void mesh(Object key, WorldMeshes.Mesh mesh) {
+        }
+
+        /** Plays a world mesh under {@code key} for {@code ticks} by itself. Nothing by default. */
+        default void play(Object key, int ticks, IntFunction<WorldMeshes.Mesh> frames) {
         }
     }
 
@@ -120,6 +130,11 @@ public final class CueKit {
         }
 
         @Override
+        public boolean self(int entityId) {
+            return ClientFx.self(entityId);
+        }
+
+        @Override
         public boolean oriented(Id particle) {
             SpriteDefinitions.Definition definition = SpriteDefinitions.definition(particle);
             return definition != null && SpriteDefinitions.oriented(definition.motion());
@@ -138,6 +153,11 @@ public final class CueKit {
         @Override
         public void mesh(Object key, WorldMeshes.Mesh mesh) {
             WorldMeshes.show(key, mesh);
+        }
+
+        @Override
+        public void play(Object key, int ticks, IntFunction<WorldMeshes.Mesh> frames) {
+            WorldMeshes.play(key, ticks, frames);
         }
     };
 
@@ -175,6 +195,7 @@ public final class CueKit {
     private final Id skill;
     private final Random random;
     private Object owner = this;
+    private int flourishes;
 
     public CueKit(Sink sink, int age, int lifetime, boolean attached, Vec3 anchor, FxArgs args, int entityId, Id skill,
                   Random random) {
@@ -269,6 +290,11 @@ public final class CueKit {
         return random;
     }
 
+    /** A number fixed for this cue's whole life, for shapes that must hold still from tick to tick. */
+    public long seed() {
+        return System.identityHashCode(owner) * 0x9E3779B97F4A7C15L;
+    }
+
     public double number(String name, double fallback) {
         return args.number(name, fallback);
     }
@@ -297,6 +323,11 @@ public final class CueKit {
     public Vec3 entity(String name) {
         UUID uuid = args.entity(name, null);
         return uuid == null ? null : sink.position(uuid);
+    }
+
+    /** Whether the entity this cue follows is this client's own player. */
+    public boolean followsSelf() {
+        return sink.self(entityId);
     }
 
     /**
@@ -517,6 +548,20 @@ public final class CueKit {
     /** Shows {@code mesh} this tick as this cue's surface number {@code slot}; shown every tick it moves smoothly. */
     public void mesh(int slot, WorldMeshes.Mesh mesh) {
         sink.mesh(new MeshKey(owner, slot), mesh);
+    }
+
+    /** Shows {@code mesh} this tick under {@code key}, for a cue sent again each tick whose surface should still move smoothly. */
+    public void keyed(Object key, WorldMeshes.Mesh mesh) {
+        sink.mesh(key, mesh);
+    }
+
+    /**
+     * Plays a surface for {@code ticks} from now, outliving this tick's call: {@code frames} gives its mesh at each
+     * age. A one-tick cue uses it for a flourish that lasts; called again on a later tick it starts over.
+     */
+    public void flourish(int ticks, IntFunction<WorldMeshes.Mesh> frames) {
+        flourishes++;
+        sink.play(new MeshKey(owner, -flourishes), ticks, frames);
     }
 
     private record MeshKey(Object owner, int slot) {

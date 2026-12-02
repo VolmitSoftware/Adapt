@@ -10,13 +10,13 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -111,9 +112,11 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
     if (byLevel(getConfig().refillsByLevel, use.level()) > 0) {
       AgilityMoves.refundAirCharges(player, byLevel(getConfig().refillsByLevel, use.level()));
     }
-    cue(e.entity().location(), AgilityMoves.cue(CUE_CUT, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.SWEEP_ATTACK, radius, 8, 1D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.2F));
+    cue(e.entity().location(), AgilityMoves.cue(CUE_CUT, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.sweep(this, e.entity().location().add(0D, 1D, 0D), player.location().direction(), Math.max(1.2D, radius), 140D,
+          Rgb.of(0xFFFFFF), 8, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.2F);
+    });
     return Outcome.INSTANT;
   }
 

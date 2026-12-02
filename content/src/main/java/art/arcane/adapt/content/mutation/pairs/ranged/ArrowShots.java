@@ -11,6 +11,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeavyDraw;
 import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 
 /** The bow shots, arrow hits and held items the Ranged pair abilities read. */
@@ -40,10 +42,13 @@ final class ArrowShots {
   private ArrowShots() {
   }
 
-  /** The player loosing an arrow from a bow in this event, or null for anything else. */
-  static @Nullable PlayerRef archer(EntityShootBowEvent e) {
-    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !BOW.equals(e.bow().type())
-        || !(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
+  /**
+   * The player loosing a listed projectile from a listed launcher in this event, or null for anything else. A
+   * crossbow's multishot fires this once per projectile, so each projectile is handled once.
+   */
+  static @Nullable PlayerRef archer(EntityShootBowEvent e, List<String> launchers, List<String> projectiles) {
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !ShotFilter.launcher(launchers, e.bow())
+        || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(projectiles, arrow)
         || RangedHeartseeker.isSeekingProjectile(arrow)) {
       return null;
     }
@@ -59,27 +64,35 @@ final class ArrowShots {
     return e.force() >= FULL_DRAW;
   }
 
-  /** The player whose arrow is {@code entity}, or null when it is not a player's arrow. */
-  static @Nullable PlayerRef owner(@Nullable EntityRef entity) {
-    if (!(entity instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
+  /** The player whose listed projectile is {@code entity}, or null when it is not one a player loosed. */
+  static @Nullable PlayerRef owner(@Nullable EntityRef entity, List<String> projectiles) {
+    if (!(entity instanceof ProjectileRef arrow) || !ShotFilter.projectile(projectiles, arrow)
         || RangedHeartseeker.isSeekingProjectile(arrow) || !(arrow.shooter() instanceof PlayerRef player)) {
       return null;
     }
     return player;
   }
 
-  /** The player whose arrow hurt a living creature other than that player in this event, or null. */
-  static @Nullable PlayerRef archer(EntityDamageByEntityEvent e) {
-    PlayerRef player = e.isCancelled() ? null : owner(e.damager());
+  /** The player whose listed projectile hurt a living creature other than that player in this event, or null. */
+  static @Nullable PlayerRef archer(EntityDamageByEntityEvent e, List<String> projectiles) {
+    PlayerRef player = e.isCancelled() ? null : owner(e.damager(), projectiles);
     if (player == null || !(e.entity() instanceof LivingRef victim) || victim.uuid().equals(player.uuid())) {
       return null;
     }
     return player;
   }
 
-  /** The player whose arrow struck a block in this event, or null. */
-  static @Nullable PlayerRef blockArcher(ProjectileHitEvent e) {
-    return e.isCancelled() || e.hitBlock() == null ? null : owner(e.projectile());
+  /** The player whose listed projectile struck a block in this event, or null. */
+  static @Nullable PlayerRef blockArcher(ProjectileHitEvent e, List<String> projectiles) {
+    return e.isCancelled() || e.hitBlock() == null ? null : owner(e.projectile(), projectiles);
+  }
+
+  /**
+   * Whether {@code projectile} may be removed, copied or flown somewhere new: never a trident, whose loyalty return,
+   * pickup and channeling belong to vanilla.
+   */
+  static boolean movable(ProjectileRef projectile) {
+    return !RangedProjectiles.TRIDENT.equals(projectile.type());
   }
 
   /** Whether the player holds the registered adaptation {@code id} at an active level. */

@@ -5,8 +5,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +42,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * chance its death siphons one of those enchantments into a book.
  */
 public final class SiphonFocus extends PairAbility<SiphonFocus.Config> {
+  private static final Rgb SIPHON = new Rgb(170, 110, 240);
   private static final EquipmentSlot[] GEAR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND};
 
@@ -105,8 +108,8 @@ public final class SiphonFocus extends PairAbility<SiphonFocus.Config> {
     }
     e.drops().add(book);
     EnchantingCues.play(this, e.entity().location().add(0, 1D, 0), EnchantingDeclarations.CUE_SIPHON_BOOK, FxArgs.EMPTY, FxPriority.COMBAT, use.player(),
-        (FxEmitter fx) -> fx
-            .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0));
+        (FxEmitter fx) -> TradeLooks.glyphsRig(this, e.entity().location(), 0.75D, 0.3D, 1.2D, true, 10, SIPHON,
+            FxKind.AESTHETIC, use.player()));
     return Outcome.INSTANT;
   }
 

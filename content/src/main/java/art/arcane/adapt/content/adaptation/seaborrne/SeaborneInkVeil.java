@@ -44,6 +44,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -217,16 +218,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     emitInkBurst(burst.except(p), radius, 1D);
     emitInkBurst(burst.only(p), radius, density);
     burst.chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 0.6F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5F, 0.7F);
-    timeline(center, FxKind.FUNCTIONAL, p)
-        .duration(getCloudVisualTicks())
-        .priority(FxPriority.COMBAT)
-        .cullRadius(radius + 16D)
-        .frame((f, tick, progress) -> {
-          double cloudRadius = radius * (0.2D + (progress * 0.8D));
-          emitInkFrame(f.except(p), cloudRadius, radius, tick, 1D);
-          emitInkFrame(f.only(p), cloudRadius, radius, tick, density);
-        })
-        .start();
+    Looks.shell(this, center, radius, false, getCloudVisualTicks(), INK_SMOKE, FxKind.FUNCTIONAL, p);
   }
 
   /**
@@ -255,13 +247,6 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
   private void emitInkBurst(FxEmitter emitter, double radius, double density) {
     emitter.particle(Particles.SQUID_INK, (int) (Math.min(48D, radius * 8D) * density), 0D, 0D, 0D, radius * 0.35D, 0.02D)
         .dustBurst(INK, (int) (Math.min(24D, radius * 3D) * density), radius * 0.5D, 1.4F);
-  }
-
-  private void emitInkFrame(FxEmitter emitter, double cloudRadius, double radius, int tick, double density) {
-    emitter.ring(Particles.SQUID_INK, cloudRadius, (int) (Math.max(8D, Math.round(radius * 3D)) * density), 0D);
-    if ((tick & 1) == 0) {
-      emitter.dome(Particles.SQUID_INK, cloudRadius, (int) (Math.max(4D, Math.round(radius)) * density));
-    }
   }
 
   private double getCloudSize(int level) {

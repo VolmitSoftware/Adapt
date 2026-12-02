@@ -41,6 +41,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -55,6 +56,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
@@ -63,6 +65,7 @@ import java.util.List;
 
 import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
+  private static final Rgb SEAL = new Rgb(214, 196, 255);
   public static final Id ID = Id.adapt("pickaxe/chisel");
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final Id MENDING = Id.minecraft("mending");
@@ -194,11 +197,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
         if (seal.active()) {
           AdaptApi.scheduler().runEntity(p, seal::end, 6L);
         } else {
+          TradeLooks.frameRig(this, c, p.location().direction().multiply(-1D), TradeLooks.Frame.GEM, 0.6D, 0.12D, 0D, 8,
+              SEAL, FxKind.AESTHETIC, p);
           timeline(c, FxKind.AESTHETIC, p)
               .duration(6)
               .priority(FxPriority.TRANSITION)
               .frame((fxE, tick, progress) -> {
-                fxE.ring(Particles.END_ROD, 0.6D - (0.5D * progress), 6, 0.1D);
                 if (tick == 0 || tick == 3 || tick == 5) {
                   fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, (float) (1.2D + (progress * 0.7D)));
                 }
@@ -219,10 +223,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       if (ThreadLocalRandom.current().nextDouble() < getBreakChance(getLevelPercent(p))) {
         cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SHATTER, FxArgs.builder().id("block", b.type())
                 .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-            (FxEmitter fallback) -> fallback
-            .particle(Particles.blockCrack(b), 18, 0, 0, 0, 0.12, 0.05)
-            .ring(Particles.CRIT, 0.7D, 12, 0.1D)
-            .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f));
+            (FxEmitter fallback) -> {
+              TradeLooks.fractureRig(this, c, p.location().direction().multiply(-1D), 0.7D, b.type(), 5, 12,
+                  FxKind.AESTHETIC, p);
+              fallback.particle(Particles.blockCrack(b), 8, 0, 0, 0, 0.12, 0.05)
+                  .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);
+            });
         target.breakNaturally(p.inventory().mainHand());
       }
     }

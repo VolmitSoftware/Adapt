@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -29,7 +31,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.Potions;
@@ -84,12 +85,12 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
     cue(loc, FxCue.of(BrewingDeclarations.Cues.DARKNESS_SOULS), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
+        GearRigs.halo(this, loc, Vec3.UP, 1.0D, 0.2D, Id.minecraft("sculk"), 12, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(6)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)
           .frame((f, tick, progress) -> {
-            f.ring(Particles.SCULK_SOUL, 1.0D - (0.8D * progress), 12, 0.4D);
             if (tick == 0) {
               f.chord(Sounds.BLOCK_SCULK_CATALYST_BREAK, 0.5F, 1.0F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
             }

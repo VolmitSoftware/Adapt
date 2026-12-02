@@ -7,8 +7,6 @@ import art.arcane.adapt.platform.value.Vec3;
 /** Chronos's secondary cues: recall shards, tree growth, field and stasis edges, and the night slept through. */
 final class ChronosHitCues {
     private static final Rgb BRASS = Rgb.of(0xE2C478);
-    private static final Rgb GLASS = Rgb.of(0xDDEEFF);
-    private static final Rgb FROST = Rgb.of(0x78C8FF);
 
     private ChronosHitCues() {
     }
@@ -16,8 +14,6 @@ final class ChronosHitCues {
     static void register(CueSet cues) {
         cues.cue("recall_shards", 1, ChronosHitCues::recallShards);
         cues.cue("tree_flourish", 1, ChronosHitCues::treeFlourish);
-        cues.cue("field_lattice", 1, ChronosHitCues::fieldLattice);
-        cues.cue("stasis_shell", 1, ChronosHitCues::stasisShell);
         cues.cue("sleep_dawn", 16, ChronosHitCues::sleepDawn);
     }
 
@@ -37,18 +33,6 @@ final class ChronosHitCues {
     private static void treeFlourish(CueKit k) {
         k.sound("minecraft:block.azalea_leaves.place", 0.7D, 0.8D);
         k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.4D);
-    }
-
-    /** A refresh of a held field's edge: one level ring at its radius. */
-    private static void fieldLattice(CueKit k) {
-        double radius = Math.max(0.5D, k.number("radius", 3.0D));
-        k.ring(k.brush(ChronosArt.RING, "minecraft:end_rod").tint(GLASS), k.anchor(), radius, 12, 0.0D, 0.0D);
-    }
-
-    /** A refresh of a live stasis bubble's edge: one frost ring at its equator. */
-    private static void stasisShell(CueKit k) {
-        double radius = Math.max(0.5D, k.number("radius", 3.0D));
-        k.ring(k.brush(ChronosArt.RING, "minecraft:end_rod").tint(FROST), k.anchor(), radius, 12, 0.0D, 0.0D);
     }
 
     /** A night slept through: a rising chime, then a brighter one. */

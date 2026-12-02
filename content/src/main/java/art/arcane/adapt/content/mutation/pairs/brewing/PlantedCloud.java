@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -9,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -104,8 +104,8 @@ public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
       }
       cue(center.add(0D, 0.3D, 0D), new FxCue(BrewingDeclarations.Cues.CLOUD_DOSE,
               FxArgs.builder().number("radius", FULL_RADIUS).integer("left", Math.max(0, pulses.get())).build()),
-          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-              .ring(Particles.WITCH, FULL_RADIUS, 16, 0D));
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> GearRigs.crown(this, center, FULL_RADIUS * 0.9D, FULL_RADIUS, 0.5D,
+              GearRigs.WITCH, 12, FxKind.AESTHETIC, player, GearRigs.FALLBACK));
     }, PULSE_TICKS, PULSE_TICKS));
     return Outcome.INSTANT;
   }

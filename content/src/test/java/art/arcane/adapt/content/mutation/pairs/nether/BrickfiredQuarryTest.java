@@ -48,10 +48,10 @@ class BrickfiredQuarryTest {
   }
 
   @Test
-  void outsideTheNetherDropsStayPlain() {
+  void netherStoneDropsDressedOutsideTheNether() {
     nether.learn(AbilitySlot.FIRST, 3, BrickfiredQuarry.class);
     nether.bench.world.environment(Environment.NORMAL, 1L);
 
-    assertThat(NetherBench.dropped(nether.drop("netherrack", "netherrack"))).containsExactly(Id.minecraft("netherrack"));
+    assertThat(NetherBench.dropped(nether.drop("netherrack", "netherrack"))).containsExactly(Id.minecraft("nether_bricks"));
   }
 }

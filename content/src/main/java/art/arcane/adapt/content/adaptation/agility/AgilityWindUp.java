@@ -42,6 +42,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -58,6 +60,8 @@ import art.arcane.adapt.platform.event.player.PlayerToggleFlightEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -252,22 +256,29 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
     Vec3 back = p.movement();
     Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_FOOTFALL, FxArgs.builder().flag("spark", true).build()),
         FxPriority.TRAIL, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.trail(Particles.SOUL_FIRE_FLAME, -back.x(), 0.05D, -back.z(), 0.8D, 1));
+        (FxEmitter fx) -> fx.particle(Particles.SOUL_FIRE_FLAME, 1, -back.x() * 0.3D, 0.05D, -back.z() * 0.3D, 0.02D, 0.01D));
   }
 
   static void igniteFx(Adaptation<?> owner, PlayerRef p) {
     Vec3 back = p.movement();
     Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WIND_IGNITE, FxArgs.builder().vector("direction", back).build()),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .trail(Particles.FLAME, -back.x(), 0.1D, -back.z(), 1.2D, 6)
-            .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.3F, 0.7F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.4F));
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          Loc at = p.location();
+          Vec3 flat = back.withY(0D);
+          Vec3 behind = flat.lengthSquared() < 1.0E-6D ? Vec3.ZERO : flat.normalize().multiply(-1.2D);
+          Looks.tetherRig(owner, at.add(behind.x(), 0.05D, behind.z()), at.add(0D, 0.05D, 0D), 10, Rgb.of(0xFF8A3A),
+              FxKind.AESTHETIC, p);
+          fx.particle(Particles.FLAME, 3, 0, 0.1D, 0, 0.15D, 0.02D)
+              .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.3F, 0.7F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.4F);
+        });
   }
 
   static void chargeFx(Adaptation<?> owner, PlayerRef p, int bracket) {
     Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WIND_UP, FxArgs.builder().integer("bracket", bracket)
-        .build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-            .ring(Particles.CLOUD, 1.1D - (bracket * 0.23D), 8, 0.1D)
-            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 0.6F + (bracket * 0.2F)));
+        .build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          MotionRigs.gust(owner, p.location(), 1.5D - (bracket * 0.2D), 0.4D, 8, Rgb.of(0xFFFFFF), FxKind.FUNCTIONAL, p);
+          fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 0.6F + (bracket * 0.2F));
+        });
   }
 
   static void winddownFx(Adaptation<?> owner, PlayerRef p) {

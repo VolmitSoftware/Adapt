@@ -192,14 +192,14 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     if (hourglass.active()) {
       return;
     }
+    ChronosCues.closingRig(owner, p.location().add(0D, 1D, 0D), p, 2.6D);
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(48)
         .frame((f, tick, progress) -> {
-          f.dome(Particles.END_ROD, 2.6D - (2.0D * progress), 16);
-          if (tick >= 3) {
-            f.particle(Particles.TOTEM, 6, 0, 1.0D, 0, 0.25D, 0.05D);
+          if (tick == 4) {
+            f.particle(Particles.TOTEM, 8, 0, 1.0D, 0, 0.25D, 0.05D);
           }
         })
         .start();
@@ -207,7 +207,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
 
   public static void slowFx(Adaptation<?> owner, LivingRef target, PlayerRef cause) {
     ChronosCues.play(owner, target.location(), ChronosCues.HOURGLASS, FxPriority.COMBAT, FxKind.AESTHETIC, cause,
-        (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, 0.9D, 3, 0.15D));
+        (FxEmitter cueFx) -> cueFx.particle(Particles.END_ROD, 2, 0, 0.15D, 0, 0.5D, 0));
   }
 
   @Override

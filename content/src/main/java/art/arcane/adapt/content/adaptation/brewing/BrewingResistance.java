@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -87,12 +89,12 @@ public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config
     cue(loc, FxCue.of(BrewingDeclarations.Cues.RESISTANCE_PLATE), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()),
         (FxEmitter fallback) -> {
           if (!Declarations.registered()) {
+            GearRigs.halo(this, loc, Vec3.UP, 0.9D, 0.35D, GearRigs.IRON, 8, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()), GearRigs.FALLBACK);
             timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
           .duration(4)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)
           .frame((f, tick, progress) -> {
-            f.dustRing(Rgb.of(0xFFFFFF), tick < 3 ? 0.9D : 0.35D, 10, 1.2F);
             if (tick == 0) {
               f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.02D)
                   .chord(Sounds.BLOCK_ANVIL_LAND, 0.2F, 1.9F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.0F);

@@ -61,8 +61,7 @@ public final class GhastLaunch extends PairAbility<GhastLaunch.Config> {
       return;
     }
     boolean fireball = e instanceof EntityDamageByEntityEvent byEntity && NetherKit.ghastFireball(byEntity.damager());
-    if (!e.isCancelled() && (fireball || NetherBlastWard.isExplosion(e.cause())) && NetherKit.inNether(player)
-        && getActiveLevel(player) > 0) {
+    if (!e.isCancelled() && (fireball || NetherBlastWard.isExplosion(e.cause())) && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false);
     }
   }

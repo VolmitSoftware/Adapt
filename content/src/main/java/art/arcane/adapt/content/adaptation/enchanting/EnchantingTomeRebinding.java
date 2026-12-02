@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -50,12 +51,14 @@ import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebinding.Config> {
+  private static final Rgb VIOLET = new Rgb(150, 90, 220);
   public static final Id ID = Id.adapt("enchanting/tome_rebinding");
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingtomerebinding.confirmation"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.enchanting.preferences.enchantingtomerebinding.sneak"), CommonPreferences.Toggle.OFF);
@@ -227,8 +230,9 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.ring(Particles.ENCHANT, (0.4D + progress) * 0.9D, 10, 1.0D);
           if (tick == 0) {
+            TradeLooks.glyphsRig(this, p.location().add(0D, 0.85D, 0D), 0.35D, 1.25D, 0.25D, true, 12, VIOLET,
+                FxKind.AESTHETIC, p);
             f.particle(Particles.CRIT, 4, 0, 0.6D, 0, 0.3D, 0.05D)
                 .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.9F, 1.2F);
           }

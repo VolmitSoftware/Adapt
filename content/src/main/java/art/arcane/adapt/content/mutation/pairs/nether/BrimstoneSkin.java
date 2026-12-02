@@ -8,19 +8,20 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
- * Nether leading Pickaxe, third ability: breaking Nether stone in the Nether builds Stone Skin's stacking resistance.
+ * Nether leading Pickaxe, third ability: breaking Nether stone builds Stone Skin's stacking resistance.
  * Mutating Pickaxe hands Stone Skin over to Eternal Pick, so the ability keeps its own stacks with Stone Skin's code.
  */
 public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
@@ -51,14 +52,17 @@ public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
       int tier = step.tier();
       cue(player.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.BRIMSTONE_HARDEN, FxArgs.builder()
               .integer("tier", tier).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
-          (FxEmitter fallback) -> fallback
-              .dome(Particles.ASH, 1.2D, Math.min(20, tier * 4))
-              .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((tier - 1) * 0.2F)));
+          (FxEmitter fallback) -> {
+            Looks.shellRig(this, player.location().add(0D, 1D, 0D), 1.2D, false, 10, new Rgb(150, 60, 30), FxKind.FUNCTIONAL,
+                player);
+            fallback.sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((tier - 1) * 0.2F));
+          });
+
     }
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Breaking Nether stone in the Nether builds stacking resistance.")
+  @ConfigDescription("Breaking Nether stone builds stacking resistance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Nether stone breaks per stack, at levels 1, 2 and 3.", impact = "Lower values harden you faster.")
     int[] blocksPerStackByLevel = {6, 4, 3};

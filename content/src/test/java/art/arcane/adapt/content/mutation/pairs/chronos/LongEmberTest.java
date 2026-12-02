@@ -51,15 +51,15 @@ class LongEmberTest {
   }
 
   @Test
-  void inTheOverworldItIsLeftAlone() {
-    bench.ability("chronos", "nether", AbilitySlot.THIRD, 3);
+  void fireResistanceInTheOverworldLastsLongerToo() {
+    bench.ability("chronos", "nether", AbilitySlot.THIRD, 1);
     WatchBench.learnTimeLord(bench);
 
     resist();
     bench.advance(3);
 
-    assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks())
-        .isLessThanOrEqualTo(1000 + (int) Math.round(1000 * WatchKit.potionExtension(bench.player)));
+    int stretched = 1000 + (int) Math.round(1000 * (WatchKit.potionExtension(bench.player) + 0.5D));
+    assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(stretched);
   }
 
   private void resist() {

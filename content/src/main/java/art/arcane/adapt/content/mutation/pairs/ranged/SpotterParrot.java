@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -22,7 +23,9 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.viewer.GlowColor;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,7 +58,7 @@ public final class SpotterParrot extends PairAbility<SpotterParrot.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ArrowShots.holds(e.item(), ArrowShots.BOW) || spotting.containsKey(player.uuid())
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || spotting.containsKey(player.uuid())
         || getActiveLevel(player) <= 0 || !hasParrot(player)) {
       return;
     }
@@ -90,7 +93,7 @@ public final class SpotterParrot extends PairAbility<SpotterParrot.Config> {
       return;
     }
     ViewerGlowPort glow = ViewerGlowPort.current();
-    if (!player.isOnline() || !ArrowShots.drawing(player) || getActiveLevel(player) <= 0 || !hasParrot(player)) {
+    if (!player.isOnline() || !ShotFilter.launcher(getConfig().launchers, player.activeItem()) || getActiveLevel(player) <= 0 || !hasParrot(player)) {
       spotting.remove(player.uuid());
       for (EntityRef outlined : spot.outlined().values()) {
         glow.unset(LAYER, outlined.uuid(), outlined.entityId(), player);
@@ -137,6 +140,8 @@ public final class SpotterParrot extends PairAbility<SpotterParrot.Config> {
 
   @ConfigDescription("With your own parrot close by, hostiles you cannot see are outlined while you draw your bow.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Blocks within which hidden hostiles are outlined at levels 1, 2 and 3.", impact = "Higher values reveal hostiles farther away.")
     double[] reachByLevel = {12D, 16D, 20D};
     @ConfigDoc(value = "Blocks from you within which your parrot must be.", impact = "Higher values let the parrot spot from farther off.")

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -27,6 +28,8 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,7 +54,7 @@ public final class SilentShot extends PairAbility<SilentShot.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0 || !hidden(player)) {
       return;
     }
@@ -114,6 +117,8 @@ public final class SilentShot extends PairAbility<SilentShot.Config> {
 
   @ConfigDescription("Arrows loosed while hidden hit with part of Assassinate's multiplier and give nothing away.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of Assassinate's multiplier a hidden arrow gets at levels 1, 2 and 3.", impact = "Higher values make hidden shots hit harder.")
     double[] multiplierShareByLevel = {0.4D, 0.6D, 0.8D};
     @ConfigDoc(value = "Assassinate's multiplier the share applies to.", impact = "Higher values make every hidden shot hit harder.")

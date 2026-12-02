@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +31,8 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -120,9 +123,12 @@ public final class SurfaceBreach extends PairAbility<SurfaceBreach.Config> {
     breach.dashes--;
     Vec3 view = player.eyeLocation().direction().normalize();
     player.setVelocity(view.multiply(getConfig().dashSpeed).withY(Math.max(0.2D, view.y() * getConfig().dashSpeed)));
+    Loc chest = player.location().add(0D, 1.0D, 0D);
+    Looks.tether(this, chest, chest.add(view.multiply(-1.4D)), 8, new Rgb(235, 240, 245), FxKind.AESTHETIC, player);
     fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .trail(Particles.CLOUD, -view.x(), -view.y(), -view.z(), 1.2D, 8)
-        .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 1.4F);
+        .particle(Particles.CLOUD, 2, 0D, 0.5D, 0D, 0.2D, 0D)
+        .sound(
+Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 1.4F);
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)

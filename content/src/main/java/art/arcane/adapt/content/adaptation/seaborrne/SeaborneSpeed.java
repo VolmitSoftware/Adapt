@@ -42,6 +42,7 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -259,18 +261,9 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
       AdaptApi.scheduler().runEntity(player, entry::end, 10L);
       return;
     }
-    timeline(player, FxKind.AESTHETIC, player)
-        .duration(10)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.BUBBLE, 0.8D - (0.5D * progress), 12, 0.1D);
-          f.dustRing(0.8D - (0.5D * progress), 8, 0.9F);
-          if (tick == 0) {
-            f.chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.45F, 1.2F, Sounds.BLOCK_CONDUIT_AMBIENT_SHORT, 0.3F, 1.4F);
-          }
-        })
-        .start();
+    Looks.gatherRig(this, player.location(), 0.8D, 1.2D, 10, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.45F, 1.2F, Sounds.BLOCK_CONDUIT_AMBIENT_SHORT, 0.3F, 1.4F);
   }
 
   private void playTrail(PlayerRef player, UUID playerId) {
@@ -285,11 +278,12 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
       return;
     }
 
-    int count = Math.min(6, 3 + (int) (speedSquared * 2D));
+    int count = Math.min(3, 1 + (int) speedSquared);
     cue(player.location(), new FxCue(SeaborneDeclarations.Cues.GRACE_TRAIL, FxArgs.builder().vector("direction", movement).build()),
         FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-            .trail(Particles.BUBBLE, -movement.x(), -movement.y(), -movement.z(), 1.4D, count)
+            .particle(Particles.BUBBLE, count, 0D, 0.4D, 0D, 0.2D, 0.02D)
             .particle(Particles.GLOW, 1, 0D, 0.4D, 0D, 0.1D, 0D));
+
     if (swimSound.isReady(playerId, 2000L)) {
       swimSound.mark(playerId);
       fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.25F, 1.1F);

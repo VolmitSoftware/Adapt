@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -17,21 +18,21 @@ final class BlockingHitCues {
 
     static void register(CueSet cues) {
         cues.cue("hard_parry", 1, BlockingHitCues::hardParry);
-        cues.cue("soften", 1, BlockingHitCues::soften);
-        cues.cue("bash_hit", 1, BlockingHitCues::bashHit);
+        cues.cue("soften", 7, BlockingHitCues::soften);
+        cues.cue("bash_hit", 6, BlockingHitCues::bashHit);
         cues.cue("chain_craft", 6, BlockingHitCues::chainCraft);
         cues.cue("harness_craft", 9, BlockingHitCues::harnessCraft);
         cues.cue("shield_craft", 9, BlockingHitCues::shieldCraft);
         cues.cue("counter_pip", 12, BlockingHitCues::counterPip);
         cues.cue("ward_catch", 10, BlockingHitCues::wardCatch);
-        cues.cue("mirror_dull", 1, BlockingHitCues::mirrorDull);
+        cues.cue("mirror_dull", 10, BlockingHitCues::mirrorDull);
         cues.cue("mirror_mastery", 11, BlockingHitCues::mirrorMastery);
         cues.cue("armor_split", 1, BlockingHitCues::armorSplit);
-        cues.cue("armor_refuse", 1, BlockingHitCues::armorRefuse);
+        cues.cue("armor_refuse", 12, BlockingHitCues::armorRefuse);
         cues.cue("armor_fuse", 7, BlockingHitCues::armorFuse);
-        cues.cue("stagger", 1, BlockingHitCues::stagger);
-        cues.cue("wall_brace", 1, BlockingHitCues::wallBrace);
-        cues.cue("sheltered", 1, BlockingHitCues::sheltered);
+        cues.cue("stagger", 6, BlockingHitCues::stagger);
+        cues.cue("wall_brace", 10, BlockingHitCues::wallBrace);
+        cues.cue("sheltered", 12, BlockingHitCues::sheltered);
         cues.cue("plant_ready", 6, BlockingHitCues::plantReady);
         cues.cue("wall_fall", 14, BlockingHitCues::wallFall);
         cues.cue("wall_absorb", 1, BlockingHitCues::wallAbsorb);
@@ -47,8 +48,8 @@ final class BlockingHitCues {
         cues.cue("hunker", 1, BlockingHitCues::hunker);
         cues.cue("read_focus", 10, BlockingHitCues::readFocus);
         cues.cue("ricochet", 10, BlockingHitCues::ricochet);
-        cues.cue("cover_dash", 1, BlockingHitCues::coverDash);
-        cues.cue("sand_burst", 3, BlockingHitCues::sandBurst);
+        cues.cue("cover_dash", 7, BlockingHitCues::coverDash);
+        cues.cue("sand_burst", 12, BlockingHitCues::sandBurst);
         cues.cue("draught_share", 11, BlockingHitCues::draughtShare);
         cues.cue("hop_spring", 8, BlockingHitCues::hopSpring);
         cues.cue("snare", 12, BlockingHitCues::snare);
@@ -73,8 +74,10 @@ final class BlockingHitCues {
     /** A cushion of air flattening on the shield face and spilling round its edges. */
     private static void soften(CueKit k) {
         Vec3 facing = direction(k);
+        double share = GearMeshes.window(k, 0, 7);
+        GearMeshes.face(k, 0, GearMeshes.SWIRL, GearMeshes.WHITE, k.anchor(), facing, 0.1D + 0.3D * share, 0.3D + 0.4D * share, share * 2.0D,
+                GearMeshes.flare(share));
         if (k.at(0)) {
-            k.disc(k.brush("gust"), k.anchor(), facing, 0.15D, 5, 0.06D, -0.03D);
             k.sound("minecraft:item.shield.block", 0.75D, 0.75D);
             k.sound("minecraft:block.wool.fall", 0.4D, 1.2D);
         }
@@ -83,8 +86,10 @@ final class BlockingHitCues {
     /** The struck mob: a ring on the side the shield hit, sparks thrown out the far side, streaks along the shove. */
     private static void bashHit(CueKit k) {
         Vec3 push = direction(k);
+        double share = GearMeshes.window(k, 0, 6);
+        GearMeshes.face(k, 0, GearMeshes.SHOCK, 0xE0D8C8, k.anchor().subtract(push.multiply(0.35D)), push, 0.1D + 0.3D * share, 0.25D + 0.35D * share,
+                0.0D, GearMeshes.flare(share));
         if (k.at(0)) {
-            k.disc(k.brush("impact_ring"), k.anchor().subtract(push.multiply(0.35D)), push, 0.2D, 1, 0.0D, 0.0D);
             k.cone(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor(), push, 30.0D, 6, 0.2D, 0.4D);
             k.sound("minecraft:entity.player.attack.knockback", 0.5D, 1.2D);
         }
@@ -133,8 +138,9 @@ final class BlockingHitCues {
             if (k.during(0, slots - 1)) {
                 k.point(k.brush("guard_spark").tint(new Rgb(255, 255, 255)), notch(face, facing, k.age(), slots), Vec3.ZERO);
             }
+            GearMeshes.face(k, 0, GearMeshes.RUNES, BlockingCues.WARD.packed(), face, facing, 0.25D, 0.45D, 0.0D,
+                    GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, slots, k.lifetime() - slots))));
             if (k.at(slots)) {
-                k.disc(k.brush("ward_glyph").tint(BlockingCues.WARD), face, facing, 0.4D, 12, 0.02D, 0.0D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
             }
             return;
@@ -156,24 +162,21 @@ final class BlockingHitCues {
     private static void wardCatch(CueKit k) {
         Vec3 to = k.vector("to", k.anchor());
         Vec3 along = to.subtract(k.anchor());
+        GearMeshes.targe(k, 0, BlockingCues.WARD.packed(), k.anchor(), along, 0.35D, 0, 6);
+        GearMeshes.streak(k, 2, GearMeshes.STRAND, BlockingCues.GUARD.packed(), k.anchor(), to, 0.05D, 1, 6);
+        GearMeshes.shock(k, 3, GearMeshes.RUNES, BlockingCues.WARD.packed(), to, 0.1D, 0.4D, 6, 4);
         if (k.at(0)) {
-            k.disc(k.brush("ward_glyph").tint(BlockingCues.WARD), k.anchor(), along, 0.35D, 8, 0.0D, 0.0D);
             k.cone(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor(), along.multiply(-1.0D), 45.0D, 4, 0.1D, 0.2D);
             k.sound("minecraft:item.shield.block", 0.5D, 1.2D);
         }
-        if (k.during(1, 5)) {
-            k.point(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor().add(along.multiply(k.age() / 5.0D)), Vec3.ZERO);
-        }
-        if (k.at(6)) {
-            k.ring(k.brush("guard_spark").tint(BlockingCues.WARD), to, 0.25D, 6, 0.05D, 0.0D);
-        }
+
     }
 
     /** A spent mirror: the shield face fogs grey and a thin wisp curls off it. */
     private static void mirrorDull(CueKit k) {
         Vec3 facing = direction(k);
+        GearMeshes.face(k, 0, GearMeshes.VEIL, FOG.packed(), k.anchor(), facing, 0.0D, 0.35D, k.age() * 0.1D, 0.7D * GearMeshes.life(k, 2, 6));
         if (k.at(0)) {
-            k.disc(k.dust(FOG, 0.6F), k.anchor(), facing, 0.2D, 4, 0.0D, 0.0D);
             k.sound("minecraft:block.fire.extinguish", 0.15D, 1.8D);
         }
     }
@@ -186,7 +189,7 @@ final class BlockingHitCues {
             for (int shard = 0; shard < 3; shard++) {
                 Vec3 spoke = CueKit.turn(new Vec3(radius, 0.0D, 0.0D), k.age() * 30.0D + shard * 120.0D);
                 Vec3 at = chest.add(spoke);
-                k.line(k.brush("ward_glyph").tint(BlockingCues.WARD), at.add(0.0D, -0.15D, 0.0D), at.add(0.0D, 0.15D, 0.0D), 2, Vec3.ZERO);
+                GearMeshes.face(k, shard, GearMeshes.WARD, BlockingCues.WARD.packed(), at, spoke, 0.0D, 0.18D, 0.0D, GearMeshes.life(k, 2, 3));
             }
         }
         if (k.at(0)) {
@@ -212,9 +215,12 @@ final class BlockingHitCues {
     private static void armorRefuse(CueKit k) {
         Vec3 chest = k.at(0.0D, 1.2D, 0.0D).add(level(k).multiply(0.4D));
         Vec3 side = CueKit.side(level(k));
+        double sag = k.age() * 0.02D;
+        GearMeshes.streak(k, 0, GearMeshes.STRAND, FOG.packed(), chest.add(side.multiply(-0.2D)).add(0.0D, 0.2D - sag, 0.0D),
+                chest.add(side.multiply(0.2D)).add(0.0D, -0.2D - sag, 0.0D), 0.05D, 0, 12);
+        GearMeshes.streak(k, 1, GearMeshes.STRAND, FOG.packed(), chest.add(side.multiply(0.2D)).add(0.0D, 0.2D - sag, 0.0D),
+                chest.add(side.multiply(-0.2D)).add(0.0D, -0.2D - sag, 0.0D), 0.05D, 1, 11);
         if (k.at(0)) {
-            k.line(k.dust(FOG, 0.7F), chest.add(side.multiply(-0.2D)).add(0.0D, 0.2D, 0.0D), chest.add(side.multiply(0.2D)).add(0.0D, -0.2D, 0.0D), 5, Vec3.ZERO);
-            k.line(k.dust(FOG, 0.7F), chest.add(side.multiply(0.2D)).add(0.0D, 0.2D, 0.0D), chest.add(side.multiply(-0.2D)).add(0.0D, -0.2D, 0.0D), 5, Vec3.ZERO);
             k.sound("minecraft:block.beacon.deactivate", 1.0D, 0.77D);
         }
     }
@@ -227,7 +233,7 @@ final class BlockingHitCues {
             double t = k.age() / 5.0D;
             for (int wing = -1; wing <= 1; wing += 2) {
                 Vec3 plate = chest.add(side.multiply(wing * 0.9D * (1.0D - t)));
-                k.line(k.brush("steel_spark").tint(BlockingCues.STEEL), plate.add(0.0D, 0.2D, 0.0D), plate.add(0.0D, -0.2D, 0.0D), 3, Vec3.ZERO);
+                GearMeshes.face(k, wing < 0 ? 0 : 1, GearMeshes.TARGE, BlockingCues.STEEL.packed(), plate, side, 0.0D, 0.22D, 0.0D, 0.9D);
             }
         }
         if (k.at(0)) {
@@ -241,8 +247,10 @@ final class BlockingHitCues {
     /** The parried attacker reels: a ring on the struck face, sparks thrown behind it, streaks as it slides back. */
     private static void stagger(CueKit k) {
         Vec3 push = direction(k);
+        double share = GearMeshes.window(k, 0, 6);
+        GearMeshes.face(k, 0, GearMeshes.SHOCK, 0xE0D8C8, k.anchor().subtract(push.multiply(0.3D)), push, 0.1D + 0.3D * share, 0.25D + 0.35D * share,
+                0.0D, GearMeshes.flare(share));
         if (k.at(0)) {
-            k.disc(k.brush("impact_ring"), k.anchor().subtract(push.multiply(0.3D)), push, 0.2D, 1, 0.0D, 0.0D);
             k.cone(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor(), push, 40.0D, 8, 0.15D, 0.35D);
             k.sound("minecraft:item.shield.block", 1.0D, 0.7D);
             k.sound("minecraft:block.anvil.land", 0.35D, 1.5D);
@@ -252,16 +260,18 @@ final class BlockingHitCues {
     /** The braced shield throws a widening arc of ward behind its bearer, over the allies there. */
     private static void wallBrace(CueKit k) {
         Vec3 facing = direction(k);
+        double share = GearMeshes.window(k, 0, 10);
+        GearMeshes.wall(k, 0, GearMeshes.WARD, BlockingCues.WARD.packed(), k.at(0.0D, -1.0D, 0.0D), facing.multiply(-1.0D), 0.6D + 1.4D * share, 90.0D, 0.0D, 2.0D,
+                0.5D * GearMeshes.flare(share), 0.0D);
         if (k.at(0)) {
-            k.disc(k.brush("ward_glyph").tint(BlockingCues.WARD), k.anchor(), facing, 0.4D, 6, 0.0D, 0.0D);
             k.sound("minecraft:item.shield.block", 0.6D, 1.3D);
         }
     }
 
     /** The sheltered ally: a ward dome over the head with sparks glancing off it. */
     private static void sheltered(CueKit k) {
+        k.mesh(0, Shells.dome(GearMeshes.WARD, k.at(0.0D, 0.3D, 0.0D), 0.6D).tint(BlockingCues.WARD.packed()).alpha(0.6D * GearMeshes.life(k, 3, 6)));
         if (k.at(0)) {
-            k.sphere(k.brush("ward_glyph").tint(BlockingCues.WARD), k.at(0.0D, 0.3D, 0.0D), 0.6D, 8, 0.0D, true);
             k.sound("minecraft:block.amethyst_block.hit", 0.5D, 1.5D);
         }
     }
@@ -281,15 +291,14 @@ final class BlockingHitCues {
         Vec3 facing = CueKit.flat(k.vector("facing", k.look()));
         Vec3 side = CueKit.side(facing.lengthSquared() > 1.0E-6D ? facing : new Vec3(0.0D, 0.0D, 1.0D));
         double half = Math.max(1, k.integer("width", 3)) / 2.0D;
+        double height = 0.5D - Math.min(6, k.age()) * 0.25D;
+        GearMeshes.strand(k, 0, GearMeshes.STRAND, BlockingCues.WARD.packed(), k.anchor().add(side.multiply(-half)).add(0.0D, height, 0.0D),
+                k.anchor().add(side.multiply(half)).add(0.0D, height, 0.0D), 0.08D, GearMeshes.life(k, 1, 8), 0.0D);
         if (k.at(0)) {
-            k.line(k.brush("guard_spark").tint(BlockingCues.WARD), k.anchor().add(side.multiply(-half)).add(0.0D, 0.5D, 0.0D),
-                    k.anchor().add(side.multiply(half)).add(0.0D, 0.5D, 0.0D), 8, new Vec3(0.0D, 0.04D, 0.0D));
             k.sound("minecraft:item.shield.block", 0.7D, 1.2D);
         }
-        if (k.during(1, 6)) {
-            double height = 0.5D - k.age() * 0.25D;
-            k.line(k.block(Id.minecraft("tinted_glass")), k.anchor().add(side.multiply(-half)).add(0.0D, height, 0.0D),
-                    k.anchor().add(side.multiply(half)).add(0.0D, height, 0.0D), 4, new Vec3(0.0D, -0.05D, 0.0D));
+        if (k.during(1, 6) && k.every(2)) {
+            k.scatter(k.block(Id.minecraft("tinted_glass")), k.anchor().add(0.0D, height, 0.0D), 3, half, 0.02D);
         }
         if (k.at(2)) {
             k.sound("minecraft:block.glass.break", 0.5D, 1.3D);
@@ -311,9 +320,12 @@ final class BlockingHitCues {
     private static void breach(CueKit k) {
         Vec3 into = direction(k);
         Id block = k.id("block", null);
+        double share = GearMeshes.window(k, 0, 7);
+        GearMeshes.face(k, 0, GearMeshes.SHOCK, 0xC8C0B0, k.anchor().subtract(into.multiply(0.51D)), into, 0.05D, 0.25D + 0.35D * share, 0.0D,
+                GearMeshes.flare(share));
         if (k.at(0)) {
             k.cone(k.block(block), k.anchor().subtract(into.multiply(0.5D)), into.multiply(-1.0D), 35.0D, 10, 0.12D, 0.3D);
-            k.disc(k.brush("impact_ring"), k.anchor().subtract(into.multiply(0.51D)), into, 0.2D, 1, 0.0D, 0.0D);
+
             k.sound("minecraft:block.stone.break", 1.0D, 0.7D);
         }
         if (k.at(6)) {
@@ -334,10 +346,8 @@ final class BlockingHitCues {
     /** The caught-volley shot leaves the bow in a tight corkscrew of sparks. */
     private static void volleyCrit(CueKit k) {
         Vec3 aim = direction(k);
-        if (k.during(0, 3)) {
-            k.spiral(k.brush("guard_spark").tint(BlockingCues.GUARD), k.anchor().add(aim.multiply(0.6D + k.age() * 0.5D)), aim, 0.15D, 0.5D, 1.0D, 4,
-                    k.age() * 90.0D, 0.0D, 0.0D);
-        }
+        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, BlockingCues.GUARD.packed(), k.anchor().add(aim.multiply(0.4D + k.age() * 0.4D)), aim, 0.16D, 0.7D,
+                k.age() * 1.2D, GearMeshes.life(k, 1, 4));
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.crit", 0.5D, 1.3D);
         }
@@ -356,9 +366,7 @@ final class BlockingHitCues {
         if (k.at(0)) {
             k.sound("minecraft:block.rooted_dirt.break", 0.4D, 0.8D);
         }
-        if (k.at(6)) {
-            k.ring(k.brush("dustwave"), k.at(0.0D, -0.45D, 0.0D), 0.5D, 8, 0.06D, 0.0D);
-        }
+        GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xD0C8B8, k.at(0.0D, -0.45D, 0.0D), 0.3D, 0.9D, 6, 6);
     }
 
     /** The attacker catches fire: a flare, then flames winding up round it. */
@@ -439,10 +447,10 @@ final class BlockingHitCues {
         Vec3 to = k.vector("to", k.anchor());
         Vec3 along = to.subtract(k.anchor());
         Vec3 kink = CueKit.side(along).multiply(0.2D);
-        if (k.during(0, 3)) {
-            Vec3 from = k.anchor().add(along.multiply(k.age() / 4.0D)).add(kink.multiply(k.age() % 2 == 0 ? 1.0D : -1.0D));
-            Vec3 next = k.anchor().add(along.multiply((k.age() + 1) / 4.0D)).add(kink.multiply(k.age() % 2 == 0 ? -1.0D : 1.0D));
-            k.line(k.brush("guard_spark").tint(new Rgb(255, 255, 255)), from, next, 4, Vec3.ZERO);
+        for (int leg = 0; leg < 4; leg++) {
+            Vec3 from = k.anchor().add(along.multiply(leg / 4.0D)).add(kink.multiply(leg == 0 ? 0.0D : leg % 2 == 0 ? 1.0D : -1.0D));
+            Vec3 next = k.anchor().add(along.multiply((leg + 1) / 4.0D)).add(kink.multiply(leg == 3 ? 0.0D : leg % 2 == 0 ? -1.0D : 1.0D));
+            GearMeshes.streak(k, leg, GearMeshes.STRAND, 0xF4F8FF, from, next, 0.05D, leg, 6);
         }
         if (k.at(0)) {
             k.sound("minecraft:block.chain.hit", 0.5D, 1.5D);
@@ -456,9 +464,9 @@ final class BlockingHitCues {
     /** Pushing off for cover: dust kicked back from the feet and streaks trailing the dash. */
     private static void coverDash(CueKit k) {
         Vec3 dash = direction(k);
+        GearMeshes.slash(k, 0, 0xE0D8C8, k.at(0.0D, 0.05D, 0.0D), Vec3.UP, dash.multiply(-1.0D), 0.6D, 90.0D, 30.0D, 0, 7);
         if (k.at(0)) {
             k.cone(k.brush("gust"), k.at(0.0D, 0.1D, 0.0D), dash.multiply(-1.0D).add(0.0D, 0.3D, 0.0D), 35.0D, 5, 0.1D, 0.2D);
-            k.arc(k.brush("scuff"), k.at(0.0D, 0.05D, 0.0D), dash.multiply(-1.0D), 0.3D, 90.0D, 5, 0.05D, 0.0D);
             k.sound("minecraft:item.shield.block", 0.7D, 1.4D);
         }
     }
@@ -471,9 +479,7 @@ final class BlockingHitCues {
             k.cone(k.block(block), k.at(0.0D, -0.4D, 0.0D), Vec3.UP, 55.0D, 14, 0.2D, 0.4D);
             k.sound("minecraft:block.sand.break", 1.0D, 0.8D);
         }
-        if (k.at(2)) {
-            k.ring(k.block(block), k.at(0.0D, -0.4D, 0.0D), radius * 0.4D, 12, 0.12D, 0.02D);
-        }
+        GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xE8D8A8, k.at(0.0D, -0.4D, 0.0D), radius * 0.2D, radius * 0.8D, 1, 11);
     }
 
     /** Shared draught: bubbles in the shared effects' colour wind up the ally and pop at the top. */
@@ -489,10 +495,11 @@ final class BlockingHitCues {
     /** A coil sprung at the feet against the hop, with a puff ring. */
     private static void hopSpring(CueKit k) {
         Vec3 back = direction(k);
+        double share = GearMeshes.window(k, 0, 8);
+        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, 0xA8E890, k.at(0.0D, 0.1D, 0.0D), back.multiply(-1.0D).add(0.0D, 0.4D, 0.0D), 0.2D,
+                0.5D * (1.0D - 0.5D * share), share * 3.0D, GearMeshes.flare(share));
+        GearMeshes.shock(k, 1, GearMeshes.SHOCK, 0xF0F0F0, k.anchor(), 0.15D, 0.6D, 0, 8);
         if (k.at(0)) {
-            k.spiral(k.brush("spring", "minecraft:cloud"), k.at(0.0D, 0.1D, 0.0D), back.multiply(-1.0D).add(0.0D, 0.4D, 0.0D), 0.2D, 0.5D, 2.0D, 8, 0.0D,
-                    0.0D, 0.0D);
-            k.ring(k.brush("gust"), k.at(0.0D, 0.05D, 0.0D), 0.3D, 8, 0.1D, 0.0D);
             k.sound("minecraft:block.piston.extend", 0.3D, 1.8D);
         }
     }
@@ -508,8 +515,12 @@ final class BlockingHitCues {
         if (k.at(0)) {
             k.sound("minecraft:block.tripwire.click_on", 0.8D, 0.8D);
         }
+        double knot = GearMeshes.window(k, 6, 6);
+        if (knot >= 0.0D) {
+            k.mesh(0, WorldMeshes.band(GearMeshes.ROPE, k.at(0.0D, 0.5D, 0.0D), 0.24D, 0.0D, 0.1D).segments(16).repeat(3.0D)
+                    .alpha(GearMeshes.flare(knot)));
+        }
         if (k.at(7)) {
-            k.ring(k.dust(ROPE, 1.0F), k.at(0.0D, 0.55D, 0.0D), 0.22D, 8, 0.0D, 0.0D);
             k.sound("minecraft:block.tripwire.attach", 0.6D, 0.9D);
         }
     }
@@ -527,10 +538,8 @@ final class BlockingHitCues {
     /** Cleave carried through: a sweep arc swung across each struck mob, chips falling from its far edge. */
     private static void cleaveArc(CueKit k) {
         Vec3 swing = direction(k);
-        if (k.during(0, 2)) {
-            k.arc(k.brush("steel_spark").tint(BlockingCues.STEEL), k.anchor().subtract(swing.multiply(0.5D)), swing, 0.7D, 50.0D + k.age() * 45.0D,
-                    4 + k.age() * 2, 0.0D, 0.0D);
-        }
+        GearMeshes.slash(k, 0, BlockingCues.STEEL.packed(), k.anchor().subtract(swing.multiply(0.5D)), GearMeshes.lean(swing, 20.0D), swing, 0.8D,
+                90.0D, 90.0D, 0, 6);
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.sweep", 0.6D, 1.1D);
         }

@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -169,9 +170,10 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
         FxPriority.GAMEPLAY, cause, (FxEmitter emitter) -> {
           emitter.dustBurst(withered ? PLAGUE_WITHER : PLAGUE_POISON, 8, radius * 0.35, 1.2F);
           emitter.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6, 0, radius * 0.3, 0.02);
-          for (Loc host : hosts) {
-            emitter.line(Particles.SPORE_BLOSSOM_AIR, host.x(), host.y() + 1.0, host.z(), 4);
+          for (Loc host : hosts.subList(0, Math.min(6, hosts.size()))) {
+            Looks.tetherRig(owner, from, host.add(0, 1.0, 0), 8, withered ? PLAGUE_WITHER : PLAGUE_POISON, FxKind.AESTHETIC, cause);
           }
+
           emitter.chord(Sounds.ENTITY_ZOMBIE_INFECT, 0.6F, 1.4F, Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 1.0F);
         });
   }

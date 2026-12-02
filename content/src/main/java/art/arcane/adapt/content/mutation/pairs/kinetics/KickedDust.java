@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -78,7 +78,7 @@ public final class KickedDust extends PairAbility<KickedDust.Config> {
             FxArgs.builder().color("tint", DUST).number("height", 2.5D).build(), p);
       }
     }
-    cue(p.location(), new FxCue(CUE_DUST, KineticsKit.args(this).number("radius", getConfig().radius * 0.8D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.POOF, getConfig().radius * 0.6D, 16, 0.3D));
+    cue(p.location(), new FxCue(CUE_DUST, KineticsKit.args(this).number("radius", getConfig().radius * 0.8D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> MotionRigs.gust(this, p.location(), 0.4D, getConfig().radius * 0.8D, 10, Rgb.of(0xD6C48C), FxKind.AESTHETIC, p));
     return Outcome.INSTANT;
   }
 

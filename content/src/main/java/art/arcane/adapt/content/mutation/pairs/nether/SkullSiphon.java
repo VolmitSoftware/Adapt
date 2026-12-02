@@ -22,6 +22,7 @@ import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -33,6 +34,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Nether leading TragOul, first ability: a wither skull you throw drinks from what it hits: part of its damage heals
@@ -125,9 +127,10 @@ public final class SkullSiphon extends PairAbility<SkullSiphon.Config> {
         && ShockPort.current().shock(at, new ShockSpec(radius, 0.4D, 8, player))) {
       return;
     }
+    Looks.wave(this, at, 0.3D, radius, 10, new Rgb(70, 210, 220), FxKind.AESTHETIC, player);
     fx(at.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.SOUL, radius, 18, 0.2D)
-        .sound(Sounds.ENTITY_WITHER_HURT, 0.6F, 0.8F);
+        .sound(
+Sounds.ENTITY_WITHER_HURT, 0.6F, 0.8F);
   }
 
   @ConfigDescription("Skull hits heal you and fill your blood reservoir; at the top level skull kills burst.")

@@ -8,7 +8,6 @@ import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.content.minion.ServantPack;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -91,8 +91,8 @@ public final class BoneSentinel extends ServantRaiseAbility<BoneSentinel.Config>
         : (int) Math.min(Integer.MAX_VALUE, Math.max(20L, (expires - System.currentTimeMillis()) / 50L));
     if (!TragoulCues.anchor(TragOulDeclarations.ANCHOR_SENTINEL, sentinel.uuid().toString(), anchor,
         FxCue.of(TragOulDeclarations.CUE_SENTINEL_POST), postTicks)) {
-      fx(anchor.add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .ring(Particles.WHITE_ASH, 1D, 12, 0.1D);
+      ElementLooks.spikes(this, anchor, ElementLooks.Spike.BONE, 1D, 0.6D, false, 14, null, FxKind.AESTHETIC, player);
+
     }
     fx(anchor.add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.7F);

@@ -893,6 +893,7 @@ public final class FrameCodec {
     out.string(adaptation.skillId(), ID);
     out.string(adaptation.name(), TEXT);
     out.string(adaptation.description(), TEXT);
+    out.string(adaptation.usage(), TEXT);
     writeIcon(out, adaptation.icon());
     out.bool(adaptation.enabled());
     out.varInt(adaptation.maxLevel());
@@ -913,6 +914,7 @@ public final class FrameCodec {
     return new AdaptationView(
         in.string(ID),
         in.string(ID),
+        in.string(TEXT),
         in.string(TEXT),
         in.string(TEXT),
         readIcon(in),

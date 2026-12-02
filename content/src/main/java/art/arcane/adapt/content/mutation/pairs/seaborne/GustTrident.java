@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -19,6 +20,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Seaborne leading Kinetics, third ability: a thrown trident hit throws the mobs around its target back in a Windburst. */
@@ -71,9 +73,12 @@ public final class GustTrident extends PairAbility<GustTrident.Config> {
     if (SeaborneKit.shock(target.location(), byLevel(getConfig().radiusByLevel, level), getConfig().strength, player)) {
       return Outcome.INSTANT;
     }
+    Looks.wave(this, target.location(), 0.4D, byLevel(getConfig().radiusByLevel, level), 10, new Rgb(230, 240, 245),
+        FxKind.AESTHETIC, player);
     fx(target.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.GUST, byLevel(getConfig().radiusByLevel, level), 16, 0D)
-        .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.1F);
+        .particle(Particles.GUST, 2, 0D, 0D, 0D, 0.3D, 0D)
+        .sound(
+Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.1F);
     return Outcome.INSTANT;
   }
 

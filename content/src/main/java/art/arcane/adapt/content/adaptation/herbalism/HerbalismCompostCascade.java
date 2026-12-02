@@ -43,6 +43,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -240,14 +241,12 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
           FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
           });
     } else {
+      NatureLooks.creepRig(this, center.add(0, -0.5D, 0), visualRadius, 0.6D, 14, NatureLooks.MOSS, FxKind.AESTHETIC, p);
       timeline(center, FxKind.AESTHETIC, p)
           .duration(8)
           .priority(FxPriority.TRANSITION)
           .cullRadius(20)
           .frame((fx, tick, progress) -> {
-            double r = 0.4D + ((visualRadius - 0.4D) * (1.0D - progress));
-            fx.dome(Particles.SPORE_BLOSSOM_AIR, r, 8);
-            fx.ring(Particles.COMPOSTER, r * 0.85D, 8, 0.2D);
             if (tick == 0) {
               fx.sound(Sounds.BLOCK_COMPOSTER_FILL, 0.8F, 1.25F);
             } else if (tick == 1) {
@@ -261,10 +260,11 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
 
     if (updatedLevel >= MAX_COMPOST_LEVEL) {
       HerbalismFidelity.cue(this, center, "compost_ready", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-          (FxEmitter fx) -> fx
-              .dustRing(new Rgb(120, 230, 120), 1.2D, 16, 1.1F)
-              .column(Particles.VILLAGER_HAPPY, 10, 1.4D)
-              .chord(Sounds.BLOCK_COMPOSTER_READY, 1.0F, 1.12F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F));
+          (FxEmitter fx) -> {
+            NatureLooks.bloomRig(this, center.add(0, 0.5D, 0), 0.6D, 24, new Rgb(120, 230, 120), FxKind.AESTHETIC, p);
+            fx.column(Particles.VILLAGER_HAPPY, 6, 1.4D)
+                .chord(Sounds.BLOCK_COMPOSTER_READY, 1.0F, 1.12F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F);
+          });
     }
 
     dropRewards(p, world, center, level, oldLevel, updatedLevel, state, lent ? valuableShare(state) : 1D);

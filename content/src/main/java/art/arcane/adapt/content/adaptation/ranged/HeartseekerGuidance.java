@@ -1,18 +1,25 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 /** Heartseeker's lock-on and flight, for anything that aims an arrow at a locked target. */
 public final class HeartseekerGuidance {
+  private static final double HOMING_LUNGE_RADIUS = 1.5D;
+
   private HeartseekerGuidance() {
   }
 
@@ -68,6 +75,57 @@ public final class HeartseekerGuidance {
     arrow.setVelocity(normalized.multiply(speed));
   }
 
+  /** Draws {@code accent} for {@code owner} once where the arrow flies; null draws nothing. */
+  public static void accent(ContentComponent owner, ProjectileRef arrow, @Nullable ParticleSpec accent) {
+    PlayerRef shooter = arrow.shooter() instanceof PlayerRef player ? player : null;
+    if (accent == null || !Fx.particlesAllowed(owner, FxKind.AESTHETIC, shooter)) {
+      return;
+    }
+    Loc at = arrow.location();
+    AdaptApi.platform().fx().particle(at.world(), accent, at.x(), at.y(), at.z(), 1, 0D, 0D, 0D, 0D);
+  }
+
+  /**
+   * Bends the fired arrow itself toward the middle of {@code target} by up to {@code degreesPerTick} a tick for
+   * {@code ticks}, flying at {@code speed} and facing along its flight. It stops once the arrow strikes or lands, or
+   * either one is gone.
+   */
+  public static void home(ProjectileRef arrow, EntityRef target, double degreesPerTick, int ticks, double speed) {
+    if (ticks > 0) {
+      AdaptApi.scheduler().runEntity(arrow, () -> homeStep(arrow, target, degreesPerTick, ticks, speed), 1L);
+    }
+  }
+
+  private static void homeStep(ProjectileRef arrow, EntityRef target, double degreesPerTick, int ticks, double speed) {
+    if (!arrow.isValid() || arrow.isDead() || arrow.isInBlock() || arrow.isOnGround() || !target.isValid()
+        || target.isDead() || !target.world().uid().equals(arrow.world().uid())
+        || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(target))) {
+      return;
+    }
+    Vec3 velocity = arrow.velocity();
+    if (struck(velocity.length(), speed)) {
+      return;
+    }
+    Vec3 toTarget = target.location().add(0D, target.height() * 0.5D, 0D).position()
+        .subtract(arrow.location().position());
+    double distance = toTarget.length();
+    if (distance > 0.000001D) {
+      Vec3 current = velocity.lengthSquared() <= 0.000001D ? toTarget : velocity;
+      double turnDegrees = HeartseekerFlightMath.pursuitTurnDegrees(degreesPerTick, speed, distance,
+          HOMING_LUNGE_RADIUS);
+      fly(arrow, HeartseekerFlightMath.turnTowards(current, toTarget, Math.toRadians(turnDegrees)), speed);
+    }
+    home(arrow, target, degreesPerTick, ticks - 1, speed);
+  }
+
+  /**
+   * Whether a steered projectile has struck something: it lost most of its speed, as a trident does when it hits and
+   * falls back before Loyalty carries it home. Steering it any further would fight that return.
+   */
+  public static boolean struck(double speed, double steeredSpeed) {
+    return steeredSpeed > 0.000001D && speed < steeredSpeed * 0.3D;
+  }
+
   /**
    * One tick of seeking flight from {@code position} toward {@code target}: an opening arc that bends from the launch
    * direction, then a direct chase that turns harder once inside the lunge radius.
@@ -90,6 +148,46 @@ public final class HeartseekerGuidance {
         ? arc.lungeTurnDegreesPerTick()
         : arc.turnDegreesPerTick();
     return new Turn(HeartseekerFlightMath.turnTowards(direction, desired, Math.toRadians(turnDegrees)), active);
+  }
+
+  /**
+   * One tick of a seeking arrow's chase from {@code position} toward {@code target}, shared by the flight and its
+   * preview: the opening arc while it lasts, then a pursuit that turns tight enough to close on a near mark, looping
+   * over the top when {@code loopingBack} returns it to the mob it just passed through.
+   */
+  public static Chase chase(Arc arc, Vec3 velocity, Vec3 position, Vec3 target, Vec3 arcOrigin, Vec3 arcDirection,
+                            double arcTraveled, boolean arcActive, boolean loopingBack, double speed,
+                            double elapsedTicks) {
+    Vec3 toTarget = target.subtract(position);
+    double distance = toTarget.length();
+    Vec3 current = velocity.lengthSquared() <= 0.000001D ? toTarget : velocity;
+    if (distance <= 0.000001D) {
+      Vec3 heading = current.lengthSquared() <= 0.000001D ? new Vec3(0D, 0D, 1D) : current.normalize();
+      return new Chase(heading, heading, false, 0D);
+    }
+    boolean active = arcOrigin != null && arcDirection != null
+        && HeartseekerFlightMath.initialArcContinues(arcActive, arcTraveled, arc.initialArcDistance(), distance,
+        arc.lungeRadius());
+    Vec3 desired = active
+        ? HeartseekerFlightMath.quadraticArcGuidance(arcOrigin, arcDirection, target, arcTraveled,
+            arc.initialArcControlDistance(), arc.initialArcDistance())
+        : toTarget.multiply(1D / distance);
+    current = current.normalize();
+    if (loopingBack && distance > arc.lungeRadius()) {
+      desired = HeartseekerFlightMath.overTheTop(current, desired);
+    }
+    double turnDegrees = !active && (distance <= arc.lungeRadius() || loopingBack)
+        ? arc.lungeTurnDegreesPerTick()
+        : arc.turnDegreesPerTick();
+    if (!active) {
+      turnDegrees = HeartseekerFlightMath.pursuitTurnDegrees(turnDegrees, speed, distance, arc.lungeRadius());
+    }
+    Vec3 direction = HeartseekerFlightMath.turnTowards(current, desired, Math.toRadians(turnDegrees * elapsedTicks));
+    return new Chase(direction, desired, active, distance);
+  }
+
+  /** A chase step: the new heading, the heading it turned toward, and whether the opening arc still runs. */
+  public record Chase(Vec3 direction, Vec3 desired, boolean arcActive, double distance) {
   }
 
   public record Arc(double initialArcDistance, double initialArcControlDistance, double lungeRadius,

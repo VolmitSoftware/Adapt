@@ -66,6 +66,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.content.fx.TradeLooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +76,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Config> {
+  private static final Rgb DULL = new Rgb(120, 120, 120);
+  private static final Rgb SONAR_GLOW = new Rgb(159, 232, 255);
   public static final Id ID = Id.adapt("pickaxe/quarry_sense");
   private static final int MAX_SCAN_RADIUS = 32;
   private static final int MAX_BLOCK_CHECKS_PER_ACTIVATION = 4096;
@@ -278,28 +281,30 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   private void showEmptyScan(PlayerRef p) {
     cue(p.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_SENSE_EMPTY, FxArgs.EMPTY), FxPriority.TRANSITION,
-        FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
-        .particle(Particles.SMOKE, 12, 0, 0, 0, 0.22, 0.02)
-        .ring(Particles.SMOKE, 0.6D, 10, 0)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.75f));
+        FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
+          TradeLooks.pingRig(this, p.location(), 0.3D, 1.1D, 10, DULL, FxKind.FUNCTIONAL, p);
+          fallback.particle(Particles.SMOKE, 6, 0, 0, 0, 0.22, 0.02)
+              .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.75f);
+        });
   }
 
   private void showSuccessfulScan(PlayerRef p, int scanRadius, int oreCount) {
     if (MarkPort.current().renders(p)) {
       cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_SONAR, FxArgs.builder().number("radius", scanRadius)
               .integer("ticks", SONAR_TICKS).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p,
-          (FxEmitter fallback) -> fallback.ring(Particles.GLOW, 1.0D, 12, 0));
+          (FxEmitter fallback) -> TradeLooks.pingRig(this, p.location(), 0.5D, Math.min(8D, scanRadius * 0.5D), 20,
+              SONAR_GLOW, FxKind.FUNCTIONAL, p));
       fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.9f, 1.6f);
       xp(p, oreCount * getConfig().xpPerFoundOre);
       addStat(p, "pickaxe.quarry-sense.scans", 1);
       return;
     }
+    TradeLooks.ping(this, p.location(), 0.5D, Math.min(8D, scanRadius * 0.5D), 20, SONAR_GLOW, FxKind.FUNCTIONAL, p);
     timeline(p.location().add(0, 1, 0), FxKind.FUNCTIONAL, p)
         .duration(8)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(Math.min(48, scanRadius + 8))
         .frame((fxE, tick, progress) -> {
-          fxE.dome(Particles.GLOW, scanRadius * 0.5D * progress, Math.min(48, 12 + scanRadius));
           if (tick == 0 || tick == 3 || tick == 6) {
             fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, (float) (1.0D + (progress * 0.8D)));
           }

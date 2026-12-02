@@ -1,8 +1,6 @@
 package art.arcane.adapt.content.golem.plinth;
 
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.golem.GolemRuneType;
-import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -22,13 +20,13 @@ class InfusionTintTest {
     for (GolemRuneType aspect : GolemRuneType.values()) {
       InfusionTint tint = InfusionTint.of(aspect);
       assertThat(tint).as("%s", aspect).isNotNull();
-      assertThat(tint.dust()).as("%s", aspect).hasSize(1);
+      assertThat(tint.colors()).as("%s", aspect).hasSize(1);
       assertThat(colors.add(tint.color())).as("%s has a colour of its own", aspect).isTrue();
     }
     InfusionTint heart = InfusionTint.of(infusion("golemancy:masterwork_heart"));
-    assertThat(heart.dust()).hasSize(InfusionVortex.ARMS);
-    for (ParticleData.Dust dust : heart.dust()) {
-      assertThat(colors.add(dust.color())).as("prismatic heart colour %s", dust.color()).isTrue();
+    assertThat(heart.colors()).hasSize(InfusionVortex.ARMS);
+    for (Rgb color : heart.colors()) {
+      assertThat(colors.add(color)).as("prismatic heart colour %s", color).isTrue();
     }
   }
 
@@ -41,17 +39,6 @@ class InfusionTintTest {
     assertThat(hue(GolemRuneType.ORDER)).as("gold").matches(c -> c.red() > 200 && c.green() > 150 && c.blue() < 100);
     assertThat(hue(GolemRuneType.ENTROPY)).as("purple").matches(c -> c.red() > c.green() && c.blue() > c.green() && c.blue() > 150);
     assertThat(hue(GolemRuneType.BULWARK)).as("obsidian violet").matches(c -> c.blue() > c.green() && c.red() > c.green() && c.blue() < 140);
-    assertThat(InfusionTint.of(GolemRuneType.SWIFTNESS).accent()).isEqualTo(Particles.CLOUD);
-    assertThat(InfusionTint.of(GolemRuneType.EMBER).accent()).isEqualTo(Particles.FLAME);
-    assertThat(InfusionTint.of(GolemRuneType.TIDE).accent()).isEqualTo(Particles.BUBBLE_POP);
-  }
-
-  @Test
-  void accentParticlesNeedNoData() {
-    for (GolemRuneType aspect : GolemRuneType.values()) {
-      assertThat(InfusionTint.of(aspect).accent().data()).as("%s", aspect).isInstanceOf(ParticleData.None.class);
-    }
-    assertThat(InfusionTint.of(infusion("golemancy:masterwork_heart")).accent().data()).isInstanceOf(ParticleData.None.class);
   }
 
   @Test
@@ -65,28 +52,13 @@ class InfusionTintTest {
   }
 
   @Test
-  void dustCyclesThroughThePrismaticColours() {
+  void armsCycleThroughThePrismaticColours() {
     InfusionTint heart = InfusionTint.of(infusion("golemancy:masterwork_heart"));
-    assertThat(heart.dust(0)).isSameAs(heart.dust(InfusionVortex.ARMS));
-    assertThat(heart.dust(1)).isNotSameAs(heart.dust(0));
-    assertThat(heart.dust(-1)).isSameAs(heart.dust(InfusionVortex.ARMS - 1));
+    assertThat(heart.color(0)).isEqualTo(heart.color(InfusionVortex.ARMS));
+    assertThat(heart.color(1)).isNotEqualTo(heart.color(0));
+    assertThat(heart.color(-1)).isEqualTo(heart.color(InfusionVortex.ARMS - 1));
     InfusionTint tide = InfusionTint.of(GolemRuneType.TIDE);
-    assertThat(tide.dust(3)).isSameAs(tide.dust(0));
-    assertThat(tide.color()).isEqualTo(tide.dust(0).color());
-  }
-
-  @Test
-  void trailDustSharesTheColourAtASmallerSize() {
-    for (GolemRuneType aspect : GolemRuneType.values()) {
-      InfusionTint tint = InfusionTint.of(aspect);
-      assertThat(tint.trail()).hasSameSizeAs(tint.dust());
-      assertThat(tint.trail(0).color()).as("%s", aspect).isEqualTo(tint.color());
-      assertThat(tint.trail(0).size()).as("%s", aspect).isLessThan(tint.dust(0).size());
-    }
-    InfusionTint heart = InfusionTint.of(infusion("golemancy:masterwork_heart"));
-    for (int index = 0; index < InfusionVortex.ARMS; index++) {
-      assertThat(heart.trail(index).color()).isEqualTo(heart.dust(index).color());
-    }
+    assertThat(tide.color(3)).isEqualTo(tide.color());
   }
 
   private static Rgb hue(GolemRuneType aspect) {

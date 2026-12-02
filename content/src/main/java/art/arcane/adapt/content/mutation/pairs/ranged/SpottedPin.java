@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +28,8 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -63,7 +67,7 @@ public final class SpottedPin extends PairAbility<SpottedPin.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -83,7 +87,8 @@ public final class SpottedPin extends PairAbility<SpottedPin.Config> {
     RangedSnares.pin(this, target, getConfig().pinAmplifier, getConfig().pinTicks);
     RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
     cue(target, FxCue.of(RangedPairCues.SPOTTED_PIN), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.7D, 10, 0.1D));
+        (FxEmitter emitter) -> GearRigs.halo(this, target.location().add(0D, 0.2D, 0D), Vec3.UP, 0.9D, 0.45D,
+            GearRigs.IRON, 10, FxKind.AESTHETIC, use.player(), GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 
@@ -92,6 +97,8 @@ public final class SpottedPin extends PairAbility<SpottedPin.Config> {
 
   @ConfigDescription("Your next arrow at a mob that just spotted you carries Pinning Shot at full strength.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks after being spotted in which the arrow pins, at levels 1, 2 and 3.", impact = "Higher values give more time to answer.")
     int[] windowTicksByLevel = {40, 60, 80};
     @ConfigDoc(value = "Slowness tier of the pin, Pinning Shot's full strength.", impact = "Higher values hold the mob more firmly.")

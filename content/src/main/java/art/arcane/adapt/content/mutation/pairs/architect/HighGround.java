@@ -11,13 +11,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Architect leading Swords, second ability: from a pillar you sneak-placed, your sword hits on mobs below you land as
@@ -89,9 +90,10 @@ public final class HighGround extends PairAbility<HighGround.Config> {
       }
     }
     cue(use.target().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.CYCLONE_ARC), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-        .ring(Particles.SWEEP_ATTACK, radius, 8, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F));
+        (FxEmitter fallback) -> {
+          Looks.waveRig(this, use.target().location(), 0.4D, radius, 8, new Rgb(236, 236, 236), FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F);
+        });
     return Outcome.INSTANT;
   }
 

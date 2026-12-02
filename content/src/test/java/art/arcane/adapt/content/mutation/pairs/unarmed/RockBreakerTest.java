@@ -59,7 +59,9 @@ class RockBreakerTest {
   private double speedBonus() {
     double total = 0D;
     for (art.arcane.adapt.platform.entity.AttributeMod modifier : bench.player.modifiers(Attributes.BLOCK_BREAK_SPEED)) {
-      total += modifier.amount();
+      if (modifier.key().toString().contains("rock")) {
+        total += modifier.amount();
+      }
     }
     return total;
   }

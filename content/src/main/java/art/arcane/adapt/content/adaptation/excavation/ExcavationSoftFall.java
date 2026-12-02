@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -150,16 +151,12 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
 
   /** The ring of dust and the soft thud of a fully cushioned landing. */
   public static void cushionRing(Adaptation<?> owner, Loc center, PlayerRef cause) {
+    TradeLooks.heave(owner, center, 0.3D, 1.5D, 0.12D, TradeLooks.ground(center), 10, FxKind.AESTHETIC, cause);
     FxTimeline.at(owner, center, FxKind.AESTHETIC, cause)
-        .duration(4)
+        .duration(1)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.CLOUD, 0.3D + (1.2D * progress), 12, 0.1D);
-          if (tick == 0) {
-            fx.sound(Sounds.BLOCK_WOOL_FALL, 0.5f, 1.2f);
-          }
-        })
+        .frame((fx, tick, progress) -> fx.sound(Sounds.BLOCK_WOOL_FALL, 0.5f, 1.2f))
         .start();
   }
 

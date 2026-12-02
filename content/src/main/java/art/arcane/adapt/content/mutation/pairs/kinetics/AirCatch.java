@@ -11,7 +11,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrapple;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -134,8 +134,10 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
       return Outcome.MISSED;
     }
     target.setVelocity(pull.normalize().multiply(getConfig().pull).withY(0.2D));
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_CATCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .line(Particles.CRIT, pull.x(), pull.y() + 1D, pull.z(), 8));
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_CATCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      Loc at = target.location().add(0D, target.height() * 0.5D, 0D);
+      Looks.tetherRig(this, at, at.add(pull.x(), pull.y() + 1D, pull.z()), 8, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, p);
+    });
     return Outcome.INSTANT;
   }
 

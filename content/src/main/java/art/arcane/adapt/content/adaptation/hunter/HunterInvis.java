@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,11 +48,13 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
+  private static final Rgb VEIL_SHADE = new Rgb(70, 50, 110);
   public static final Id ID = Id.adapt("hunter/invis");
   private static final Id HUNGER = Id.minecraft("hunger");
   private static final Id POISON = Id.minecraft("poison");
@@ -192,10 +195,10 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
     }
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
-    cue(loc, FxCue.of(HunterFidelity.CUE_VEIL), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
-        .dome(Particles.SMOKE, 1.2D, 16)
-        .ring(Particles.PORTAL, 1.0D, 12, 0.2D)
-        .chord(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.0F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.4F));
+    cue(loc, FxCue.of(HunterFidelity.CUE_VEIL), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+      Looks.shellRig(this, loc, 1.2D, false, 14, VEIL_SHADE, FxKind.AESTHETIC, p);
+      emitter.burst(Particles.SMOKE, 6, 0.5D).chord(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.0F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.4F);
+    });
   }
 
   private void starveFx(PlayerRef p) {

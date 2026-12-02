@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismRootedFooting;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -81,10 +83,11 @@ public final class RootedInAsh extends PairAbility<RootedInAsh.Config> {
       e.setDamage(left);
     }
     HerbalismRootedFooting.roots(this, player, player.location(), new Rgb(230, 110, 40), Id.adapt("ember"),
-        FxPriority.COMBAT, (FxEmitter emitter) -> emitter
-            .dustRing(new Rgb(90, 200, 190), 1.2D, 16, 1.0F)
-            .particle(Particles.SOUL, 6, 0, 0.2D, 0, 0.4D, 0.02D)
-            .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.8F));
+        FxPriority.COMBAT, (FxEmitter emitter) -> {
+          NatureLooks.creepRig(this, player.location(), 0.3D, 1.2D, 14, Id.minecraft("soul_soil"), FxKind.AESTHETIC, player);
+          emitter.particle(Particles.SOUL, 6, 0, 0.2D, 0, 0.4D, 0.02D)
+              .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.8F);
+        });
     return Outcome.INSTANT;
   }
 

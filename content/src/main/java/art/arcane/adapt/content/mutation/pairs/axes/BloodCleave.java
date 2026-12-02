@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -9,7 +10,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -133,8 +133,8 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
       return;
     }
     AdaptApi.scheduler().runEntity(aim, () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player));
-    fx(body.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, aim.location().x(), aim.location().y() + aim.height() * 0.5D, aim.location().z(), 10);
+    GearRigs.streak(this, body.add(0D, 0.5D, 0D), aim.location().add(0D, aim.height() * 0.5D, 0D).position(), Id.minecraft("red_stained_glass"),
+        0.09D, 7, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
   }
 
   @Override

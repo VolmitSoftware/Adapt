@@ -1,18 +1,27 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** The shapes every Rift cue is drawn from, so the skill keeps one look: tears, shards, threads and pulls. */
+/** The shapes every Rift cue is drawn from, so the skill keeps one look: tears, cracks, shards, threads and rings. */
 final class RiftArt {
-    static final String TEAR = "adapt:tear_edge";
     static final String SHARD = "adapt:rift_shard";
     static final String MOTE = "adapt:void_mote";
     static final String THREAD = "adapt:thread";
     static final String RIBBON = "adapt:shade_ribbon";
-    static final String STREAK = "adapt:speedline";
     static final String IMPACT = "adapt:impact_ring";
+    private static final Id RING_BAND = Shells.texture("gate_ring");
+    private static final Id TEAR_CARD = Shells.texture("rift_tear");
+    private static final Id CRACK_CARD = Shells.texture("rift_crack");
+    private static final Id THREAD_TUBE = Shells.texture("rift_thread");
+    private static final int TEAR_LINGER = 5;
+    private static final int THREAD_LINGER = 6;
+    private static final double THREAD_RADIUS = 0.035D;
+    private static final int RING_TICKS = 9;
+    private static final double RING_WIDTH = 0.25D;
     static final Rgb VOID = new Rgb(120, 60, 200);
     static final Rgb AMBER = Rgb.of(0xE0A030);
     static final Rgb CHORUS = Rgb.of(0xB070C8);
@@ -38,43 +47,33 @@ final class RiftArt {
     }
 
     /**
-     * A tear: an upright slit of {@code height} at {@code center} seen from {@code facing}, opened to {@code open} (0
-     * shut, 1 full width {@code width}). Its two edges bow apart like a lens and peel outward at {@code peel} blocks per
-     * tick, so an opening tear visibly spreads and a closing one (open falling) pinches back to a seam.
+     * A tear: an upright slit of void {@code height} tall at {@code center}, seen from {@code facing}, opened to
+     * {@code open} of its full {@code width}. Called every tick it follows the opening; once, it lingers and fades.
      */
-    static void tear(CueKit k, Vec3 center, Vec3 facing, double height, double width, double open, int points,
-                     double peel) {
-        CueKit.Brush edge = k.brush(TEAR);
-        Vec3 across = CueKit.side(unit(CueKit.flat(facing), new Vec3(0.0D, 0.0D, 1.0D)));
-        int total = k.count(points);
-        int perSide = Math.max(2, total / 2);
-        for (int index = 0; index < perSide; index++) {
-            double t = (double) index / (perSide - 1);
-            double bow = Math.sin(Math.PI * t) * width * 0.5D * Math.max(0.0D, Math.min(1.0D, open));
-            Vec3 spine = center.add(0.0D, (t - 0.5D) * height, 0.0D);
-            for (int sign = -1; sign <= 1; sign += 2) {
-                Vec3 out = across.multiply(sign);
-                k.point(edge, spine.add(out.multiply(bow)), out.multiply(peel * Math.sin(Math.PI * t)));
-            }
-        }
+    static void tear(CueKit k, Vec3 center, Vec3 facing, double height, double width, double open) {
+        tear(k, center, facing, height, width, open, 0xFFFFFF);
     }
 
-    /** A level tear lying flat, as a hole opening in the ground or overhead: a lens of edges in the plane. */
-    static void floorTear(CueKit k, Vec3 center, Vec3 along, double length, double width, double open, int points,
-                          double peel) {
-        CueKit.Brush edge = k.brush(TEAR);
+    /** As {@link #tear}, its lips tinted {@code tint}. */
+    static void tear(CueKit k, Vec3 center, Vec3 facing, double height, double width, double open, int tint) {
+        Vec3 across = CueKit.side(unit(CueKit.flat(facing), new Vec3(0.0D, 0.0D, 1.0D)));
+        MeshArt.lens(k, TEAR_CARD, center, Vec3.UP, across, height, width, open, TEAR_LINGER, tint, 0.95D);
+    }
+
+    /** A level tear lying flat, as a hole opening in the ground or overhead. */
+    static void floorTear(CueKit k, Vec3 center, Vec3 along, double length, double width, double open) {
         Vec3 forward = unit(CueKit.flat(along), new Vec3(0.0D, 0.0D, 1.0D));
-        Vec3 across = CueKit.side(forward);
-        int perSide = Math.max(2, k.count(points) / 2);
-        for (int index = 0; index < perSide; index++) {
-            double t = (double) index / (perSide - 1);
-            double bow = Math.sin(Math.PI * t) * width * 0.5D * Math.max(0.0D, Math.min(1.0D, open));
-            Vec3 spine = center.add(forward.multiply((t - 0.5D) * length));
-            for (int sign = -1; sign <= 1; sign += 2) {
-                Vec3 out = across.multiply(sign);
-                k.point(edge, spine.add(out.multiply(bow)), out.multiply(peel * Math.sin(Math.PI * t)));
-            }
-        }
+        MeshArt.lens(k, TEAR_CARD, center, forward, CueKit.side(forward), length, width, open, TEAR_LINGER, 0xFFFFFF, 0.95D);
+    }
+
+    /** A crack of void {@code length} long run out flat across the ground from {@code start} along {@code along}. */
+    static void crack(CueKit k, Vec3 start, Vec3 along, double length, double width, int ticks) {
+        MeshArt.flat(k, CRACK_CARD, start, along, length, width, ticks, 0xFFFFFF, 1.0D);
+    }
+
+    /** A shell of void shards that swells from {@code from} to {@code to} round {@code center} and thins away. */
+    static void pop(CueKit k, Vec3 center, double from, double to, int tint) {
+        MeshArt.pop(k, MeshArt.RIPPLE, center, from, to, 7, tint);
     }
 
     /** Shards flung from {@code at} along {@code direction} within {@code spread} degrees. */
@@ -82,32 +81,45 @@ final class RiftArt {
         k.cone(k.brush(SHARD), at, unit(direction, Vec3.UP), spread, count, minSpeed, maxSpeed);
     }
 
-    /**
-     * A streak of {@code particle} from {@code from} to {@code to}, every point already moving toward the far end at
-     * {@code speed}, so the line reads as travel rather than a dotted rule.
-     */
-    static void streak(CueKit k, String particle, Vec3 from, Vec3 to, int points, double speed) {
-        Vec3 span = to.subtract(from);
-        Vec3 drift = span.lengthSquared() < 1.0E-6D ? Vec3.ZERO : span.normalize().multiply(speed);
-        k.line(k.brush(particle), from, to, points, drift);
+    /** A dart of void glass that runs from {@code from} to {@code to}, read as travel. */
+    static void streak(CueKit k, Vec3 from, Vec3 to) {
+        streak(k, from, to, 0xFFFFFF);
+    }
+
+    /** As {@link #streak}, tinted {@code tint}. */
+    static void streak(CueKit k, Vec3 from, Vec3 to, int tint) {
+        MeshArt.streak(k, THREAD_TUBE, from, to, 0.07D, 6, tint);
     }
 
     /** A thread pulled taut from {@code from} to {@code to} that sags by {@code sag} blocks at its middle. */
-    static void thread(CueKit k, Vec3 from, Vec3 to, int points, double sag) {
-        CueKit.Brush brush = k.brush(THREAD);
-        int total = k.count(points);
-        Vec3 span = to.subtract(from);
-        for (int index = 0; index < total; index++) {
-            double t = total == 1 ? 0.5D : (double) index / (total - 1);
-            double dip = -4.0D * sag * t * (1.0D - t);
-            k.point(brush, from.add(span.multiply(t)).add(0.0D, dip, 0.0D), Vec3.ZERO);
-        }
+    static void thread(CueKit k, Vec3 from, Vec3 to, double sag) {
+        Vec3 middle = from.add(to.subtract(from).multiply(0.5D)).add(0.0D, -sag, 0.0D);
+        MeshArt.tube(k, THREAD_TUBE, from, middle, THREAD_RADIUS, THREAD_LINGER, 0xFFFFFF, 0.9D);
+        MeshArt.tube(k, THREAD_TUBE, middle, to, THREAD_RADIUS, THREAD_LINGER, 0xFFFFFF, 0.9D);
     }
 
+    /** A void slash: a level arc of {@code degrees} at {@code radius} round {@code center}, centred on {@code facing}. */
+    static void slash(CueKit k, Vec3 center, Vec3 facing, double radius, double degrees, int tint) {
+        MeshArt.slash(k, THREAD_TUBE, center, facing, radius, degrees, 0.24D, 7, tint);
+    }
 
-
-    /** A shock wave: a ground ring at {@code radius} racing outward at {@code outward} with shards lifting off it. */
+    /** A shock wave: a ring of ender eyes at {@code radius} racing outward at {@code outward} with a few shards lifting off it. */
     static void wave(CueKit k, Vec3 center, double radius, int points, double outward) {
-        k.ring(k.brush(SHARD), center, radius, points, outward, 0.04D);
+        ring(k, center, radius, outward);
+        k.ring(k.brush(SHARD), center, radius, Math.max(3, points / 4), outward, 0.04D);
+    }
+
+    /**
+     * A level ring of the rift's eye band at {@code radius} that runs {@code outward} blocks a tick, inward when
+     * negative, and fades as it goes.
+     */
+    static void ring(CueKit k, Vec3 center, double radius, double outward) {
+        k.flourish(RING_TICKS, (int age) -> {
+            double reach = Math.max(0.12D, radius + outward * age);
+            double strength = Math.min(Shells.ease((age + 1.0D) / 2.0D), Shells.ease((RING_TICKS - age) / 5.0D));
+            return WorldMeshes.disc(RING_BAND, center.add(0.0D, 0.03D, 0.0D), Math.max(0.02D, reach - RING_WIDTH), reach)
+                    .segments(Math.max(16, Math.min(64, (int) Math.round(reach * 20.0D))))
+                    .repeat(Math.max(1.0D, Math.round(Math.PI * reach))).turn(age * 0.08D).alpha(strength);
+        });
     }
 }

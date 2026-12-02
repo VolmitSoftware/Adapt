@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,6 +30,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.RayHit;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -54,7 +57,7 @@ public final class WeakSpot extends PairAbility<WeakSpot.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ArrowShots.holds(e.item(), ArrowShots.BOW) || getActiveLevel(player) <= 0) {
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0) {
       return;
     }
     Loc eye = player.eyeLocation();
@@ -73,7 +76,7 @@ public final class WeakSpot extends PairAbility<WeakSpot.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -119,6 +122,10 @@ public final class WeakSpot extends PairAbility<WeakSpot.Config> {
 
   @ConfigDescription("Arrows strike creatures you looked over through their thinnest armor, ignoring part of it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of the target's armor arrows ignore at levels 1, 2 and 3.", impact = "Higher values hit armored targets harder.")
     double[] armorIgnoredByLevel = {0.2D, 0.35D, 0.5D};
     @ConfigDoc(value = "Ticks a looked-over creature stays marked.", impact = "Higher values keep the weak spot known longer.")

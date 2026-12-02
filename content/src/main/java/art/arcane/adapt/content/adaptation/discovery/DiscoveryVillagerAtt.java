@@ -42,6 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.MerchantPort;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -67,6 +68,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.Config> {
+  private static final Rgb PACT_GREEN = new Rgb(80, 200, 120);
   public static final Id ID = Id.adapt("discovery/villager_att");
   public static final PlayerPreference<DiscoveryPreferences.Reserve> XP_RESERVE = DiscoveryPreferences.reserve("xp-reserve", Text.key("adapt.discovery.preferences.discoveryvillageratt.xp-reserve"));
 
@@ -261,7 +263,9 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.VILLAGER_HAPPY, 0.6D, 1.8D, 6, progress * Math.PI * 2.0D);
+          if (tick == 0) {
+            Looks.gatherRig(this, villager.location(), 0.8D, 1.8D, 8, PACT_GREEN, FxKind.AESTHETIC, player);
+          }
           if ((tick & 3) == 0) {
             f.particle(Particles.WAX_ON, 2, 0, 1.0, 0, 0.25, 0.01);
           }
@@ -269,10 +273,12 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
             f.chord(Sounds.ENTITY_VILLAGER_CELEBRATE, 1F, 1F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1.3F);
           }
         })
-        .onComplete(() -> AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-            .dustRing(new Rgb(80, 200, 120), 1.0D, 12, 1.0F)
-            .dome(Particles.VILLAGER_HAPPY, 1.5D, 24)
-            .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F)))
+        .onComplete(() -> AdaptApi.scheduler().runEntity(player, () -> {
+          Looks.shellRig(this, player.location(), 1.5D, true, 14, PACT_GREEN, FxKind.AESTHETIC, player);
+          fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+              .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.8D, 0, 0.6D, 0)
+              .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
+        }))
         .start();
   }
 

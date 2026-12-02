@@ -43,6 +43,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -59,6 +60,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -277,9 +279,10 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
 
   static void crouchFx(Adaptation<?> owner, PlayerRef p) {
     Fx.cue(owner, p, FxCue.of(AgilityMotionIds.CUE_SUPER_JUMP_CHARGE), FxPriority.GAMEPLAY,
-        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-            .ring(Particles.CLOUD, 0.5D, 6, 0.05D)
-            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.35F));
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          MotionRigs.gust(owner, p.location(), 2.0D, 0.5D, 12, Rgb.of(0xFFFFFF), FxKind.FUNCTIONAL, p);
+          fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.35F);
+        });
   }
 
   static void burstFx(Adaptation<?> owner, PlayerRef p, double apexHeight) {
@@ -289,9 +292,11 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
     FxCue cue = new FxCue(AgilityMotionIds.CUE_SUPER_JUMP, FxArgs.builder().number("apex", apexHeight)
         .number("radius", shockRadius).vector("ground", new Vec3(at.x(), at.y(), at.z()))
         .id("floor", at.world().blockAt(at).relative(BlockFace.DOWN).state().type()).build());
-    Fx.cue(owner, p, cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .column(Particles.CLOUD, 8, 1.2D)
-        .ring(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), shockRadius, 10, 0.05D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, topPitch, Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.3F, 0.7F));
+    Fx.cue(owner, p, cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.crack(owner, at, Math.min(1.6D, shockRadius), 22, FxKind.AESTHETIC, p);
+      MotionRigs.gust(owner, at, 0.4D, 0.6D + shockRadius, 8, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, p);
+      fx.particle(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), 8, 0, 0.1D, 0, 0.3D, 0.1D)
+        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, topPitch, Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.3F, 0.7F);
+    });
   }
 }

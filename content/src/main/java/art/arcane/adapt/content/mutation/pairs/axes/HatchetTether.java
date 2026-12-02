@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -10,7 +11,6 @@ import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.motion.MotionResult;
@@ -139,8 +139,11 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     player.setVelocity(pull.multiply(1D / distance).multiply(Math.min(getConfig().maxSpeed, distance * getConfig().speedPerBlock))
         .add(0D, getConfig().lift, 0D));
     player.setFallDistance(0F);
+    double pace = Math.max(0.3D, Math.min(getConfig().maxSpeed, distance * getConfig().speedPerBlock));
+    int travel = Math.max(4, Math.min(30, (int) Math.ceil(distance / pace)));
+    GearRigs.chain(this, impact, () -> player.isOnline() ? player.location().add(0D, 1.1D, 0D).position() : null, travel, FxKind.AESTHETIC, player,
+        GearRigs.EVERYONE);
     fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, impact.x(), impact.y(), impact.z(), 10)
         .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.7F, 1.3F);
     return Outcome.INSTANT;
   }

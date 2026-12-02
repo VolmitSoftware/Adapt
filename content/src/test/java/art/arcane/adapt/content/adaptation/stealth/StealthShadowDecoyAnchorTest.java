@@ -72,4 +72,13 @@ class StealthShadowDecoyAnchorTest extends EngineTestBase {
     assertThat(style.getValue().marker()).isFalse();
     verify(anchor).setInvulnerable(false);
   }
+
+  @Test
+  void ownerTrailStaysSparseWhateverTheConfigSays() {
+    assertThat(StealthShadowDecoy.trailIntervalMillis(75L)).isEqualTo(StealthShadowDecoy.MIN_TRAIL_INTERVAL_MILLIS);
+    assertThat(StealthShadowDecoy.trailIntervalMillis(900L)).isEqualTo(900L);
+    assertThat(StealthShadowDecoy.trailParticles(5)).isEqualTo(StealthShadowDecoy.MAX_TRAIL_PARTICLES);
+    assertThat(StealthShadowDecoy.trailParticles(0)).isEqualTo(1);
+    assertThat(StealthShadowDecoy.MIN_TRAIL_INTERVAL_MILLIS).isGreaterThanOrEqualTo(300L);
+  }
 }

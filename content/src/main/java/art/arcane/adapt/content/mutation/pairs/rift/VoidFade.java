@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -64,9 +65,10 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
       player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
     }
     fadedUntil.put(player.uuid(), System.currentTimeMillis() + (ticks * 50L));
-    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .burst(Particles.SMOKE, 10, 0.3D)
-        .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D));
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.burst(Particles.SMOKE, 6, 0.3D);
+      RiftCues.tearRig(this, player.location().add(0D, 1D, 0D), player.eyeLocation().direction(), player, 2D, 0.9D, 14);
+    });
     return Outcome.INSTANT;
   }
 

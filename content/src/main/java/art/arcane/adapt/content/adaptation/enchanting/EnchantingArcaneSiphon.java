@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -34,6 +35,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -167,7 +169,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     EnchantingCues.play(this, corpse, EnchantingDeclarations.CUE_SIPHON, args, FxPriority.COMBAT, killer,
         (FxEmitter fallback) -> {
           if (book) {
-            siphonFx(fallback);
+            siphonFx(fallback, corpse, killer);
           }
         });
   }
@@ -218,9 +220,9 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     return book;
   }
 
-  private static void siphonFx(FxEmitter fallback) {
+  private void siphonFx(FxEmitter fallback, Loc corpse, PlayerRef killer) {
+    Looks.gatherRig(this, corpse, 0.6D, 1.4D, 10, fallback.color(), FxKind.AESTHETIC, killer);
     fallback
-        .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0)
         .particle(Particles.CRIT, 4, 0, 0.4D, 0, 0.3D, 0.05D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.5F);
   }

@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
@@ -43,6 +46,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -56,6 +60,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -313,9 +318,13 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
 
 
   static void slideFx(Adaptation<?> owner, PlayerRef p, Loc at, Vec3 velocity) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .trail(Particles.CLOUD, -velocity.x(), 0.05D, -velocity.z(), 1.0D, 6)
-        .particle(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), 6, 0, 0.1D, 0, 0.3D, 0.05D)
-        .chord(Sounds.BLOCK_LADDER_STEP, 0.6F, 0.6F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.5F);
+    Vec3 flat = velocity.withY(0D);
+    Vec3 back = flat.lengthSquared() < 1.0E-6D ? Vec3.ZERO : flat.normalize().multiply(-1.4D);
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_SLIDE, FxArgs.builder().vector("direction", flat).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          Looks.tetherRig(owner, at.add(back.x(), 0.04D, back.z()), at.add(0D, 0.04D, 0D), 10, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, p);
+          fx.particle(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), 6, 0, 0.1D, 0, 0.3D, 0.05D)
+              .chord(Sounds.BLOCK_LADDER_STEP, 0.6F, 0.6F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.5F);
+        });
   }
 }

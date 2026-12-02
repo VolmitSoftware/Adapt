@@ -266,7 +266,8 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
           if (TragoulCues.registered()) {
             for (Shared shared : linked) {
               Loc at = shared.location();
-              tether.line(Particles.SOUL, at.x(), at.y() + 1.0, at.z(), 3);
+              tether.particle(Particles.SOUL, 1, at.x() - chest.x(), at.y() + 1.0 - chest.y(), at.z() - chest.z(), 0.1D, 0.01D);
+
             }
             return;
           }

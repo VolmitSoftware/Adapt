@@ -19,16 +19,16 @@ final class KineticsPairCuesB {
     }
 
     static void register(CueSet cues) {
-        cues.cue("pack_land", 1, KineticsPairCuesB::packLand);
-        cues.cue("pack_launch", 1, KineticsPairCuesB::packLaunch);
-        cues.cue("phase_lunge", 3, KineticsPairCuesB::phaseLunge);
-        cues.cue("pinned_stride", 1, KineticsPairCuesB::pinnedStride);
+        cues.cue("pack_land", 8, KineticsPairCuesB::packLand);
+        cues.cue("pack_launch", 8, KineticsPairCuesB::packLaunch);
+        cues.cue("phase_lunge", 9, KineticsPairCuesB::phaseLunge);
+        cues.cue("pinned_stride", 8, KineticsPairCuesB::pinnedStride);
         cues.cue("quake_shell", 1, KineticsPairCuesB::quakeShell);
-        cues.cue("quiver_quake", 8, KineticsPairCuesB::quiverQuake);
-        cues.cue("rune_shatter", 7, KineticsPairCuesB::runeShatter);
+        cues.cue("quiver_quake", 10, KineticsPairCuesB::quiverQuake);
+        cues.cue("rune_shatter", 14, KineticsPairCuesB::runeShatter);
         cues.cue("running_edge", 1, KineticsPairCuesB::runningEdge);
         cues.cue("running_wound", 20, KineticsPairCuesB::runningWound);
-        cues.cue("sandbag_brace", 1, KineticsPairCuesB::sandbagBrace);
+        cues.cue("sandbag_brace", 10, KineticsPairCuesB::sandbagBrace);
         cues.cue("scrap_smash", 3, KineticsPairCuesB::scrapSmash);
         cues.cue("seed_land", 1, KineticsPairCuesB::seedLand);
         cues.cue("seeding_smash", 11, KineticsPairCuesB::seedingSmash);
@@ -37,36 +37,36 @@ final class KineticsPairCuesB {
         cues.cue("shadow_drop", 20, KineticsPairCuesB::shadowDrop);
         cues.cue("shield_comet", 1, KineticsPairCuesB::shieldComet);
         cues.cue("shield_glance", 6, KineticsPairCuesB::shieldGlance);
-        cues.cue("shrapnel", 1, KineticsPairCuesB::shrapnel);
+        cues.cue("shrapnel", 8, KineticsPairCuesB::shrapnel);
         cues.cue("small_fists", 1, KineticsPairCuesB::smallFists);
         cues.cue("spear_chisel", 1, KineticsPairCuesB::spearChisel);
-        cues.cue("splitting_smash", 9, KineticsPairCuesB::splittingSmash);
+        cues.cue("splitting_smash", 20, KineticsPairCuesB::splittingSmash);
         cues.cue("stepping_hop", 1, KineticsPairCuesB::steppingHop);
         cues.cue("stone_frame", 1, KineticsPairCuesB::stoneFrame);
-        cues.cue("sunder_notch", 4, KineticsPairCuesB::sunderNotch);
-        cues.cue("sweep_lunge", 5, KineticsPairCuesB::sweepLunge);
-        cues.cue("thunder_smash", 6, KineticsPairCuesB::thunderSmash);
+        cues.cue("sunder_notch", 8, KineticsPairCuesB::sunderNotch);
+        cues.cue("sweep_lunge", 8, KineticsPairCuesB::sweepLunge);
+        cues.cue("thunder_smash", 12, KineticsPairCuesB::thunderSmash);
         cues.cue("timber_quake", 1, KineticsPairCuesB::timberQuake);
         cues.cue("time_pin", 12, KineticsPairCuesB::timePin);
-        cues.cue("time_shatter", 1, KineticsPairCuesB::timeShatter);
+        cues.cue("time_shatter", 12, KineticsPairCuesB::timeShatter);
         cues.cue("tipped_spear", 1, KineticsPairCuesB::tippedSpear);
         cues.cue("titan_hurl", 8, KineticsPairCuesB::titanHurl);
         cues.cue("wall_plant_smash", 1, KineticsPairCuesB::wallPlantSmash);
-        cues.cue("wall_scuff", 1, KineticsPairCuesB::wallScuff);
-        cues.cue("wall_shove", 1, KineticsPairCuesB::wallShove);
+        cues.cue("wall_scuff", 12, KineticsPairCuesB::wallScuff);
+        cues.cue("wall_shove", 14, KineticsPairCuesB::wallShove);
         cues.cue("water_skim", 1, KineticsPairCuesB::waterSkim);
     }
 
     private static void packLand(CueKit k) {
+        MotionArt.gust(k, 0, k.anchor(), 0.25D, 1.3D, 0, 8, 0xE0D4BC);
         if (k.at(0)) {
-            CueMotifs.groundRing(k, k.brush("dustwave"), k.anchor(), 0.25D, 12, 0.2D);
             k.sound("minecraft:entity.wolf.step", 0.6D, 0.8D);
         }
     }
 
     private static void packLaunch(CueKit k) {
+        MotionArt.gust(k, 0, k.anchor(), 0.25D, 1.1D, 0, 8, MotionArt.WHITE);
         if (k.at(0)) {
-            CueMotifs.groundRing(k, k.brush("gust"), k.anchor(), 0.25D, 10, 0.18D);
             k.sound("minecraft:entity.wolf.ambient", 0.4D, 1.4D);
         }
     }
@@ -75,19 +75,19 @@ final class KineticsPairCuesB {
         Vec3 offset = new Vec3(k.number("dx", 0.0D), k.number("dy", 0.0D), k.number("dz", 0.0D));
         Vec3 axis = offset.lengthSquared() < 1.0E-6D ? k.heading() : offset.normalize();
         Vec3 far = k.anchor().add(offset);
+        int rift = 0xB070E0;
+        MotionArt.gust(k, 0, k.anchor(), axis, 0.8D, 0.25D, 0, 7, rift);
+        MotionArt.gust(k, 1, far, axis, 0.25D, 0.9D, 2, 7, rift);
         if (k.at(0)) {
-            k.disc(k.brush("tear_edge"), k.anchor(), axis, 0.6D, 14, -0.05D, 0.0D);
             k.sound("adapt:agility.phase_through", 0.7D, 0.9D);
-        }
-        if (k.at(2)) {
-            k.disc(k.brush("tear_edge"), far, axis, 0.6D, 14, 0.06D, 0.0D);
         }
     }
 
     private static void pinnedStride(CueKit k) {
         Vec3 back = k.heading().multiply(-1.0D);
+        Vec3 heel = k.at(0.0D, 0.04D, 0.0D);
+        MotionArt.thrust(k, 0, heel.add(back.multiply(0.8D)), heel, 0.07D, 0, 8, 0x5A5046);
         if (k.at(0)) {
-            k.line(k.dust(new Rgb(90, 80, 70), 1.1F), k.anchor(), k.anchor().add(back.multiply(0.7D)), 4, Vec3.ZERO);
             k.sound("minecraft:block.chain.step", 0.4D, 0.7D);
         }
     }
@@ -104,10 +104,8 @@ final class KineticsPairCuesB {
             k.sound("adapt:kinetics.anvil_thud", 0.7D, 0.9D);
             k.sound("minecraft:entity.arrow.shoot", 0.6D, 0.6D);
         }
-        if (k.during(0, 8) && k.every(2)) {
-            double reach = radius * CueMotifs.easeOut(k.age() / 8.0D);
-            k.ring(k.brush("dustwave"), k.at(0.0D, 0.1D, 0.0D), reach, (int) Math.min(36, 10 + radius * 4), 0.03D, 0.05D);
-        }
+        MotionArt.gust(k, 0, k.anchor(), 0.3D, radius, 0, 10, 0xE0D4BC);
+        MotionArt.crack(k, 1, k.anchor(), Math.min(1.4D, radius * 0.5D), 0, 10, MotionArt.WHITE);
     }
 
     /**
@@ -118,17 +116,17 @@ final class KineticsPairCuesB {
         int pieces = Math.max(1, Math.min(4, k.integer("pieces", 1)));
         double half = Math.max(0.4D, k.number("height", 1.8D) * 0.5D);
         for (int piece = 0; piece < pieces; piece++) {
-            if (!k.at(piece * 2)) {
-                continue;
-            }
             Vec3 out = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 20.0D + piece * 137.5D);
             Vec3 across = CueKit.side(out);
             double lift = pieces == 1 ? 0.2D * half : half * (0.6D - 1.0D * piece / (pieces - 1));
             Vec3 spot = k.anchor().add(out.multiply(0.4D)).add(0.0D, lift, 0.0D);
-            k.line(k.brush("rune_line").tint(RUNE), spot.subtract(across.multiply(0.25D)), spot.add(across.multiply(0.25D)), 3, Vec3.ZERO);
-            k.point(k.brush("glyph").tint(RUNE), spot, out.multiply(0.22D).add(0.0D, 0.1D, 0.0D));
-            k.cone(k.brush("lapis_mote"), spot, out.add(0.0D, 0.3D, 0.0D), 30.0D, 4, 0.1D, 0.3D);
-            k.sound(Id.minecraft("block.amethyst_cluster.break"), spot, 0.6D, 1.0D + 0.15D * piece);
+            MotionArt.thrust(k, piece, spot.subtract(across.multiply(0.3D)), spot.add(across.multiply(0.3D)), 0.06D, piece * 2, 6,
+                    RUNE.packed());
+            if (k.at(piece * 2)) {
+                k.point(k.brush("glyph").tint(RUNE), spot, out.multiply(0.22D).add(0.0D, 0.1D, 0.0D));
+                k.cone(k.brush("lapis_mote"), spot, out.add(0.0D, 0.3D, 0.0D), 30.0D, 4, 0.1D, 0.3D);
+                k.sound(Id.minecraft("block.amethyst_cluster.break"), spot, 0.6D, 1.0D + 0.15D * piece);
+            }
         }
     }
 
@@ -150,8 +148,8 @@ final class KineticsPairCuesB {
     }
 
     private static void sandbagBrace(CueKit k) {
+        MotionArt.gust(k, 0, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 1.3D, 0.4D, 0, 10, SAND.packed());
         if (k.at(0)) {
-            k.ring(k.dust(SAND, 1.4F), k.at(0.0D, 0.1D, 0.0D), 0.5D, 14, -0.04D, 0.03D);
             k.sound("minecraft:block.sand.place", 0.7D, 0.7D);
         }
     }
@@ -186,10 +184,7 @@ final class KineticsPairCuesB {
         if (k.at(0)) {
             k.sound("minecraft:block.grass.break", 0.7D, 0.7D);
         }
-        if (k.age() <= 10 && k.every(2)) {
-            double reach = 0.5D + 0.35D * k.age();
-            k.ring(k.brush("sprout"), k.at(0.0D, -0.9D, 0.0D), reach, 10 + k.age() * 2, 0.0D, 0.06D);
-        }
+        MotionArt.gust(k, 0, k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.5D, 4.0D, 0, 11, 0x8FD16A);
     }
 
     private static void seedingSprout(CueKit k) {
@@ -199,21 +194,18 @@ final class KineticsPairCuesB {
     }
 
     private static void seismicEcho(CueKit k) {
+        int window = Math.min(3, k.age() / 4);
+        MotionArt.gust(k, window % 2, k.anchor(), 0.5D, 1.0D + 0.6D * (window * 4 + 4), window * 4, 6, 0xE0D4BC);
         if (k.at(0)) {
             k.sound("adapt:kinetics.anvil_thud", 0.6D, 0.6D);
         }
         if (k.every(4) && k.age() <= 12) {
-            double reach = 1.0D + 0.6D * k.age();
-            k.ring(k.brush("dustwave"), k.at(0.0D, 0.05D, 0.0D), reach, 24, 0.02D, 0.0D);
             k.sound("minecraft:block.sculk_sensor.clicking", 0.3D, 0.6D + 0.1D * k.age());
         }
     }
 
     private static void shadowDrop(CueKit k) {
-        double strength = k.envelope(3, 6);
-        if (k.every(6)) {
-            k.ring(k.dust(SHADOW, 1.3F), k.at(0.0D, 0.05D, 0.0D), 0.6D, (int) Math.round(8 * strength), 0.0D, 0.0D);
-        }
+        MotionArt.halo(k, 0, k.at(0.0D, 0.05D, 0.0D), 0.7D, k.envelope(3, 6), SHADOW.packed());
     }
 
     private static void shieldComet(CueKit k) {
@@ -241,11 +233,11 @@ final class KineticsPairCuesB {
         Vec3 given = k.vector("direction", k.heading());
         Vec3 aim = given.lengthSquared() > 1.0E-6D ? given.normalize() : k.heading();
         double reach = Math.max(1.0D, Math.min(2.6D, k.number("distance", 2.6D)));
+        Vec3 mouth = k.anchor().add(aim.multiply(0.6D));
+        MotionArt.gust(k, 0, mouth, aim, 0.15D, 0.6D, 0, 7, 0xE0D4BC);
+        MotionArt.thrust(k, 1, mouth, k.anchor().add(aim.multiply(reach)), 0.06D, 0, 6, MotionArt.WHITE);
         if (k.at(0)) {
-            Vec3 mouth = k.anchor().add(aim.multiply(0.6D));
-            k.disc(k.brush("dustwave"), mouth, aim, 0.35D, 8, 0.08D, 0.04D);
             k.cone(CueMotifs.ground(k, "block", "rock_chip"), mouth, aim, 18.0D, 12, 0.3D, 0.7D);
-            k.line(k.brush("speedline"), mouth, k.anchor().add(aim.multiply(reach)), 6, aim.multiply(0.15D));
             k.sound("minecraft:block.stone.break", 0.7D, 1.2D);
             k.sound("minecraft:entity.snowball.throw", 0.5D, 0.6D);
         }
@@ -265,10 +257,8 @@ final class KineticsPairCuesB {
     private static void splittingSmash(CueKit k) {
         Vec3 reach = new Vec3(k.number("dx", 0.0D), 0.0D, k.number("dz", 0.0D));
         double t = Math.min(1.0D, (k.age() + 1) / 8.0D);
-        if (k.age() <= 8) {
-            Vec3 head = k.anchor().add(reach.multiply(t));
-            k.line(k.dust(new Rgb(50, 40, 34), 1.4F), k.at(0.0D, 0.03D, 0.0D), head.add(0.0D, 0.03D, 0.0D), 3 + k.age(), Vec3.ZERO);
-        }
+        MotionArt.bolt(k, 0, k.at(0.0D, 0.03D, 0.0D), k.anchor().add(reach.multiply(t)).add(0.0D, 0.03D, 0.0D), 6, 0.12D, 0.08D,
+                Double.doubleToLongBits(MotionArt.seed(k.anchor())), 0, 20, 0x3A302A);
         if (k.at(0)) {
             k.sound("adapt:kinetics.anvil_thud", 0.7D, 0.8D);
             k.sound("minecraft:block.deepslate.break", 0.6D, 0.7D);
@@ -298,14 +288,8 @@ final class KineticsPairCuesB {
         if (k.at(0)) {
             k.sound("minecraft:item.axe.scrape", 0.6D, 1.2D);
         }
-        if (k.age() <= 3) {
-            boolean down = k.age() <= 1;
-            Vec3 lip = point.add(side.multiply(down ? -0.3D : 0.3D)).add(0.0D, 0.5D, 0.0D);
-            double from = (k.age() % 2) / 2.0D;
-            Vec3 start = down ? lip.add(point.subtract(lip).multiply(from)) : point.add(lip.subtract(point).multiply(from));
-            Vec3 end = down ? lip.add(point.subtract(lip).multiply(from + 0.5D)) : point.add(lip.subtract(point).multiply(from + 0.5D));
-            k.line(k.dust(GASH, 0.9F), start, end, 5, Vec3.ZERO);
-        }
+        MotionArt.thrust(k, 0, point.add(side.multiply(-0.3D)).add(0.0D, 0.5D, 0.0D), point, 0.06D, 0, 8, GASH.packed());
+        MotionArt.thrust(k, 1, point, point.add(side.multiply(0.3D)).add(0.0D, 0.5D, 0.0D), 0.06D, 2, 6, GASH.packed());
         if (k.at(1)) {
             k.cone(k.brush("rock_chip").tint(PLATE), point, thrust.multiply(-0.5D).add(0.0D, 0.2D, 0.0D), 40.0D, 6, 0.1D, 0.25D);
         }
@@ -317,13 +301,7 @@ final class KineticsPairCuesB {
 
     private static void sweepLunge(CueKit k) {
         double reach = k.number("radius", 3.0D);
-        Vec3 heading = k.heading();
-        if (k.age() <= 4) {
-            double swing = -80.0D + 40.0D * k.age();
-            Vec3 blade = CueKit.turn(heading, swing);
-            k.line(k.brush("speedline"), k.at(0.0D, 1.0D, 0.0D).add(blade.multiply(0.5D)), k.at(0.0D, 1.0D, 0.0D).add(blade.multiply(reach)),
-                    6, blade.multiply(-0.05D));
-        }
+        MotionArt.sweep(k, 0, k.at(0.0D, 1.0D, 0.0D), k.heading(), reach, 160.0D, 0, 8, MotionArt.WHITE);
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.sweep", 0.7D, 1.0D);
         }
@@ -334,27 +312,18 @@ final class KineticsPairCuesB {
      * ground in forked fingers and steam lifts from where it struck.
      */
     private static void thunderSmash(CueKit k) {
-        CueKit.Brush bolt = k.brush("shock_arc").tint(BOLT);
         Vec3 ground = k.at(0.0D, 0.08D, 0.0D);
-        if (k.at(0)) {
-            Vec3 last = k.at(0.0D, 7.0D, 0.0D);
-            for (int fork = 1; fork <= 7; fork++) {
-                double sway = 0.6D * (1.0D - fork / 7.0D);
-                Vec3 next = k.at(k.gauss(sway), 7.0D - fork, k.gauss(sway));
-                k.line(bolt, last, next, 14, Vec3.ZERO);
-                last = next;
-            }
-            k.sound("minecraft:entity.lightning_bolt.thunder", 0.5D, 1.4D);
+        long seed = Double.doubleToLongBits(MotionArt.seed(k.anchor()));
+        int bolt = BOLT.packed();
+        MotionArt.bolt(k, 0, k.at(0.0D, 7.0D, 0.0D), ground, 7, 0.6D, 0.09D, seed, 0, 8, bolt);
+        double phase = Math.floorMod((long) Math.floor(k.anchor().x() * 37.0D + k.anchor().z() * 17.0D), 72L);
+        for (int finger = 0; finger < 5; finger++) {
+            Vec3 spoke = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), phase + finger * 72.0D);
+            MotionArt.bolt(k, 8 + finger * 3, ground, ground.add(spoke.multiply(2.0D)), 3, 0.18D, 0.05D, seed + finger, 1, 10, bolt);
         }
-        if (k.during(1, 5)) {
-            double phase = Math.floorMod((long) Math.floor(k.anchor().x() * 37.0D + k.anchor().z() * 17.0D), 72L);
-            for (int finger = 0; finger < 5; finger++) {
-                Vec3 spoke = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), phase + finger * 72.0D);
-                Vec3 across = CueKit.side(spoke);
-                Vec3 from = ground.add(spoke.multiply(0.5D * (k.age() - 1))).add(across.multiply(k.gauss(0.12D)));
-                Vec3 to = ground.add(spoke.multiply(0.5D * k.age())).add(across.multiply(k.gauss(0.18D)));
-                k.line(bolt, from, to, 6, Vec3.ZERO);
-            }
+        MotionArt.crack(k, 30, k.anchor(), 1.0D, 1, 11, MotionArt.WHITE);
+        if (k.at(0)) {
+            k.sound("minecraft:entity.lightning_bolt.thunder", 0.5D, 1.4D);
         }
         if (k.at(2)) {
             k.cone(k.brush("gust"), ground, Vec3.UP, 35.0D, 5, 0.03D, 0.08D);
@@ -370,9 +339,7 @@ final class KineticsPairCuesB {
     }
 
     private static void timePin(CueKit k) {
-        if (k.every(6)) {
-            k.ring(k.brush("clock_tick"), k.anchor(), 0.7D, 8, 0.0D, 0.0D);
-        }
+        MotionArt.halo(k, 0, k.anchor(), 0.7D, MotionArt.strength(k, 0, 12, 0.5D), 0xE8C878);
         if (k.at(0)) {
             k.sound("minecraft:block.bell.resonate", 0.4D, 1.8D);
         }
@@ -380,8 +347,8 @@ final class KineticsPairCuesB {
 
     private static void timeShatter(CueKit k) {
         int cracks = Math.max(1, Math.min(8, k.integer("cracks", 1)));
+        MotionArt.crack(k, 0, k.anchor(), k.heading().multiply(-1.0D), 0.4D + 0.05D * cracks, 0, 12, 0xE8C878);
         if (k.at(0)) {
-            CueMotifs.star(k, k.brush("chrono_ring"), k.anchor(), k.heading(), 3 + cracks, 0.6D, 3);
             k.sound("minecraft:block.glass.break", 0.7D, 1.4D);
             k.sound("minecraft:block.bell.use", 0.4D, 1.6D);
         }
@@ -414,16 +381,16 @@ final class KineticsPairCuesB {
 
     private static void wallScuff(CueKit k) {
         Vec3 into = k.heading();
+        MotionArt.crack(k, 0, k.anchor().add(into.multiply(0.38D)), into.multiply(-1.0D), 0.4D, 0, 12, MotionArt.WHITE);
         if (k.at(0)) {
-            CueMotifs.star(k, k.dust(new Rgb(60, 55, 50), 1.0F), k.anchor().add(into.multiply(0.4D)), into.multiply(-1.0D), 5, 0.4D, 3);
             k.sound("minecraft:block.stone.hit", 0.6D, 0.8D);
         }
     }
 
     private static void wallShove(CueKit k) {
         Vec3 into = k.heading();
+        MotionArt.crack(k, 0, k.anchor().add(into.multiply(0.38D)), into.multiply(-1.0D), 0.65D, 0, 14, MotionArt.WHITE);
         if (k.at(0)) {
-            CueMotifs.star(k, k.dust(new Rgb(50, 46, 42), 1.2F), k.anchor().add(into.multiply(0.4D)), into.multiply(-1.0D), 7, 0.6D, 4);
             k.sound("adapt:kinetics.anvil_thud", 0.7D, 1.0D);
             k.sound("minecraft:block.stone.break", 0.5D, 0.7D);
         }

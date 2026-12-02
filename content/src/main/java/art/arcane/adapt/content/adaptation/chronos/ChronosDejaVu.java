@@ -120,10 +120,11 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
       fxCooldown.mark(p.uuid());
       ChronosFidelity.layer(p, ChronosFidelity.DOUBLE_LAYER, 1, ChronosFidelity.CHRONO, 6);
       Loc echo = p.location().add(0, 1, 0);
-      cue(echo, FxCue.of(ChronosCues.DEJAVU), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-          .ring(Particles.REVERSE_PORTAL, 0.9D, 6, 0.0D)
-          .particle(Particles.ENCHANT, 2, 0, 0.4D, 0, 0.35D, 0.01D)
-          .chord(Sounds.BLOCK_BEACON_AMBIENT, 0.3F, 1.4F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.25F, 1.2F));
+      cue(echo, FxCue.of(ChronosCues.DEJAVU), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+        cueFx.particle(Particles.ENCHANT, 2, 0, 0.4D, 0, 0.35D, 0.01D)
+            .chord(Sounds.BLOCK_BEACON_AMBIENT, 0.3F, 1.4F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.25F, 1.2F);
+        ChronosCues.marksRig(this, echo, FxKind.AESTHETIC, p, 0.5D, 1.0D);
+      });
     }
   }
 

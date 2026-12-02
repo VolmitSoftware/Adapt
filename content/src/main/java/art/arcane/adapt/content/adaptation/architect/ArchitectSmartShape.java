@@ -31,7 +31,6 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -39,6 +38,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -49,6 +49,8 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -57,6 +59,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Config> {
+  private static final Rgb TURN_WARM = new Rgb(255, 214, 150);
   public static final Id ID = Id.adapt("architect/smart_shape");
   public static final PlayerPreference<Families> FAMILIES = PlayerPreference.of("families", Families.class, Families.ALL, List.of(
           new PlayerPreference.Choice<>(Families.ALL, Text.key("adapt.architectsmartshape.preferences.preference_families_all"), Id.minecraft("compass"), 1),
@@ -194,9 +197,11 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
 
     target.setState(rotation.state(), true);
     cue(target.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.ROTATE), FxPriority.GAMEPLAY,
-        FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-            .ring(Particles.CRIT, 0.55D, 8, 0.3D)
-            .chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f));
+        FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          TradeLooks.frameRig(this, target.location().add(0.5D, 1.02D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.75D,
+              0.5D, 0D, 8, TURN_WARM, FxKind.AESTHETIC, p);
+          fallback.chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f);
+        });
     xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));
     addStat(p, "architect.smart-shape.rotations", 1);
     Mutations.landed(this, p);

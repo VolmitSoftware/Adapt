@@ -36,7 +36,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.Environment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -58,10 +57,6 @@ final class NetherKit {
 
   static boolean burning(EntityRef entity) {
     return entity.fireTicks() > 0;
-  }
-
-  static boolean inNether(EntityRef entity) {
-    return entity.world().environment() == Environment.NETHER;
   }
 
   /** Magma Skin's bonus melee damage at the player's level of it, or at its first level when not learned. */
@@ -103,11 +98,11 @@ final class NetherKit {
   }
 
   /**
-   * Whether the player strides over lava right now: on foot on a lava surface in the Nether with Hellwalker, which
+   * Whether the player strides over lava right now: on foot on a lava surface with Hellwalker, which
    * carries Lava Walker for a player who mutated Nether.
    */
   static boolean striding(PlayerRef player) {
-    if (!inNether(player) || !NetherLavaStride.canStride(player) || !NetherLavaStride.onLava(player)) {
+    if (!NetherLavaStride.canStride(player) || !NetherLavaStride.onLava(player)) {
       return false;
     }
     Hellwalker hellwalker = PairAbility.owned(Hellwalker.ID, Hellwalker.class);

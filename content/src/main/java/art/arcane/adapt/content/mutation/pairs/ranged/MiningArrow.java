@@ -16,6 +16,7 @@ import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -50,7 +52,7 @@ public final class MiningArrow extends PairAbility<MiningArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     BlockRef block = e.hitBlock();
     ProjectileRef arrow = e.projectile();
     if (player == null || SPENT.has(arrow) || !ArrowShots.stony(block.type()) || getActiveLevel(player) <= 0) {
@@ -137,6 +139,8 @@ public final class MiningArrow extends PairAbility<MiningArrow.Config> {
 
   @ConfigDescription("An arrow that hits stone, deepslate or ore breaks it as your best hotbar pickaxe would.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Level from which the arrow also breaks the stone, deepslate or ore behind the block it hit.", impact = "Lower values unlock the second block sooner.")
     int deepLevel = 3;
 

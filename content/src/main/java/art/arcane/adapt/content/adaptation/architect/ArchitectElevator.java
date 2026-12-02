@@ -40,6 +40,7 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -72,6 +73,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -82,6 +84,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config> {
+  private static final Rgb LIFT_PURPLE = new Rgb(150, 90, 220);
   public static final Id ID = Id.adapt("architect/elevator");
   public static final PlayerPreference<CommonPreferences.Toggle> ASCENT = CommonPreferences.toggle("ascent", Text.key("adapt.architectelevator.preferences.preference_ascent"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> DESCENT = CommonPreferences.toggle("descent", Text.key("adapt.architectelevator.preferences.preference_descent"), CommonPreferences.Toggle.ON);
@@ -559,10 +562,10 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
       awardUsageBaselineXp(p, getLevel(p));
       Loc arrival = p.location();
-      cue(arrival, FxCue.of(ArchitectDeclarations.Cues.LIFT_ARRIVE), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-          .helix(Particles.PORTAL, 0.8D, 2.5D, 16, 0)
-          .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.2f,
-              Sounds.BLOCK_BEACON_POWER_SELECT, 0.3f, 1.5f));
+      cue(arrival, FxCue.of(ArchitectDeclarations.Cues.LIFT_ARRIVE), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+        Looks.gatherRig(this, arrival, 0.9D, 2.5D, 14, LIFT_PURPLE, FxKind.AESTHETIC, p);
+        fallback.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.2f, Sounds.BLOCK_BEACON_POWER_SELECT, 0.3f, 1.5f);
+      });
       addStat(p, "architect.elevator.trips", 1);
       if (distance >= 50 && grantOnce(p, "challenge_architect_elevator_penthouse")) {
         FxPresets.learnCelebration(this, p);

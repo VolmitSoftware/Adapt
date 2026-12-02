@@ -101,6 +101,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
           new PlayerPreference.Choice<>(Gesture.DOUBLE, Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture_double"), Id.minecraft("rabbit_foot"), 1),
           new PlayerPreference.Choice<>(Gesture.ARMED_RELEASE, Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture_armed_release"), Id.minecraft("shield"), 1))).labelled(Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture"));
   private static final double REGISTERED_WANDER = 1.5D;
+  static final long MIN_TRAIL_INTERVAL_MILLIS = 400L;
+  static final int MAX_TRAIL_PARTICLES = 1;
   public static final MinionKind MINION_KIND = new DecoyMinionKind();
   private final ServiceRegistration minionKind = Minions.register(MINION_KIND);
 
@@ -622,7 +624,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     syncOwnerEquipmentHidden(state, now);
     if (now >= state.ownerTrailNextAt) {
       spawnOwnerTrail(owner);
-      state.ownerTrailNextAt = now + Math.max(25L, getConfig().ownerTrailIntervalMillis);
+      state.ownerTrailNextAt = now + trailIntervalMillis(getConfig().ownerTrailIntervalMillis);
     }
 
     Loc ownerEyeLocation = owner.eyeLocation();
@@ -685,14 +687,23 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     state.ownerInvisibilityApplied = true;
   }
 
+  static long trailIntervalMillis(long configured) {
+    return Math.max(MIN_TRAIL_INTERVAL_MILLIS, configured);
+  }
+
+  static int trailParticles(int configured) {
+    return Math.max(1, Math.min(MAX_TRAIL_PARTICLES, configured));
+  }
+
   private void spawnOwnerTrail(PlayerRef owner) {
+    int particles = trailParticles(getConfig().ownerTrailParticles);
     cue(owner.location().add(0, getConfig().ownerTrailYOffset, 0), new FxCue(StealthDeclarations.cue("owner_trail"),
-            FxArgs.builder().integer("count", Math.max(1, getConfig().ownerTrailParticles))
+            FxArgs.builder().integer("count", particles)
                 .number("spread", Math.max(0, getConfig().ownerTrailHorizontalSpread)).build()),
         FxPriority.TRAIL, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
             .particle(
                 Particles.SMOKE,
-                Math.max(1, getConfig().ownerTrailParticles),
+                particles,
                 0, 0, 0,
                 Math.max(0, getConfig().ownerTrailHorizontalSpread),
                 Math.max(0, getConfig().ownerTrailSpeed)));
@@ -815,8 +826,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     int ownerInvisibilityRefreshTicks = 30;
     @ConfigDoc(value = "Amplifier for the temporary invisibility effect.", impact = "Most servers should leave this at 0.")
     int ownerInvisibilityAmplifier = 0;
-    @ConfigDoc(value = "Smoke particles emitted around the invisible owner each tick while decoy is active.", impact = "Higher values create a stronger visible trail.")
-    int ownerTrailParticles = 5;
+    @ConfigDoc(value = "Smoke particles in each owner trail puff while a decoy is active, at most 1.", impact = "0 or 1; the trail stays one faint mote per puff.")
+    int ownerTrailParticles = 1;
     @ConfigDoc(value = "Horizontal spread for owner smoke trail.", impact = "Higher values make the trail wider.")
     double ownerTrailHorizontalSpread = 0.18;
     @ConfigDoc(value = "Vertical spread for owner smoke trail.", impact = "Higher values make the trail taller.")
@@ -825,8 +836,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     double ownerTrailYOffset = 0.1;
     @ConfigDoc(value = "Particle speed for owner smoke trail.", impact = "Higher values make trail movement more turbulent.")
     double ownerTrailSpeed = 0.01;
-    @ConfigDoc(value = "Milliseconds between owner trail particle bursts while decoy is active.", impact = "Lower values make the owner trail denser; higher values reduce particle cost.")
-    long ownerTrailIntervalMillis = 75;
+    @ConfigDoc(value = "Milliseconds between owner trail puffs while a decoy is active, at least 400.", impact = "Higher values make the trail sparser.")
+    long ownerTrailIntervalMillis = 450;
     @ConfigDoc(value = "How often owner equipment-hide packets are resent while invisible, in milliseconds.", impact = "Lower values keep visuals tighter for joining viewers, higher values reduce packet traffic.")
     long ownerEquipmentHideResendMillis = 250;
     @ConfigDoc(value = "Milliseconds between aggro redirect scans while a decoy is active.", impact = "Lower values pull mobs more aggressively; higher values reduce nearby-entity scan cost.")

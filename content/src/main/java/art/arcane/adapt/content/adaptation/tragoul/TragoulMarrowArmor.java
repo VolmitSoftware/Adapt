@@ -41,6 +41,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -51,14 +52,12 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.UUID;
 
 public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Config> {
   public static final Id ID = Id.adapt("tragoul/marrow_armor");
-  private static final Rgb BONE_WHITE = new Rgb(235, 230, 210);
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private final Cooldowns cooldowns = cooldowns();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
@@ -164,16 +163,14 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
 
   private static void shieldParticles(Adaptation<?> owner, PlayerRef p) {
     ParticleSpec boneCrack = Particles.blockCrack(AdaptApi.platform().host().items().blockState(BONE_BLOCK));
+    ElementLooks.spikesRig(owner, p.location(), ElementLooks.Spike.BONE, 0.85D, 1.5D, true, 10, FxKind.AESTHETIC, p);
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(4)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
-          if (tick < 3) {
-            fx.dustRing(BONE_WHITE, 1.1 - (0.15 * tick), 14, 1.2F);
-            fx.dustHelix(BONE_WHITE, 0.8, 2.0, 8, progress * Math.PI, 1.0F);
-          }
           if (tick == 0) {
+
             fx.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.5F, 0.8F);
           }
           if (tick == 3) {

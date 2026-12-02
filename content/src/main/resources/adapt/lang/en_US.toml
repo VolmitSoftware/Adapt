@@ -2474,11 +2474,11 @@ description = "Ignite 2,500 melee attackers while burning"
 
 [advancement.challenge_nether_mason_1k]
 title = "Nether Mason"
-description = "Mine 1,000 netherrack, basalt, or blackstone blocks in the Nether"
+description = "Mine 1,000 netherrack, basalt, or blackstone blocks"
 
 [advancement.challenge_nether_mason_25k]
 title = "Basalt Breaker"
-description = "Mine 25,000 netherrack, basalt, or blackstone blocks in the Nether"
+description = "Mine 25,000 netherrack, basalt, or blackstone blocks"
 
 [advancement.challenge_nether_strider_500]
 title = "Strider Rider"
@@ -3152,11 +3152,11 @@ lore1 = "Builder's Wand Face Size"
 lore2 = "Blocks per chalk fill"
 lore3 = "Largest Chalk Circle Radius"
 lore4 = "Chalk wall height"
-lore5 = "Solid Disc Fills Unlocked"
+lore5 = "Solid Fills Unlocked"
 overcharge = "Blocks Per Fill"
 shape = "Chalk fill shape"
 shape_outline = "Outline"
-shape_disc = "Solid disc"
+shape_disc = "Solid"
 shape_wall = "Wall"
 built = "{placed} placed"
 stopped_protected = "{placed} placed, stopped at a protected block"
@@ -3201,6 +3201,7 @@ lore2 = "Leaves Cleared per Swing"
 lore3 = "Log Search Radius"
 name = "Timberfall"
 description = "One swing fells the whole tree, leaves included, straight to your inventory."
+usage = "Sneak and break a log with an axe"
 
 [upgrade.axes.sundering_cleave]
 lore1 = "Arc Width"
@@ -3217,6 +3218,7 @@ lore4 = "Throw Cooldown"
 lore5 = "Targets Hit on the Return"
 name = "Worldsplitter"
 description = "A thrown axe smashes the ground where it lands, then flies back through everything in its way."
+usage = "Left click air with an axe"
 
 [upgrade.blocking.mirror_guard]
 lore1 = "Timing Window after Raising"
@@ -3224,6 +3226,7 @@ lore2 = "Share of the Hit Sent Back"
 lore3 = "Timed Block Cooldown"
 name = "Mirror Guard"
 description = "A timed block negates the hit and reflects it, melee or projectile."
+usage = "Raise your shield right before a hit lands"
 
 [upgrade.blocking.living_wall]
 lore1 = "Damage Reduction"
@@ -3240,6 +3243,7 @@ lore3 = "Bash Damage"
 lore4 = "Bash Cooldown"
 name = "Tempered Aegis"
 description = "Blocked hits from real foes repair shield and armor, axes cannot disable your shield, and a sprint-jump bash slams a foe."
+usage = "Raise your shield during a sprint-jump"
 
 [upgrade.brewing.master_distiller]
 lore1 = "Brewing Speed Bonus"
@@ -3292,6 +3296,7 @@ restore_drops_missing = "Some dropped items are gone"
 restore_protected = "You cannot build here"
 name = "Time Lord"
 description = "The bottle stores more, the aura speeds crops and stations, buffs last longer, and a clock restores blast damage."
+usage = "Sneak + right-click a blast crater with a clock"
 
 [upgrade.chronos.frozen_moment]
 lore1 = "Field Radius"
@@ -3301,6 +3306,7 @@ lore4 = "Throw Cooldown"
 lore5 = "Break After a Field"
 name = "Frozen Moment"
 description = "A stasis field you can throw; your hits inside it root targets."
+usage = "Sneak + right-click with an amethyst shard."
 
 [upgrade.crafting.grand_artisan]
 lore2 = "Masterwork Roll Bonus"
@@ -3370,6 +3376,7 @@ lore2 = "Lapis per Reroll"
 lore3 = "Reroll Cooldown"
 name = "Fate Weaver"
 description = "See every offer and reroll at a higher shelf power."
+usage = "Sneak + right-click an enchanting table"
 
 [upgrade.enchanting.soulforged]
 lore1 = "Experience Levels to Keep on Death"
@@ -3381,6 +3388,7 @@ ascended = "Ascended"
 ascend_levels = "Needs {levels} levels"
 name = "Soulforged"
 description = "Linked gear survives death, grows as you gain XP, sheds curses, and ascends past its maximum."
+usage = "Sneak + right-click an anvil holding the item to link it; sneak + left-click an enchanting table to ascend it"
 
 [upgrade.excavation.landshaper]
 lore1 = "Blocks Carved Around Each Dig"
@@ -3392,6 +3400,7 @@ lore6 = "Slam Damage"
 lore7 = "Slam Cooldown"
 name = "Landshaper"
 description = "Carve planes or shafts in soft ground, slam a line of earth, and level ground with Grading Stakes."
+usage = "Sneak while digging to sink a shaft; sneak + right-click the ground with a shovel to slam"
 
 [upgrade.excavation.deep_sight]
 lore1 = "Scan Radius"
@@ -3422,6 +3431,7 @@ lore4 = "Scarecrows You Can Place"
 lore5 = "Scarecrow Area"
 name = "Harvest Moon"
 description = "Harvests and replants a whole field at once, and Scarecrows tend crops while you are near."
+usage = "Right-click a crop with a hoe."
 
 [upgrade.herbalism.iron_stomach]
 lore1 = "Damage Paid from Hunger"
@@ -3487,7 +3497,7 @@ lore4 = "Lava Swim Speed vs Water"
 lore5 = "Time in Lava per Hunger Point"
 lore6 = "Dropped Item Float Time"
 name = "Hellwalker"
-description = "Stride over Nether lava, swim through any lava with clear sight, ignore fire, and keep dropped items safe."
+description = "Stride over lava, swim through it with clear sight, ignore fire, and keep dropped items safe."
 
 [upgrade.nether.wither_king]
 lore1 = "Skull Throw Cooldown"
@@ -3495,6 +3505,7 @@ lore2 = "Chance to Ignore Wither"
 lore3 = "Skull Drop Chance"
 name = "Wither King"
 description = "Throw wither skulls, shrug off wither, and take more from wither skeletons."
+usage = "Right-click while holding a Wither Skeleton Skull"
 
 [upgrade.nether.brimstone]
 lore1 = "Burn Time on Melee Attackers"
@@ -3513,6 +3524,7 @@ spawner_mob = "Mob: {mob}"
 spawner_worn = "Needs {durability} pickaxe durability"
 name = "Motherlode"
 description = "Whole veins break at once, smelted, with a bonus ore, and spawners drop with their mob."
+usage = "Sneak and mine an ore"
 
 [upgrade.pickaxe.earthshaker]
 lore1 = "Bore Size"
@@ -3553,6 +3565,7 @@ lore4 = "Volley Targets"
 lore5 = "Volley Cooldown"
 name = "Trueflight"
 description = "Locked arrows curve to the target, Ricochet Arrows bounce on, and a Volley locks several."
+usage = "Draw a bow while looking at a creature"
 
 [upgrade.rift.phase_step]
 lore1 = "Blink Distance"
@@ -3708,6 +3721,7 @@ lore5 = "Bones per Servant Raised by Hand"
 lore6 = "Health Cost per Hand-Raised Servant"
 name = "Deathless"
 description = "Bones absorb hits, a death save leaves you at 1 health, and skeletal servants rise for you."
+usage = "Sneak and right-click with bones to raise one; sneak and right-click a servant with a bone to change its role"
 
 [upgrade.unarmed.titan_fists]
 lore1 = "Damage per 1 Base Punch Damage"
@@ -4107,14 +4121,15 @@ lore = ["Hand auto-refills from shulkers and bundles", "Refills per minute"]
 [architect.steady_hands]
 name = "Steady Hands"
 description = "Bridging over open air gives no knockback, softer falls and a steadier rhythm."
+usage = "Sneak while placing blocks over open air"
 lore1 = "No knockback while bridging"
 lore2 = "Blocks of extra safe fall height"
 lore = ["No knockback while bridging", "Blocks of extra safe fall height"]
 
 [architect.chalk_line]
 name = "Chalk Line"
-description = "Craft Chalk Wands that draw lines, polylines, circles and arcs as block guides. Level 1 unlocks straight lines, level 2 polylines, level 3 circles, level 4 arcs."
-usage = "Sneak-click the air to clear the held wand's guide"
+description = "Craft a Chalk Wand that draws block guides as lines, polylines, circles, arcs, spheres and boxes, and a Measuring Tape that reads the distance and size between two blocks. Level 1 unlocks the wand's line and polyline modes and the tape, level 2 circles, arcs, spheres and cubes."
+usage = "Swap hands with the wand to change mode, sneak to go back; sneak-click the air to clear"
 lore1 = "New wand recipes appear in your vanilla recipe book"
 lore = ["New wand recipes appear in your vanilla recipe book"]
 requires_level = "Requires Chalk Line level"
@@ -4132,26 +4147,45 @@ invalid_shape = "Those points cannot form this guide"
 guide_too_large = "That guide would create too many markers"
 guide_out_of_bounds = "That guide would extend beyond this world's build height"
 invalid_plan = "This wand could not save the selected guide"
+length = "{length} blocks"
+radius = "Radius {radius}"
+size = "{size}, {volume} blocks"
+measure = "{distance} blocks  dx {dx} dy {dy} dz {dz}  {size}, {volume} blocks"
+tape_start = "Tape start set"
+no_guide = "No chalk guide to measure"
 
 [architect.chalk_line.tool]
 clear = "Sneak-click the air to clear this wand"
-persistent = "The saved guide has no timer"
+modes = "Swap hands for the next mode, sneak to go back"
+wand_name = "Chalk Wand ({mode})"
 
-[architect.chalk_line.tool.straightedge]
-name = "Chalk Straightedge"
+[architect.chalk_line.tool.tape]
+name = "Measuring Tape"
+usage = "Click two blocks; right-click the air to measure your chalk guide"
+
+[architect.chalk_line.mode.line]
+name = "Line"
 usage = "Left-click a start; right-click an end"
 
-[architect.chalk_line.tool.polyline]
-name = "Chalk Polyline Wand"
+[architect.chalk_line.mode.polyline]
+name = "Polyline"
 usage = "Left-click to start; right-click to add vertices"
 
-[architect.chalk_line.tool.compass]
-name = "Chalk Circle Compass"
+[architect.chalk_line.mode.circle]
+name = "Circle"
 usage = "Left-click a center face; right-click its radius"
 
-[architect.chalk_line.tool.arc_bow]
-name = "Chalk Arc Bow"
+[architect.chalk_line.mode.arc]
+name = "Arc"
 usage = "Left-click a start; right-click through and end points"
+
+[architect.chalk_line.mode.sphere]
+name = "Sphere"
+usage = "Left-click a center; right-click its radius"
+
+[architect.chalk_line.mode.cube]
+name = "Cube"
+usage = "Left-click a corner; right-click the opposite corner"
 
 [architect.demolition]
 name = "Mason's Eraser"
@@ -4783,6 +4817,7 @@ description = "Recraft ores from their base components!"
 [crafting.leather]
 name = "Craftable Leather"
 description = "Craft Leather from Rotten Flesh"
+usage = "Right-click a campfire with rotten flesh"
 
 [crafting.backpacks]
 name = "A Boutilier's Backpacks"
@@ -6111,14 +6146,15 @@ lore = ["Chance to Cancel Fire Damage"]
 
 [nether.lava_walker]
 name = "Lava Walker"
-description = "Stride over lava in the Nether at the cost of hunger."
+description = "Stride over lava at the cost of hunger."
+usage = "Walk onto lava; sneak to sink"
 lore1 = "Lava Stride Speed"
 lore2 = "Hunger Cost per Push"
 lore = ["Lava Stride Speed", "Hunger Cost per Push"]
 
 [nether.ghast_ward]
 name = "Ghast Ward"
-description = "Harden against ghast blasts and wither-skeleton ranged pressure in the Nether."
+description = "Harden against ghast blasts and wither-skeleton ranged pressure."
 lore1 = "Ghast Projectile Reduction"
 lore2 = "Explosion Reduction"
 lore3 = "Wither Skeleton Arrow Reduction"
@@ -6155,7 +6191,7 @@ lore = ["Attacker Ignite Duration", "Bonus Fire Damage while Burning"]
 
 [nether.netherrack_mason]
 name = "Netherrack Mason"
-description = "Mine netherrack, basalt, and blackstone faster in the Nether with occasional bonus drops."
+description = "Mine netherrack, basalt, and blackstone faster with occasional bonus drops."
 lore1 = "Mining Speed Tier"
 lore2 = "Bonus Drop Chance"
 lore = ["Mining Speed Tier", "Bonus Drop Chance"]
@@ -6169,11 +6205,11 @@ lore = ["Strider Speed Tier", "Lava Dismount Rescue Radius"]
 
 [nether.crimson_feast]
 name = "Crimson Feast"
-description = "Eat nether fungi and warped flora, and gain fire resistance from any meal in the Nether."
+description = "Eat nether fungi and warped flora, and gain fire resistance from any meal."
 lore1 = "Food Restored per Plant"
 lore2 = "Saturation per Plant"
-lore3 = "Nether Meal Fire Resistance"
-lore = ["Food Restored per Plant", "Saturation per Plant", "Nether Meal Fire Resistance"]
+lore3 = "Fire Resistance per Meal"
+lore = ["Food Restored per Plant", "Saturation per Plant", "Fire Resistance per Meal"]
 
 [nether.ashwalker]
 name = "Ashwalker"
@@ -6321,6 +6357,15 @@ description = "Breaking stone builds short-lived stacking damage resistance."
 lore1 = "Mine stone to build Stone Skin stacks"
 lore2 = "Highest Resistance level"
 lore = ["Mine stone to build Stone Skin stacks", "Highest Resistance level"]
+
+[pickaxe.glow_miner]
+name = "Glow Miner"
+description = "Nearby ores glow with light only you can see while you wear a golden helmet."
+usage = "Wear a golden helmet"
+lore1 = "Glow range in blocks, by Pickaxes level"
+lore2 = "Range per Pickaxes level"
+lore3 = "Coal and copper glow dim, iron medium, gold bright, diamond brightest"
+lore = ["Glow range in blocks, by Pickaxes level", "Range per Pickaxes level", "Coal and copper glow dim, iron medium, gold bright, diamond brightest"]
 
 [ranged.preferences]
 sneak = "Require sneaking"
@@ -6980,6 +7025,12 @@ quip = "The dwarves would be proud. Mostly."
 unlock_quip_1 = "Rock and stone, to the bone"
 unlock_quip_2 = "Ore you glad you kept digging?"
 
+[skill.pickaxe.group]
+mining = "Mining"
+yield = "Yield"
+senses = "Senses"
+upkeep = "Upkeep"
+
 [skill.ranged]
 name = "Ranged"
 icon = "🏹"
@@ -7212,6 +7263,7 @@ lore = ["Sneaking Speed Bonus"]
 [stealth.ender_veil]
 name = "Enderveil"
 description = "Look at Endermen without angering them, no pumpkin needed."
+usage = "Sneak while looking at an Enderman"
 lore1 = "Endermen ignore you while you sneak"
 lore2 = "Endermen always ignore you"
 lore = ["Endermen ignore you while you sneak", "Endermen always ignore you"]

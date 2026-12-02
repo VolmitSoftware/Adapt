@@ -1,12 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -55,7 +56,8 @@ public final class FarInterpose extends ShieldAbility<FarInterpose.Config> {
     Loc to = ally.location().add(0, 1D, 0);
     GuardFx.cue(this, use.player().eyeLocation(), BlockingDeclarations.CUE_INTERPOSE,
         FxArgs.builder().vector("to", to.position()).color("tint", RIFT).build(), FxPriority.COMBAT, use.player(),
-        (FxEmitter emitter) -> emitter.line(Particles.PORTAL, to.x(), to.y(), to.z(), 12));
+        (FxEmitter emitter) -> GearRigs.streak(this, use.player().eyeLocation(), to.position(), GearRigs.VOID, 0.1D, 8, FxKind.AESTHETIC,
+            use.player(), GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

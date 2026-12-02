@@ -37,6 +37,7 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -194,8 +195,9 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
         }
       }
 
+      NatureLooks.sprouts(this, target.center().add(0, -0.5D, 0), 0.4D, footprint, 16, LIME, NatureLooks.GRASS,
+          FxKind.AESTHETIC, p);
       fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustRing(LIME, footprint, Math.min(28, (int) Math.round(footprint * 8)), 1.0F)
           .chord(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.66F, Sounds.BLOCK_BAMBOO_SAPLING_BREAK, 1F, 0.66F);
     }
   }
@@ -209,8 +211,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
   public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, Id crop, boolean planted) {
     HerbalismFidelity.cue(owner, b.location().add(0.5, 0.6, 0.5), "replant", FxArgs.builder()
             .flag("planted", planted).id("crop", crop).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter fx) -> fx.dustRing(LIME, 0.4D, 8, 0.8F)
-            .particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
+        (FxEmitter fx) -> fx.particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
             .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D));
 
     if (planted) {

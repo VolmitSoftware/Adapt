@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedFetch;
 import art.arcane.adapt.content.adaptation.ranged.RangedFetchShot;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -51,7 +53,7 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = e.isCancelled() ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null || getActiveLevel(player) <= 0 || !ArrowShots.active(RangedFetchShot.ID, RangedFetchShot.class, player)) {
       return;
     }
@@ -123,6 +125,8 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
 
   @ConfigDescription("With a full inventory, the items Fetch Shot reaches go into your ender chest.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Most items one shot sends to the ender chest at levels 1, 2 and 3.", impact = "Higher values store more per shot.")
     int[] itemsByLevel = {8, 16, 32};
     @ConfigDoc(value = "Blocks around the impact searched for items.", impact = "Higher values reach wider piles.")

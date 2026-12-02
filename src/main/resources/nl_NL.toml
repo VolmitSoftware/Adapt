@@ -2622,11 +2622,11 @@ description = "Steek 2.500 aanvallers van dichtbij in brand terwijl je brandt"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Nethermetselaar"
-description = "Delf 1.000 netherrack-, basalt- of zwartsteenblokken in de Nether"
+description = "Delf 1.000 netherrack-, basalt- of zwartsteenblokken"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Basaltbreker"
-description = "Delf 25.000 netherrack-, basalt- of zwartsteenblokken in de Nether"
+description = "Delf 25.000 netherrack-, basalt- of zwartsteenblokken"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Striderruiter"
@@ -3270,6 +3270,7 @@ lore2 = "Bijvullingen per minuut"
 lore = ["Hand vult automatisch bij uit shulkers en bundels", "Bijvullingen per minuut"]
 
 [adapt.architect.steady_hands]
+usage = "Sluip terwijl je blokken boven open lucht plaatst"
 name = "Vaste Handen"
 description = "Bruggen bouwen boven open lucht geeft geen terugslag, zachtere vallen en een vaster ritme."
 lore1 = "Geen terugslag tijdens het bruggen bouwen"
@@ -3277,9 +3278,9 @@ lore2 = "Blokken extra veilige valhoogte"
 lore = ["Geen terugslag tijdens het bruggen bouwen", "Blokken extra veilige valhoogte"]
 
 [adapt.architect.chalk_line]
-usage = "Sluip en klik in de lucht om de gids van de vastgehouden staf te wissen"
+usage = "Wissel van hand met de staf om van modus te wisselen, sluipend terug; sluip en klik in de lucht om te wissen"
 name = "Krijtlijn"
-description = "Maak krijtstaven die lijnen, polylijnen, cirkels en bogen als blokgidsen tekenen. Niveau 1 ontgrendelt rechte lijnen, niveau 2 polylijnen, niveau 3 cirkels, niveau 4 bogen."
+description = "Maak een krijtstaf die blokgidsen tekent als lijnen, polylijnen, cirkels, bogen, bollen en kubussen, en een meetlint dat de afstand en grootte tussen twee blokken toont. Niveau 1 ontgrendelt de lijn- en polylijnmodus van de staf en het meetlint, niveau 2 cirkels, bogen, bollen en kubussen."
 lore1 = "Nieuwe stafrecepten verschijnen in je vanilla receptenboek"
 lore = ["Nieuwe stafrecepten verschijnen in je vanilla receptenboek"]
 requires_level = "Vereist Krijtlijn-niveau"
@@ -3297,26 +3298,45 @@ invalid_shape = "Deze punten kunnen deze geleider niet vormen"
 guide_too_large = "Die geleider zou te veel markeringen maken"
 guide_out_of_bounds = "Die geleider zou boven de bouwhoogte van deze wereld uitkomen"
 invalid_plan = "Deze staf kon de geselecteerde geleider niet opslaan"
+length = "{length} blokken"
+radius = "Straal {radius}"
+size = "{size}, {volume} blokken"
+measure = "{distance} blokken  dx {dx} dy {dy} dz {dz}  {size}, {volume} blokken"
+tape_start = "Begin van het meetlint gezet"
+no_guide = "Geen krijtgids om te meten"
 
 [adapt.architect.chalk_line.tool]
 clear = "Sluip en klik in de lucht om deze krijtstaf te wissen"
-persistent = "De opgeslagen geleider heeft geen timer"
+modes = "Wissel van hand voor de volgende modus, sluipend terug"
+wand_name = "Krijtstaf ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Krijtliniaal"
+[adapt.architect.chalk_line.tool.tape]
+name = "Meetlint"
+usage = "Klik op twee blokken; klik met rechts in de lucht om je krijtgids te meten"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Lijn"
 usage = "Klik met links op het begin en met rechts op het einde"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Krijtstaf voor Polylijnen"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Polylijn"
 usage = "Klik met links om te beginnen en met rechts om hoekpunten toe te voegen"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Krijtcirkelpasser"
+[adapt.architect.chalk_line.mode.circle]
+name = "Cirkel"
 usage = "Klik met links op de middelste blokzijde en met rechts om de straal in te stellen"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Krijtboog voor Bogen"
+[adapt.architect.chalk_line.mode.arc]
+name = "Boog"
 usage = "Klik met links op het begin en met rechts op het tussen- en eindpunt"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Bol"
+usage = "Klik met links op een middelpunt en met rechts om de straal in te stellen"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Kubus"
+usage = "Klik met links op een hoek en met rechts op de tegenoverliggende hoek"
 
 [adapt.architect.demolition]
 name = "Gum van de Metselaar"
@@ -3873,6 +3893,7 @@ name = "Ertsreconstructie"
 description = "Maak ertsen opnieuw uit hun basisonderdelen!"
 
 [adapt.crafting.leather]
+usage = "Rechtsklik op een kampvuur met rottend vlees"
 name = "Maakbaar Leer"
 description = "Maak leer van rot vlees"
 
@@ -5652,15 +5673,16 @@ lore1 = "Kans om vuurschade te annuleren"
 lore = ["Kans om vuurschade te annuleren"]
 
 [adapt.nether.lava_walker]
+usage = "Loop op lava; sluip om te zinken"
 name = "Lavaloper"
-description = "Loop over lava in de Nether, ten koste van honger."
+description = "Loop over lava, ten koste van honger."
 lore1 = "Snelheid over lava"
 lore2 = "Hongerkosten per duw"
 lore = ["Snelheid over lava", "Hongerkosten per duw"]
 
 [adapt.nether.ghast_ward]
 name = "Ghastschild"
-description = "Hard je tegen ghastexplosies en afstandsaanvallen van witherskeletten in de Nether."
+description = "Hard je tegen ghastexplosies en afstandsaanvallen van witherskeletten."
 lore1 = "Reductie ghastprojectielen"
 lore2 = "Explosiereductie"
 lore3 = "Vermindering door witherskeletpijlen"
@@ -5697,7 +5719,7 @@ lore = ["Brandduur aanvaller", "Extra vuurschade tijdens het branden"]
 
 [adapt.nether.netherrack_mason]
 name = "Netherrack-metselaar"
-description = "Hak netherrack, basalt en zwartsteen sneller in de Nether, met af en toe extra drops."
+description = "Hak netherrack, basalt en zwartsteen sneller, met af en toe extra drops."
 lore1 = "Breeksnelheidsniveau"
 lore2 = "Kans op extra drop"
 lore = ["Breeksnelheidsniveau", "Kans op extra drop"]
@@ -5711,11 +5733,11 @@ lore = ["Snelheidsniveau strider", "Reddingsstraal bij afstijgen boven lava"]
 
 [adapt.nether.crimson_feast]
 name = "Karmozijnen Feestmaal"
-description = "Eet netherzwammen en spookflora, en krijg vuurweerstand van elke maaltijd in de Nether."
+description = "Eet netherzwammen en spookflora, en krijg vuurweerstand van elke maaltijd."
 lore1 = "Herstelde voedsel per plant"
 lore2 = "Verzadiging per plant"
-lore3 = "Vuurbestendigheid door maaltijden in de Nether"
-lore = ["Herstelde voedsel per plant", "Verzadiging per plant", "Vuurbestendigheid door maaltijden in de Nether"]
+lore3 = "Vuurbestendigheid per maaltijd"
+lore = ["Herstelde voedsel per plant", "Verzadiging per plant", "Vuurbestendigheid per maaltijd"]
 
 [adapt.nether.ashwalker]
 name = "Asloper"
@@ -5831,6 +5853,15 @@ description = "Steen breken bouwt kortstondige, stapelende schadeweerstand op."
 lore1 = "Delf steen om stapels Stenen Huid op te bouwen"
 lore2 = "Hoogste Weerstandsniveau"
 lore = ["Delf steen om stapels Stenen Huid op te bouwen", "Hoogste Weerstandsniveau"]
+
+[adapt.pickaxe.glow_miner]
+name = "Gloeimijner"
+description = "Ertsen in de buurt gloeien met licht dat alleen jij ziet zolang je een gouden helm draagt."
+usage = "Draag een gouden helm"
+lore1 = "Gloeibereik in blokken, per Houweel-niveau"
+lore2 = "Bereik per Houweel-niveau"
+lore3 = "Steenkool en koper gloeien zwak, ijzer gemiddeld, goud fel, diamant het felst"
+lore = ["Gloeibereik in blokken, per Houweel-niveau", "Bereik per Houweel-niveau", "Steenkool en koper gloeien zwak, ijzer gemiddeld, goud fel, diamant het felst"]
 
 [adapt.ranged.arrow_recovery]
 name = "Pijlherstel"
@@ -6315,6 +6346,12 @@ quip = "De dwergen zouden trots zijn. Meestal."
 unlock_quip_1 = "Rots en steen, tot op het been"
 unlock_quip_2 = "Goed dat je doorgroef"
 
+[adapt.skill.pickaxe.group]
+mining = "Mijnbouw"
+yield = "Opbrengst"
+senses = "Zintuigen"
+upkeep = "Onderhoud"
+
 [adapt.skill.ranged]
 name = "Afstandswapens"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Bonus op sluipsnelheid"
 lore = ["Bonus op sluipsnelheid"]
 
 [adapt.stealth.ender_veil]
+usage = "Sluip terwijl je naar een Enderman kijkt"
 name = "Endersluier"
 description = "Kijk naar Endermen zonder ze boos te maken, geen pompoen nodig."
 lore1 = "Endermannen negeren je terwijl je sluipt"
@@ -15766,6 +15804,10 @@ description = ["Afstemming van XP-winst voor de aanpassing “Tijdbom”."]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP per niveau"
 description = ["Afstemming van XP-winst voor de aanpassing “Tijdbom”."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Werpsnelheid"
+description = ["Snelheid in blokken per tick waarmee de bom de hand verlaat; 1,5 is die van een sneeuwbal."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Spelervoorkeuren"
@@ -26115,6 +26157,82 @@ description = ["Duur in ticks van het toegepaste weerstandseffect.", "Effect: Ho
 label = "Max. versterker"
 description = ["Maximale weerstandsversterker die deze aanpassing kan bereiken.", "Effect: Hogere waarden staan bij maximale stapels een sterkere schadevermindering toe."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Spelervoorkeuren"
+description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Ingeschakeld"
+description = ["Schakelt deze functie in of uit.", "Effect: Zet op false om het gedrag uit te schakelen zonder bestanden te verwijderen."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Permanent"
+description = ["Voorkomt dat spelers deze aanpassing normaal afleren nadat ze is gekocht.", "Effect: De eerste aankoop gebruikt nog steeds de ingestelde kosten en bevestiging; een beheerdersomzeiling kan het verlagen zonder terugbetaling."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Deeltjes tonen"
+description = ["Toont de deeltjeseffecten voor deze aanpassing."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Geluiden afspelen"
+description = ["Speelt de geluidseffecten voor deze aanpassing af."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Basiskosten"
+description = ["Basiskenniskosten die worden gebruikt bij het leren van deze aanpassing.", "Effect: Hogere waarden laten elk niveau meer kennis kosten."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Kostenfactor"
+description = ["Schalingsfactor die op hogere aanpassingsniveaus wordt toegepast.", "Effect: Hogere waarden laten de kosten per niveau sneller stijgen."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Max. niveau"
+description = ["Maximaal niveau dat een speler voor deze aanpassing kan bereiken.", "Effect: Hogere waarden staan meer niveaus toe; lagere waarden begrenzen de progressie eerder."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Startkosten"
+description = ["Kenniskosten die nodig zijn om niveau 1 te kopen.", "Effect: Hogere waarden maken het ontgrendelen van het eerste niveau duurder."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Vereist"
+description = ["Aanpassingen die de speler al moet hebben geleerd, elk geschreven als adaptationId:level.", "Effect: Deze aanpassing leren of verhogen wordt geweigerd totdat elke vermelde aanpassing op dat niveau is geleerd, en die aanpassingen kunnen niet onder dat niveau worden afgeleerd zolang deze is geleerd."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Basisbereik"
+description = ["Gloeibereik in blokken op Houweel-niveau 0.", "Effect: Hogere waarden laten ertsen vanaf het begin verder weg oplichten."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Bereik per vaardigheidsniveau"
+description = ["Blokken bereik die per Houweel-vaardigheidsniveau worden toegevoegd.", "Effect: Hogere waarden laten het bereik sneller groeien met de vaardigheid."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Max. bereik"
+description = ["Grootste gloeibereik in blokken; waarden boven 24 tellen als 24.", "Effect: Hogere waarden laten verder gelegen ertsen oplichten, maar elke scan leest meer blokken."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Max. lichten"
+description = ["Maximaal aantal privélichtblokken dat één speler tegelijk ziet; waarden boven 256 tellen als 256.", "Effect: Hogere waarden verlichten meer ertszijden, maar sturen meer blokupdates."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Blokleesacties per tick"
+description = ["Maximaal aantal wereldblokken dat per tick wordt gelezen voor de scan van één speler; waarden boven 8192 tellen als 8192.", "Effect: Hogere waarden ronden scans sneller af, maar kosten meer servertijd per tick."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Zwak licht"
+description = ["Lichtniveau van steenkool-, koper- en Nether-kwartserts.", "Effect: Hogere waarden laten veelvoorkomende ertsen feller gloeien."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Gemiddeld licht"
+description = ["Lichtniveau van ijzer-, redstone- en lapis-lazuli-erts.", "Effect: Hogere waarden laten middelmatige ertsen feller gloeien."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Fel licht"
+description = ["Lichtniveau van gouderts en Nether-gouderts.", "Effect: Hogere waarden laten gouderts feller gloeien."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Schitterend licht"
+description = ["Lichtniveau van diamant- en smaragderts en oud puin.", "Effect: Hogere waarden laten de zeldzaamste ertsen feller gloeien."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26299,6 +26417,14 @@ description = ["Aanpassingen die de speler al moet hebben geleerd, elk geschreve
 label = "Trefkans"
 description = ["Kans dat de aanpassing “Pijlherstel” wordt geactiveerd.", "Effect: Voeg items toe of verwijder ze om te bepalen welke waarden worden meegenomen."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Lanceerders"
+description = ["Item-ID's of #tags van de bogen, kruisbogen en andere lanceerders waarmee het werkt, ook uit mods; * voor alles.", "Effect: Alleen schoten uit een vermelde lanceerder activeren het; een drietand met Springvloed nooit."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26362,6 +26488,10 @@ description = ["Maximaal aantal gedropte voorwerpentiteiten dat door één proje
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Max. doeleffecten per activering"
 description = ["Maximaal aantal geslaagde ophaalacties dat een eigen spooreffect krijgt.", "Effect: Lagere waarden verminderen het verzenden van deeltjes en geluiden; waarden worden begrensd tot een absoluut maximum van 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Spelervoorkeuren"
@@ -26431,6 +26561,10 @@ description = ["Maximumlimiet toegepast op de aanpassing “Drijvers”."]
 label = "Vaardigheids-XP bij activering"
 description = ["Afstemming van XP-winst voor de aanpassing “Drijvers”."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26479,6 +26613,10 @@ description = ["Regelt uitdagingsbeloning: beloning voor lang schot voor de aanp
 label = "Snelheidsfactor"
 description = ["Schaling toegepast op de aanpassing “Krachtschot”."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26523,9 +26661,13 @@ description = ["Aanpassingen die de speler al moet hebben geleerd, elk geschreve
 label = "Passieve mobs negeren"
 description = ["Sluit passieve en neutrale mobs uit van doelvergrendeling, automatische ketens en schade door zoekende pijlen.", "Effect: Indien ingeschakeld blijven normale treffers van pijlen zonder hulp ongewijzigd."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Vergrendelbereik"
-description = ["Maximale afstand waarop het spannen van een boog een wezen kan vergrendelen.", "Effect: Hogere waarden staan vergrendelen van doelen van verder weg toe."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Vergrendelbereik bij start"
+description = ["Afstand waarop het spannen van een boog op niveau 1 een wezen kan vergrendelen.", "Effect: Hogere waarden staan op lage niveaus vergrendelen van doelen van verder weg toe."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Vergrendelbereik bij einde"
+description = ["Afstand waarop het spannen van een boog op het maximale niveau een wezen kan vergrendelen.", "Effect: Hogere waarden staan op hoge niveaus vergrendelen van doelen van verder weg toe."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Vergrendeltime-out in millis"
@@ -26635,6 +26777,14 @@ description = ["XP die wordt toegekend wanneer een zoekend schot wordt toegelate
 label = "XP per treffer"
 description = ["XP die per treffer van een zoekende pijl wordt toegekend.", "Effect: Hogere waarden belonen gelande zoekende treffers meer."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Lanceerders"
+description = ["Item-ID's of #tags van de bogen, kruisbogen en andere lanceerders waarmee het werkt, ook uit mods; * voor alles.", "Effect: Alleen schoten uit een vermelde lanceerder activeren het; een drietand met Springvloed nooit."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26695,6 +26845,10 @@ description = ["Deel bonusschade op het maximale niveau voor de aanpassing Zware
 label = "XP per zware treffer"
 description = ["Afstemming van XP-winst voor de aanpassing “Zware trek”."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26739,6 +26893,10 @@ description = ["Aanpassingen die de speler al moet hebben geleerd, elk geschreve
 label = "Factor"
 description = ["Schaling toegepast op de aanpassing “Uitvalschot”."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -26778,6 +26936,10 @@ description = ["Kenniskosten die nodig zijn om niveau 1 te kopen.", "Effect: Hog
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Vereist"
 description = ["Aanpassingen die de speler al moet hebben geleerd, elk geschreven als adaptationId:level.", "Effect: Deze aanpassing leren of verhogen wordt geweigerd totdat elke vermelde aanpassing op dat niveau is geleerd, en die aanpassingen kunnen niet onder dat niveau worden afgeleerd zolang deze is geleerd."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Spelervoorkeuren"
@@ -26874,6 +27036,10 @@ description = ["Duur of timing gebruikt door de aanpassing “Vastpinschot”."]
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP bij activering"
 description = ["Afstemming van XP-winst voor de aanpassing “Vastpinschot”."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Spelervoorkeuren"
@@ -27010,6 +27176,10 @@ description = ["Afstemming van XP-winst voor de aanpassing “Ketsbout”."]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Op alle projectielen toepassen"
 description = ["Laat ketsgedrag ook gelden voor werpvoorwerpen (sneeuwballen, eieren, parels, drankjes, ervaringsflessen) zodat alle ondersteunde spelerprojectielen kunnen stuiteren.", "Effect: True schakelt universeel ketsen in voor de meeste door spelers geworpen projectielen."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Projectielen"
+description = ["Entiteit- of item-ID's of #tags van de projectielen waarmee het werkt, zoals minecraft:trident of #minecraft:arrows; * voor alles.", "Effect: Alleen vermelde projectielen veranderen; getipte en spectrale pijlen houden hun effecten."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Spelervoorkeuren"
@@ -27190,6 +27360,10 @@ description = ["Belastingspercentage van de ticker waarbij baansegmenten worden 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Segmentschaal bij hoge belasting"
 description = ["Segmentschaal die wordt toegepast zodra belastingsvermindering actief is.", "Effect: Lagere waarden verminderen de rekenkosten van de baan agressiever tijdens belastingspieken."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Lanceerders"
+description = ["Item-ID's of #tags van de bogen, kruisbogen en andere lanceerders waarmee het werkt, ook uit mods; * voor alles.", "Effect: Alleen schoten uit een vermelde lanceerder activeren het; een drietand met Springvloed nooit."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Spelervoorkeuren"
@@ -34245,6 +34419,7 @@ weighted = "Verzwaard"
 keen = "Scherp"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Sluip en breek een stam met een bijl"
 name = "Boomval"
 description = "Eén zwaai velt de hele boom, bladeren inbegrepen, rechtstreeks naar je inventaris."
 lore1 = "Gevelde stammen per zwaai"
@@ -34259,6 +34434,7 @@ lore2 = "Boogschade, aandeel van je klap"
 lore3 = "Pantserverscheuring per stapel"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Linksklik in de lucht met een bijl"
 name = "Wereldsplijter"
 description = "Een geworpen bijl verbrijzelt de grond waar hij landt en vliegt dan terug door alles wat in de weg staat."
 lore1 = "Worpschade, x melee-schade"
@@ -34312,6 +34488,7 @@ lore2 = "Zwevingsniveau"
 lore3 = "Afkoeltijd voor opnieuw insluiten per doelwit"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Span een boog terwijl je naar een wezen kijkt"
 name = "Ware Vlucht"
 description = "Vergrendelde pijlen buigen af naar het doelwit, Ketspijlen stuiteren door, en een Salvo vergrendelt er meerdere."
 lore1 = "Vergrendelbereik"
@@ -34332,6 +34509,7 @@ name = "Strikpijl"
 name = "Ketspijl"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Hef je schild vlak voordat een treffer landt"
 name = "Spiegelwacht"
 description = "Een getimede blokkade heft de treffer op en kaatst hem terug, van dichtbij of als projectiel."
 lore1 = "Tijdvenster na het heffen"
@@ -34347,6 +34525,7 @@ lore3 = "Muurduur"
 lore4 = "Muurafkoeltijd"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Hef je schild tijdens een sprintsprong"
 name = "Geharde Aegis"
 description = "Geblokte treffers van echte vijanden repareren schild en harnas, bijlen kunnen je schild niet uitschakelen, en een sprintsprong-stoot slaat een vijand neer."
 lore1 = "Schildherstel per geblokte klap"
@@ -34435,6 +34614,7 @@ lore2 = "Verspreidingsstraal plaag"
 lore3 = "Lijkgezondheid toegevoegd aan novaschade"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Sluip en rechtsklik met botten om er een op te roepen; sluip en rechtsklik met een bot op een dienaar om zijn rol te wijzigen"
 name = "Doodloos"
 description = "Botten vangen klappen op, een doodsredding laat je op 1 gezondheid staan, en skeletdienaren rijzen voor je op."
 lore1 = "Geabsorbeerde treffer per bot"
@@ -34571,6 +34751,7 @@ lore4 = "Uitgesteld deel van elke klap"
 lore5 = "Gezondheidslimiet na een redding"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Sluipen + rechtsklik met een klok op een explosiekrater"
 name = "Tijdheer"
 description = "De fles slaat meer op, de aura versnelt gewassen en werkstations, buffs duren langer, en een klok herstelt explosieschade."
 lore1 = "Capaciteit van de fles"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Sommige gevallen voorwerpen zijn weg"
 restore_protected = "Je mag hier niet bouwen"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Sluipen + rechtsklik met een amethistscherf."
 name = "Bevroren Moment"
 description = "Een stasisveld dat je kunt gooien; je treffers erin zetten doelwitten vast."
 lore1 = "Veldstraal"
@@ -34596,6 +34778,7 @@ lore4 = "Afkoeltijd worp"
 lore5 = "Pauze na een veld"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Sluip en hak een erts"
 name = "Moederader"
 description = "Hele aders breken in één keer, gesmolten en met een extra erts, en spawners vallen met hun mob."
 lore1 = "Aderbereik"
@@ -34632,6 +34815,7 @@ worn = "Houweel versleten"
 protected = "Gestopt bij beschermde grond"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Sluip tijdens het graven om een schacht te boren; sluipen + rechtsklik met een schep op de grond om te stampen"
 name = "Landvormer"
 description = "Snijd vlakken of schachten in zachte grond, sla een lijn aarde neer en egaliseer de grond met Egalisatiepalen."
 lore1 = "Uitgegraven blokken rond elke graaf"
@@ -34676,6 +34860,7 @@ lore2 = "Geplante zaden per zaaibeurt"
 lore3 = "Honger per groeistadium"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Rechtsklik op een gewas met een schoffel."
 name = "Oogstmaan"
 description = "Oogst en herplant een heel veld tegelijk, en Vogelverschrikkers verzorgen gewassen zolang je in de buurt bent."
 lore1 = "Veldstraal"
@@ -34702,11 +34887,11 @@ lore1 = "Vlakgrootte van de bouwstaf"
 lore2 = "Blokken per krijtvulling"
 lore3 = "Grootste krijtcirkelstraal"
 lore4 = "Hoogte van de krijtmuur"
-lore5 = "Ontgrendelde volle schijven"
+lore5 = "Ontgrendelde volle vullingen"
 overcharge = "Blokken Per Vulling"
 shape = "Vorm van de krijtvulling"
 shape_outline = "Omtrek"
-shape_disc = "Volle schijf"
+shape_disc = "Vol"
 shape_wall = "Muur"
 built = "{placed} geplaatst"
 stopped_protected = "{placed} geplaatst, gestopt bij een beschermd blok"
@@ -34814,6 +34999,7 @@ lore5 = "Ervaringsniveaus per slijpsteenboek"
 library_needs = "Je hebt een boek en {levels} niveaus nodig"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Sluipen + rechtsklik op een betoveringstafel"
 name = "Lotswever"
 description = "Zie elk aanbod en vernieuw het met een hogere boekenkastkracht."
 lore1 = "Boost op aanbodkracht"
@@ -34821,6 +35007,7 @@ lore2 = "Lapis per vernieuwing"
 lore3 = "Afkoeltijd vernieuwen"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Sluipen + rechtsklik op een aambeeld met het voorwerp om het te koppelen; sluipen + linksklik op een betoveringstafel om het te verheffen"
 name = "Zielgesmeed"
 description = "Gekoppelde uitrusting overleeft de dood, groeit mee met je XP, werpt vloeken af en stijgt boven zijn maximum uit."
 lore1 = "Ervaringsniveaus om te behouden bij dood"
@@ -35023,7 +35210,7 @@ protected = "Je kunt hier niet bouwen"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Hellewandelaar"
-description = "Loop over lava in de Nether, zwem met helder zicht door alle lava, negeer vuur en houd gevallen voorwerpen veilig."
+description = "Loop over lava, zwem er met helder zicht doorheen, negeer vuur en houd gevallen voorwerpen veilig."
 lore1 = "Kracht lavaschrijden"
 lore2 = "Snelheidsbonus op zielenzand"
 lore3 = "Honger per lavaschrede"
@@ -35032,6 +35219,7 @@ lore5 = "Tijd in lava per hongerpunt"
 lore6 = "Zweeftijd van gevallen voorwerpen"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Rechtsklik terwijl je een witherskeletschedel vasthoudt"
 name = "Witherkoning"
 description = "Gooi witherschedels, schud wither van je af en haal meer uit witherskeletten."
 lore1 = "Afkoeltijd schedelworp"
@@ -35417,7 +35605,7 @@ lore1 = "Extra deel van de verlenging van Tijdheer"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Lange Gloed"
-description = "In de Nether geeft Overuren Vuurweerstand twee keer de gebruikelijke extra tijd, en Vuurweerstand uit eten of drinken, zoals van Karmozijnen Feestmaal, duurt nog langer."
+description = "Overuren geeft Vuurweerstand twee keer de gebruikelijke extra tijd, en Vuurweerstand uit eten of drinken, zoals van Karmozijnen Feestmaal, duurt nog langer."
 lore1 = "Langere Vuurweerstand"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Wachttijd per golem"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Basaltbrekers"
-description = "Je Breker-golems breken basalt, zwartsteen en netherrack sneller in de Nether."
+description = "Je Breker-golems breken basalt, zwartsteen en netherrack sneller."
 lore1 = "Sneller Nether-gesteente opruimen"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "Namen en niveaus"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Gloedoog"
-description = "In de Nether omlijnt Scherp Oog ook oeroud puin, vergulde zwartsteen en kisten door de rots om je heen, met een trage puls."
+description = "Scherp Oog omlijnt ook oeroud puin, vergulde zwartsteen en kisten door de rots om je heen, met een trage puls."
 lore1 = "Bereik door gesteente"
 lore2 = "Tijd tussen pulsen"
 
@@ -39325,7 +39513,7 @@ lore1 = "Gedekte voorwerpen per minuut"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Hellevuurstudie"
-description = "Ervaring die je in de Nether opdoet laadt het betoverde boek in je hoofdhand op, sneller op hogere niveaus."
+description = "Ervaring die je opdoet laadt het betoverde boek in je hoofdhand op, sneller op hogere niveaus."
 lore1 = "Nether-ladingsvermenigvuldiger"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40292,7 +40480,7 @@ lore2 = "Eerst benodigde sprint"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Sluiproute door de Hel"
-description = "Kanaliseren met Rift Poort dat je in de Nether begint duurt korter, en laat op het hoogste niveau geen Blindheid achter bij aankomst."
+description = "Kanaliseren met Rift Poort duurt korter, en laat op het hoogste niveau geen Blindheid achter bij aankomst."
 lore1 = "Van de gebruikelijke kanalisatietijd"
 lore2 = "Blindheid na aankomst"
 
@@ -41615,7 +41803,7 @@ lore1 = "Kans op zeldzame drop"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Gloedstrik"
-description = "Je strikken in de Nether steken in brand wat erover struikelt."
+description = "Je strikken steken in brand wat erover struikelt."
 lore1 = "Brandt gedurende"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -41869,7 +42057,7 @@ lore1 = "Kans op zeldzame trofee"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Gebakken Steengroeve"
-description = "Passief: als je in de Nether netherrack, basalt of zwartsteen delft, kan het blok al bewerkt vallen: netherrack als netherbakstenen, basalt als gepolijst basalt en zwartsteen als gepolijste zwartsteenbakstenen."
+description = "Passief: als je netherrack, basalt of zwartsteen delft, kan het blok al bewerkt vallen: netherrack als netherbakstenen, basalt als gepolijst basalt en zwartsteen als gepolijste zwartsteenbakstenen."
 lore1 = "Bewerkte drops"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -41900,7 +42088,7 @@ lore2 = "Meer kans met Geluk van de Ontdekkingsreiziger"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Puinvondsten"
-description = "Passief: Nethersteen die je in de Nether breekt (netherrack, basalt, zwartsteen en hun gepolijste vormen) levert af en toe een vondst op: meestal goudklompjes of kwarts, soms een aardewerkscherf of een goudstaaf."
+description = "Passief: Nethersteen die je breekt (netherrack, basalt, zwartsteen en hun gepolijste vormen) levert af en toe een vondst op: meestal goudklompjes of kwarts, soms een aardewerkscherf of een goudstaaf."
 lore1 = "Gemiddeld aantal breuken per vondst"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -41910,7 +42098,7 @@ lore1 = "Boekkans per ruil"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Asschat"
-description = "Passief: Nethersteen die je in de Nether breekt (netherrack, basalt, zwartsteen en hun gepolijste vormen) kan een vondst opleveren: goudklompjes, kwarts of blazepoeder, zelden oud puin."
+description = "Passief: Nethersteen die je breekt (netherrack, basalt, zwartsteen en hun gepolijste vormen) kan een vondst opleveren: goudklompjes, kwarts of blazepoeder, zelden oud puin."
 lore1 = "Vondstkans per breuk"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -41925,7 +42113,7 @@ lore1 = "Gesmolten erts"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Zwavelhuid"
-description = "Passief: elk Nethersteenblok dat je in de Nether breekt voegt een stapel toe, en elke paar stapels verhogen je Weerstand met een niveau, tot een limiet. De stapels vervagen een paar seconden na je laatste breuk."
+description = "Passief: elk Nethersteenblok dat je breekt voegt een stapel toe, en elke paar stapels verhogen je Weerstand met een niveau, tot een limiet. De stapels vervagen een paar seconden na je laatste breuk."
 lore1 = "Breuken per Weerstandsniveau"
 lore2 = "Hoogste Weerstandsniveau"
 
@@ -41978,7 +42166,7 @@ lore1 = "Golembereik"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Hellehonden"
-description = "Passief: terwijl je in de Nether bent of in brand staat, krijgen je huisdieren bij je geen vuur-, lava- of magmaschade, en hun melee-klappen kunnen het doelwit in brand zetten."
+description = "Passief: je huisdieren bij je krijgen geen vuur-, lava- of magmaschade, en hun melee-klappen kunnen het doelwit in brand zetten."
 lore1 = "Huisdierbereik"
 lore2 = "Kans op ontsteking bij een beet"
 
@@ -42107,7 +42295,7 @@ lore1 = "Bevroren gedurende"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Ghastlancering"
-description = "Passief: in de Nether slingert een ghastvuurbal of explosie die je pijn doet je in de richting waarin je kijkt in plaats van je terug te duwen. De landing daarna richt geen valschade aan, tot een vaste hoogte."
+description = "Passief: een ghastvuurbal of explosie die je pijn doet, slingert je in de richting waarin je kijkt in plaats van je terug te duwen. De landing daarna richt geen valschade aan, tot een vaste hoogte."
 lore1 = "Lanceerafstand"
 lore2 = "Veilige valhoogte"
 
@@ -42173,7 +42361,7 @@ lore1 = "Vuurweerstand per plant"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Zwamlooper"
-description = "Passief: nadat je een Netherplant met Karmozijnen Feestmaal eet, kost sprinten in de Nether een tijdje geen honger, en sprint je sneller op netherrack, basalt, zielenzand en zielenaarde."
+description = "Passief: nadat je een Netherplant met Karmozijnen Feestmaal eet, kost sprinten een tijdje geen honger, en sprint je sneller op netherrack, basalt, zielenzand en zielenaarde."
 lore1 = "Tijd na elke plantenmaaltijd"
 lore2 = "Snelheid op Nethersteen"
 
@@ -42184,19 +42372,19 @@ lore1 = "Flitsafstand"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Lavariem"
-description = "Passief: terwijl je met Hellewandelaar over lava in de Nether schrijdt (bewegen op lava duwt je erover), worden een paar van je huisdieren dicht bij je achter je aan getrokken en krijgen ze geen vuur- of lavaschade."
+description = "Passief: terwijl je met Hellewandelaar over lava schrijdt (bewegen op lava duwt je erover), worden een paar van je huisdieren dicht bij je achter je aan getrokken en krijgen ze geen vuur- of lavaschade."
 lore1 = "Meegedragen huisdieren"
 lore2 = "Huisdierbereik"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lavaploeg"
-description = "Heff je schild terwijl je met Hellewandelaar over lava in de Nether schrijdt (bewegen op lava duwt je erover) om een golf voor je uit te duwen die mobs voor je in brand zet en terugwerpt. Elke golf die raakt kost één hongerpunt (een halve drumstick)."
+description = "Heff je schild terwijl je met Hellewandelaar over lava schrijdt (bewegen op lava duwt je erover) om een golf voor je uit te duwen die mobs voor je in brand zet en terugwerpt. Elke golf die raakt kost één hongerpunt (een halve drumstick)."
 lore1 = "Golflengte"
 lore2 = "Brandtijd"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Lavaschaatser"
-description = "Passief: terwijl je met Hellewandelaar over lava in de Nether schrijdt (bewegen op lava duwt je erover), schaatst sprinten je voort met bijna sprintsnelheid, en springen laat je van de lava omhoog stuiteren."
+description = "Passief: terwijl je met Hellewandelaar over lava schrijdt (bewegen op lava duwt je erover), schaatst sprinten je voort met bijna sprintsnelheid, en springen laat je van de lava omhoog stuiteren."
 lore1 = "Van de sprintsnelheid"
 lore2 = "Stuiterhoogte"
 

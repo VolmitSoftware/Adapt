@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -107,8 +107,8 @@ public final class FellingDive extends PairAbility<FellingDive.Config> {
     cue(use.center(), new FxCue(AxesDeclarations.CUE_DIVE_RIM,
             FxArgs.builder().number("radius", heavy.radius()).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fallback) -> fallback
-            .ring(Particles.EXPLOSION, heavy.radius(), 12, 0.1D));
+        (FxEmitter fallback) -> GearRigs.shock(this, use.center(), heavy.radius() * 0.6D, heavy.radius() * 1.2D,
+            GearRigs.ground(use.center(), GearRigs.DUST), 10, FxKind.AESTHETIC, use.player(), GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

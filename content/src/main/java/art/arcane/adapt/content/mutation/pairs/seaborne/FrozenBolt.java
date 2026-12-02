@@ -9,13 +9,13 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -62,7 +62,8 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
       SeaborneKit.layer(mob, SeaborneDeclarations.Layers.FROST, 0, ticks);
       cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROZEN_BOLT,
               FxArgs.builder().integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-          (FxEmitter fx) -> fx.ring(Particles.SNOWFLAKE, 0.8D, 12, 0D));
+          (FxEmitter fx) -> ElementLooks.spikesRig(this, mob.location(), ElementLooks.Spike.ICE, 0.8D, 1.2D, false, 16,
+              FxKind.AESTHETIC, use.player()));
       return Outcome.INSTANT;
     }
     boolean gravity = mob.hasGravity();
@@ -77,9 +78,11 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
         mob.setGravity(gravity);
       }
     }, ticks);
-    cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROST_LOCK, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-        .ring(Particles.SNOWFLAKE, 0.8D, 12, 0D)
-        .sound(Sounds.BLOCK_GLASS_PLACE, 0.6F, 0.6F));
+    cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROST_LOCK, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
+      ElementLooks.spikesRig(this, mob.location(), ElementLooks.Spike.ICE, 0.85D, 1.4D, true, 16, FxKind.AESTHETIC, use.player());
+      fallback.sound(Sounds.BLOCK_GLASS_PLACE, 0.6F, 0.6F);
+    });
+
     return Outcome.INSTANT;
   }
 

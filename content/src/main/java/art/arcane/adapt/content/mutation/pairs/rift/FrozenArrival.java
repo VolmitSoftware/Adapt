@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -117,9 +117,10 @@ public final class FrozenArrival extends PairAbility<FrozenArrival.Config> {
       ChronosStasisField.applyStasis(this, target, PIN_STRENGTH, -PIN_STRENGTH, ticks);
       target.setVelocity(Vec3.ZERO);
     }
-    cue(target, FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 0.9D, 14, 1D)
-        .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F));
+    cue(target, FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> {
+      cueFx.sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F);
+      ChronosCues.marksRig(this, target.location(), FxKind.AESTHETIC, use.player(), 1.4D, 0.9D);
+    });
     return Outcome.lasting(target, ticks);
   }
 

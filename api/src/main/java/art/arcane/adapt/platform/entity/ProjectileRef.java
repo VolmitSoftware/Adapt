@@ -60,7 +60,7 @@ public interface ProjectileRef extends EntityRef {
   /** True when an arrow was fired from a crossbow. */
   boolean shotFromCrossbow();
 
-  /** Turns the projectile to face {@code yaw}/{@code pitch} without moving it. */
+  /** Turns the projectile to face {@code yaw}/{@code pitch} without moving it; clients see it on the next tick. */
   void setRotation(float yaw, float pitch);
 
   /** Base potion and custom effects of a tipped arrow; {@link PotionContents#EMPTY} for other projectiles. */

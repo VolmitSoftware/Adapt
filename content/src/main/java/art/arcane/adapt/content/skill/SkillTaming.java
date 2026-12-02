@@ -53,6 +53,7 @@ import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -76,6 +77,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
+  private static final Rgb TAME_BOND = Rgb.of(0xFFB35A);
   public static final Id ID = Id.adapt("taming");
   private final XpSource tame = xpSource("tame", Text.key("adapt.xp_guide.taming.tame"));
   private final XpSource breed = xpSource("breed", Text.key("adapt.xp_guide.taming.breed"));
@@ -230,12 +232,12 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     shouldReturnForPlayer(p, e, () -> {
       addStat(p, "taming.tamed", 1);
       tame.award(p, e.entity().location(), getConfig().tameSuccessXP);
+      NatureLooks.collar(this, e.entity(), 28, TAME_BOND, FxKind.AESTHETIC, p);
       timeline(e.entity(), FxKind.AESTHETIC, p)
           .duration(8)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24)
           .frame((fx, tick, progress) -> {
-            fx.ring(Particles.VILLAGER_HAPPY, 0.6D - (0.5D * progress), 12, 0.4D);
             if (tick == 0) {
               fx.chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F);
             }

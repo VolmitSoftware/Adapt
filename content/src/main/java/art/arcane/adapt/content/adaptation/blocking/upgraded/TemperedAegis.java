@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.blocking.upgraded;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -222,9 +224,10 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     xpFromAttacker(p, damager, getConfig().xpOnShrug);
     cue(p, MutationCue.FIGHT);
     GuardFx.cue(this, p.location().add(0, 1.0D, 0), BlockingDeclarations.CUE_CLANG, FxArgs.EMPTY, FxPriority.COMBAT, p,
-        (FxEmitter emitter) -> emitter
-            .ring(Particles.END_ROD, 0.6D, 8, 0)
-            .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.2F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F));
+        (FxEmitter emitter) -> {
+          GearRigs.halo(this, p.location().add(0, 1.0D, 0), Vec3.UP, 0.2D, 0.9D, GearRigs.IRON, 7, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
+          emitter.chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.2F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F);
+        });
   }
 
   int getShieldRepair(int level) {

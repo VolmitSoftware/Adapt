@@ -23,7 +23,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyPayment;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.api.world.BuildBatch;
@@ -51,7 +51,8 @@ import java.util.UUID;
 /**
  * Builder's Wand, Supply Line and Chalk Line fused: wider wand faces, refills from carried containers, every chalk wand,
  * and chalk fills: sneak-right-click with a finished guide and a block in the off hand to lay it along the guide as a
- * line, a ring, a solid disc or a wall, a few blocks a tick, each one a real placement paid from your supplies.
+ * line, a ring, a solid disc or a wall, a sphere's shell, a solid ball or a dome, a box's edges, a solid box or its
+ * sides, a few blocks a tick, each one a real placement paid from your supplies.
  */
 public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
   public static final Id ID = Id.adapt("architect/upgrade/master_builder");
@@ -121,7 +122,7 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
 
   void fill(PlayerRef player, WandData wand, BlockStateRef state, ItemRef unit, int level) {
     ArchitectChalkLine chalk = ArchitectBuilds.find(ArchitectChalkLine.ID, ArchitectChalkLine.class);
-    if (chalk == null || chalk.getActiveLevel(player) < wand.tool().requiredLevel() || chalk.guide(player, wand).isEmpty()) {
+    if (chalk == null || chalk.getActiveLevel(player) < wand.mode().requiredLevel() || chalk.guide(player, wand).isEmpty()) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
       return;
     }
@@ -139,15 +140,14 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
     if (shape == ArchitectChalkFill.Shape.DISC && level < getConfig().discLevel) {
       shape = ArchitectChalkFill.Shape.OUTLINE;
     }
-    List<Point> points = ArchitectChalkFill.fill(wand.tool(), wand.plan(), shape, getWallHeight(level),
+    List<Point> points = ArchitectChalkFill.fill(wand.mode(), wand.plan(), shape, getWallHeight(level),
         towards(player, wand), chalk.arcRadiusLimit());
-    List<BlockRef> open = ArchitectBuilds.openSpots(player.world(), points);
-    if (open.isEmpty()) {
+    int limit = (int) Math.round(getFillBlocks(level) * overcharge(player));
+    List<BlockRef> laid = ArchitectBuilds.openSpots(player.world(), points, limit);
+    if (laid.isEmpty()) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
       return;
     }
-    int limit = (int) Math.round(getFillBlocks(level) * overcharge(player));
-    List<BlockRef> laid = open.subList(0, Math.min(limit, open.size()));
     BuildBatch.Builder batch = BuildBatch.of(this, player)
         .limit(limit)
         .pace(getConfig().blocksPerTick)
@@ -189,7 +189,7 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
 
   /** Which way an upright circle's wall grows: towards the side of the guide the player stands on. */
   private static int towards(PlayerRef player, WandData wand) {
-    if (wand.tool() != Tool.COMPASS) {
+    if (wand.mode() != Mode.CIRCLE) {
       return 1;
     }
     Point center = wand.plan().points().getFirst();
@@ -238,7 +238,7 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
     int wallHeightAtFirstLevel = 2;
     @ConfigDoc(value = "Wall layers added per level after the first.", impact = "Higher values reward higher levels more.")
     int wallHeightPerLevel = 2;
-    @ConfigDoc(value = "Level from which a circle can be filled as a solid disc.", impact = "Lower values unlock discs sooner.")
+    @ConfigDoc(value = "Level from which a circle, sphere or box can be filled solid.", impact = "Lower values unlock solid fills sooner.")
     int discLevel = 2;
     @ConfigDoc(value = "Fills one player may start within the fill window.", impact = "Higher values allow faster repeated fills.")
     int fillsPerWindow = 3;

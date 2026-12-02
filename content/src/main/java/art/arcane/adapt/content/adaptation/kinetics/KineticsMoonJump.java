@@ -18,19 +18,20 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
@@ -183,9 +184,10 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
 
   public static void hopFx(Adaptation<?> owner, PlayerRef p, Loc at) {
     Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_MOON_HOP), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx
-            .ring(Particles.CLOUD, 0.6D, 8, 0.05D)
-            .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 0.7F));
+        (FxEmitter fx) -> {
+          MotionRigs.gust(owner, at, 0.3D, 1.3D, 8, Rgb.of(0xE8E0FF), FxKind.AESTHETIC, p);
+          fx.sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 0.7F);
+        });
   }
 
   @ConfigDescription("Each level raises every jump by 0.5 blocks; sneak-jump for an additional floaty, low-gravity hop.")

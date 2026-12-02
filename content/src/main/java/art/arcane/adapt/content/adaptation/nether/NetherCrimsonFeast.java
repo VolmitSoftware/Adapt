@@ -58,7 +58,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -253,10 +252,6 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> {
-      if (!isNether(p)) {
-        return;
-      }
-
       int level = getActiveLevel(p);
       if (level <= 0) {
         return;
@@ -268,7 +263,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
   }
 
   private void grantNetherFireResist(PlayerRef p, int level) {
-    if (!isNether(p) || !preferenceEnabled(p, MEAL_BUFF)) {
+    if (!preferenceEnabled(p, MEAL_BUFF)) {
       return;
     }
 
@@ -277,10 +272,6 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
         (FxEmitter fallback) -> fallback
             .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
             .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 1.2F));
-  }
-
-  public static boolean isNether(PlayerRef p) {
-    return p.world().environment() == Environment.NETHER;
   }
 
   private boolean isEdibleFlora(Id type) {
@@ -312,7 +303,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
   }
 
 
-  @ConfigDescription("Eat nether fungi and warped flora for food, and gain fire resistance from any meal in the Nether.")
+  @ConfigDescription("Eat nether fungi and warped flora for food, and gain fire resistance from any meal.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Flora Food Base for the Nether Crimson Feast adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double floraFoodBase = 2;

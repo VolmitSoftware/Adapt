@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -9,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -166,9 +166,9 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
       throwing.throwing.cooldowns.clear(player.uuid());
     }
     Loc eye = player.eyeLocation();
-    cue(from.add(0D, 0.3D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .line(Particles.REVERSE_PORTAL, eye.x(), eye.y(), eye.z(), 12));
+    Loc start = from.add(0D, 0.3D, 0D);
+    cue(start, FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> ChronosCues.threadRig(this, start, eye, player));
     return Outcome.INSTANT;
   }
 

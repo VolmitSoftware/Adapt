@@ -44,6 +44,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -52,6 +53,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -248,10 +250,12 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
     fxCooldown.mark(p.uuid());
     Loc feet = p.location();
     cue(feet, FxCue.of(HunterFidelity.CUE_JUMP_BOOST), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> emitter
-        .ring(Particles.CLOUD, 0.6D, 10, 0.05D)
-        .column(Particles.CLOUD, 6, 1.2D)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.8F));
+        (FxEmitter emitter) -> {
+          Looks.waveRig(this, feet, 0.2D, 0.9D, 8, new Rgb(235, 238, 242), FxKind.AESTHETIC, p);
+          emitter.column(Particles.CLOUD, 6, 1.2D)
+              .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.8F);
+        });
+
   }
 
   private void starveFx(PlayerRef p) {

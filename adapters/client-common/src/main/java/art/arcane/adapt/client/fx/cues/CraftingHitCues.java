@@ -38,18 +38,21 @@ final class CraftingHitCues {
         Vec3 heading = k.heading();
         Vec3 side = CueKit.side(heading);
         Vec3 pivot = k.anchor().add(0.0D, 0.15D, 0.0D);
-        CueKit.Brush blade = k.brush("adapt:crafting/part", "minecraft:crit").tint(STEEL);
         CueKit.Brush chip = k.brush("adapt:steel_spark", "minecraft:crit");
+        double spread = 0.4D * Shells.ease(k.age() / 8.0D);
+        double strength = Shells.ease((12.0D - k.age()) / 5.0D);
+        Vec3 drop = new Vec3(0.0D, -spread * 0.3D, 0.0D);
+        Vec3 right = pivot.add(side.multiply(spread)).add(drop);
+        Vec3 left = pivot.subtract(side.multiply(spread)).add(drop);
+        Looks.tether(k, 0, right.subtract(side.multiply(0.25D)).add(0.0D, 0.2D, 0.0D), right.add(side.multiply(0.25D)).add(0.0D, -0.2D, 0.0D),
+                0.03D, strength, STEEL.packed());
+        Looks.tether(k, 1, left.add(side.multiply(0.25D)).add(0.0D, 0.2D, 0.0D), left.subtract(side.multiply(0.25D)).add(0.0D, -0.2D, 0.0D),
+                0.03D, strength, STEEL.packed());
         if (k.at(0)) {
-            k.line(blade, pivot.subtract(side.multiply(0.25D)).add(0.0D, 0.2D, 0.0D), pivot.add(side.multiply(0.25D)).add(0.0D, -0.2D, 0.0D), 5, Vec3.ZERO);
-            k.line(blade, pivot.add(side.multiply(0.25D)).add(0.0D, 0.2D, 0.0D), pivot.subtract(side.multiply(0.25D)).add(0.0D, -0.2D, 0.0D), 5, Vec3.ZERO);
             k.point(k.brush("adapt:impact_ring", "minecraft:crit"), pivot, Vec3.ZERO);
             k.sound("minecraft:entity.item.break", 0.8D, 1.0D);
         }
         if (k.during(2, 7)) {
-            double spread = 0.08D * (k.age() - 1);
-            k.point(blade, pivot.add(side.multiply(spread)).add(0.0D, 0.12D - spread * 0.4D, 0.0D), side.multiply(0.04D));
-            k.point(blade, pivot.subtract(side.multiply(spread)).add(0.0D, 0.12D - spread * 0.4D, 0.0D), side.multiply(-0.04D));
             k.cone(chip, pivot, Vec3.UP, 60.0D, 1, 0.05D, 0.12D);
         }
         if (k.at(8)) {
@@ -67,9 +70,7 @@ final class CraftingHitCues {
     /** The flesh hisses on the fire; a sour smoke ball sags and settles back down instead of curling up. */
     private static void leatherRefused(CueKit k) {
         CueKit.Brush smoke = k.brush("adapt:smoke_volume", "minecraft:smoke");
-        if (k.during(0, 3)) {
-            k.ring(smoke, k.anchor(), 0.25D + 0.06D * k.age(), 6, 0.0D, 0.03D);
-        }
+        Looks.wave(k, 0, k.anchor(), 0.2D, 0.55D, 0, 4, 3, 0x6E6A58);
         if (k.during(4, 10)) {
             double fade = 1.0D - (k.age() - 4) / 7.0D;
             if (k.random().nextDouble() < fade) {

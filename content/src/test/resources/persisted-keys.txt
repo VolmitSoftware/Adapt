@@ -215,6 +215,7 @@ adaptation adapt:pickaxe/chisel
 adaptation adapt:pickaxe/deep_core
 adaptation adapt:pickaxe/drop_to_inventory
 adaptation adapt:pickaxe/gem_polish
+adaptation adapt:pickaxe/glow_miner
 adaptation adapt:pickaxe/obsidian_rush
 adaptation adapt:pickaxe/quarry_sense
 adaptation adapt:pickaxe/repair_rhythm
@@ -548,6 +549,7 @@ adaptation-advancement adapt:pickaxe/chisel adaptation/adapt/pickaxe/chisel
 adaptation-advancement adapt:pickaxe/deep_core adaptation/adapt/pickaxe/deep_core
 adaptation-advancement adapt:pickaxe/drop_to_inventory adaptation/adapt/pickaxe/drop_to_inventory
 adaptation-advancement adapt:pickaxe/gem_polish adaptation/adapt/pickaxe/gem_polish
+adaptation-advancement adapt:pickaxe/glow_miner adaptation/adapt/pickaxe/glow_miner
 adaptation-advancement adapt:pickaxe/obsidian_rush adaptation/adapt/pickaxe/obsidian_rush
 adaptation-advancement adapt:pickaxe/quarry_sense adaptation/adapt/pickaxe/quarry_sense
 adaptation-advancement adapt:pickaxe/repair_rhythm adaptation/adapt/pickaxe/repair_rhythm
@@ -881,6 +883,7 @@ adaptation-config adapt/pickaxe/chisel.toml
 adaptation-config adapt/pickaxe/deep_core.toml
 adaptation-config adapt/pickaxe/drop_to_inventory.toml
 adaptation-config adapt/pickaxe/gem_polish.toml
+adaptation-config adapt/pickaxe/glow_miner.toml
 adaptation-config adapt/pickaxe/obsidian_rush.toml
 adaptation-config adapt/pickaxe/quarry_sense.toml
 adaptation-config adapt/pickaxe/repair_rhythm.toml
@@ -1214,6 +1217,7 @@ adaptation-permission adapt.use.adapt.pickaxe.chisel
 adaptation-permission adapt.use.adapt.pickaxe.deep_core
 adaptation-permission adapt.use.adapt.pickaxe.drop_to_inventory
 adaptation-permission adapt.use.adapt.pickaxe.gem_polish
+adaptation-permission adapt.use.adapt.pickaxe.glow_miner
 adaptation-permission adapt.use.adapt.pickaxe.obsidian_rush
 adaptation-permission adapt.use.adapt.pickaxe.quarry_sense
 adaptation-permission adapt.use.adapt.pickaxe.repair_rhythm
@@ -1547,6 +1551,7 @@ adaptation-text adapt.pickaxe.chisel
 adaptation-text adapt.pickaxe.deep_core
 adaptation-text adapt.pickaxe.drop_to_inventory
 adaptation-text adapt.pickaxe.gem_polish
+adaptation-text adapt.pickaxe.glow_miner
 adaptation-text adapt.pickaxe.obsidian_rush
 adaptation-text adapt.pickaxe.quarry_sense
 adaptation-text adapt.pickaxe.repair_rhythm
@@ -1723,10 +1728,8 @@ item adapt:hunter/snare_line adapt:snare_line
 item adapt:ranged/webshot adapt:bound_snowball
 item adapt:rift/access adapt:bound_ender_pearl
 item adapt:rift/gate adapt:bound_eye_of_ender
-recipe adapt:architect/chalk_line adapt:architect-chalk-arc-bow
-recipe adapt:architect/chalk_line adapt:architect-chalk-compass
-recipe adapt:architect/chalk_line adapt:architect-chalk-polyline
-recipe adapt:architect/chalk_line adapt:architect-chalk-straightedge
+recipe adapt:architect/chalk_line adapt:architect-chalk-wand
+recipe adapt:architect/chalk_line adapt:architect-measuring-tape
 recipe adapt:architect/elevator adapt:elevator
 recipe adapt:architect/wireless_redstone adapt:remote-redstone-torch
 recipe adapt:axe/logswap adapt:axe-swapacaciabirch
@@ -2561,6 +2564,7 @@ skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/chisel
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/deep_core
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/drop_to_inventory
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/gem_polish
+skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/glow_miner
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/obsidian_rush
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/quarry_sense
 skill-advancement adapt:pickaxe adapt:adaptation/adapt/pickaxe/repair_rhythm

@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -178,10 +179,12 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
     cue(loc, FxCue.of(HunterFidelity.CUE_REGEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> emitter
-        .particle(Particles.HEART, 6, 0, 0.3D, 0, 0.4D, 0)
-        .dustRing(REGEN_GREEN, 0.9D, 12, 1.0F)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F, Sounds.ENTITY_PLAYER_LEVELUP, 0.2F, 1.8F));
+        (FxEmitter emitter) -> {
+          Looks.gatherRig(this, p.location(), 0.9D, 1.6D, 10, REGEN_GREEN, FxKind.AESTHETIC, p);
+          emitter.particle(Particles.HEART, 4, 0, 0.3D, 0, 0.4D, 0)
+              .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F, Sounds.ENTITY_PLAYER_LEVELUP, 0.2F, 1.8F);
+        });
+
   }
 
   private void starveFx(PlayerRef p) {

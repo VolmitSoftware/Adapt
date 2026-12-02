@@ -7,13 +7,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.UUID;
 
@@ -61,9 +62,11 @@ public final class WardWall extends PairAbility<WardWall.Config> {
     }
     AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
         FxKind.AESTHETIC, player,
-        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.BUBBLE, 0.8D, 12, 0D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.5F, 1.4F));
+        () -> {
+          Looks.shellRig(this, player.location().add(0D, 1D, 0D), 0.8D, false, 12, new Rgb(92, 190, 230), FxKind.AESTHETIC,
+              player);
+          fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.5F, 1.4F);
+        });
     return Outcome.INSTANT;
   }
 

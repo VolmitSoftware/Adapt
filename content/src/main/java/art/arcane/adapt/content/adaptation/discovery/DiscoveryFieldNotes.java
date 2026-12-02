@@ -36,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -147,8 +148,8 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(28)
         .frame((f, tick, progress) -> {
-          f.dustHelix(0.4D, 1.4D, 6, progress * Math.PI * 2.0D, 0.9F);
           if (tick == 0) {
+            Looks.gatherRig(this, where, 0.7D, 1.4D, 14, f.color(), FxKind.AESTHETIC, killer);
             f.chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.4F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.5F);
           }
         })

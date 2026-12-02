@@ -67,7 +67,7 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
   private static final double MAX_TIER_THREE_BOOST = 4D;
   private static final Rgb AURA_COLOR = Rgb.of(0xFFC83D);
   private static final double AURA_RADIUS = 0.6D;
-  private static final int AURA_POINTS = 6;
+  private static final int AURA_GLINTS = 2;
   private static final float AURA_SIZE = 0.8F;
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.AURA);
 
@@ -189,7 +189,8 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
         || LayerPort.current().show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_FILIGREE).tint(AURA_COLOR))) {
       return;
     }
-    fx(golem, FxPriority.AMBIENT, FxKind.AESTHETIC, owner).dustRing(AURA_COLOR, AURA_RADIUS, AURA_POINTS, AURA_SIZE);
+    fx(golem.location().add(0D, golem.height() * 0.6D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
+        .dustBurst(AURA_COLOR, AURA_GLINTS, AURA_RADIUS, AURA_SIZE);
   }
 
   static GolemMastery.Perks perks(Config config, int level) {

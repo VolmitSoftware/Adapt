@@ -17,6 +17,7 @@ import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -110,10 +112,11 @@ abstract class LanceAbility<C extends PairAbility.Config> extends PairAbility<C>
       return;
     }
     Loc to = target.location().add(0D, target.height() * 0.5D, 0D);
+    Looks.tether(this, from, to, 6, new Rgb(232, 224, 204), FxKind.AESTHETIC, player);
     fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.SCULK_SOUL, 6, 0.3D)
-        .line(Particles.END_ROD, to.x() - from.x(), to.y() - from.y(), to.z() - from.z(), 12)
-        .sound(Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
+        .sound(
+Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
     AdaptApi.scheduler().runEntity(target, strike, DELAY_TICKS);
   }
 

@@ -18,10 +18,14 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -34,7 +38,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -52,6 +55,8 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -318,9 +323,11 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
 
   static void dashFx(Adaptation<?> owner, PlayerRef p, Vec3 direction) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .trail(Particles.CLOUD, -direction.x(), 0.05D, -direction.z(), 1.2D, 8)
-        .ring(Particles.CRIT, 0.6D, 8, 0.1D)
-        .chord(Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.6F);
+    Loc at = p.location();
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_DASH, FxArgs.builder().vector("direction", direction).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          MotionRigs.afterimage(owner, at, at.yaw(), direction.multiply(-0.5D), Rgb.of(0xD8E8FF), 9, FxKind.AESTHETIC, p);
+          fx.chord(Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.6F);
+        });
   }
 }

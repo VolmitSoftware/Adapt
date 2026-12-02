@@ -57,7 +57,7 @@ public final class MasonsTemplate extends MutationTool<MasonsTemplate.Data> {
 
   @Override
   public List<RecipeSpec> recipes() {
-    ItemRef wand = ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(ChalkWandItem.Mode.LINE);
     Ingredient chalk = new Ingredient.Matching(Id.minecraft("stick"), wand,
         (ItemRef item) -> ChalkWandItem.read(item) != null);
     Ingredient template = new Ingredient.Matching(item().baseItem(), create(new Data()), this::is);

@@ -1,11 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -13,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +24,9 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Kinetics, first ability: an arrow fired from well above its target lands like a mace smash, its
@@ -44,7 +47,7 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player != null && getActiveLevel(player) > 0) {
       LAUNCH_Y.set(ArrowShots.arrow(e), player.location().y());
     }
@@ -53,7 +56,7 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Double from = LAUNCH_Y.get(e.damager());
-    PlayerRef player = from == null ? null : ArrowShots.archer(e);
+    PlayerRef player = from == null ? null : ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || from - e.entity().location().y() <= getConfig().freeDrop || getActiveLevel(player) <= 0) {
       return;
     }
@@ -89,13 +92,17 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
     }
     if (!ShockPort.current().available() || !ShockPort.current().shock(center,
         new ShockSpec(getConfig().throwRadius, Math.max(0.5D, Math.min(3D, drop / 4D)), 10, use.player()))) {
-      fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.GUST, 1.5D, 10, 0.1D);
+      GearRigs.shock(this, center, 0.3D, 1.6D, GearRigs.CLOUD, 8, FxKind.AESTHETIC, use.player(), GearRigs.EVERYONE);
     }
     return Outcome.INSTANT;
   }
 
   @ConfigDescription("Arrows fired from well above their target hit like a mace smash and throw nearby mobs.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Extra damage per block dropped past the free drop, at levels 1, 2 and 3.", impact = "Higher values reward high shots more.")
     double[] damagePerBlockByLevel = {0.3D, 0.4D, 0.5D};
     @ConfigDoc(value = "Share of a Windburst throw nearby mobs take at levels 1, 2 and 3.", impact = "Higher values throw nearby mobs harder.")

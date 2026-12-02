@@ -36,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -46,6 +47,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -115,10 +117,13 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
           } else {
             block.world().dropItemNaturally(block.location().position(), pane);
           }
-          cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.GLASS_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-              .dustRing(new Rgb(180, 230, 255), 0.4D, 12, 0.8F)
-              .burst(Particles.REVERSE_PORTAL, 6, 0.2D)
-              .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f));
+          cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.GLASS_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+            TradeLooks.frameRig(this, block.location().add(0.5D, 0.1D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.7D,
+                0.35D, 0.6D, 10, new Rgb(180, 230, 255), FxKind.AESTHETIC, p);
+            fallback.burst(Particles.REVERSE_PORTAL, 3, 0.2D)
+                .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f,
+                    Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f);
+          });
           block.breakNaturally(null);
           addStat(p, "architect.glass.blocks-recovered", 1);
           Mutations.landed(this, p);

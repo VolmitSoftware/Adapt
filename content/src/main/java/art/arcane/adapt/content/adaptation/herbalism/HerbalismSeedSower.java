@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -51,14 +52,13 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
 public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Config> {
   public static final Id ID = Id.adapt("herbalism/seed_sower");
-  private static final Rgb LIME = new Rgb(0, 255, 0);
   public static final Id AIR = Id.minecraft("air");
   public static final Id NETHER_WART = Id.minecraft("nether_wart");
   public static final Id SOUL_SAND = Id.minecraft("soul_sand");
@@ -181,11 +181,13 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     xp(p, planted * getConfig().xpPerCrop);
 
     double footprint = Math.max(1.0D, getRadius(level));
+    Loc ground = origin.center().add(0, 0.5D, 0);
     HerbalismFidelity.cue(this, origin.center(), "seed_sow",
         FxArgs.builder().number("radius", footprint).flag("many", planted > 4).build(), FxPriority.TRANSITION,
         FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
-          emitter.dustRing(LIME, footprint, Math.min(28, (int) Math.round(footprint * 8)), 1.0F)
-              .sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1.25F);
+          NatureLooks.sproutsRig(this, ground, 0.3D, footprint, 16, NatureLooks.GRASS,
+              FxKind.AESTHETIC, p);
+          emitter.sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1.25F);
           if (planted > 4) {
             emitter.sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 1.35F);
           }

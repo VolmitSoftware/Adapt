@@ -27,6 +27,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -156,13 +157,7 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.GUST, 1, 0, 0, 0, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.9F, 0.8F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.6F);
-    int ringPoints = Math.min(24, 10 + (int) (radius * 2));
-    FxTimeline.at(owner, origin.add(0, 0.4D, 0), FxKind.FUNCTIONAL, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(Math.min(48.0D, (radius * 2.0D) + 8.0D))
-        .frame((fx, tick, progress) -> fx.ring(Particles.CLOUD, 0.4D + (radius * progress), ringPoints, 0.05D))
-        .start();
+    Looks.wave(owner, origin, 0.4D, 0.4D + radius, 7, null, FxKind.FUNCTIONAL, p);
   }
 
   @ConfigDescription("Heavy smashes erupt in a radial shockwave that hurls nearby enemies away.")

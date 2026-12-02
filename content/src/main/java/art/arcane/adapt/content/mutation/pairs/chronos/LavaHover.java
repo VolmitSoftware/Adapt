@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -7,7 +8,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -86,8 +86,8 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     hoverUntil.put(player.uuid(), System.currentTimeMillis() + millis);
     hold(player);
     ChronosFidelity.hourglass(player, HUD_KEY, 1D, false, ChronosFidelity.CHRONO, (int) (millis / 50L));
-    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 0.8D, 10, 0.05D));
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) ->
+        ChronosCues.clockRig(this, player.location(), player, 0.8D, 18));
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

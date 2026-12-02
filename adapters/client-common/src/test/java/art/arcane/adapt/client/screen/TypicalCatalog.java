@@ -128,7 +128,7 @@ final class TypicalCatalog {
                 new PreferenceView("control", "Wall jump control", "SNEAK", List.of(
                         new PreferenceChoiceView("SNEAK", "Sneak", IconRef.item("minecraft:leather_boots"), 0),
                         new PreferenceChoiceView("JUMP", "Jump", IconRef.item("minecraft:feather"), 0)), true));
-        return new AdaptationView(id, skillId, name, "Hold shift while mid-air against a wall to latch, then release shift to jump.",
+        return new AdaptationView(id, skillId, name, "Hold shift while mid-air against a wall to latch, then release shift to jump.", "",
                 IconRef.item("minecraft:rabbit_foot"), true, 5, false, costs, costs, powers, List.of(), stats, preferences, List.of());
     }
 

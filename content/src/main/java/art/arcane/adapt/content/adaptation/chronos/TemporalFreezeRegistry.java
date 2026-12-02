@@ -3,6 +3,8 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.HashSet;
@@ -91,6 +93,29 @@ public final class TemporalFreezeRegistry {
   }
 
   public record Lease(UUID id, Snapshot snapshot) {
+  }
+
+  /**
+   * Holds a frozen entity still. Its velocity is cleared only while it has any, so an entity already at rest sends
+   * its viewers nothing and their copy is not pulled about every pulse.
+   */
+  public static void hold(EntityRef entity) {
+    entity.setGravity(false);
+    Vec3 velocity = entity.velocity();
+    if (velocity != null && velocity.lengthSquared() > 1.0E-8D) {
+      entity.setVelocity(Vec3.ZERO);
+    }
+  }
+
+  /**
+   * Puts every viewer's copy of {@code entity} where the server has it, once, as it freezes: a client flies a
+   * projectile on ahead by itself and would otherwise snap back when the next routine position update arrives.
+   */
+  public static void settle(EntityRef entity) {
+    Loc at = entity.location();
+    if (at != null && at.world() != null) {
+      entity.teleport(at, TeleportCause.PLUGIN);
+    }
   }
 
   public record Snapshot(Vec3 velocity, boolean gravity, boolean persistent, Flight flight, Boolean hadAi) {

@@ -10,12 +10,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -100,9 +101,10 @@ public final class FallBack extends PairAbility<FallBack.Config> {
       cue(guardian, new FxCue(CUE_BRACE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
           player, (FxEmitter fx) -> { });
     }
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", push.x()).number("dz", push.z()).entity("golem", guardian.uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .trail(Particles.CLOUD, push.x(), 0.05D, push.z(), 1D, 5)
-        .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.3F));
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", push.x()).number("dz", push.z()).entity("golem", guardian.uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.gust(this, player.location(), 0.3D, 1.2D, 8, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.3F);
+    });
     return Outcome.INSTANT;
   }
 

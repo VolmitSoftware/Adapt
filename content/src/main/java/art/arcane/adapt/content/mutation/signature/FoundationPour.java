@@ -133,7 +133,7 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
     int cells = 0;
     int most = blocks(use.level());
     List<Loc> tops = new ArrayList<>();
-    for (Point point : ArchitectChalkFill.path(wand.tool(), wand.plan(), chalk.arcRadiusLimit())) {
+    for (Point point : ArchitectChalkFill.path(wand.mode(), wand.plan(), chalk.arcRadiusLimit())) {
       for (int down = 0; down < depth && cells < most; down++) {
         int y = point.y() - down;
         if (y < world.minHeight() || y >= world.maxHeight() || !world.isChunkLoaded(point.x() >> 4, point.z() >> 4)) {

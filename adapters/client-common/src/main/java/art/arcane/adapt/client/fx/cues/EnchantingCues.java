@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -11,11 +12,21 @@ import art.arcane.adapt.platform.value.Vec3;
  */
 public final class EnchantingCues {
     private static final Rgb VIOLET = new Rgb(122, 59, 181);
+    private static final Rgb SOUL = new Rgb(120, 220, 230);
+    private static final Id RUNES = Shells.texture("rune_band");
     private static final Rgb BLOOD = new Rgb(150, 0, 10);
     private static final Rgb STEEP = new Rgb(138, 79, 160);
     private static final Rgb GLYPH_BLUE = new Rgb(120, 160, 255);
     private static final Id GLYPH = Id.adapt("glyph");
     private static final Id ENCHANT = Id.minecraft("enchant");
+    private static final Id STAR = Shells.texture("star");
+    private static final Id RIPPLE = Shells.texture("ripple");
+    private static final Rgb THORN = new Rgb(120, 200, 90);
+    private static final Rgb RIFT = new Rgb(150, 90, 230);
+    private static final int RUIN_GOLD = 0xD6AA5A;
+    private static final int SOUL_GOLD = 0xFAD65A;
+    private static final int RIPE = 0x9CE06A;
+    private static final int XP_GREEN = 0xB4F05A;
 
     private EnchantingCues() {
     }
@@ -31,7 +42,7 @@ public final class EnchantingCues {
     }
 
     private static void tableCues(CueSet cues) {
-        cues.cue("reroll", 8, (CueKit k) -> {
+        cues.cue("reroll", 12, (CueKit k) -> {
             Vec3 book = k.at(0.0D, 0.75D, 0.0D);
             CueKit.Brush feed = brush(k, k.id("feed", null), "minecraft:enchant");
             if (k.during(0, 2)) {
@@ -40,14 +51,10 @@ public final class EnchantingCues {
                     k.point(feed, from.add(k.gauss(0.05D), 0.0D, k.gauss(0.05D)), book.subtract(from).multiply(0.18D));
                 }
             }
-            if (k.during(3, 5)) {
-                for (int arm = 0; arm < 2; arm++) {
-                    Vec3 spoke = CueKit.turn(new Vec3(0.35D, 0.0D, 0.0D), arm * 180.0D + (k.age() - 3) * 36.0D);
-                    k.point(rune(k), book.add(spoke), CueKit.turn(spoke, 90.0D).multiply(0.15D));
-                }
-            }
-            if (k.at(6)) {
-                k.ring(glint(k), book, 0.3D, 4, 0.05D, 0.02D);
+            if (k.age() >= 2) {
+                double close = Shells.ease((k.age() - 1.0D) / 8.0D);
+                TradeArt.glyphRing(k, 0, book.add(0.0D, -0.1D + close * 0.15D, 0.0D), 0.75D - close * 0.4D, k.age() * 0.12D,
+                        Math.min(Shells.ease((k.age() - 1.0D) / 3.0D), Shells.ease((12.0D - k.age()) / 4.0D)), Looks.tint(k));
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.enchantment_table.use", 0.7D, 1.2D);
@@ -98,9 +105,13 @@ public final class EnchantingCues {
                 k.sound(Id.minecraft("entity.player.hurt"), heart, 0.4D, 0.7D);
             }
         });
-        cues.cue("ruin_offer", 8, (CueKit k) -> {
+        cues.cue("ruin_offer", 14, (CueKit k) -> {
+            if (k.age() >= 3) {
+                double open = Shells.ease((k.age() - 2.0D) / 11.0D);
+                TradeArt.glyphRing(k, 0, k.at(0.0D, 0.76D, 0.0D), 0.35D + open * 0.4D, -k.age() * 0.05D,
+                        Math.min(Shells.ease((k.age() - 2.0D) / 3.0D), Shells.ease((14.0D - k.age()) / 5.0D)), RUIN_GOLD);
+            }
             if (k.at(4)) {
-                k.disc(glyph(k).tint(new Rgb(214, 170, 90)), k.at(0.0D, 0.75D, 0.0D), Vec3.UP, 0.4D, 6, 0.05D, 0.04D);
                 k.sound("minecraft:block.enchantment_table.use", 0.5D, 0.7D);
             }
             if (k.at(0)) {
@@ -135,9 +146,9 @@ public final class EnchantingCues {
             if (k.at(0)) {
                 k.sound("minecraft:entity.player.levelup", 0.5D, 1.6D);
             }
-            if (k.during(1, 3) && k.every(2)) {
-                k.ring(glyph(k), book.add(0.0D, (k.age() - 1) * 0.05D, 0.0D), 0.3D + (k.age() - 1) * 0.2D, 6, 0.12D, 0.02D);
-            }
+            double open = Shells.ease((k.age() + 1.0D) / k.lifetime());
+            k.mesh(0, WorldMeshes.band(RUNES, book.add(0.0D, open * 0.25D, 0.0D), 0.3D + open * 0.6D, -0.1D, 0.1D).segments(32)
+                    .repeat(3.0D).turn(k.age() * 0.1D).tint(Looks.tint(k)).alpha(Looks.strength(k, 2.0D, 4.0D)));
             if (k.at(4)) {
                 k.sound("minecraft:block.amethyst_cluster.break", 0.6D, 1.3D);
             }
@@ -200,15 +211,14 @@ public final class EnchantingCues {
                 k.sound("minecraft:item.book.page_turn", 0.8D, 1.3D);
             }
         });
-        cues.cue("shard_gather", 5, (CueKit k) -> {
+        cues.cue("shard_gather", 10, (CueKit k) -> {
             Vec3 at = k.anchor();
             if (k.at(0)) {
                 k.sound("minecraft:entity.item.break", 0.8D, 1.0D);
             }
-            if (k.during(1, 2)) {
-                double radius = 0.8D - (k.age() - 1) * 0.3D;
-                k.ring(glyph(k), at.add(0.0D, 0.15D + (k.age() - 1) * 0.12D, 0.0D), radius, 4, -0.07D, 0.01D);
-            }
+            double close = TradeArt.eased(k);
+            TradeArt.glyphRing(k, 0, at.add(0.0D, 0.15D + close * 0.3D, 0.0D), 0.85D - close * 0.6D, k.age() * 0.1D,
+                    Looks.strength(k, 2.0D, 4.0D), Looks.tint(k));
             if (k.at(3)) {
                 k.sound("minecraft:item.book.page_turn", 0.8D, 1.2D);
             }
@@ -228,9 +238,13 @@ public final class EnchantingCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.7D, 1.6D);
             }
         });
-        cues.cue("runed_reforge", 9, (CueKit k) -> {
+        cues.cue("runed_reforge", 16, (CueKit k) -> {
+            if (k.age() >= 4) {
+                double open = Shells.ease((k.age() - 3.0D) / 6.0D);
+                TradeArt.glyphRing(k, 0, k.anchor(), 0.2D + open * 0.3D, k.age() * 0.08D,
+                        Math.min(open, Shells.ease((16.0D - k.age()) / 5.0D)), Looks.tint(k));
+            }
             if (k.at(5)) {
-                k.ring(rune(k), k.anchor(), 0.35D, 10, 0.1D, 0.0D);
                 k.sound("minecraft:block.smithing_table.use", 0.5D, 1.5D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.3D);
             }
@@ -261,11 +275,10 @@ public final class EnchantingCues {
                 k.sound("minecraft:block.fire.extinguish", 0.5D, 1.2D);
             }
         });
-        cues.cue("soulforged_awake", 5, (CueKit k) -> {
-            if (k.during(0, 3)) {
-                double y = -0.9D + k.age() * 0.4D;
-                k.ring(rune(k), k.at(0.0D, y, 0.0D), 0.5D, 10, 0.0D, 0.03D);
-            }
+        cues.cue("soulforged_awake", 12, (CueKit k) -> {
+            double rise = TradeArt.eased(k);
+            TradeArt.glyphHoop(k, 0, k.at(0.0D, -0.85D + rise * 1.1D, 0.0D), 0.62D - rise * 0.1D, 0.3D, k.age() * 0.1D,
+                    Looks.strength(k, 2.0D, 4.0D), SOUL_GOLD);
             if (k.at(0)) {
                 k.sound("minecraft:block.beacon.power_select", 0.4D, 1.6D);
             }
@@ -288,8 +301,9 @@ public final class EnchantingCues {
         });
         cues.cue("soul_saved", 7, (CueKit k) -> {
             CueKit.Brush wisp = k.brush("adapt:soul_wisp", "minecraft:soul");
-            if (k.during(0, 3)) {
-                k.spiral(wisp, k.anchor(), Vec3.UP, 0.8D - k.age() * 0.2D, 1.7D, 1.5D, 3, k.age() * 60.0D, 0.0D, -0.04D);
+            Looks.gather(k, 0, k.anchor(), 1.0D, 1.7D, SOUL.packed());
+            if (k.at(2)) {
+                k.scatter(wisp, k.at(0.0D, 1.0D, 0.0D), 2, 0.3D, 0.02D);
             }
             if (k.at(4)) {
                 k.sound("minecraft:block.beacon.activate", 0.4D, 1.4D);
@@ -301,11 +315,14 @@ public final class EnchantingCues {
     }
 
     private static void combatCues(CueSet cues) {
-        cues.cue("thorn_burst", 5, (CueKit k) -> {
+        cues.cue("thorn_burst", 6, (CueKit k) -> {
             Vec3 core = k.anchor();
             CueKit.Brush spike = tinted(brush(k, k.id("p", null), "minecraft:crit"), k.color("tint", null));
+            Rgb thorn = k.color("tint", THORN);
+            k.mesh(0, WorldMeshes.sprite(STAR, core, 0.5D + k.age() * 0.08D, 0.5D + k.age() * 0.08D).turn(k.age() * 0.2D)
+                    .tint(thorn.packed()).alpha(Shells.ease((6.0D - k.age()) / 4.0D)));
             if (k.at(0)) {
-                k.sphere(spike, core, 0.3D, Math.max(2, k.integer("count", 8) / 2), 0.3D, false);
+                k.cone(spike, core, Vec3.UP, 80.0D, Math.max(1, k.integer("count", 8) / 4), 0.15D, 0.25D);
                 k.sound("minecraft:enchant.thorns.hit", 0.8D, 1.1D);
             }
             int fog = k.integer("fogCount", 0);
@@ -323,9 +340,7 @@ public final class EnchantingCues {
             Vec3 corpse = k.anchor();
             Vec3 killer = k.at(k.number("x", 0.0D), k.number("y", 0.0D), k.number("z", 0.0D));
             int book = k.integer("book", 0);
-            if (k.at(0)) {
-                k.spiral(glyph(k), corpse, Vec3.UP, 0.5D, 1.2D, 1.0D, Math.max(2, k.integer("glyphs", 6) / 2), 0.0D, 0.08D, 0.0D);
-            }
+            Looks.gather(k, 0, corpse, 0.6D, 1.2D, Looks.tint(k));
             if (k.during(1, 3)) {
                 travel(k, glyph(k), corpse.add(0.0D, 1.0D, 0.0D), killer, (k.age() - 1) / 3.0D, 1, 0.06D, 0.5D, 5 - k.age());
             }
@@ -340,10 +355,7 @@ public final class EnchantingCues {
             }
         });
         cues.cue("siphon_book", 5, (CueKit k) -> {
-            if (k.during(0, 2)) {
-                k.spiral(glyph(k), k.at(0.0D, -0.5D, 0.0D), Vec3.UP, 0.6D - k.age() * 0.15D, 1.4D, 1.0D, 6, k.age() * 90.0D,
-                        0.0D, -0.06D);
-            }
+            Looks.gather(k, 0, k.at(0.0D, -0.5D, 0.0D), 0.7D, 1.4D, Looks.tint(k));
             if (k.at(3)) {
                 k.cone(glint(k), k.at(0.0D, 0.2D, 0.0D), Vec3.UP, 30.0D, 3, 0.04D, 0.1D);
                 k.sound("minecraft:item.book.page_turn", 0.8D, 1.2D);
@@ -360,22 +372,22 @@ public final class EnchantingCues {
                 k.sound("minecraft:entity.elder_guardian.curse", 0.15D, 1.8D);
             }
         });
-        cues.cue("hex_strike", 6, (CueKit k) -> {
+        cues.cue("hex_strike", 10, (CueKit k) -> {
+            TradeArt.glyphRing(k, 0, k.anchor(), 0.25D + TradeArt.eased(k) * 0.45D, -k.age() * 0.1D, Looks.strength(k, 2.0D, 5.0D),
+                    VIOLET.packed());
             if (k.at(0)) {
-                k.ring(glyph(k).tint(VIOLET), k.anchor(), 0.25D, 12, 0.18D, 0.02D);
-                k.scatter(k.brush("adapt:umbra_wisp", "minecraft:squid_ink"), k.anchor(), 5, 0.2D, 0.02D);
                 k.sound("minecraft:entity.evoker.cast_spell", 0.3D, 1.6D);
             }
         });
     }
 
     private static void worldCues(CueSet cues) {
-        cues.cue("feather_land", 5, (CueKit k) -> {
+        cues.cue("feather_land", 8, (CueKit k) -> {
             if (k.flag("jump")) {
                 return;
             }
+            Looks.wave(k, 0, k.anchor(), 0.15D, 0.8D, 0xF4F1FF);
             if (k.at(0)) {
-                k.ring(brush(k, k.id("p", null), "minecraft:cloud"), k.at(0.0D, 0.05D, 0.0D), 0.3D, 5, 0.15D, 0.0D);
                 k.sound("minecraft:block.wool.fall", 0.7D, 1.3D);
                 k.sound("minecraft:block.powder_snow.fall", 0.4D, 1.4D);
             }
@@ -385,19 +397,23 @@ public final class EnchantingCues {
                 k.sound("minecraft:item.bone_meal.use", 0.4D, 1.2D);
             }
         });
-        cues.cue("rune_stage", 7, (CueKit k) -> {
+        cues.cue("rune_stage", 12, (CueKit k) -> {
+            if (k.age() >= 4 && k.flag("ripe")) {
+                double open = Shells.ease((k.age() - 3.0D) / 4.0D);
+                TradeArt.glyphRing(k, 0, k.at(0.0D, 0.9D, 0.0D), 0.25D + open * 0.15D, k.age() * 0.1D,
+                        Math.min(open, Shells.ease((12.0D - k.age()) / 4.0D)), RIPE);
+            }
             if (k.at(5) && k.flag("ripe")) {
-                k.ring(k.brush("adapt:pollen", "minecraft:happy_villager"), k.at(0.0D, 0.9D, 0.0D), 0.3D, 6, 0.04D, 0.02D);
                 k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.6D);
             }
         });
-        cues.cue("soul_rift", 7, (CueKit k) -> {
-            CueKit.Brush rift = k.brush("adapt:pocket_rift", "minecraft:portal");
+        cues.cue("soul_rift", 12, (CueKit k) -> {
             Vec3 mouth = k.anchor();
-            double radius = k.age() <= 1 ? 0.25D + k.age() * 0.3D : k.age() >= 5 ? Math.max(0.05D, 0.55D - (k.age() - 4) * 0.25D) : 0.55D;
-            if (k.every(2)) {
-                k.disc(rift, mouth, Vec3.UP, radius, 5, -0.02D, 0.0D);
-            }
+            double open = Math.min(Shells.ease((k.age() + 1.0D) / 3.0D), Shells.ease((12.0D - k.age()) / 4.0D));
+            double radius = 0.1D + 0.5D * open;
+            k.mesh(0, WorldMeshes.disc(RIPPLE, mouth, 0.0D, radius).segments(32).repeat(2.0D).turn(k.age() * 0.18D)
+                    .tint(RIFT.packed()).alpha(open * 0.9D));
+            TradeArt.glyphRing(k, 1, mouth.add(0.0D, 0.01D, 0.0D), radius + 0.22D, -k.age() * 0.08D, open, RIFT.packed());
             if (k.at(2)) {
                 for (int item = 0; item < Math.max(1, k.integer("items", 1)); item++) {
                     k.point(glint(k), mouth.add(k.gauss(0.1D), 0.7D, k.gauss(0.1D)), new Vec3(0.0D, -0.2D, 0.0D));
@@ -433,39 +449,52 @@ public final class EnchantingCues {
             Vec3 twisted = side.multiply(Math.cos(k.age() * 0.9D)).add(axis.cross(side).multiply(Math.sin(k.age() * 0.9D)));
             k.point(glyph(k).tint(k.color("tint", GLYPH_BLUE)), k.anchor().add(twisted), k.motion().multiply(-0.15D));
         });
-        cues.cue("orb_bank", 5, (CueKit k) -> {
+        cues.cue("orb_bank", 10, (CueKit k) -> {
+            TradeArt.glyphRing(k, 0, k.at(0.0D, -0.6D, 0.0D).add(k.heading().multiply(0.6D)), 0.4D - TradeArt.eased(k) * 0.2D,
+                    k.age() * 0.15D, Looks.strength(k, 2.0D, 4.0D), XP_GREEN);
             if (k.at(0)) {
-                k.ring(glint(k), k.at(0.0D, -0.6D, 0.0D).add(k.heading().multiply(0.6D)), 0.25D, 5, 0.03D, 0.01D);
                 k.sound("minecraft:entity.experience_orb.pickup", 0.4D, 1.3D);
             }
         });
     }
 
     private static void pairCues(CueSet cues) {
-        cues.cue("golem_inscribe", 5, (CueKit k) -> {
-            if (k.during(0, 2)) {
-                k.spiral(glyph(k), k.at(0.0D, -0.8D, 0.0D), Vec3.UP, 0.55D, 1.4D, 1.5D, 6, k.age() * 90.0D, 0.0D, -0.04D);
+        cues.cue("golem_inscribe", 14, (CueKit k) -> {
+            double fall = Shells.ease((k.age() + 1.0D) / 8.0D);
+            TradeArt.glyphHoop(k, 0, k.at(0.0D, 0.6D - fall * 1.4D, 0.0D), 0.6D, 0.3D, k.age() * 0.12D,
+                    Math.min(Shells.ease((k.age() + 1.0D) / 2.0D), Shells.ease((10.0D - k.age()) / 3.0D)), Looks.tint(k));
+            if (k.age() >= 3) {
+                double open = Shells.ease((k.age() - 2.0D) / 4.0D);
+                TradeArt.glyphRing(k, 1, k.anchor(), 0.3D + open * 0.25D, -k.age() * 0.06D,
+                        Math.min(open, Shells.ease((14.0D - k.age()) / 4.0D)), Looks.tint(k));
             }
             if (k.at(3)) {
-                k.ring(rune(k), k.anchor(), 0.45D, 12, -0.03D, 0.0D);
                 k.sound("minecraft:entity.iron_golem.repair", 0.4D, 1.4D);
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.enchantment_table.use", 0.8D, 1.1D);
             }
         });
-        cues.cue("lift_link", 5, (CueKit k) -> {
+        cues.cue("lift_link", 12, (CueKit k) -> {
+            for (int band = 0; band < 3; band++) {
+                double rise = Shells.ease((k.age() + 1.0D - band * 2.0D) / 8.0D);
+                if (rise > 0.0D) {
+                    TradeArt.glyphHoop(k, band, k.at(0.0D, 0.2D + rise * 1.8D, 0.0D), 0.4D - band * 0.06D, 0.22D,
+                            k.age() * 0.12D * (band % 2 == 0 ? 1.0D : -1.0D), Math.min(rise * 2.0D, Shells.ease((12.0D - k.age()) / 4.0D)),
+                            Looks.tint(k));
+                }
+            }
             if (k.at(0)) {
-                k.line(rune(k), k.anchor(), k.at(0.0D, 2.0D, 0.0D), 8, new Vec3(0.0D, 0.08D, 0.0D));
                 k.sound("minecraft:block.enchantment_table.use", 0.8D, 1.4D);
             }
             if (k.at(3)) {
                 k.sound("minecraft:block.beacon.power_select", 0.3D, 1.8D);
             }
         });
-        cues.cue("collar_bind", 5, (CueKit k) -> {
+        cues.cue("collar_bind", 12, (CueKit k) -> {
+            TradeArt.glyphHoop(k, 0, k.anchor(), 0.6D - TradeArt.eased(k) * 0.25D, 0.22D, k.age() * 0.1D,
+                    Looks.strength(k, 3.0D, 4.0D), Looks.tint(k));
             if (k.at(3)) {
-                k.ring(rune(k), k.anchor(), 0.4D, 14, 0.0D, 0.0D);
                 k.sound("minecraft:block.chain.place", 0.5D, 1.6D);
             }
             if (k.at(0)) {
@@ -473,22 +502,18 @@ public final class EnchantingCues {
             }
         });
         cues.cue("curse_sink", 5, (CueKit k) -> {
-            if (k.during(0, 2)) {
-                k.spiral(glyph(k).tint(VIOLET), k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.6D - k.age() * 0.06D, 1.6D, 1.5D, 6,
-                        k.age() * 90.0D, -0.02D, -0.03D);
-            }
+            Looks.gather(k, 0, k.at(0.0D, -0.9D, 0.0D), 0.7D, 1.6D, VIOLET.packed());
             if (k.at(0)) {
                 k.sound("minecraft:entity.elder_guardian.curse", 0.4D, 1.4D);
             }
         });
-        cues.cue("steep_soak", 5, (CueKit k) -> {
+        cues.cue("steep_soak", 10, (CueKit k) -> {
             Vec3 item = k.anchor();
             if (k.at(0)) {
                 k.sound("minecraft:item.bottle.empty", 0.7D, 1.2D);
             }
-            if (k.during(1, 2)) {
-                k.ring(glyph(k).tint(STEEP), item.add(0.0D, 0.1D, 0.0D), 0.45D - k.age() * 0.12D, 8, -0.04D, 0.0D);
-            }
+            TradeArt.glyphRing(k, 0, item.add(0.0D, 0.1D, 0.0D), 0.55D - TradeArt.eased(k) * 0.35D, k.age() * 0.1D,
+                    Looks.strength(k, 2.0D, 4.0D), STEEP.packed());
             if (k.at(3)) {
                 k.sound("minecraft:block.brewing_stand.brew", 0.3D, 1.6D);
             }
@@ -541,10 +566,10 @@ public final class EnchantingCues {
                 k.sound("minecraft:item.book.page_turn", 0.8D, 0.8D);
             }
         });
-        cues.cue("sprint_stamp", 4, (CueKit k) -> {
+        cues.cue("sprint_stamp", 8, (CueKit k) -> {
             Vec3 table = k.at(0.0D, 0.55D, 0.0D);
+            Looks.wave(k, 0, table, 0.15D, 0.75D, 0xE8E2D6);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:dustwave", "minecraft:cloud"), table, 0.2D, 10, 0.2D, 0.0D);
                 k.sound("minecraft:block.anvil.land", 0.2D, 2.0D);
             }
             if (k.at(1)) {

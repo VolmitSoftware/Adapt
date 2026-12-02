@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -55,8 +55,8 @@ public final class RecoilThrow extends PairAbility<RecoilThrow.Config> {
     cue(player.location().add(0D, 1D, 0D), new FxCue(AxesDeclarations.CUE_RECOIL_PUFF,
             FxArgs.builder().vector("direction", look.multiply(-1D)).build()),
         FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-            .trail(Particles.CLOUD, -look.x(), -look.y(), -look.z(), 1.2D, 6));
+        (FxEmitter fallback) -> GearRigs.halo(this, player.location().add(0D, 1D, 0D).add(look.multiply(-0.6D)), look, 0.2D, 0.7D, GearRigs.CLOUD,
+            7, FxKind.AESTHETIC, player, GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

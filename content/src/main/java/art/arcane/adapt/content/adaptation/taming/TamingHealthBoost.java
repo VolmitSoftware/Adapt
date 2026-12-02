@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -48,6 +49,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -303,10 +305,11 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
 
   private void showBoost(LivingRef j) {
     Fx.cue(this, j, FxCue.of(TamingDeclarations.CUE_VIGOR), FxPriority.TRANSITION, FxKind.AESTHETIC, null,
-        (FxEmitter fx) -> fx
-            .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.3D)
-            .column(Particles.HEART, 4, 1.2D)
-            .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.5F, Sounds.ENTITY_WOLF_PANT, 0.5F, 1.4F));
+        (FxEmitter fx) -> {
+          NatureLooks.collarRig(this, j, 16, Rgb.of(0xF38BAA), FxKind.AESTHETIC, null);
+          fx.column(Particles.HEART, 3, 1.2D)
+              .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.5F, Sounds.ENTITY_WOLF_PANT, 0.5F, 1.4F);
+        });
   }
 
   private void pruneState(long now) {

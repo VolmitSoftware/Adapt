@@ -30,29 +30,27 @@ public final class RangedCues {
     private static void flight(CueSet cues) {
         cues.cue("force_wake", 1, (CueKit k) -> {
             Vec3 back = unit(k.motion(), Vec3.ZERO).multiply(-1.0D);
-            if (back.lengthSquared() < 1.0E-6D || !k.every(2)) {
+            if (back.lengthSquared() < 1.0E-6D) {
                 return;
             }
             double length = Math.min(2.5D, k.number("length", 1.5D));
-            k.line(k.brush("adapt:arrow_wake", "minecraft:cloud"), k.anchor(), k.anchor().add(back.multiply(length)),
-                    3, Vec3.ZERO);
+            GearMeshes.strand(k, 0, GearMeshes.SWIRL, GearMeshes.WHITE, k.anchor().add(back.multiply(length)), k.anchor(), 0.18D, 0.6D, k.age() * 0.3D);
         });
         cues.cue("stormshot", 1, (CueKit k) -> {
             Vec3 back = unit(k.motion(), Vec3.ZERO).multiply(-1.0D);
             if (k.at(0)) {
                 k.sound("minecraft:entity.lightning_bolt.thunder", 0.1D, 1.8D);
             }
-            if (back.lengthSquared() < 1.0E-6D || !k.every(4)) {
+            if (back.lengthSquared() < 1.0E-6D) {
                 return;
             }
-            jagged(k, k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(),
-                    k.anchor().add(back.multiply(1.2D)), 2, 0.15D);
+            jagged(k, 0, k.anchor(), k.anchor().add(back.multiply(1.2D)), 3, 0.15D, 0.9D);
         });
         cues.cue("lunge_shot", 10, (CueKit k) -> {
+            if (!k.firstPersonActor()) {
+                GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xF0F0F0, k.anchor(), 0.3D, 1.2D, 0, 7);
+            }
             if (k.at(0)) {
-                if (!k.firstPersonActor()) {
-                    k.ring(k.brush("adapt:speedline", "minecraft:crit"), k.at(0.0D, 0.1D, 0.0D), 0.4D, 5, 0.2D, 0.0D);
-                }
                 k.sound("minecraft:item.crossbow.shoot", 0.8D, 1.9D);
             }
         });
@@ -102,15 +100,15 @@ public final class RangedCues {
             double thrown = k.number("speed", -1.0D);
             double arrow = FULL_DRAW_SPEED * k.number("heavy", 1.0D) * (1.0D + k.number("force", 0.0D));
             AimArc.show(thrown < 0.0D ? arrow : thrown, k.number("drag", ARROW_DRAG),
-                    k.number("gravity", ARROW_GRAVITY), thrown < 0.0D, k.flag("impact"));
+                    k.number("gravity", ARROW_GRAVITY), thrown < 0.0D, k.flag("impact"), k.args());
         });
     }
 
     private static void impacts(CueSet cues) {
         cues.cue("force_hit", 14, (CueKit k) -> {
             int distance = k.integer("distance", 30);
+            GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xF0F4FF, k.anchor(), 0.2D, 1.4D, 0, 9);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:arrow_wake", "minecraft:crit"), k.at(0.0D, 0.1D, 0.0D), 0.3D, 10, 0.25D, 0.0D);
                 k.sound("minecraft:block.note_block.pling", 0.5D, Math.min(2.0D, 1.2D + (distance / 100.0D)));
             }
         });
@@ -135,19 +133,20 @@ public final class RangedCues {
             }
         });
         cues.cue("stormshot_hit", 10, (CueKit k) -> {
+            double strength = GearMeshes.flare(GearMeshes.window(k, 0, 8));
+            for (int i = 0; i < 3; i++) {
+                Vec3 out = CueKit.turn(new Vec3(0.9D, 0.35D * (i - 1), 0.0D), i * 120.0D + 30.0D);
+                jagged(k, i * 3, k.anchor(), k.anchor().add(out), 3, 0.12D, k.age() < 8 ? strength : 0.0D);
+            }
             if (k.at(0)) {
-                for (int i = 0; i < 3; i++) {
-                    Vec3 out = new Vec3(k.gauss(1.0D), k.gauss(0.6D), k.gauss(1.0D));
-                    jagged(k, k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(),
-                            k.anchor().add(unit(out, Vec3.UP).multiply(1.0D)), 2, 0.15D);
-                }
                 k.sound("minecraft:entity.lightning_bolt.impact", 0.3D, 1.8D);
             }
         });
         cues.cue("heavy_thunk", 12, (CueKit k) -> {
+            GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xD8D0C0, k.anchor(), 0.2D, 0.8D, 0, 8);
             if (k.at(0)) {
                 k.sound(Id.adapt("ranged.heavy_thunk"), k.anchor(), 1.0D, 1.0D);
-                k.ring(k.brush("adapt:dustwave", "minecraft:cloud"), k.at(0.0D, 0.05D, 0.0D), 0.4D, 8, 0.0D, 0.0D);
+
             }
         });
         cues.cue("heartseeker_hit", 14, (CueKit k) -> {
@@ -192,8 +191,8 @@ public final class RangedCues {
             if (k.at(0)) {
                 k.sound(Id.minecraft("entity.arrow.hit"), from, 0.5D, 1.5D);
             }
+            GearMeshes.slash(k, 0, GearMeshes.WHITE, chest, GearMeshes.lean(dir, 30.0D), dir, 0.8D, 100.0D, 90.0D, 2, 7);
             if (k.at(2)) {
-                k.arc(k.brush("adapt:swords/slash", "minecraft:sweep_attack"), chest, dir, 0.7D, 120.0D, 3, 0.05D, 0.0D);
                 k.sound("minecraft:entity.player.attack.sweep", 0.6D, 1.4D);
             }
         });
@@ -273,7 +272,7 @@ public final class RangedCues {
                 return;
             }
             if (k.flag("cash")) {
-                k.sphere(k.brush("adapt:blood_mote", "minecraft:damage_indicator"), k.at(0.0D, 1.0D, 0.0D), 0.4D, 4, 0.15D, false);
+                k.scatter(k.brush("adapt:blood_mote", "minecraft:damage_indicator"), k.at(0.0D, 1.0D, 0.0D), 4, 0.4D, 0.1D);
                 k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.8D);
                 return;
             }
@@ -291,17 +290,14 @@ public final class RangedCues {
         });
         cues.cue("skull_arrow", 14, (CueKit k) -> {
             if (k.at(0)) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), 0.3D, 8, 0.2D, false);
+                k.scatter(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), 6, 0.3D, 0.12D);
                 k.sound("minecraft:entity.wither.shoot", 0.6D, 1.0D);
                 k.sound("minecraft:entity.generic.explode", 0.4D, 1.4D);
             }
         });
         cues.cue("trip_shot", 6, (CueKit k) -> {
+            jagged(k, 0, k.anchor(), k.anchor().add(0.3D, 0.7D, 0.2D), 3, 0.1D, GearMeshes.flare(GearMeshes.window(k, 0, 6)));
             if (k.at(0)) {
-                for (int i = 0; i < 1; i++) {
-                    Vec3 out = unit(new Vec3(k.gauss(1.0D), Math.abs(k.gauss(0.5D)), k.gauss(1.0D)), Vec3.UP);
-                    jagged(k, k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(), k.anchor().add(out.multiply(0.8D)), 2, 0.1D);
-                }
                 k.sound("minecraft:block.tripwire.click_on", 0.6D, 1.4D);
             }
         });
@@ -357,9 +353,8 @@ public final class RangedCues {
             }
         });
         cues.cue("rift_fetch", 12, (CueKit k) -> {
-            if (k.during(0, 4) && k.every(2)) {
-                k.disc(k.brush("adapt:pocket_rift", "minecraft:reverse_portal"), k.at(0.0D, 0.3D, 0.0D), Vec3.UP,
-                        0.5D * (1.0D - (k.age() / 5.0D)), 5, -0.03D, 0.02D);
+            if (k.during(0, 6)) {
+                GearMeshes.face(k, 0, GearMeshes.VEIL, 0xA060E0, k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 0.0D, 0.5D * (1.0D - (k.age() / 7.0D)), k.age() * 0.3D, 0.9D);
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.ender_chest.open", 0.5D, 1.4D);
@@ -430,8 +425,8 @@ public final class RangedCues {
             Vec3 from = k.vector("from", k.anchor()).add(0.0D, 1.0D, 0.0D);
             Vec3 spot = k.at(0.0D, 1.0D, 0.0D);
             Vec3 pull = unit(spot.subtract(from), Vec3.UP);
+            GearMeshes.streak(k, 0, GearMeshes.STRAND, 0x9050D8, from, spot, 0.08D, 0, 8);
             if (k.at(0)) {
-                k.line(k.brush("adapt:tear_edge", "minecraft:portal"), from, spot, 10, pull.multiply(0.3D));
                 k.sound("minecraft:entity.enderman.teleport", 0.6D, 0.5D);
             }
             if (k.at(1)) {
@@ -480,8 +475,8 @@ public final class RangedCues {
         cues.cue("silent_shot", 8, (CueKit k) -> {
         });
         cues.cue("sinker_arrows", 60, (CueKit k) -> {
+            GearMeshes.crown(k, 0, GearMeshes.SPLASH, GearMeshes.WHITE, k.at(0.0D, 0.6D, 0.0D), 0.2D, 0.8D, 0.6D, 0, 9);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:brewing/bubble_pop", "minecraft:bubble_pop"), k.at(0.0D, 1.0D, 0.0D), 0.6D, 6, 0.05D, 0.0D);
                 k.sound("minecraft:entity.player.splash", 0.5D, 0.7D);
                 k.sound("minecraft:block.bubble_column.whirlpool_inside", 0.4D, 0.8D);
             }
@@ -501,8 +496,12 @@ public final class RangedCues {
     private static void world(CueSet cues) {
         cues.cue("web_splat", 14, (CueKit k) -> {
             CueKit.Brush strand = k.brush("adapt:web_strand", "minecraft:white_ash");
+            for (int spoke = 0; spoke < 6; spoke++) {
+                Vec3 out = CueKit.turn(new Vec3(0.8D, 0.0D, 0.0D), spoke * 60.0D + 15.0D);
+                GearMeshes.streak(k, spoke, GearMeshes.STRAND, 0xF4F4F0, k.at(0.0D, 0.05D, 0.0D), k.at(0.0D, 0.05D, 0.0D).add(out), 0.03D, 0, 14);
+            }
+            GearMeshes.shock(k, 6, GearMeshes.RIPPLE, 0xF4F4F0, k.anchor(), 0.5D, 0.7D, 0, 14);
             if (k.at(0)) {
-                k.ring(strand, k.at(0.0D, 0.05D, 0.0D), 0.7D, 10, 0.0D, 0.0D);
                 k.cone(strand, k.anchor(), Vec3.UP, 60.0D, 5, 0.08D, 0.2D);
                 k.sound("minecraft:block.wool.place", 0.9D, 0.7D);
             }
@@ -534,9 +533,7 @@ public final class RangedCues {
                 k.cone(k.brush("adapt:pollen", "minecraft:spore_blossom_air"), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 70.0D, 6, 0.02D, 0.08D);
                 k.sound("minecraft:block.azalea.place", 0.6D, 1.4D);
             }
-            if (k.at(4)) {
-                k.ring(k.brush("adapt:pollen", "minecraft:spore_blossom_air"), k.at(0.0D, 0.4D, 0.0D), radius * 0.6D, 10, 0.03D, 0.01D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RUNES, 0xF8D850, k.at(0.0D, 0.1D, 0.0D), 0.2D, radius * 0.8D, 4, 14);
             if (k.at(6)) {
                 k.sound("minecraft:entity.bee.pollinate", 0.5D, 1.2D);
             }
@@ -555,9 +552,7 @@ public final class RangedCues {
                 k.sound("minecraft:entity.splash_potion.break", 0.8D, 1.0D);
                 k.sound("minecraft:block.glass.break", 0.5D, 1.6D);
             }
-            if (k.at(2) || k.at(6) || k.at(10)) {
-                k.ring(k.brush("adapt:brewing/fume", "minecraft:effect"), k.anchor(), radius * (0.2D + (0.8D * k.age() / 10.0D)), 12, 0.02D, 0.01D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, k.color("color", Rgb.of(0xB8A0E0)).packed(), k.anchor(), radius * 0.2D, radius, 2, 14);
         });
         cues.cue("vial_arrow", 16, (CueKit k) -> {
             double radius = k.number("radius", 2.0D);
@@ -566,13 +561,11 @@ public final class RangedCues {
                 k.sound("minecraft:entity.splash_potion.break", 0.8D, 1.0D);
                 k.sound("minecraft:block.glass.break", 0.4D, 1.6D);
             }
-            if (k.at(3)) {
-                k.ring(k.brush("adapt:brewing/fume", "minecraft:effect"), k.anchor(), radius * 0.6D, 12, 0.02D, 0.01D);
-            }
+            GearMeshes.shock(k, 0, GearMeshes.RIPPLE, k.color("color", Rgb.of(0xB8A0E0)).packed(), k.anchor(), radius * 0.2D, radius * 0.7D, 3, 12);
         });
         cues.cue("arrow_pearl", 14, (CueKit k) -> {
+            GearMeshes.shock(k, 0, GearMeshes.VEIL, 0x9050D8, k.anchor(), 1.0D, 0.2D, 0, 10);
             if (k.at(0)) {
-                k.ring(k.brush("adapt:pocket_rift", "minecraft:reverse_portal"), k.at(0.0D, 0.1D, 0.0D), 0.9D, 10, -0.08D, 0.02D);
                 k.sound("minecraft:entity.enderman.teleport", 0.7D, 1.2D);
             }
             if (k.at(4)) {
@@ -599,8 +592,8 @@ public final class RangedCues {
             if (k.at(0) || k.at(3) || k.at(6)) {
                 k.sound("minecraft:item.brush.brushing.generic", 0.6D, 1.0D + (0.05D * k.age()));
             }
+            GearMeshes.glint(k, 0, 0xFFE8A0, k.at(0.0D, 0.6D, 0.0D), 0.5D, 9, 5);
             if (k.at(9)) {
-                k.ring(k.brush("adapt:xp_glint", "minecraft:wax_off"), k.at(0.0D, 0.6D, 0.0D), 0.4D, 6, 0.0D, 0.0D);
                 k.sound("minecraft:block.suspicious_sand.break", 0.7D, 1.0D);
             }
         });
@@ -648,8 +641,9 @@ public final class RangedCues {
             }
         });
         cues.cue("golden_shot", 16, (CueKit k) -> {
+            GearMeshes.swirl(k, 0, GearMeshes.SWIRL, 0xFFD24A, k.anchor(), Vec3.UP, 0.6D - 0.2D * k.progress(), 2.2D, k.age() * 0.35D,
+                    GearMeshes.life(k, 3, 6));
             if (k.at(0)) {
-                k.spiral(k.brush("adapt:ranged/weak_glint", "minecraft:wax_off"), k.anchor(), Vec3.UP, 0.6D, 2.2D, 1.5D, 10, 0.0D, 0.0D, 0.0D);
                 k.sound("minecraft:entity.piglin.celebrate", 0.7D, 1.0D);
             }
             if (k.at(4)) {
@@ -659,14 +653,15 @@ public final class RangedCues {
     }
 
     /** A crooked arc of {@code segments} pieces between two points, each joint pushed sideways by up to {@code jitter}. */
-    private static void jagged(CueKit k, CueKit.Brush brush, Vec3 from, Vec3 to, int segments, double jitter) {
+    private static void jagged(CueKit k, int slot, Vec3 from, Vec3 to, int segments, double jitter, double alpha) {
         Vec3 previous = from;
+        Vec3 side = CueKit.side(to.subtract(from));
         for (int s = 1; s <= segments; s++) {
             Vec3 joint = from.add(to.subtract(from).multiply((double) s / segments));
             if (s < segments) {
-                joint = joint.add(k.gauss(jitter), k.gauss(jitter), k.gauss(jitter));
+                joint = joint.add(side.multiply(jitter * Math.sin(k.age() * 0.7D + s * 2.1D))).add(0.0D, jitter * Math.cos(k.age() * 0.5D + s), 0.0D);
             }
-            k.line(brush, previous, joint, 3, Vec3.ZERO);
+            GearMeshes.strand(k, slot + s - 1, GearMeshes.STRAND, 0xBFE4FF, previous, joint, 0.045D, alpha, 0.0D);
             previous = joint;
         }
     }

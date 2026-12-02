@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -63,12 +62,12 @@ class ShortcutThroughHellTest {
   }
 
   @Test
-  void anOverworldChannelKeepsItsFullTime() {
-    bench.ability("rift", "nether", AbilitySlot.FIRST, 3);
+  void anOverworldChannelIsShortenedToo() {
+    bench.ability("rift", "nether", AbilitySlot.FIRST, 1);
 
     RiftGateTrips.channel(bench);
-    bench.advance(RiftGate.CHANNEL_TICKS - 1);
+    bench.advance(RiftGateTimings.channelTicks(0.75D));
 
-    assertThat(RiftGateTrips.arrived(bench)).isFalse();
+    assertThat(RiftGateTrips.arrived(bench)).isTrue();
   }
 }

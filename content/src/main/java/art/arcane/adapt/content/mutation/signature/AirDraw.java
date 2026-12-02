@@ -17,7 +17,7 @@ import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
-import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -40,6 +40,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,7 +52,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * you land while airborne refills Skyrunner's mid-air charges once per airtime.
  */
 public final class AirDraw extends Signature<AirDraw.Config> {
-  private static final Id BOW = Id.minecraft("bow");
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
   private static final int HOLD_TICKS = 4;
   private final Map<UUID, PlayerRef> drawing = new ConcurrentHashMap<>();
@@ -121,15 +122,15 @@ public final class AirDraw extends Signature<AirDraw.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (e.action().isRightClick() && item != null && BOW.equals(item.type()) && getActiveLevel(player) > 0) {
+    if (e.action().isRightClick() && ShotFilter.launcher(getConfig().launchers, item) && getActiveLevel(player) > 0) {
       drawing.put(player.uuid(), player);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !BOW.equals(e.bow().type())
-        || !(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)) {
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !ShotFilter.launcher(getConfig().launchers, e.bow())
+        || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)) {
       return;
     }
     drawing.remove(player.uuid());
@@ -143,7 +144,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.damager() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
+    if (e.isCancelled() || !(e.damager() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)
         || !(arrow.shooter() instanceof PlayerRef shooter) || !(e.entity() instanceof LivingRef victim)
         || victim.uuid().equals(shooter.uuid()) || refreshed.containsKey(shooter.uuid())
         || getActiveLevel(shooter) <= 0) {
@@ -176,7 +177,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     UUID id = player.uuid();
     ItemRef using = player.activeItem();
     int level = getActiveLevel(player);
-    if (level <= 0 || !player.isOnline() || using == null || !BOW.equals(using.type())) {
+    if (level <= 0 || !player.isOnline() || !ShotFilter.launcher(getConfig().launchers, using)) {
       drawing.remove(id);
       return;
     }
@@ -251,5 +252,9 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     double minimumDraw = 0.5;
     @ConfigDoc(value = "Cooldown after an air shot, in milliseconds.", impact = "Higher values space air shots further apart.")
     long cooldownMillis = 0;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -186,9 +187,10 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     }
     addStat(thrower, "brewing.witchs-shelf.targets-reached", reached);
     cue(center, new FxCue(BrewingDeclarations.Cues.SPLASH_RING, FxArgs.builder().number("radius", radius)
-            .color("color", HEX).build()), FxPriority.COMBAT, FxKind.AESTHETIC, thrower, (FxEmitter fallback) -> fallback
-        .dustRing(HEX, radius, 28, 1.2F)
-        .particle(Particles.WITCH, 12, 0, 0.3D, 0, radius / 3D, 0.02D));
+            .color("color", HEX).build()), FxPriority.COMBAT, FxKind.AESTHETIC, thrower, (FxEmitter fallback) -> {
+      GearRigs.crown(this, center, 0.4D, radius, 0.7D, GearRigs.glass(HEX), 12, FxKind.AESTHETIC, thrower, GearRigs.FALLBACK);
+      fallback.particle(Particles.WITCH, 4, 0, 0.3D, 0, radius / 3D, 0.02D);
+    });
     cue(thrower, MutationCue.FIGHT);
   }
 
@@ -218,9 +220,11 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     AdaptApi.players().find(brewer.uuid()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.witchs-shelf.splashes-mixed", 1));
     cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.MIX_POUR,
             FxArgs.builder().color("color", HEX).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
-        (FxEmitter fallback) -> fallback
-            .dustRing(HEX, 0.6D, 12, 1.0F)
-            .particle(Particles.WITCH, 8, 0, 0.3D, 0, 0.25D, 0.02D));
+        (FxEmitter fallback) -> {
+          GearRigs.halo(this, block.location().add(0.5D, 0.6D, 0.5D), Vec3.UP, 0.7D, 0.25D, GearRigs.glass(HEX), 10, FxKind.AESTHETIC, brewer,
+              GearRigs.FALLBACK);
+          fallback.particle(Particles.WITCH, 3, 0, 0.3D, 0, 0.25D, 0.02D);
+        });
     cue(brewer, MutationCue.WORK);
   }
 

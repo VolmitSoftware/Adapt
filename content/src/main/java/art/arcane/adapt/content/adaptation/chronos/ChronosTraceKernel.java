@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,21 +63,65 @@ public final class ChronosTraceKernel implements MotionAbility {
     return tick % 2 == 1 ? moved.withCue(FxCue.of(ChronosCues.REWIND_TRACE)) : moved;
   }
 
-  /** The point {@code share} (0 to 1) of the way along the granted waypoints, or null when they are unusable. */
+  /** The point {@code share} (0 to 1) of the run along the granted waypoints, or null when they are unusable. */
   static @Nullable Vec3 at(MotionTuning tuning, double share) {
     int points = (int) tuning.scalar(POINTS, 0D);
     if (points < 2) {
       return null;
     }
-    double along = Math.max(0D, Math.min(1D, share)) * (points - 1);
-    int index = Math.min(points - 2, (int) Math.floor(along));
-    Vec3 a = point(tuning, index);
-    Vec3 b = point(tuning, index + 1);
-    if (a == null || b == null) {
-      return null;
+    List<Vec3> way = new ArrayList<>(points);
+    for (int index = 0; index < points; index++) {
+      Vec3 point = point(tuning, index);
+      if (point == null) {
+        return null;
+      }
+      way.add(point);
     }
-    double t = along - index;
+    return along(way, share);
+  }
+
+  /**
+   * The point {@code share} (0 to 1) of a run along {@code way}. The run is paced by distance, not by waypoint, and
+   * eases in and out, so waypoints bunched where the player once stood still do not make it stall and lurch.
+   */
+  public static Vec3 along(List<Vec3> way, double share) {
+    double[] place = pace(way, share);
+    Vec3 a = way.get((int) place[0]);
+    Vec3 b = way.get(Math.min(way.size() - 1, (int) place[0] + 1));
+    double t = place[1];
     return new Vec3(a.x() + (b.x() - a.x()) * t, a.y() + (b.y() - a.y()) * t, a.z() + (b.z() - a.z()) * t);
+  }
+
+  /**
+   * Where {@code share} of a run along {@code way} falls: the index of the waypoint before it and how far (0 to 1)
+   * it lies toward the next. A way with no length is paced by waypoint.
+   */
+  public static double[] pace(List<Vec3> way, double share) {
+    int last = way.size() - 1;
+    double clamped = Math.max(0D, Math.min(1D, share));
+    if (last < 1) {
+      return new double[]{0D, 0D};
+    }
+    double eased = clamped * clamped * (3D - (2D * clamped));
+    double total = 0D;
+    for (int index = 0; index < last; index++) {
+      total += way.get(index).distance(way.get(index + 1));
+    }
+    if (total < 1.0E-6D) {
+      double along = eased * last;
+      int index = Math.min(last - 1, (int) Math.floor(along));
+      return new double[]{index, along - index};
+    }
+    double target = eased * total;
+    double walked = 0D;
+    for (int index = 0; index < last; index++) {
+      double length = way.get(index).distance(way.get(index + 1));
+      if (length > 1.0E-9D && target <= walked + length) {
+        return new double[]{index, (target - walked) / length};
+      }
+      walked += length;
+    }
+    return new double[]{last - 1, 1D};
   }
 
   private static @Nullable Vec3 point(MotionTuning tuning, int index) {

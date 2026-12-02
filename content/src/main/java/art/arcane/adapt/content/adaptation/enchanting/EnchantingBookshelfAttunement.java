@@ -27,12 +27,14 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -43,6 +45,7 @@ import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -50,6 +53,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBookshelfAttunement.Config> {
+  private static final Rgb SHELF_GLOW = new Rgb(186, 120, 255);
   public static final Id ID = Id.adapt("enchanting/bookshelf_attunement");
   public static final PlayerPreference<CommonPreferences.Scale> POWER = CommonPreferences.scale("power", Text.key("adapt.enchanting.preferences.enchantingbookshelfattunement.power"));
 
@@ -89,9 +93,11 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
 
     int count = Math.min(24, 6 + (getVirtualPower(getLevel(p)) * 2));
     EnchantingCues.play(this, e.table().location().add(0.5D, 1.0D, 0.5D), EnchantingDeclarations.CUE_ATTUNE_COMMIT,
-        FxArgs.builder().integer("count", count).build(), FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
-        .dome(Particles.ENCHANT, 1.4D, count)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F));
+        FxArgs.builder().integer("count", count).build(), FxPriority.TRANSITION, p, (FxEmitter fx) -> {
+          TradeLooks.glyphsRig(this, e.table().location().add(0.5D, 0.1D, 0.5D), 1.6D, 0.6D, 0.8D, true, 14, SHELF_GLOW,
+              FxKind.AESTHETIC, p);
+          fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F);
+        });
   }
 
   @Handle(priority = EventPriority.HIGHEST)

@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -109,9 +109,11 @@ public final class CinderCyclone extends PairAbility<CinderCyclone.Config> {
     if (placed == 0) {
       return Outcome.MISSED;
     }
-    cue(target.location(), SwordsCrimsonCyclone.cycloneCue(Math.max(1D, SwordsKit.cycloneRadius(player)), 1), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.FLAME, Math.max(1D, SwordsKit.cycloneRadius(player)), 16, 0.1D)
-        .sound(Sounds.ITEM_FIRECHARGE_USE, 0.6F, 1.1F));
+    cue(target.location(), SwordsCrimsonCyclone.cycloneCue(Math.max(1D, SwordsKit.cycloneRadius(player)), 1), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      GearRigs.crown(this, target.location(), 0.5D, Math.max(1D, SwordsKit.cycloneRadius(player)), 0.8D, GearRigs.FIRE, 12, FxKind.AESTHETIC, player,
+          GearRigs.FALLBACK);
+      fx.sound(Sounds.ITEM_FIRECHARGE_USE, 0.6F, 1.1F);
+    });
     return Outcome.INSTANT;
   }
 

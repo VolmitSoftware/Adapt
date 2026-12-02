@@ -6,7 +6,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,7 +18,9 @@ import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +33,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,6 +49,7 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
   private final GazeTimer gaze = new GazeTimer();
   private final Map<UUID, Lock> locks = playerState();
   private final Map<UUID, ProjectileRef> shots = playerState();
+  private final Map<UUID, Release> releases = playerState();
 
   public StudiedTarget(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
@@ -84,14 +88,23 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
     Lock previous = locks.put(player.uuid(), new Lock(look.target(), now + lockMillis(level)));
     if ((previous == null || !previous.target().uuid().equals(look.target().uuid()))
         && !MarkViews.entity(getId().toString(), "lock", player, look.target(), LOCK, (int) (lockMillis(level) / 50L))) {
-      fx(look.target(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(LOCK, 0.7D, 14, 1F);
+      TradeLooks.ping(this, look.target().location(), 1.0D, 0.6D, 16, LOCK, FxKind.FUNCTIONAL, player);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)
-        || !RangedProjectiles.isArrowLike(arrow) || RangedHeartseeker.isSeekingProjectile(arrow)) {
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, arrow)
+        || RangedHeartseeker.isSeekingProjectile(arrow)) {
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    Release release = releases.get(player.uuid());
+    if (release != null && release.tick() == tick && release.launcher().equals(e.bow().type())) {
+      if (getActiveLevel(player) > 0 && release.target().isValid() && !release.target().isDead()) {
+        home(player, arrow, release.target());
+      }
       return;
     }
     Lock lock = locks.remove(player.uuid());
@@ -101,8 +114,13 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
       return;
     }
     shots.put(player.uuid(), arrow);
-    fire(player, lock.target(), null, false);
-    shots.remove(player.uuid());
+    try {
+      if (fire(player, lock.target(), null, false)) {
+        releases.put(player.uuid(), new Release(tick, e.bow().type(), lock.target()));
+      }
+    } finally {
+      shots.remove(player.uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -118,17 +136,23 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
     if (target == null || arrow == null) {
       return Outcome.MISSED;
     }
-    Optional<Bolt> bolt = BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.INK.type()).build());
+    home(use.player(), arrow, target);
+    return Outcome.lasting(target, 20);
+  }
+
+  /** Sends {@code arrow} after {@code target}, as a homing bolt where bolts exist; a trident is never replaced. */
+  private void home(PlayerRef player, ProjectileRef arrow, LivingRef target) {
+    Optional<Bolt> bolt = RangedProjectiles.TRIDENT.equals(arrow.type()) ? Optional.empty()
+        : BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.INK.type()).build());
     if (bolt.isPresent()) {
       bolt.get().home(target, getConfig().homingDegreesPerTick);
-      return Outcome.lasting(target, 20);
+      return;
     }
     Vec3 launch = arrow.velocity();
     Flight flight = new Flight(arrow, target, HeartseekerGuidance.seekSpeed(arrow), arrow.location().position(),
-        launch.lengthSquared() <= 1.0E-6 ? use.player().eyeLocation().direction() : launch.normalize(),
+        launch.lengthSquared() <= 1.0E-6 ? player.eyeLocation().direction() : launch.normalize(),
         System.currentTimeMillis());
     AdaptApi.scheduler().runEntity(arrow, () -> steer(flight), 1);
-    return Outcome.lasting(target, 20);
   }
 
   private void steer(Flight flight) {
@@ -172,6 +196,10 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
   private record Lock(LivingRef target, long until) {
   }
 
+  /** The target one release seeks, so every arrow of a crossbow multishot follows it. */
+  private record Release(long tick, Id launcher, LivingRef target) {
+  }
+
   private static final class Flight {
     private final ProjectileRef arrow;
     private final LivingRef target;
@@ -205,5 +233,9 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
     int throughCoverLevel = 3;
     @ConfigDoc(value = "Longest a seeking arrow steers, in milliseconds.", impact = "Higher values let arrows chase longer.")
     long maxFlightMillis = 6000L;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -181,8 +182,8 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.WAX_ON, 0.4D, 1.5D, 5, progress * Math.PI * 2.0D);
           if (tick == 0) {
+            Looks.gatherRig(this, p.location(), 0.7D, 1.5D, 12, f.color(), FxKind.AESTHETIC, p);
             f.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F, Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.4F, 1.6F);
           }
         })

@@ -151,9 +151,10 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
     RiftFidelity.tether(player, "cargo-bind", RiftFidelity.hand(player), golem.entity().location().add(0D, 0.6D, 0D),
         24);
     cue(golem.entity().location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.REVERSE_PORTAL, 0.8D, 12, 0.0D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F);
+          RiftCues.coilRig(this, golem.entity().location(), player, 0.9D, 2.2D);
+        });
     return true;
   }
 

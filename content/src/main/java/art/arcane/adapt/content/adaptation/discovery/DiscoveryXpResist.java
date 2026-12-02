@@ -38,6 +38,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -154,12 +156,8 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
           .priority(FxPriority.COMBAT)
           .cullRadius(24)
           .frame((f, tick, progress) -> {
-            double radius = startRadius * (1.0D - progress);
-            f.ring(Particles.ELECTRIC_SPARK, radius, 8, 0.1D);
-            if ((tick & 1) == 0) {
-              f.dustRing(new Rgb(0, 255, 0), radius, 8, 1.1F);
-            }
             if (tick == 0) {
+              TradeLooks.pingRig(this, p.location(), startRadius, 0.25D, 12, new Rgb(120, 250, 90), FxKind.AESTHETIC, p);
               f.chord(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 0.8F, Sounds.ITEM_TOTEM_USE, 0.5F, 1.2F);
             }
             if ((tick & 3) == 0) {
@@ -171,10 +169,11 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
 
       if (originalDamage >= 30.0 && grantOnce(p, "challenge_discovery_xp_resist_clutch")) {
         cue(p, new FxCue(DiscoveryDeclarations.CUE_XP_CLUTCH, FxArgs.builder().number("damage", originalDamage).build()),
-            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-                .dome(Particles.END_ROD, 2.0D, 24)
-                .dustBurst(new Rgb(255, 215, 0), 20, 1.2D, 1.4F)
-                .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.0F));
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+              Looks.shellRig(this, p.location(), 2.0D, true, 16, new Rgb(255, 215, 0), FxKind.AESTHETIC, p);
+              fallback.dustBurst(new Rgb(255, 215, 0), 20, 1.2D, 1.4F)
+                  .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.0F);
+            });
       }
     } else if (failFxThrottle.isReady(id, FAIL_FX_THROTTLE_MILLIS)) {
       failFxThrottle.mark(id);

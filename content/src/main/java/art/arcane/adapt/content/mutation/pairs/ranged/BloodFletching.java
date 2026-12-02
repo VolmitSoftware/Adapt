@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +29,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,7 +41,6 @@ import java.util.UUID;
  */
 public final class BloodFletching extends PairAbility<BloodFletching.Config> {
   private static final Rgb BLOOD = new Rgb(150, 20, 20);
-  private static final Id BLOOD_FLETCH = Id.adapt("blood_drop");
   private final Map<UUID, Trail> trails = playerState();
   private final SeekingArrows seekers = new SeekingArrows();
 
@@ -64,7 +67,7 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -81,7 +84,7 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !trails.containsKey(player.uuid()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -115,7 +118,7 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
       return Outcome.MISSED;
     }
     seekers.track(ArrowShots.arrow(shot), prey, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range,
-        BLOOD_FLETCH);
+        this, AdaptParticles.BLOOD_DROP);
     return Outcome.INSTANT;
   }
 
@@ -124,6 +127,10 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
 
   @ConfigDescription("An arrow wound marks a blood trail, and arrows loosed toward the wounded mob seek it from far away.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Health share at or under which a hit mob leaves a trail, at levels 1, 2 and 3.", impact = "Higher values mark mobs that are less hurt.")
     double[] woundedShareByLevel = {0.3D, 0.4D, 0.5D};
     @ConfigDoc(value = "Blocks of lock range past Trueflight's at levels 1, 2 and 3.", impact = "Higher values seek from farther.")

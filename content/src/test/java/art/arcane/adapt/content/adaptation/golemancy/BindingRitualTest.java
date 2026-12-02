@@ -80,12 +80,23 @@ class BindingRitualTest {
   void finishingRunsOnceAndStopsTheEffects() {
     BindingRitual ritual = ritual(4);
     FxTimeline timeline = mock(FxTimeline.class);
-    ritual.attach(timeline);
+    int[] ended = {0};
+    ritual.attach(timeline, new RitualLooks.Look() {
+      @Override
+      public void step(int tick, double progress) {
+      }
+
+      @Override
+      public void end() {
+        ended[0]++;
+      }
+    });
 
     assertThat(ritual.finish()).isTrue();
     assertThat(ritual.finish()).isFalse();
     assertThat(ritual.isFinished()).isTrue();
     verify(timeline, times(1)).cancel();
+    assertThat(ended[0]).isEqualTo(1);
   }
 
   @Test

@@ -59,6 +59,20 @@ class BasaltBreakersTest extends GolemAbilityTest {
   }
 
   @Test
+  void overworldBreakersBringDownExtraRocksToo() {
+    learn(3);
+    GolemRig.Golem breaker = rig.golem(GolemBody.IRON, GolemCoreType.BREAKER, 3.5D, 1.5D);
+    rig.homeChest(breaker, 8, 8);
+    rockRow("netherrack");
+
+    for (int i = 0; i < 4; i++) {
+      done(breaker);
+    }
+
+    assertThat(rocksLeft()).isEqualTo(3);
+  }
+
+  @Test
   void theFirstLevelBringsDownOneMoreRockForEveryFourBreaks() {
     learn(1);
     bench.world.environment(Environment.NETHER, 0L);
@@ -91,17 +105,9 @@ class BasaltBreakersTest extends GolemAbilityTest {
   }
 
   @Test
-  void aBreakerInTheOverworldOrAnotherCoreBreaksNothingExtra() {
+  void anotherCoreBreaksNothingExtra() {
     learn(3);
-    GolemRig.Golem breaker = rig.golem(GolemBody.IRON, GolemCoreType.BREAKER, 3.5D, 1.5D);
-    rig.homeChest(breaker, 8, 8);
     rockRow("netherrack");
-    for (int i = 0; i < 4; i++) {
-      done(breaker);
-    }
-    assertThat(rocksLeft()).isEqualTo(6);
-
-    bench.world.environment(Environment.NETHER, 0L);
     GolemRig.Golem gatherer = rig.golem(GolemBody.IRON, GolemCoreType.GATHERER, 3.5D, 1.5D);
     for (int i = 0; i < 4; i++) {
       done(gatherer);

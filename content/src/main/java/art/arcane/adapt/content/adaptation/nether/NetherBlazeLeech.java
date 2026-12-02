@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -46,10 +47,12 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> {
+  private static final Rgb LEECH_FIRE = new Rgb(255, 140, 40);
   public static final Id ID = Id.adapt("nether/blaze_leech");
   private static final Id HOT_FLOOR = Id.minecraft("hot_floor");
 
@@ -181,9 +184,8 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
     FxCue cue = new FxCue(NetherDeclarations.Cues.LEECH, FxArgs.builder()
         .flag("defensive", defensive).integer("food", p.foodLevel()).build());
     Fx.cue(owner, p.location(), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      Looks.gatherRig(owner, p.location(), 0.7D, 1.9D, 10, LEECH_FIRE, FxKind.AESTHETIC, p);
       FxEmitter emit = fx
-          .helix(Particles.FLAME, 0.5D, 1.9D, 8, 0D)
-          .helix(Particles.SOUL, 0.5D, 1.9D, 4, Math.PI)
           .particle(Particles.HAPPY_VILLAGER, 3, 0D, 1.0D, 0D, 0.3D, 0.0D)
           .chord(Sounds.ENTITY_BLAZE_AMBIENT, 0.45F, pitch, Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.0F);
       if (!defensive) {

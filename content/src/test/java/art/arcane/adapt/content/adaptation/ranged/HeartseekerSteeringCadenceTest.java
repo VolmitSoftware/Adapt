@@ -85,7 +85,7 @@ class HeartseekerSteeringCadenceTest {
   }
 
   @Test
-  void singleThreadedServersFreeTheSlotAfterEachInlineStepAsBeforeThePort() throws ReflectiveOperationException {
+  void singleThreadedServersFreeTheSlotAfterEachInlineStep() throws ReflectiveOperationException {
     RangedHeartseeker adaptation = TestContent.adaptation(Id.adapt("ranged"), () -> new RangedHeartseeker(clock::get));
     FakeWorld world = platform.world();
     FakePlayer owner = platform.player("Archer", 0.5D, 64D, 0.5D);
@@ -103,14 +103,14 @@ class HeartseekerSteeringCadenceTest {
   }
 
   @Test
-  void regionizedServersSteerAsFarWithinOneWindowAsSingleThreadedOnes() throws ReflectiveOperationException {
+  void everyServerTurnsAnArrowOneStepPerTick() throws ReflectiveOperationException {
     Vec3 singleThreaded = steeredVelocity(false);
     Vec3 regionized = steeredVelocity(true);
 
     assertThat(singleThreaded.x()).isCloseTo(regionized.x(), within(0.000001D));
     assertThat(singleThreaded.y()).isCloseTo(regionized.y(), within(0.000001D));
     assertThat(singleThreaded.z()).isCloseTo(regionized.z(), within(0.000001D));
-    assertThat(regionized.normalize().x()).isLessThan(Math.cos(Math.toRadians(10D)));
+    assertThat(regionized.normalize().x()).isCloseTo(Math.cos(Math.toRadians(10D)), within(0.000001D));
   }
 
   private Vec3 steeredVelocity(boolean regionized) throws ReflectiveOperationException {

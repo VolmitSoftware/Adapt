@@ -18,6 +18,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
@@ -41,6 +42,7 @@ import java.util.function.Predicate;
  * you when you drop low and harmful brews at what it is fighting.
  */
 public final class MedicGolem extends PairAbility<MedicGolem.Config> {
+  private static final Id TOSS_GLASS = Id.minecraft("pink_stained_glass");
   private static final Id SPLASH_POTION = Id.minecraft("splash_potion");
   private static final Id SPLASH = Id.minecraft("splash_potion");
   private static final Id HARM = Id.minecraft("magic");
@@ -176,7 +178,8 @@ public final class MedicGolem extends PairAbility<MedicGolem.Config> {
     if (Golems.toss(golem, at.location().add(0, 1, 0), AdaptApi.platform().host().items().create(SPLASH_POTION))) {
       golem.swingHand(Hand.MAIN_HAND);
     } else {
-      fx(golem.location().add(0, golem.height(), 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).line(Particles.WITCH, path.x(), path.y(), path.z(), 8);
+      GolemRigs.beam(this, golem.location().add(0, golem.height(), 0), path, TOSS_GLASS, 0.06D, 6, FxKind.AESTHETIC, owner,
+          GolemRigs::everyone);
     }
     cue(at.location().add(0, 1, 0), new FxCue(Id.adapt("golemancy/medic"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
         (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 12, 0.6D));

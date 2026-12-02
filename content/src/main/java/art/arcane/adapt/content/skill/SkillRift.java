@@ -292,10 +292,12 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   private void rewardEndCrystalDestruction(PlayerRef p, EntityRef crystal) {
     kill.award(p, getConfig().destroyEndCrystalXP, "end-crystal");
     addStat(p, "rift.crystals.destroyed", 1);
-    cue(crystal.location(), FxCue.of(RiftCues.CRYSTAL_BREAK), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .column(Particles.END_ROD, 6, 1.5)
-        .particle(Particles.REVERSE_PORTAL, 8, 0, 0.5, 0, 0.4, 0.05)
-        .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4f, 1.9f));
+    cue(crystal.location(), FxCue.of(RiftCues.CRYSTAL_BREAK), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      fx.particle(Particles.REVERSE_PORTAL, 8, 0, 0.5, 0, 0.4, 0.05)
+          .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4f, 1.9f);
+      RiftCues.riseRig(this, crystal.location(), p, 2.5D);
+      RiftCues.ringRig(this, crystal.location().add(0D, 1D, 0D), p, 1.8D, 0.4D);
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)

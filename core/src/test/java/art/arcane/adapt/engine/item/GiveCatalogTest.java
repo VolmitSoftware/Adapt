@@ -119,10 +119,11 @@ class GiveCatalogTest {
           wrong.add("no given stack is a golem " + kind.id());
         }
       }
-      for (ChalkWandItem.Tool tool : ChalkWandItem.Tool.values()) {
-        if (!encoded.contains(encode(items, ChalkWandItem.create(tool)))) {
-          wrong.add("no given stack is the chalk " + tool.id());
-        }
+      if (!encoded.contains(encode(items, ChalkWandItem.create(ChalkWandItem.Mode.LINE)))) {
+        wrong.add("no given stack is the chalk wand");
+      }
+      if (!encoded.contains(encode(items, ChalkWandItem.createTape()))) {
+        wrong.add("no given stack is the measuring tape");
       }
       for (Map.Entry<Id, ItemRef> result : results(registry).entrySet()) {
         ItemRef stack = result.getValue();

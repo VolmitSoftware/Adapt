@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -33,7 +34,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -102,6 +103,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
       return;
     }
     if (!(e.damager() instanceof ProjectileRef projectile)
+        || !ShotFilter.projectile(getConfig().projectiles, projectile)
         || !(projectile.shooter() instanceof PlayerRef player)
         || !(e.entity() instanceof LivingRef target)) {
       return;
@@ -164,7 +166,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
     if (RangedHeartseeker.isSeekingProjectile(projectile)) {
       return;
     }
-    if (projectile.shooter() instanceof PlayerRef p) {
+    if (ShotFilter.projectile(getConfig().projectiles, projectile) && projectile.shooter() instanceof PlayerRef p) {
       if (!preference(p, RangedPreferences.SHOTS).accepts(projectile)) {
         return;
       }
@@ -179,8 +181,9 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
           return;
         }
         int critCount = Math.min(12, 4 + (int) Math.round(factor * 6));
+        GearRigs.streak(this, projectile.location(), projectile.location().position().subtract(velocity.normalize().multiply(2.0D)), GearRigs.STEEL,
+            0.06D + factor * 0.04D, 6, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
         fx(projectile.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-            .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 2.0D, critCount)
             .dustBurst(new Rgb(40, 180, 60), 4, 0.15D, 0.9F)
             .chord(Sounds.ENTITY_SNOWBALL_THROW, 0.5F + ((float) factor * 0.25F), 0.7F + (float) (factor / 2F),
                 Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4F, 1.4F + ((float) factor * 0.4F));
@@ -190,6 +193,8 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
 
   @ConfigDescription("Shoot projectiles further and faster.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = "Controls Challenge Reward Long Shot Reward for the Ranged Force adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double challengeRewardLongShotReward = 2000;
     @ConfigDoc(value = "Controls Speed Factor for the Ranged Force adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

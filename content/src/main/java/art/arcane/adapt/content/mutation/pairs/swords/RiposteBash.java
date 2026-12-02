@@ -1,11 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -60,8 +59,8 @@ public final class RiposteBash extends PairAbility<RiposteBash.Config> {
       return Outcome.MISSED;
     }
     if (!FidelityKit.shock(player.location(), byLevel(getConfig().radiusByLevel, use.level()), 0.8D, 6, player)) {
-      fx(player.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .ring(Particles.CLOUD, byLevel(getConfig().radiusByLevel, use.level()), 16, 0.02D);
+      GearRigs.shock(this, player.location(), 0.4D, byLevel(getConfig().radiusByLevel, use.level()), GearRigs.ground(player.location(), GearRigs.DUST),
+          9, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     }
     return Outcome.INSTANT;
   }

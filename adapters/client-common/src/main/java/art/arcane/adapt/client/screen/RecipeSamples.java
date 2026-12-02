@@ -144,7 +144,7 @@ public final class RecipeSamples {
     }
 
     private static AdaptationView adaptation(String id, String skillId, String name, String icon) {
-        return new AdaptationView(id, skillId, name, "", IconRef.item(icon), true, 3, false, List.of(4, 5, 6), List.of(4, 5, 6), List.of(1, 0, 0),
+        return new AdaptationView(id, skillId, name, "", "", IconRef.item(icon), true, 3, false, List.of(4, 5, 6), List.of(4, 5, 6), List.of(1, 0, 0),
                 List.of(), List.of(List.of("§a+1 §7level"), List.of("§a+2 §7levels"), List.of("§a+3 §7levels")), List.of(), List.of());
     }
 }

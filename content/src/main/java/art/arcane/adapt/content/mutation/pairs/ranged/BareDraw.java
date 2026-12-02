@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -20,6 +21,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Unarmed, third ability: fighting with no armor on, as Glass Cannon does, grows the heavy damage bonus
@@ -37,7 +41,7 @@ public final class BareDraw extends PairAbility<BareDraw.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.damager() instanceof ProjectileRef arrow) || ArrowShots.heavyBonus(arrow) <= 0D
         || getArmorValue(player) > 0D || getActiveLevel(player) <= 0) {
       return;
@@ -61,6 +65,8 @@ public final class BareDraw extends PairAbility<BareDraw.Config> {
 
   @ConfigDescription("With no armor on, Heavy Draw's damage bonus grows.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of Heavy Draw's bonus added on top while unarmored, at levels 1, 2 and 3.", impact = "Higher values make bare heavy shots hit harder.")
     double[] bonusGrowthByLevel = {0.1D, 0.15D, 0.2D};
   }

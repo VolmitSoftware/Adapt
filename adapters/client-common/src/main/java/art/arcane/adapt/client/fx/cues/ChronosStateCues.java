@@ -77,6 +77,7 @@ final class ChronosStateCues {
         Vec3 face = k.anchor().add(0.0D, 0.04D, 0.0D);
         if (beat == 0) {
             k.lay(k.brush(wide ? DIAL : DIAL_SMALL, ENCHANT), face, Vec3.UP);
+            k.sound("minecraft:block.lever.click", 0.18D, 1.8D);
         }
         if (beat < 6) {
             hand(k, k.brush(wide ? SWEEP : HAND_SMALL, ROD), face, wide ? HAND_REACH : SHORT_REACH, 60.0D * beat);

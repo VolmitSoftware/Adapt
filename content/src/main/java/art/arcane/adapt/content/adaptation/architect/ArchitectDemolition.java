@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -216,10 +217,12 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     e.setExperience(0);
     restitute(p, e.block().location().add(0.5, 0.5, 0.5), restitution);
 
-    cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
-        .dustBurst(new Rgb(255, 120, 40), 6, 0.4D, 1.0F)
-        .chord(Sounds.BLOCK_STONE_BREAK, 0.6f, 1.0f, Sounds.BLOCK_ANVIL_LAND, 0.15f, 1.6f));
+    Id demolished = e.block().type();
+    cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+      TradeLooks.burstRig(this, e.block().location().add(0.5D, 0.3D, 0.5D), demolished, 7, 14, FxKind.AESTHETIC, p);
+      fallback.dustBurst(new Rgb(255, 120, 40), 3, 0.4D, 1.0F)
+          .chord(Sounds.BLOCK_STONE_BREAK, 0.6f, 1.0f, Sounds.BLOCK_ANVIL_LAND, 0.15f, 1.6f);
+    });
 
     addStat(p, "architect.demolition.blocks-demolished", 1);
     Mutations.landed(this, p);

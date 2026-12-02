@@ -2622,11 +2622,11 @@ description = "炎上中に近接攻撃者2,500体へ火をつける"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "ネザーの石工"
-description = "ネザーでネザーラック、玄武岩、またはブラックストーンを1,000個採掘する"
+description = "ネザーラック、玄武岩、またはブラックストーンを1,000個採掘する"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "玄武岩砕き"
-description = "ネザーでネザーラック、玄武岩、またはブラックストーンを25,000個採掘する"
+description = "ネザーラック、玄武岩、またはブラックストーンを25,000個採掘する"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "ストライダー乗り"
@@ -3270,6 +3270,7 @@ lore2 = "毎分の補充回数"
 lore = ["シュルカーとバンドルから手持ちを自動補充", "毎分の補充回数"]
 
 [adapt.architect.steady_hands]
+usage = "何もない空中にブロックを置きながらスニーク"
 name = "安定した手"
 description = "空中に橋を架ける間、ノックバックを受けず、落下が和らぎ、リズムが安定する。"
 lore1 = "橋渡し中はノックバック無効"
@@ -3277,9 +3278,9 @@ lore2 = "追加で安全な落下の高さ(ブロック)"
 lore = ["橋渡し中はノックバック無効", "追加で安全な落下の高さ(ブロック)"]
 
 [adapt.architect.chalk_line]
-usage = "スニークしながら空中をクリックで、持っている杖のガイドを消す"
+usage = "杖を持って持ち替えでモード切替、スニークで戻る。スニークしながら空中をクリックで消去"
 name = "チョーク線"
-description = "直線、折れ線、円、円弧をブロックのガイドとして描くチョークの杖を作る。レベル1で直線、レベル2で折れ線、レベル3で円、レベル4で円弧を解放。"
+description = "線、折れ線、円、円弧、球、箱のブロックガイドを描くチョークの杖と、2つのブロック間の距離と大きさを測るメジャーを作れる。レベル1で杖の直線・折れ線モードとメジャー、レベル2で円、円弧、球、立方体が解放される。"
 lore1 = "新しい杖レシピをバニラのレシピブックへ表示"
 lore = ["新しい杖レシピをバニラのレシピブックへ表示"]
 requires_level = "チョーク線のレベルが必要です"
@@ -3297,26 +3298,45 @@ invalid_shape = "これらのポイントは、このガイドを作成できま
 guide_too_large = "そのガイドではマーカーが多くなりすぎます"
 guide_out_of_bounds = "そのガイドはこのワールドの建築高度制限を超えます"
 invalid_plan = "この杖では選択したガイドを保存できませんでした"
+length = "{length}ブロック"
+radius = "半径 {radius}"
+size = "{size}、{volume}ブロック"
+measure = "{distance}ブロック  dx {dx} dy {dy} dz {dz}  {size}、{volume}ブロック"
+tape_start = "メジャーの始点を設定"
+no_guide = "測るチョークガイドがない"
 
 [adapt.architect.chalk_line.tool]
 clear = "スニークしながら空中をクリックして、このチョークの杖をクリアしてください"
-persistent = "保存されたガイドに時間制限はありません"
+modes = "持ち替えで次のモード、スニークで戻る"
+wand_name = "チョークの杖（{mode}）"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "チョーク直線定規"
+[adapt.architect.chalk_line.tool.tape]
+name = "メジャー"
+usage = "2つのブロックをクリック。空中を右クリックでチョークガイドを測る"
+
+[adapt.architect.chalk_line.mode.line]
+name = "直線"
 usage = "始点を左クリックし、終点を右クリック"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "チョーク折れ線の杖"
+[adapt.architect.chalk_line.mode.polyline]
+name = "折れ線"
 usage = "左クリックで開始し、右クリックで頂点を追加"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "チョーク円コンパス"
+[adapt.architect.chalk_line.mode.circle]
+name = "円"
 usage = "中心となる面を左クリックし、半径を右クリック"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "チョーク円弧弓"
+[adapt.architect.chalk_line.mode.arc]
+name = "円弧"
 usage = "始点を左クリックし、通過点と終点を右クリック"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "球"
+usage = "中心を左クリックし、半径を右クリック"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "立方体"
+usage = "角を左クリックし、対角の角を右クリック"
 
 [adapt.architect.demolition]
 name = "石工の消しゴム"
@@ -3873,6 +3893,7 @@ name = "鉱石再構築"
 description = "基本素材から鉱石を再クラフトする!"
 
 [adapt.crafting.leather]
+usage = "腐った肉を持って焚き火を右クリック"
 name = "クラフト可能な革"
 description = "腐った肉から革をクラフトする"
 
@@ -5652,15 +5673,16 @@ lore1 = "火のダメージを無効化する確率"
 lore = ["火のダメージを無効化する確率"]
 
 [adapt.nether.lava_walker]
+usage = "溶岩の上を歩く。スニークで沈む"
 name = "溶岩歩き"
-description = "満腹度と引き換えに、ネザーで溶岩の上を歩く。"
+description = "満腹度と引き換えに、溶岩の上を歩く。"
 lore1 = "溶岩歩行速度"
 lore2 = "押し進めるごとの満腹度消費"
 lore = ["溶岩歩行速度", "押し進めるごとの満腹度消費"]
 
 [adapt.nether.ghast_ward]
 name = "ガスト防護"
-description = "ネザーでガストの爆発とウィザースケルトンの遠距離攻撃に強くなる。"
+description = "ガストの爆発とウィザースケルトンの遠距離攻撃に強くなる。"
 lore1 = "ガスト弾ダメージ軽減"
 lore2 = "爆発ダメージ軽減"
 lore3 = "ウィザースケルトンの矢の軽減"
@@ -5697,7 +5719,7 @@ lore = ["攻撃者の着火時間", "燃焼中の追加炎ダメージ"]
 
 [adapt.nether.netherrack_mason]
 name = "ネザーラック石工"
-description = "ネザーでネザーラック、玄武岩、ブラックストーンを速く掘り、時々追加ドロップを得る。"
+description = "ネザーラック、玄武岩、ブラックストーンを速く掘り、時々追加ドロップを得る。"
 lore1 = "採掘速度の段階"
 lore2 = "追加ドロップ確率"
 lore = ["採掘速度の段階", "追加ドロップ確率"]
@@ -5711,11 +5733,11 @@ lore = ["ストライダー速度レベル", "溶岩上で降りた際の救助�
 
 [adapt.nether.crimson_feast]
 name = "真紅の饗宴"
-description = "ネザーのキノコや歪んだ植物を食べられ、ネザーではどの食事でも火炎耐性を得る。"
+description = "ネザーのキノコや歪んだ植物を食べられ、どの食事でも火炎耐性を得る。"
 lore1 = "植物1つあたりの食料回復量"
 lore2 = "植物1つあたりの隠し満腹度"
-lore3 = "ネザーでの食事による耐火"
-lore = ["植物1つあたりの食料回復量", "植物1つあたりの隠し満腹度", "ネザーでの食事による耐火"]
+lore3 = "食事ごとの耐火"
+lore = ["植物1つあたりの食料回復量", "植物1つあたりの隠し満腹度", "食事ごとの耐火"]
 
 [adapt.nether.ashwalker]
 name = "灰歩き"
@@ -5831,6 +5853,15 @@ description = "石を壊すと、短時間重なるダメージ耐性を得る�
 lore1 = "石を採掘して石の皮膚を蓄積"
 lore2 = "耐性の最大レベル"
 lore = ["石を採掘して石の皮膚を蓄積", "耐性の最大レベル"]
+
+[adapt.pickaxe.glow_miner]
+name = "光の採掘者"
+description = "金のヘルメットを被っている間、近くの鉱石が自分にだけ見える光で輝く。"
+usage = "金のヘルメットを被る"
+lore1 = "ツルハシのレベルに応じた発光範囲（ブロック）"
+lore2 = "ツルハシのレベルごとの範囲"
+lore3 = "石炭と銅は弱く、鉄は中程度、金は明るく、ダイヤモンドは最も明るく光る"
+lore = ["ツルハシのレベルに応じた発光範囲（ブロック）", "ツルハシのレベルごとの範囲", "石炭と銅は弱く、鉄は中程度、金は明るく、ダイヤモンドは最も明るく光る"]
 
 [adapt.ranged.arrow_recovery]
 name = "矢の回収"
@@ -6315,6 +6346,12 @@ quip = "ドワーフも誇りに思う。たぶん。"
 unlock_quip_1 = "岩と石、骨の髄まで"
 unlock_quip_2 = "掘り続けてよかったね"
 
+[adapt.skill.pickaxe.group]
+mining = "採掘"
+yield = "収穫"
+senses = "感知"
+upkeep = "手入れ"
+
 [adapt.skill.ranged]
 name = "遠距離"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "スニーク速度ボーナス"
 lore = ["スニーク速度ボーナス"]
 
 [adapt.stealth.ender_veil]
+usage = "エンダーマンを見ながらスニーク"
 name = "エンダーヴェール"
 description = "カボチャなしでも、エンダーマンを見ても怒らせない。"
 lore1 = "スニーク中はエンダーマンに無視される"
@@ -15766,6 +15804,10 @@ description = ["適応能力「タイムボム」のXP獲得量の調整。"]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "レベルごとのXP"
 description = ["適応能力「タイムボム」のXP獲得量の調整。"]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "投擲速度"
+description = ["爆弾が手を離れる速度（ブロック/ティック）。1.5 は雪玉と同じです。"]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "プレイヤー設定"
@@ -26115,6 +26157,82 @@ description = ["適用される耐性効果の持続時間（ティック）。"
 label = "最大増幅"
 description = ["この適応能力が到達できる耐性の増幅の最大値。", "効果: 値を大きくすると、最大スタックでより強くダメージを軽減できる。"]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "プレイヤー設定"
+description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "有効"
+description = ["この機能を有効または無効にする。", "効果: falseにすると、ファイルを削除せずに動作を無効にする。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "永続"
+description = ["この適応能力の購入後、プレイヤーが通常の方法で習得を解除できないようにする。", "効果: 最初の購入には設定したコストと確認が引き続き使われる。管理者による例外扱いでは返金なしでレベルを下げられる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "パーティクルを表示"
+description = ["この適応能力のパーティクル効果を表示する。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "効果音を再生"
+description = ["この適応能力の効果音を再生する。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "基本コスト"
+description = ["この適応能力の習得時に使用する基本の知識コスト。", "効果: 値を大きくすると、各レベルに必要な知識が増える。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "コスト係数"
+description = ["高い適応能力レベルに適用する倍率係数。", "効果: 値を大きくすると、レベルごとのコストの増え方が大きくなる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "最大レベル"
+description = ["この適応能力でプレイヤーが到達できる最大レベル。", "効果: 値を大きくするとより多くのレベルを許可し、小さくすると進行の上限が早くなる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "初期コスト"
+description = ["レベル1の購入に必要な知識コスト。", "効果: 値を大きくすると、最初のレベルの解放が高くなる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "前提条件"
+description = ["プレイヤーがすでに習得している必要がある適応能力。それぞれadaptationId:levelの形式で書く。", "効果: 一覧のすべての適応能力がそのレベルで習得されるまで、この適応能力の習得とレベルアップは拒否される。また、この適応能力を習得している間、それらの適応能力はそのレベル未満に習得解除できない。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "範囲（基本）"
+description = ["ツルハシレベル0での発光範囲（ブロック）。", "効果: 値を大きくすると、最初から遠くの鉱石まで光る。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "スキルレベルごとの範囲"
+description = ["ツルハシのスキルレベルごとに増える範囲（ブロック）。", "効果: 値を大きくすると、スキルに応じて範囲が速く広がる。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "最大範囲"
+description = ["発光範囲の最大値（ブロック）。24を超える値は24として扱われる。", "効果: 値を大きくすると遠くの鉱石まで光るが、各スキャンで読み取るブロックが増える。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "最大光源数"
+description = ["1人のプレイヤーに同時に見える個人用光源ブロックの最大数。256を超える値は256として扱われる。", "効果: 値を大きくすると光る鉱石の面が増えるが、送信するブロック更新も増える。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "ティックごとのブロック読み取り数"
+description = ["1人のプレイヤーのスキャンで1ティックに読み取るワールドブロックの最大数。8192を超える値は8192として扱われる。", "効果: 値を大きくするとスキャンが早く終わるが、ティックごとのサーバー負荷が増える。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "弱い光"
+description = ["石炭鉱石、銅鉱石、ネザークォーツ鉱石の光レベル。", "効果: 値を大きくすると、一般的な鉱石がより明るく光る。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "中程度の光"
+description = ["鉄鉱石、レッドストーン鉱石、ラピスラズリ鉱石の光レベル。", "効果: 値を大きくすると、中級の鉱石がより明るく光る。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "明るい光"
+description = ["金鉱石とネザー金鉱石の光レベル。", "効果: 値を大きくすると、金鉱石がより明るく光る。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "最も明るい光"
+description = ["ダイヤモンド鉱石、エメラルド鉱石、古代の残骸の光レベル。", "効果: 値を大きくすると、最も希少な鉱石がより明るく光る。"]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26299,6 +26417,14 @@ description = ["プレイヤーがすでに習得している必要がある適�
 label = "命中確率"
 description = ["適応能力「矢の回収」の発動確率。", "効果: 項目を追加または削除して、含める値を制御する。"]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "発射具"
+description = ["効果を受ける弓、クロスボウなどの発射具のアイテムIDまたは#タグ。Mod製も可。*ですべて。", "効果: リストの発射具からの射撃でのみ発動する。激流のトライデントは対象外。"]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26362,6 +26488,10 @@ description = ["飛び道具の1回の着弾で移す、落ちているアイテ
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "発動ごとの最大対象演出数"
 description = ["個別の軌跡エフェクトを受ける回収成功の最大数。", "効果: 値を小さくするとパーティクルと音の送信が減る。値は絶対的な上限の8に制限される。"]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "プレイヤー設定"
@@ -26431,6 +26561,10 @@ description = ["適応能力「浮遊弾」に適用する上限値。"]
 label = "発動時のスキルXP"
 description = ["適応能力「浮遊弾」のXP獲得量の調整。"]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26479,6 +26613,10 @@ description = ["適応能力「フォースショット」の「チャレンジ�
 label = "速度係数"
 description = ["適応能力「フォースショット」に適用する倍率。"]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26523,9 +26661,13 @@ description = ["プレイヤーがすでに習得している必要がある適�
 label = "友好的なモブを無視"
 description = ["友好的なモブと中立的なモブを、ロックオン、自動の連鎖、追尾する矢のダメージの対象から除外する。", "効果: 有効にしても、補助なしの通常の矢の命中は変わらない。"]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "ロックオン範囲"
-description = ["弓を引いて生き物にロックオンできる最大距離。", "効果: 値を大きくすると、より遠くの標的にロックオンできる。"]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "ロックオン範囲（開始）"
+description = ["レベル1で弓を引いて生き物にロックオンできる距離。", "効果: 値を大きくすると、低レベルでより遠くの標的にロックオンできる。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "ロックオン範囲（終了）"
+description = ["最大レベルで弓を引いて生き物にロックオンできる距離。", "効果: 値を大きくすると、高レベルでより遠くの標的にロックオンできる。"]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "ロックオンのタイムアウト（ミリ秒）"
@@ -26635,6 +26777,14 @@ description = ["追尾する射撃が受け付けられたときに付与され�
 label = "命中ごとのXP"
 description = ["追尾する矢が命中するごとに付与されるXP。", "効果: 値を大きくすると、追尾する矢の命中の報酬が増える。"]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "発射具"
+description = ["効果を受ける弓、クロスボウなどの発射具のアイテムIDまたは#タグ。Mod製も可。*ですべて。", "効果: リストの発射具からの射撃でのみ発動する。激流のトライデントは対象外。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26695,6 +26845,10 @@ description = ["適応能力「強弓」の、最大レベルでの追加ダメ�
 label = "強撃ごとのXP"
 description = ["適応能力「強弓」のXP獲得量の調整。"]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26739,6 +26893,10 @@ description = ["プレイヤーがすでに習得している必要がある適�
 label = "係数"
 description = ["適応能力「ランジショット」に適用する倍率。"]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -26778,6 +26936,10 @@ description = ["レベル1の購入に必要な知識コスト。", "効果: 値
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "前提条件"
 description = ["プレイヤーがすでに習得している必要がある適応能力。それぞれadaptationId:levelの形式で書く。", "効果: 一覧のすべての適応能力がそのレベルで習得されるまで、この適応能力の習得とレベルアップは拒否される。また、この適応能力を習得している間、それらの適応能力はそのレベル未満に習得解除できない。"]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "プレイヤー設定"
@@ -26874,6 +27036,10 @@ description = ["適応能力「拘束射撃」で使用する持続時間また�
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "発動時のXP"
 description = ["適応能力「拘束射撃」のXP獲得量の調整。"]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "プレイヤー設定"
@@ -27010,6 +27176,10 @@ description = ["適応能力「跳弾ボルト」のXP獲得量の調整。"]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "すべての飛び道具に適用"
 description = ["投げる物（雪玉、卵、エンダーパール、ポーション、経験値瓶）にも跳弾を適用し、対応するすべてのプレイヤーの飛び道具が跳ね返れるようにする。", "効果: trueにすると、プレイヤーが投げるほとんどの飛び道具で跳弾が有効になる。"]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "投射物"
+description = ["効果を受ける投射物のエンティティまたはアイテムIDか#タグ。例: minecraft:trident、#minecraft:arrows。*ですべて。", "効果: リストの投射物だけが変化する。効能付きの矢と光の矢は効果を保つ。"]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "プレイヤー設定"
@@ -27190,6 +27360,10 @@ description = ["軌道の区間を縮小する、ティッカーの負荷の割�
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "プレビューの高負荷時セグメント倍率"
 description = ["高負荷時の軽減が有効になったときに適用される区間の倍率。", "効果: 値を小さくすると、負荷の急増中に軌道の計算負荷をより積極的に減らす。"]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "発射具"
+description = ["効果を受ける弓、クロスボウなどの発射具のアイテムIDまたは#タグ。Mod製も可。*ですべて。", "効果: リストの発射具からの射撃でのみ発動する。激流のトライデントは対象外。"]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "プレイヤー設定"
@@ -34245,6 +34419,7 @@ weighted = "重刃"
 keen = "鋭刃"
 
 [adapt.upgrade.axes.timberfall]
+usage = "斧を持ってスニークしながら原木を壊す"
 name = "大木倒し"
 description = "一振りで葉も含めて木全体を切り倒し、インベントリに直接入れる。"
 lore1 = "一振りで伐る原木数"
@@ -34259,6 +34434,7 @@ lore2 = "弧のダメージ、自分の一撃に対する割合"
 lore3 = "スタックごとの防具削り"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "斧を持って空中を左クリック"
 name = "世界割り"
 description = "投げた斧が着地点の地面を叩き割り、行く手のすべてを貫いて戻ってくる。"
 lore1 = "投擲ダメージ（近接ダメージの倍数）"
@@ -34312,6 +34488,7 @@ lore2 = "浮遊のレベル"
 lore3 = "対象ごとの再捕縛クールダウン"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "生き物を見ながら弓を引く"
 name = "必中の飛翔"
 description = "ロックした矢は対象へ曲がって向かい、跳弾の矢は跳ね続け、一斉射撃で複数をロックする。"
 lore1 = "ロックオン距離"
@@ -34332,6 +34509,7 @@ name = "捕縛の矢"
 name = "跳弾の矢"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "攻撃が当たる直前に盾を構える"
 name = "鏡の守り"
 description = "タイミングよく防ぐと攻撃を無効にして反射する。近接攻撃でも飛び道具でも。"
 lore1 = "構えてからのタイミング猶予"
@@ -34347,6 +34525,7 @@ lore3 = "壁の持続時間"
 lore4 = "壁のクールダウン"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "ダッシュジャンプ中に盾を構える"
 name = "鍛えられた神盾"
 description = "本物の敵の攻撃を防ぐと盾と防具が修理され、斧で盾を無効化されず、ダッシュジャンプの盾打ちで敵を叩きつける。"
 lore1 = "防いだ一撃ごとの盾の修復量"
@@ -34435,6 +34614,7 @@ lore2 = "疫病の拡散半径"
 lore3 = "新星ダメージに加わる死体の体力"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "骨を持ってスニーク + 右クリックで1体を呼び出し、骨を持ってスニークしながら従者を右クリックで役割を変更"
 name = "不死者"
 description = "骨が攻撃を吸収し、死を一度だけ防いで体力1で踏みとどまり、骸骨の従者が蘇って味方する。"
 lore1 = "骨1本あたりの吸収量"
@@ -34571,6 +34751,7 @@ lore4 = "遅延される一撃の割合"
 lore5 = "救済後の最大体力"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "時計を持ってスニークしながら爆発跡を右クリック"
 name = "時の支配者"
 description = "ボトルの容量が増え、オーラが作物と作業台を加速し、効果が長続きし、時計で爆発の被害を元に戻す。"
 lore1 = "ボトルの容量"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "落ちたアイテムの一部がありません"
 restore_protected = "ここでは建築できません"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "アメジストの欠片を持ってスニーク + 右クリック。"
 name = "凍てつく瞬間"
 description = "投げられる停滞フィールド。内部での攻撃は対象をその場に縛る。"
 lore1 = "領域の半径"
@@ -34596,6 +34778,7 @@ lore4 = "投擲のクールダウン"
 lore5 = "領域の後の休止時間"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "スニークしながら鉱石を採掘"
 name = "大鉱脈"
 description = "鉱脈全体を一度に精錬済みで掘り出し、鉱石が1つ増え、スポナーはモブ入りでドロップする。"
 lore1 = "鉱脈の到達範囲"
@@ -34632,6 +34815,7 @@ worn = "ツルハシが摩耗した"
 protected = "保護された地面で停止"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "スニークしながら掘ると縦穴、シャベルを持ってスニークしながら地面を右クリックで叩きつけ"
 name = "地形造り"
 description = "柔らかい地面に平面や縦穴を掘り、土を一直線に叩きつけ、整地杭で地面をならす。"
 lore1 = "掘るたびに周囲で削るブロック数"
@@ -34676,6 +34860,7 @@ lore2 = "一回の種まきで植える種の数"
 lore3 = "成長段階ごとの満腹度"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "クワで作物を右クリックする。"
 name = "収穫の月"
 description = "畑全体を一度に収穫して植え直し、近くにいる間はかかしが作物の世話をする。"
 lore1 = "畑の半径"
@@ -34702,11 +34887,11 @@ lore1 = "ビルダーワンドの面サイズ"
 lore2 = "チョーク充填1回のブロック数"
 lore3 = "チョークの円の最大半径"
 lore4 = "チョーク壁の高さ"
-lore5 = "解放される塗りつぶし円盤"
+lore5 = "解放される中身入りの塗りつぶし"
 overcharge = "充填1回のブロック数"
 shape = "チョーク充填の形"
 shape_outline = "輪郭"
-shape_disc = "円盤"
+shape_disc = "中身入り"
 shape_wall = "壁"
 built = "{placed} 個設置"
 stopped_protected = "{placed} 個設置、保護されたブロックで停止"
@@ -34814,6 +34999,7 @@ lore5 = "砥石の本ごとの経験値レベル"
 library_needs = "本1冊と{levels}レベルが必要"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "スニークしながらエンチャントテーブルを右クリック"
 name = "運命を織る者"
 description = "すべての候補を表示し、より高い本棚の力で再抽選できる。"
 lore1 = "提示の力のブースト"
@@ -34821,6 +35007,7 @@ lore2 = "再抽選ごとのラピスラズリ"
 lore3 = "再抽選のクールダウン"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "アイテムを持ってスニークしながら金床を右クリックでリンク、スニークしながらエンチャントテーブルを左クリックで昇華"
 name = "魂鍛え"
 description = "リンクした装備は死んでも残り、経験値を得るほど成長し、呪いを外し、上限を超えて昇華する。"
 lore1 = "死亡時に保持する経験値レベル"
@@ -35023,7 +35210,7 @@ protected = "ここには建築できません"
 
 [adapt.upgrade.nether.hellwalker]
 name = "地獄歩き"
-description = "ネザーの溶岩の上を歩き、どの溶岩でも視界を保って泳ぎ、炎を無視し、落としたアイテムを守る。"
+description = "溶岩の上を歩き、溶岩の中を視界を保って泳ぎ、炎を無視し、落としたアイテムを守る。"
 lore1 = "溶岩歩行の強さ"
 lore2 = "ソウルサンド上の速度ボーナス"
 lore3 = "溶岩歩行ごとの空腹"
@@ -35032,6 +35219,7 @@ lore5 = "空腹度1ポイントあたりの溶岩滞在時間"
 lore6 = "落としたアイテムが浮く時間"
 
 [adapt.upgrade.nether.wither_king]
+usage = "ウィザースケルトンの頭蓋骨を持って右クリック"
 name = "ウィザーの王"
 description = "ウィザーの頭蓋骨を投げ、衰弱を受け流し、ウィザースケルトンからより多く得る。"
 lore1 = "頭蓋骨投げのクールダウン"
@@ -35417,7 +35605,7 @@ lore1 = "時の支配者の延長に加わる追加分"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "長い燠火"
-description = "ネザーでは延長時間で耐火の追加時間が通常の2倍になり、真紅の饗宴などの食べ物や飲み物による耐火はさらに長く続く。"
+description = "延長時間で耐火の追加時間が通常の2倍になり、真紅の饗宴などの食べ物や飲み物による耐火はさらに長く続く。"
 lore1 = "火炎耐性の延長"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "ゴーレムごとの待ち時間"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "玄武岩の破壊者"
-description = "自分の破壊者ゴーレムはネザーで玄武岩、ブラックストーン、ネザーラックを速く壊す。"
+description = "自分の破壊者ゴーレムは玄武岩、ブラックストーン、ネザーラックを速く壊す。"
 lore1 = "ネザーの岩を片付ける速さ"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "名前とレベル"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "熾火の目"
-description = "ネザーでは鋭い目が周囲の岩越しに古代の残骸、きらめくブラックストーン、チェストも輪郭表示する。ゆっくりした間隔で。"
+description = "鋭い目が周囲の岩越しに古代の残骸、きらめくブラックストーン、チェストも輪郭表示する。ゆっくりした間隔で。"
 lore1 = "岩越しに届く範囲"
 lore2 = "脈動の間隔"
 
@@ -39325,7 +39513,7 @@ lore1 = "1分あたりに守れるアイテム数"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "地獄の火の研究"
-description = "ネザーで得た経験値がメインハンドのエンチャントの本を充填し、高レベルほど速い。"
+description = "得た経験値がメインハンドのエンチャントの本を充填し、高レベルほど速い。"
 lore1 = "ネザーでのチャージ倍率"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "まれなドロップの確率"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "熾火の罠"
-description = "ネザーでの罠は、引っかかったものに火をつける。"
+description = "自分の罠は、引っかかったものに火をつける。"
 lore1 = "燃える時間"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "まれな戦利品の確率"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "レンガ焼きの採石場"
-description = "パッシブ: ネザーでネザーラック、玄武岩、ブラックストーンを掘ると、そのブロックが加工済みで落ちることがある。ネザーラックはネザーレンガに、玄武岩は磨かれた玄武岩に、ブラックストーンは磨かれたブラックストーンレンガになる。"
+description = "パッシブ: ネザーラック、玄武岩、ブラックストーンを掘ると、そのブロックが加工済みで落ちることがある。ネザーラックはネザーレンガに、玄武岩は磨かれた玄武岩に、ブラックストーンは磨かれたブラックストーンレンガになる。"
 lore1 = "加工済みで落ちる確率"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "探検家の幸運による上乗せ"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "瓦礫の掘り出し物"
-description = "パッシブ: ネザーで壊したネザーの石(ネザーラック、玄武岩、ブラックストーンと、その磨かれた種類)から、ときどき掘り出し物が出る。たいていは金塊かネザークォーツで、ときには壺の欠片や金インゴットも出る。"
+description = "パッシブ: 壊したネザーの石(ネザーラック、玄武岩、ブラックストーンと、その磨かれた種類)から、ときどき掘り出し物が出る。たいていは金塊かネザークォーツで、ときには壺の欠片や金インゴットも出る。"
 lore1 = "掘り出し物1つあたりの平均破壊数"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "物々交換ごとの本の確率"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "灰の宝"
-description = "パッシブ: ネザーで壊したネザーの石(ネザーラック、玄武岩、ブラックストーンと、その磨かれた種類)から、掘り出し物が出ることがある。金塊、ネザークォーツ、ブレイズパウダー、まれに古代の残骸。"
+description = "パッシブ: 壊したネザーの石(ネザーラック、玄武岩、ブラックストーンと、その磨かれた種類)から、掘り出し物が出ることがある。金塊、ネザークォーツ、ブレイズパウダー、まれに古代の残骸。"
 lore1 = "破壊ごとの掘り出し物の確率"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "精錬される鉱石"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "硫黄の皮膚"
-description = "パッシブ: ネザーでネザーの石のブロックを壊すたびにスタックが1つ増え、数スタックごとに耐性が1レベル上がり、上限がある。スタックは最後に壊してから数秒後に消える。"
+description = "パッシブ: ネザーの石のブロックを壊すたびにスタックが1つ増え、数スタックごとに耐性が1レベル上がり、上限がある。スタックは最後に壊してから数秒後に消える。"
 lore1 = "耐性1レベルあたりの破壊数"
 lore2 = "耐性の最高レベル"
 
@@ -40540,7 +40728,7 @@ lore1 = "ゴーレムの範囲"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "地獄の猟犬"
-description = "パッシブ: ネザーにいるか燃えている間、近くの自分のペットは火、溶岩、マグマのダメージを受けず、その近接攻撃が対象に火をつけることがある。"
+description = "パッシブ: 近くの自分のペットは火、溶岩、マグマのダメージを受けず、その近接攻撃が対象に火をつけることがある。"
 lore1 = "ペットの範囲"
 lore2 = "噛みつきで火をつける確率"
 
@@ -40669,7 +40857,7 @@ lore1 = "止まる時間"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "ガストの打ち上げ"
-description = "パッシブ: ネザーでは、自分を傷つけるガストの火の玉や爆発が、ノックバックする代わりに、見ている方向へ自分を放り出す。その後の着地は、決まった高さまでなら落下ダメージを受けない。"
+description = "パッシブ: 自分を傷つけるガストの火の玉や爆発が、ノックバックする代わりに、見ている方向へ自分を放り出す。その後の着地は、決まった高さまでなら落下ダメージを受けない。"
 lore1 = "打ち上げの距離"
 lore2 = "安全な落下の高さ"
 
@@ -40735,7 +40923,7 @@ lore1 = "植物ごとの火炎耐性"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "キノコの走者"
-description = "パッシブ: 真紅の饗宴でネザーの植物を食べた後しばらく、ネザーでのダッシュは満腹度を消費せず、ネザーラック、玄武岩、ソウルサンド、ソウルソイルの上でより速く走る。"
+description = "パッシブ: 真紅の饗宴でネザーの植物を食べた後しばらく、ダッシュは満腹度を消費せず、ネザーラック、玄武岩、ソウルサンド、ソウルソイルの上でより速く走る。"
 lore1 = "植物を食べてからの時間"
 lore2 = "ネザーの石の上の速度"
 
@@ -40746,19 +40934,19 @@ lore1 = "テレポートの距離"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "溶岩の引き綱"
-description = "パッシブ: ネザーで地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間、すぐ近くの自分のペット数匹が一緒に引かれ、火や溶岩のダメージを受けない。"
+description = "パッシブ: 地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間、すぐ近くの自分のペット数匹が一緒に引かれ、火や溶岩のダメージを受けない。"
 lore1 = "運べるペット"
 lore2 = "ペットの範囲"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "溶岩の除雪"
-description = "ネザーで地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間に盾を構えると、前に波を押し出し、目の前のモブに火をつけて押し返す。当たった波ごとに満腹度ポイント1つ(肉アイコン半分)を消費する。"
+description = "地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間に盾を構えると、前に波を押し出し、目の前のモブに火をつけて押し返す。当たった波ごとに満腹度ポイント1つ(肉アイコン半分)を消費する。"
 lore1 = "波の長さ"
 lore2 = "燃える時間"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "溶岩スケーター"
-description = "パッシブ: ネザーで地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間、ダッシュするとダッシュ速度に近い速さで滑り、ジャンプすると溶岩から跳ね上がる。"
+description = "パッシブ: 地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間、ダッシュするとダッシュ速度に近い速さで滑り、ジャンプすると溶岩から跳ね上がる。"
 lore1 = "ダッシュ速度に対して"
 lore2 = "跳ね上がりの高さ"
 
@@ -41741,7 +41929,7 @@ lore2 = "先に必要なダッシュ時間"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "地獄の近道"
-description = "ネザーで始めたリフトゲートの詠唱は時間が短くなり、最高レベルでは到着時に盲目にならない。"
+description = "リフトゲートの詠唱は時間が短くなり、最高レベルでは到着時に盲目にならない。"
 lore1 = "通常の詠唱時間に対する割合"
 lore2 = "到着後の盲目"
 

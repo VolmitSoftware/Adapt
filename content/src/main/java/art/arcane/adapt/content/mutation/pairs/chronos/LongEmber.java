@@ -19,10 +19,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.world.Environment;
 
 /**
- * Chronos leading Nether, third ability: in the Nether, Overtime gives Fire Resistance twice its usual extra time,
+ * Chronos leading Nether, third ability: Overtime gives Fire Resistance twice its usual extra time,
  * and on top of that Fire Resistance from food or drink, such as Crimson Feast's, lasts longer.
  */
 public final class LongEmber extends PairAbility<LongEmber.Config> {
@@ -42,7 +41,7 @@ public final class LongEmber extends PairAbility<LongEmber.Config> {
   public void on(EntityPotionEffectEvent e) {
     if (e.action() != EntityPotionEffectEvent.Action.ADDED || !(e.entity() instanceof PlayerRef player)
         || e.newEffect() == null || !FIRE_RESISTANCE.equals(e.newEffect().type()) || e.newEffect().isInfinite()
-        || player.world().environment() != Environment.NETHER || getActiveLevel(player) <= 0) {
+        || getActiveLevel(player) <= 0) {
       return;
     }
     if (WatchKit.potionExtension(player) > 0D) {
@@ -74,7 +73,7 @@ public final class LongEmber extends PairAbility<LongEmber.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("In the Nether, Fire Resistance lasts much longer with Overtime.")
+  @ConfigDescription("Fire Resistance lasts much longer with Overtime.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra Fire Resistance time beyond Overtime's own at levels 1, 2 and 3, as a share of the effect.", impact = "Higher values keep you fireproof longer.")
     double[] longerByLevel = {0.5D, 0.75D, 1D};

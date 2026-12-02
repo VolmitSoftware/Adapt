@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +28,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -55,7 +58,7 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
   @Handle(priority = EventPriority.LOW)
   public void on(ProjectileHitEvent e) {
     ProjectileRef arrow = e.projectile();
-    PlayerRef player = ArrowShots.owner(arrow);
+    PlayerRef player = ArrowShots.owner(arrow, getConfig().projectiles);
     if (e.isCancelled() || player == null || !(e.hitEntity() instanceof LivingRef target) || !tipped(arrow.arrowPotion())
         || arrow.pickupRule() != ArrowPickup.ALLOWED || getActiveLevel(player) <= 0 || !recovers(player)) {
       return;
@@ -75,7 +78,9 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
     }
     hits.remove(use.player().uuid());
     PotionContents tip = e.projectile().arrowPotion();
-    ItemRef kept = AdaptApi.platform().host().items().create(TIPPED_ARROW, 1);
+    ItemRef carried = e.projectile().item();
+    ItemRef kept = carried == null || carried.isEmpty() ? AdaptApi.platform().host().items().create(TIPPED_ARROW, 1)
+        : carried.copyWithAmount(1);
     kept.setPotionContents(tip);
     PlayerRef player = use.player();
     ArrowShots.flyHome(kept, e.projectile().location(), player);
@@ -98,6 +103,8 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
 
   @ConfigDescription("Tipped arrows Arrow Recovery returns can keep their tip at its full length.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "One in this many tipped arrow hits comes back with its tip, at levels 1, 2 and 3.", impact = "Lower values keep more tipped arrows; 1 keeps every one.")
     int[] keepEveryByLevel = {4, 3, 2};
   }

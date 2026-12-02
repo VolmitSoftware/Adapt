@@ -216,6 +216,7 @@ adapt:pickaxe	adapt:pickaxe/chisel	works
 adapt:pickaxe	adapt:pickaxe/deep_core	works	
 adapt:pickaxe	adapt:pickaxe/drop_to_inventory	works	
 adapt:pickaxe	adapt:pickaxe/gem_polish	works	
+adapt:pickaxe	adapt:pickaxe/glow_miner	works	
 adapt:pickaxe	adapt:pickaxe/obsidian_rush	works	
 adapt:pickaxe	adapt:pickaxe/quarry_sense	works	
 adapt:pickaxe	adapt:pickaxe/repair_rhythm	works	

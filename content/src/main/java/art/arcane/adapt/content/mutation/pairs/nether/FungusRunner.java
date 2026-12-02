@@ -31,8 +31,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nether leading Agility, third ability: a meal from Crimson Feast fills your legs. For a while after, sprinting in
- * the Nether costs no hunger, and you run fast on netherrack and basalt as Soul Strider runs on soul sand.
+ * Nether leading Agility, third ability: a meal from Crimson Feast fills your legs. For a while after, sprinting
+ * costs no hunger, and you run fast on netherrack and basalt as Soul Strider runs on soul sand.
  */
 public final class FungusRunner extends FeastAbility<FungusRunner.Config> {
   private static final String SLOT = "fungus-runner";
@@ -53,7 +53,7 @@ public final class FungusRunner extends FeastAbility<FungusRunner.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityExhaustionEvent e) {
-    if (e.reason() == EntityExhaustionEvent.Reason.SPRINT && fed(e.player()) && NetherKit.inNether(e.player())) {
+    if (e.reason() == EntityExhaustionEvent.Reason.SPRINT && fed(e.player())) {
       e.setCancelled(true);
     }
   }
@@ -101,7 +101,7 @@ public final class FungusRunner extends FeastAbility<FungusRunner.Config> {
     return until != null && until >= System.currentTimeMillis();
   }
 
-  @ConfigDescription("A Nether plant meal lets you sprint without hunger in the Nether and run fast on Nether stone.")
+  @ConfigDescription("A Nether plant meal lets you sprint without hunger and run fast on Nether stone.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the meal lasts, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values keep your legs full longer.")
     long[] windowMillisByLevel = {30_000L, 60_000L, 90_000L};

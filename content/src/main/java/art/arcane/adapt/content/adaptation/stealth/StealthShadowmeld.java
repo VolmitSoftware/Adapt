@@ -123,8 +123,9 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     return Math.max(0L, Math.round(start + ((end - start) * progress)));
   }
 
-  static boolean canRemainEligible(boolean sneaking, boolean undetected) {
-    return sneaking && undetected;
+  /** Detection only stops a meld from forming; once melded, being looked at no longer breaks it. */
+  static boolean canRemainEligible(boolean sneaking, boolean undetected, boolean melded) {
+    return sneaking && (melded || undetected);
   }
 
   static CandidateBatch candidateBatch(int candidateCount, int cursor) {
@@ -254,7 +255,8 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
 
     boolean eligible = canRemainEligible(
         player.isSneaking(),
-        smokePellet.get().isConcealed(player) || stealth.get().isCurrentlyUndetected(player)
+        smokePellet.get().isConcealed(player) || stealth.get().isCurrentlyUndetected(player),
+        session.melded
     );
     if (!eligible) {
       resetMeld(session, session.melded);
@@ -395,7 +397,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     }
   }
 
-  @ConfigDescription("Remain sneaking and undetected to become invisible; detection, acting, taking damage, or standing ends the meld.")
+  @ConfigDescription("Remain sneaking and undetected to become invisible; acting, taking damage, or standing ends the meld.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Delay before melding at level one, in milliseconds.", impact = "Higher values make the first level take longer to become invisible.")
     long meldDelayStartMillis = 3000L;

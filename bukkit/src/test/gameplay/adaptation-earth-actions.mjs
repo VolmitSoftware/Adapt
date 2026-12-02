@@ -135,6 +135,31 @@ for (const [name, stage, spelunker] of [['adapt:pickaxe/quarry_sense', 'earth-qu
     })
 }
 
+const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]]
+const litFaces = (bot, ore) => FACES.filter(([x, y, z]) => bot.blockAt(ore.offset(x, y, z))?.name === 'light').length
+
+earthBehaviorCases.set('adapt:pickaxe/glow_miner', {
+    stage: 'earth-glow', negativeWindowTicks: 1,
+    async prepare(input) {
+        await input.equip('golden_helmet', input.actor, 'head')
+    },
+    async trigger({ actor, opponent }) {
+        const ore = target(actor).position
+        await actor.bot.waitForTicks(20)
+        const lit = litFaces(actor.bot, ore)
+        const other = litFaces(opponent.bot, ore)
+        await actor.bot.unequip('head')
+        await actor.bot.waitForTicks(10)
+        return { lit, other, afterRemoval: litFaces(actor.bot, ore) }
+    },
+    verify({ context, unlearned, active }) {
+        context.expect(unlearned.lit === 0, 'Unlearned helmet wearer sees no ore light')
+        context.expect(active.lit > 0 && active.other === 0, 'Learned helmet wearer sees light beside the ore and the observer does not')
+        context.expect(active.afterRemoval === 0, 'Taking the helmet off removes the light')
+        return { assertions: ['unlearned wearer gets no light', 'learned wearer gets private light beside the ore', 'observer sees the real air', 'helmet removal restores the real blocks'], measurements: { unlearned, active } }
+    },
+})
+
 earthBehaviorCases.set('adapt:pickaxe/repair_rhythm', {
     stage: 'earth-repair', negativeWindowTicks: 1, prepare: preparePick,
     sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.25, soundPitch: 1.95, soundPitchRange: [1.79, 1.96], particle: 'wax_on', particleCount: 2,

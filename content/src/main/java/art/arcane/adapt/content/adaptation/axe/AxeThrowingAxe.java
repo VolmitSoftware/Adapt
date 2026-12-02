@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.Fx;
@@ -93,9 +94,11 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
       Fx.cue(AxeThrowingAxe.this, spawn, new FxCue(AxesDeclarations.CUE_THROW_RELEASE,
               FxArgs.builder().vector("direction", direction).build()),
           FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
-          (FxEmitter fallback) -> fallback
-              .trail(Particles.CRIT, direction.x(), direction.y(), direction.z(), 1.3D, 6)
-              .chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F));
+          (FxEmitter fallback) -> {
+            GearRigs.halo(AxeThrowingAxe.this, spawn.add(direction.multiply(0.6D)), direction, 0.15D, 0.7D, GearRigs.STEEL, 6, FxKind.AESTHETIC, owner,
+                GearRigs.FALLBACK);
+            fallback.chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F);
+          });
       FxAttach trail = Fx.attach(AxeThrowingAxe.this, axe, new FxCue(AxesDeclarations.CUE_THROW_TRAIL, FxArgs.EMPTY), FxKind.AESTHETIC, owner);
       if (trail.active()) {
         AdaptApi.scheduler().runEntity(axe, trail::end, flightTicks, trail::end);

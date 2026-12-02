@@ -33,7 +33,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -194,18 +193,9 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
       return;
     }
     ChronosCues.play(owner, target.location(), ChronosCues.SLOWED, FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
-        (FxEmitter cueFx) -> cueFx.particle(Particles.FLASH, 1, 0, 0.1D, 0, 0, 0));
-    FxTimeline.follow(owner, target, FxKind.FUNCTIONAL, null)
-        .duration(4)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(40)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.END_ROD, 1.4D - (1.1D * progress), 12, 0.15D);
-          if (tick == 0) {
-            f.chord(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.6F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.4F);
-          }
-        })
-        .start();
+        (FxEmitter cueFx) -> ChronosCues.marksRig(owner, target.location(), FxKind.FUNCTIONAL, null, 1.4D, 0.3D));
+    Fx.now(owner, target, FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
+        .chord(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.6F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.4F);
   }
 
   private void emitTouchFx(LivingRef target, int amplifier, boolean rooted, int stacks) {
@@ -221,7 +211,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     Loc body = target.location().add(0, target.height() * 0.55D, 0);
     cue(body, FxCue.of(ChronosCues.SLOWED), FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
         .particle(Particles.SCULK_SOUL, motes, 0, 0.15D, 0, 0.3D, 0.02D)
-        .dustRing(charge, 0.5D, 6, 0.8F));
+        .dustBurst(charge, 4, 0.3D, 0.8F));
   }
 
   @Override

@@ -41,6 +41,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -51,6 +52,7 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -64,6 +66,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Config> {
+  private static final Rgb SPORE = new Rgb(220, 120, 170);
   public static final Id ID = Id.adapt("herbalism/spore_bloom");
   public static final PlayerPreference<CommonPreferences.Toggle> FLOWERS = CommonPreferences.toggle("flower-conversion", Text.key("adapt.herbalism.preferences.herbalismsporebloom.flower-conversion"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> SOIL = CommonPreferences.toggle("soil-conversion", Text.key("adapt.herbalism.preferences.herbalismsporebloom.soil-conversion"), CommonPreferences.Toggle.ON);
@@ -196,9 +199,12 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
         if (totalChanged[0] > 0) {
           HerbalismFidelity.cue(this, center.location().add(0.5, 1.0, 0.5), "bloom_settle",
               FxArgs.builder().number("radius", getBloomRadius(level)).build(), FxPriority.TRANSITION, FxKind.AESTHETIC,
-              player, (FxEmitter fx) -> fx
-                  .dome(Particles.SPORE_BLOSSOM_AIR, getBloomRadius(level), 24)
-                  .chord(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3F, 0.7F, Sounds.BLOCK_FUNGUS_PLACE, 0.35F, 0.9F));
+              player, (FxEmitter fx) -> {
+                Looks.shellRig(this, center.location().add(0.5, 1.0, 0.5), getBloomRadius(level), true, 16, SPORE,
+                    FxKind.AESTHETIC, player);
+                fx.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.5D, 0, getBloomRadius(level) * 0.4D, 0.01D)
+                    .chord(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3F, 0.7F, Sounds.BLOCK_FUNGUS_PLACE, 0.35F, 0.9F);
+              });
         }
         return;
       }

@@ -217,7 +217,7 @@ class AdaptationCatalogExecutionTest {
       }
     }
     classes.sort(null);
-    assertThat(classes).hasSize(334);
+    assertThat(classes).hasSize(335);
     return classes;
   }
 

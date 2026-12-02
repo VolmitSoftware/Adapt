@@ -644,7 +644,7 @@ class PackScreensTest {
     for (int index = 1; index <= 9; index++) {
       many.add(new PreferenceView("mode-" + index, "Mode " + index, "SOFT", ScreenFixtures.mode().choices(), true));
     }
-    AdaptationView crowded = new AdaptationView("adapt:agility/super_jump", "adapt:agility", "Super Jump", "Jump higher.",
+    AdaptationView crowded = new AdaptationView("adapt:agility/super_jump", "adapt:agility", "Super Jump", "Jump higher.", "",
         ScreenFixtures.PLAIN, true, 3, false, List.of(2, 3, 4), List.of(2, 3, 4), List.of(1, 0, 0), List.of(),
         List.of(List.of("+1"), List.of("+2"), List.of("+3")), many, List.of());
     SkillView agility = new SkillView("adapt:agility", "Agility", "Move faster.", ScreenFixtures.AGILITY_ICON, 0x55FFFF, true,
@@ -680,7 +680,7 @@ class PackScreensTest {
   @Test
   void aMutatedPageHeadsItsGroupsByOriginAndKeepsItsOriginalsAndToolsOnTheNextLeaf() {
     String mutated = "adapt:agility+adapt:rift";
-    AdaptationView own = new AdaptationView("adapt:mutated/agility/adapt/rift/graft", mutated, "Graft", "Grafted.", ScreenFixtures.PLAIN,
+    AdaptationView own = new AdaptationView("adapt:mutated/agility/adapt/rift/graft", mutated, "Graft", "Grafted.", "", ScreenFixtures.PLAIN,
         true, 3, false, List.of(1, 2, 3), List.of(1, 2, 3), List.of(0, 0, 0), List.of(), List.of(List.of("+1"), List.of("+2"), List.of("+3")),
         List.of(), List.of());
     List<List<String>> rows = List.of(List.of("adapt:agility/super_jump"), List.of("adapt:rift/gate"), List.of(own.id()));
@@ -771,7 +771,7 @@ class PackScreensTest {
     String sentence = "Every jump lifts you a little higher than the last one did.";
     String description = String.join(" ", java.util.Collections.nCopies(14, sentence));
     AdaptationView jump = ScreenFixtures.superJump();
-    AdaptationView longJump = new AdaptationView(jump.id(), jump.skillId(), jump.name(), description, jump.icon(), true, jump.maxLevel(),
+    AdaptationView longJump = new AdaptationView(jump.id(), jump.skillId(), jump.name(), description, jump.usage(), jump.icon(), true, jump.maxLevel(),
         false, jump.knowledgeCosts(), jump.refunds(), jump.powerCosts(), jump.requirements(), jump.statLines(), jump.preferences(),
         jump.preferenceGroups());
     SkillView agility = server.catalog.skill("adapt:agility");

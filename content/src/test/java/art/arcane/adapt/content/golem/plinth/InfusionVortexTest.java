@@ -130,36 +130,18 @@ class InfusionVortexTest {
   }
 
   @Test
-  void everyFrameStaysUnderThePerStreamAndPerTickCaps() {
-    for (int duration : DURATIONS) {
-      for (int tick = 1; tick <= duration; tick++) {
-        double progress = InfusionVortex.progress(tick, duration);
-        InfusionVortex.Phase phase = InfusionVortex.phase(progress);
-        int perStream = InfusionVortex.streamPoints(phase) + (InfusionVortex.accentDue(phase, tick) ? 1 : 0);
-        int frame = perStream * InfusionVortex.ARMS + InfusionVortex.coreParticles(progress);
-        assertThat(perStream).as("tick %d of %d", tick, duration).isBetween(4, InfusionVortex.STREAM_CAP);
-        assertThat(frame).as("tick %d of %d", tick, duration).isLessThanOrEqualTo(InfusionVortex.FRAME_CAP);
-      }
+  void theCoreGathersOnlyOnceTheArmsCollide() {
+    assertThat(InfusionVortex.coreParticles(InfusionVortex.SWIRL_END - 0.01D)).isZero();
+    int previous = 0;
+    for (double progress = InfusionVortex.SWIRL_END; progress <= 1D; progress += 0.03D) {
+      int core = InfusionVortex.coreParticles(progress);
+      assertThat(core).isPositive().isGreaterThanOrEqualTo(previous).isLessThanOrEqualTo(InfusionVortex.CORE_CAP);
+      previous = core;
     }
-    assertThat(InfusionVortex.STREAM_CAP).isEqualTo(6);
-    assertThat(InfusionVortex.BURST_CAP).isEqualTo(60);
-    assertThat(InfusionVortex.RING_POINTS).isEqualTo(32);
   }
 
   @Test
-  void theShockwaveRingExpandsAcrossThePlinth() {
-    assertThat(InfusionVortex.ringRadius(0D)).isLessThan(InfusionVortex.PEDESTAL_RADIUS);
-    double previous = InfusionVortex.ringRadius(0D);
-    for (double progress = 0.1D; progress <= 1D; progress += 0.1D) {
-      double radius = InfusionVortex.ringRadius(progress);
-      assertThat(radius).isGreaterThan(previous);
-      previous = radius;
-    }
-    assertThat(InfusionVortex.ringRadius(1D)).isGreaterThan(InfusionVortex.PEDESTAL_RADIUS);
-  }
-
-  @Test
-  void aFizzleScattersTheStreamsOutwardAndThinsThemOut() {
+  void aFizzleScattersTheStreamsOutward() {
     for (double start : new double[] {0D, InfusionVortex.CORE_RADIUS, InfusionVortex.PEDESTAL_RADIUS}) {
       double previous = start;
       for (int tick = 1; tick < InfusionVortex.FIZZLE_TICKS; tick++) {
@@ -169,13 +151,5 @@ class InfusionVortexTest {
         previous = radius;
       }
     }
-    int previousPoints = InfusionVortex.fizzlePoints(0);
-    assertThat(previousPoints).isLessThan(InfusionVortex.STREAM_CAP);
-    for (int tick = 1; tick < InfusionVortex.FIZZLE_TICKS; tick++) {
-      int points = InfusionVortex.fizzlePoints(tick);
-      assertThat(points).isPositive().isLessThanOrEqualTo(previousPoints);
-      previousPoints = points;
-    }
-    assertThat(InfusionVortex.fizzlePoints(InfusionVortex.FIZZLE_TICKS - 1)).isLessThan(InfusionVortex.fizzlePoints(0));
   }
 }

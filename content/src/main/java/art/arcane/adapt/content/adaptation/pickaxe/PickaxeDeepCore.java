@@ -38,6 +38,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -128,7 +129,8 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
                 .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03)
                 .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
             if (peak) {
-              fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).ring(Particles.WAX_ON, 0.6D, 12, 0.1D);
+              TradeLooks.heaveRig(this, p.location(), 0.3D, 1.3D, 0.15D, Id.minecraft("deepslate"), 10,
+                  FxKind.AESTHETIC, p);
             }
           });
     }

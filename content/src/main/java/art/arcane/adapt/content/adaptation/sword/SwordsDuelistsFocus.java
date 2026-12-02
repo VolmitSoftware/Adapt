@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -131,9 +133,10 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
           .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.6F));
     } else {
-      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_FOCUS_GUARD, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
-          .dustRing(FOCUS, 0.9D, 8, 0.9F)
-          .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.4F));
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_FOCUS_GUARD, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+        GearRigs.halo(this, p.location().add(0, 1, 0), Vec3.UP, 0.4D, 0.9D, GearRigs.glass(FOCUS), 7, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
+        emitter.sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.4F);
+      });
     }
   }
 

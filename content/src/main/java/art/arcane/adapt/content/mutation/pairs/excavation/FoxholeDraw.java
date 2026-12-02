@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.UseTimePort;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +24,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Excavation leading Ranged, third ability: shots from a Burrow shaft you dug fly as if drawn further, and mobs that
  * cannot see you do not turn on you for them. The draw itself is the client's, so a partly drawn shot is topped up
@@ -30,7 +34,6 @@ import art.arcane.adapt.platform.world.BlockRef;
  */
 public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   private static final double FULL_DRAW_SPEED = 3D;
-  private static final Id BOW = Id.minecraft("bow");
   private final ShaftLog shafts = new ShaftLog();
 
   public FoxholeDraw(MutationSlot slot) {
@@ -59,19 +62,20 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || item == null || !BOW.equals(item.type()) || shafts.inside(player) == null) {
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item) || shafts.inside(player) == null) {
       return;
     }
     int level = getActiveLevel(player);
     if (level > 0) {
       double share = Math.min(0.9D, byLevel(getConfig().drawByLevel, level));
-      UseTimePort.current().scale(player, BOW, 1D / (1D - share), getConfig().drawWindowTicks);
+      UseTimePort.current().scale(player, item.type(), 1D / (1D - share), getConfig().drawWindowTicks);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (e.shooter() instanceof PlayerRef player && e.projectile() != null && shafts.inside(player) != null
+    if (e.shooter() instanceof PlayerRef player && e.projectile() != null
+        && ShotFilter.launcher(getConfig().launchers, e.bow()) && shafts.inside(player) != null
         && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, e);
     }
@@ -96,7 +100,7 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     if (e == null || e.projectile() == null) {
       return Outcome.MISSED;
     }
-    if (e.shooter() instanceof PlayerRef shooter && UseTimePort.current().factor(shooter, BOW) > 1D) {
+    if (e.shooter() instanceof PlayerRef shooter && UseTimePort.current().factor(shooter, e.bow().type()) > 1D) {
       return Outcome.INSTANT;
     }
     Vec3 velocity = e.projectile().velocity();
@@ -117,5 +121,7 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     int drawWindowTicks = 60;
     @ConfigDoc(value = "Milliseconds a dug shaft counts as your foxhole.", impact = "Higher values let you come back to older shafts.")
     long shaftMillis = 300_000L;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
   }
 }

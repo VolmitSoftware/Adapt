@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -57,7 +58,7 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !PIGLIN.equals(e.entity().type()) || !ArrowShots.holds(player.inventory().offHand(), GOLD_INGOT)
         || getActiveLevel(player) <= 0) {
       return;
@@ -114,6 +115,8 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
 
   @ConfigDescription("Shooting a piglin with a gold ingot in your off hand hands it the ingot, and its barter comes to you.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Gold ingots one shot hands over.", impact = "Higher values spend more gold per shot.")
     int ingotsPerShot = 1;
     @ConfigDoc(value = "Ticks the handed ingot's barter is still sent to you.", impact = "Higher values wait longer for slow piglins.")

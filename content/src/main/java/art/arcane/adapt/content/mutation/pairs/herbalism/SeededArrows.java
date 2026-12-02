@@ -11,13 +11,13 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -115,7 +115,8 @@ public final class SeededArrows extends PairAbility<SeededArrows.Config> {
     if (grown > 0) {
       HerbalismFidelity.cue(this, stuck.block().center().add(0D, 0.6D, 0D), "arrow_pulse",
           FxArgs.builder().number("radius", radius).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-          (FxEmitter fx) -> fx.ring(Particles.HAPPY_VILLAGER, radius, 12, 0.2D));
+          (FxEmitter fx) -> NatureLooks.sproutsRig(this, stuck.block().center().add(0D, 0.5D, 0D), radius * 0.5D, radius, 14,
+              NatureLooks.GRASS, FxKind.AESTHETIC, player));
     }
     AdaptApi.scheduler().runAt(stuck.block().location(), () -> pulse(player, stuck, radius, left - 1), PULSE_TICKS);
   }

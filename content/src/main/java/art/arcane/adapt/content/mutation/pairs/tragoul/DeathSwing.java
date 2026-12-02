@@ -7,14 +7,15 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -28,6 +29,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,9 +108,12 @@ public final class DeathSwing extends RitesSaveAbility<DeathSwing.Config> {
     player.setHealth(Math.min(player.maxHealth(), player.health() + (healed * getConfig().healPerMob)));
     Loc center = player.location();
     TragoulCues.play(this, center, TragOulDeclarations.CUE_DEATH_SWING, swingArgs(player, radius, caught),
-        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
-            .ring(Particles.SWEEP_ATTACK, radius * 0.7D, 12, 1D)
-            .chord(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.8F));
+        FxPriority.COMBAT, player, (FxEmitter fx) -> {
+          ElementLooks.slashRig(this, center.add(0D, 1D, 0D), Vec3.fromRotation(center.yaw(), 0F), Vec3.UP, radius * 0.8D, 300D, 8,
+              new Rgb(192, 48, 58), FxKind.AESTHETIC, player);
+          fx.chord(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.8F);
+        });
+
     return Outcome.INSTANT;
   }
 

@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -135,9 +136,11 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
       if (reductionFx.isReady(p.uuid(), 500L)) {
         reductionFx.mark(p.uuid());
         AxeFidelity.cue(this, p, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
-            FxKind.AESTHETIC, p, () -> fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .ring(Particles.SPLASH, 0.6D, 8, 0.1D)
-            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F));
+            FxKind.AESTHETIC, p, () -> {
+              ElementLooks.splashRig(this, p.location(), 0.5D, 0.7D, 10, FxKind.AESTHETIC, p);
+              fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F);
+            });
+
       }
     });
   }

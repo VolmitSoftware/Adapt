@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -80,8 +80,8 @@ public final class SecondLook extends GuardSave<SecondLook.Config> {
     if (attacker != null && !(attacker instanceof PlayerRef)) {
       marks.put(player.uuid(), new Mark(attacker.uuid(), System.currentTimeMillis() + millis));
     }
-    cue(center.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, 2.5D, 16, 0.2D));
+    cue(center.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) ->
+        ChronosCues.marksRig(this, center, FxKind.AESTHETIC, player, 1.6D, 2.6D));
     return Outcome.INSTANT;
   }
 

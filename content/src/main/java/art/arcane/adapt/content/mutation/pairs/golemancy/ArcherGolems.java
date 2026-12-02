@@ -6,8 +6,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -20,6 +18,7 @@ import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCombat;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -119,8 +118,8 @@ public final class ArcherGolems extends PairAbility<ArcherGolems.Config> {
         golem.swingHand(Hand.MAIN_HAND);
       } else {
         Vec3 path = target.location().add(0, target.height() * 0.5D, 0).position().subtract(golem.location().add(0, golem.height() * 0.7D, 0).position());
-        fx(golem.location().add(0, golem.height() * 0.7D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-            .line(Particles.CRIT, path.x(), path.y(), path.z(), 10);
+        GolemRigs.beam(this, golem.location().add(0, golem.height() * 0.7D, 0), path, Golems.SHOT_GLASS, 0.05D, 5,
+            FxKind.AESTHETIC, owner, GolemRigs::everyone);
       }
     }
     return shots > 0 ? Outcome.INSTANT : Outcome.MISSED;

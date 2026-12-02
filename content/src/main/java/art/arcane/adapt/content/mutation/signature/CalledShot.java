@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -14,17 +15,14 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
-import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.TrackersCompass;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
-import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
-import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -40,12 +38,13 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -56,13 +55,12 @@ import java.util.UUID;
  */
 public final class CalledShot extends Signature<CalledShot.Config> {
   private static final GlowLayer LAYER = GlowLayers.HUNTER;
-  private static final Id BOW = Id.minecraft("bow");
-  private static final Rgb CALL_RED = new Rgb(200, 50, 40);
   private static final double VERTICAL_REACH = 48D;
   private static final double FOLIA_FLOOR = 16D;
   private final Map<UUID, Marked> marked = playerState();
   private final Map<UUID, Lock> locks = playerState();
   private final Map<UUID, ProjectileRef> shots = playerState();
+  private final Map<UUID, Release> releases = playerState();
 
   public CalledShot(MutationSlot slot) {
     super(slot);
@@ -102,7 +100,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || item == null || !BOW.equals(item.type())) {
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item)) {
       return;
     }
     Marked mark = marked.get(player.uuid());
@@ -114,14 +112,23 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     locks.put(player.uuid(), new Lock(mark.target(), System.currentTimeMillis() + getConfig().lockMillis));
     HunterFidelity.reticle(player, mark.target(), 1, 1, getConfig().lockMillis);
     cue(mark.target(), new FxCue(HunterFidelity.CUE_CALLED_SHOT, FxArgs.builder().number("mid", mark.target().height() * 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
-        (FxEmitter emitter) -> emitter.dustRing(CALL_RED, 0.7D, 14, 1.0F));
+        (FxEmitter emitter) -> SignatureRigs.reticle(this, mark.target(), (int) Math.min(200L, getConfig().lockMillis / 50L),
+            player));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !BOW.equals(e.bow().type())
-        || !(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || !ShotFilter.launcher(getConfig().launchers, e.bow())
+        || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)
         || RangedHeartseeker.isSeekingProjectile(arrow)) {
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    Release release = releases.get(player.uuid());
+    if (release != null && release.tick() == tick && release.launcher().equals(e.bow().type())) {
+      if (release.target().isValid() && !release.target().isDead()) {
+        seek(player, arrow, release.target());
+      }
       return;
     }
     Lock lock = locks.remove(player.uuid());
@@ -129,8 +136,13 @@ public final class CalledShot extends Signature<CalledShot.Config> {
       return;
     }
     shots.put(player.uuid(), arrow);
-    fire(player, lock.target(), null, false);
-    shots.remove(player.uuid());
+    try {
+      if (fire(player, lock.target(), null, false)) {
+        releases.put(player.uuid(), new Release(tick, e.bow().type(), lock.target()));
+      }
+    } finally {
+      shots.remove(player.uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -148,19 +160,16 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     if (target == null || arrow == null) {
       return Outcome.MISSED;
     }
-    if (RangedFidelity.seek(arrow, target, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
-        .damage(arrow.damage())
-        .pierce(arrow.pierceLevel())
-        .trail(Id.adapt("scent"))
-        .build(), getConfig().turnDegreesPerTick).isPresent()) {
-      return Outcome.lasting(target, 20);
-    }
+    seek(use.player(), arrow, target);
+    return Outcome.lasting(target, 20);
+  }
+
+  private void seek(PlayerRef player, ProjectileRef arrow, LivingRef target) {
     Vec3 launch = arrow.velocity();
     Flight flight = new Flight(arrow, target, HeartseekerGuidance.seekSpeed(arrow), arrow.location().position(),
-        launch.lengthSquared() <= 1.0E-6 ? use.player().eyeLocation().direction() : launch.normalize(),
+        launch.lengthSquared() <= 1.0E-6 ? player.eyeLocation().direction() : launch.normalize(),
         System.currentTimeMillis());
     AdaptApi.scheduler().runEntity(arrow, () -> steer(flight), 1);
-    return Outcome.lasting(target, 20);
   }
 
   private void steer(Flight flight) {
@@ -180,6 +189,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
         position.distance(flight.arcOrigin()), flight.arcActive());
     flight.arcActive = turn.arcActive();
     HeartseekerGuidance.fly(arrow, turn.direction(), flight.speed());
+    HeartseekerGuidance.accent(this, arrow, AdaptParticles.SCENT);
     AdaptApi.scheduler().runEntity(arrow, () -> steer(flight), 1);
   }
 
@@ -293,6 +303,10 @@ public final class CalledShot extends Signature<CalledShot.Config> {
   private record Lock(LivingRef target, long until) {
   }
 
+  /** The quarry one release seeks, so every arrow of a crossbow multishot follows it. */
+  private record Release(long tick, Id launcher, LivingRef target) {
+  }
+
   private static final class Flight {
     private final ProjectileRef arrow;
     private final LivingRef target;
@@ -370,5 +384,9 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     double lungeTurnDegreesPerTick = 18;
     @ConfigDoc(value = "Cooldown after a called shot, in milliseconds.", impact = "Higher values space called shots further apart.")
     long cooldownMillis = 0;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

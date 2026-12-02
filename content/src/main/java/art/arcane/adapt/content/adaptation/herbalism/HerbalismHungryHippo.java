@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -141,7 +142,6 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
   public static void mealFx(Adaptation<?> owner, PlayerRef p, Id food, int level) {
     boolean bigMeal = food.equals(GOLDEN_APPLE) || food.equals(ENCHANTED_GOLDEN_APPLE) || food.equals(GOLDEN_CARROT);
     double radius = Math.min(2.5D, 0.9D + (level * 0.18D));
-    int ringPoints = Math.min(16, 8 + (level * 2));
     Rgb ringColor = bigMeal ? new Rgb(255, 205, 70) : new Rgb(120, 220, 90);
     FxArgs.Builder args = FxArgs.builder().number("radius", radius).color("ring", ringColor);
     if (bigMeal) {
@@ -149,9 +149,9 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
     }
     HerbalismFidelity.cue(owner, p.location(), "hippo_meal", args.build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter emitter) -> {
-          emitter.dustRing(ringColor, radius * 0.5D, 12, 1.0F)
-              .ring(Particles.VILLAGER_HAPPY, radius, ringPoints, 0.9D)
-              .particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)
+          NatureLooks.creepRig(owner, p.location(), 0.3D, radius * 0.6D, 16, NatureLooks.carpet(ringColor),
+              FxKind.AESTHETIC, p);
+          emitter.particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)
               .chord(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 1F, 0.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
           if (bigMeal) {
             emitter.particle(Particles.WAX_ON, 4, 0, 0.6D, 0, 0.5D, 0.02D)

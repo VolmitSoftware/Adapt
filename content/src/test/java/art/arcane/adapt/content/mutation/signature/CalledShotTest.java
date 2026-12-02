@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.StandInBolts;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -39,6 +40,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -156,6 +158,30 @@ class CalledShotTest {
 
     assertThat(arrow.velocity().z()).isGreaterThan(0.5D);
     assertThat(player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void theCalledArrowItselfCurvesIntoTheQuarryFacingItsFlight() {
+    kit.mutate("hunter", "ranged");
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
+    PairMob cow = PairMob.animal(platform, COW, 0.5D, 30.5D);
+    mark("hunter", "ranged");
+
+    try (StandInBolts bolts = StandInBolts.install()) {
+      FakeProjectile arrow = drawAndLoose();
+      double closest = Double.MAX_VALUE;
+      for (int tick = 0; tick < 40 && closest > 1D; tick++) {
+        platform.scheduler().advance(1);
+        arrow.moveTo(arrow.location().add(arrow.velocity()));
+        closest = Math.min(closest, arrow.location().position().distance(cow.location().add(0D, cow.height() * 0.6D, 0D).position()));
+      }
+
+      assertThat(bolts.requests()).isZero();
+      assertThat(arrow.isValid()).isTrue();
+      assertThat(closest).isLessThan(1D);
+      Vec3 heading = arrow.velocity().normalize();
+      assertThat((double) arrow.yaw()).isCloseTo(Math.toDegrees(Math.atan2(heading.x(), heading.z())), within(0.5D));
+    }
   }
 
   @Test

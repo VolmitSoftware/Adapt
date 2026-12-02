@@ -15,12 +15,14 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -98,8 +100,10 @@ public final class SeedingSmash extends PairAbility<SeedingSmash.Config> {
     if (changed <= 0) {
       return Outcome.MISSED;
     }
-    cue(ground.center().add(0D, 1D, 0D), KineticsKit.cue(CUE_BLOOM, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .ring(Particles.HAPPY_VILLAGER, radius, Math.min(24, 8 + (radius * 2)), 0.2D));
+    cue(ground.center().add(0D, 1D, 0D), KineticsKit.cue(CUE_BLOOM, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.gust(this, ground.center().add(0D, 0.5D, 0D), 0.5D, Math.max(1.5D, radius), 11, Rgb.of(0x8FD16A), FxKind.AESTHETIC, p);
+      fx.particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, radius * 0.4D, 0D);
+    });
     return Outcome.INSTANT;
   }
 

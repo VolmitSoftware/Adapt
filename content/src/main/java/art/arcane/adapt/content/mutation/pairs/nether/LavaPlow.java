@@ -8,13 +8,14 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.fx.ElementLooks;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -83,12 +84,14 @@ public final class LavaPlow extends PairAbility<LavaPlow.Config> {
     player.setFoodLevel(Math.max(0, player.foodLevel() - getConfig().foodCost));
     Loc front = player.location().add(ahead.multiply(1.5D));
     NetherKit.shock(front, reach, getConfig().knockback, player);
-    double heading = Math.atan2(ahead.z(), ahead.x());
     cue(front, new FxCue(NetherDeclarations.Cues.LAVA_PLOW, FxArgs.builder()
             .vector("ahead", ahead).number("width", getConfig().halfWidth * 2D).number("reach", reach).build()),
-        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-            .arc(Particles.LAVA, wave + 1D, 10, heading, Math.PI * 0.5D, 0.2D)
-            .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F));
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          Looks.waveRig(this, front, 0.3D, wave + 1D, 10, ElementLooks.EMBER, FxKind.AESTHETIC, player);
+          ElementLooks.flamesRig(this, front, 0.6D, 0.5D, false, 10, FxKind.AESTHETIC, player);
+          fx.sound(Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F);
+        });
+
     return Outcome.INSTANT;
   }
 

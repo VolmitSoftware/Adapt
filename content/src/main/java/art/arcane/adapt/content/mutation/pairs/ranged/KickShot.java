@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +30,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -41,6 +44,8 @@ public final class KickShot extends PairAbility<KickShot.Config> {
   private static final double MAX_SPEED_SLACK = 1.0D;
   private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
   private final Map<UUID, Integer> kicks = playerState();
+  /** Each player's last wall shot tick: a crossbow's multishot looses every arrow on one tick and kicks once. */
+  private final Map<UUID, Long> kickTicks = playerState();
 
   public KickShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
@@ -93,8 +98,13 @@ public final class KickShot extends PairAbility<KickShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || player.isOnGround() || !player.isSneaking() || getActiveLevel(player) <= 0 || !againstWall(player)) {
+      return;
+    }
+    long now = AdaptApi.clock().tick();
+    Long last = kickTicks.put(player.uuid(), now);
+    if (last != null && last == now) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -146,6 +156,10 @@ public final class KickShot extends PairAbility<KickShot.Config> {
 
   @ConfigDescription("An arrow loosed while clinging to a wall kicks you off it, away from your aim.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "How many times Lunge Shot's push the kick gives at levels 1, 2 and 3.", impact = "Higher values kick you farther.")
     double[] kickByLevel = {1D, 1.5D, 2D};
     @ConfigDoc(value = "Kicks allowed per airtime at levels 1, 2 and 3.", impact = "Higher values chain more kicks before landing.")

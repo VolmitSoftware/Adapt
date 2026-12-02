@@ -38,6 +38,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -134,13 +135,14 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
     if (kill.active()) {
       AdaptApi.scheduler().runEntity(p, kill::end, 10);
     } else {
+      Looks.gatherRig(this, victimCenter.add(0, -0.6D, 0), 0.9D, 1.2D, 6, LOW_HEALTH_RED, FxKind.AESTHETIC, p);
       timeline(victimCenter, FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.COMBAT)
           .cullRadius(32)
           .frame((f, tick, progress) -> {
-            f.dustRing(LOW_HEALTH_RED, 0.9D - (0.7D * progress), 10, 1.1F);
             if (tick == 0) {
+
               f.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.7F, 0.9F);
             }
           })

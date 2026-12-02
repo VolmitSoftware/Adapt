@@ -1,16 +1,23 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.fx.SigilRig;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.entity.display.DisplayRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -82,6 +89,95 @@ public final class ChronosCues {
       "suspended_smash", "tide_accelerate", "unworn_gear", "unworn_shield");
 
   private ChronosCues() {
+  }
+
+  private static final Id BRASS = Id.minecraft("gold_block");
+  private static final Id ROD = Id.minecraft("lightning_rod");
+  private static final Id SAND_GLASS = Id.minecraft("yellow_stained_glass");
+  private static final Id SAND = Id.minecraft("sand");
+  private static final Id AMETHYST = Id.minecraft("amethyst_block");
+  private static final Id STILL_WATER = Id.minecraft("light_blue_stained_glass");
+  private static final Brightness LIT = new Brightness(15, 15);
+  private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
+  private static final double GONE = 0.02D;
+
+  /** For viewers without cues: a ring of sand thrown out along the ground from radius {@code from} to {@code to}. */
+  public static void sandRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
+    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, SAND, 10, from, to, 10);
+  }
+
+  /** For viewers without cues: amethyst shards that burst out of a broken stillness from {@code from} to {@code to}. */
+  public static void shatterRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
+    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, AMETHYST, 16, from, to, 12);
+  }
+
+  /** For viewers without cues: a rim of stilled water at {@code radius} that sets and slowly thins. */
+  public static void tideRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
+    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, STILL_WATER, 20, radius * 0.92D, radius, 18);
+  }
+
+  /** For viewers without cues: a shell of sand glass that swells to {@code radius} round {@code at} and draws back. */
+  public static void shelterRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
+    SigilRig.dome(owner, at, FxKind.AESTHETIC, cause, SAND_GLASS, radius, 16, false);
+  }
+
+  /**
+   * For viewers without cues: a level clock under {@code at}, its two brass hands {@code radius} long sweeping round
+   * once over {@code ticks}, with the twelve hour marks set round them.
+   */
+  public static void clockRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
+    SigilRig.marks(owner, at, FxKind.AESTHETIC, cause, BRASS, 12, radius * 1.1D, radius * 1.2D, ticks);
+    DisplayRig rig = at == null ? null
+        : DisplayRig.open(owner, at, 48D, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    DisplayRef minute = rig.block(BRASS, hand(0D, radius, GONE), LIT);
+    DisplayRef hour = rig.block(BRASS, hand(-90D, radius * 0.6D, GONE), LIT);
+    int steps = Math.max(2, ticks / 3);
+    rig.reveal();
+    for (int step = 0; step <= steps; step++) {
+      double turn = 360D * step / steps;
+      double width = step == steps ? GONE : 1D;
+      rig.later(2 + (step * 3), () -> {
+        if (minute != null) {
+          rig.pose(minute, hand(turn, radius, width), 3);
+        }
+        if (hour != null) {
+          rig.pose(hour, hand(-90D + (turn / 12D), radius * 0.6D, width), 3);
+        }
+      });
+    }
+    rig.later(6 + (steps * 3), rig::close);
+  }
+
+  private static Transform hand(double degrees, double length, double width) {
+    double angle = Math.toRadians(degrees);
+    Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
+    Quat lay = DisplayRig.basis(out, Vec3.UP, new Vec3(-out.z(), 0D, out.x()));
+    return DisplayRig.pinned(new Vec3(0D, 0.08D, 0D), lay, new Vec3(length * Math.max(0.3D, width), 0.04D,
+        0.1D * width), NEAR_END);
+  }
+
+  /** For viewers without cues: twelve brass hour marks on the ground that run from radius {@code from} to {@code to}. */
+  public static void marksRig(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, double from,
+                              double to) {
+    SigilRig.marks(owner, at, kind, cause, BRASS, 12, from, to, 10);
+  }
+
+  /** For viewers without cues: a copper rod that shoots up from {@code at} to {@code height} and thins away. */
+  public static void rodRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double height) {
+    SigilRig.rod(owner, at, FxKind.AESTHETIC, cause, ROD, height, 1D, 10);
+  }
+
+  /** For viewers without cues: a thread of sand glass from {@code from} to {@code to} that thins away. */
+  public static void threadRig(ContentComponent owner, Loc from, Loc to, @Nullable PlayerRef cause) {
+    SigilRig.beam(owner, from, to, FxKind.AESTHETIC, cause, SAND_GLASS, 0.09D, 8);
+  }
+
+  /** For viewers without cues: a shell of sand glass at {@code radius} round {@code at} that draws in to it. */
+  public static void closingRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
+    SigilRig.dome(owner, at, FxKind.AESTHETIC, cause, SAND_GLASS, radius, 8, true);
   }
 
   private static Id cue(String name) {

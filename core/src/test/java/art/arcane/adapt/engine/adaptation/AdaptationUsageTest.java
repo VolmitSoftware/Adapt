@@ -10,17 +10,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdaptationUsageTest {
   @Test
   void aBukkitServerShowsTheUsageTrimmed() {
-    assertThat(AdaptationUsage.shown("  Sneak + swap hands ", false)).isEqualTo("Sneak + swap hands");
+    assertThat(AdaptationUsage.shown("  Sneak + swap hands ", false, false)).isEqualTo("Sneak + swap hands");
   }
 
   @Test
-  void aModdedServerShowsNoUsage() {
-    assertThat(AdaptationUsage.shown("Sneak + swap hands", true)).isEmpty();
+  void aModdedServerHidesTheUsageOfAKeyedAdaptation() {
+    assertThat(AdaptationUsage.shown("Sneak + swap hands", true, true)).isEmpty();
+  }
+
+  @Test
+  void aModdedServerShowsTheUsageOfAnAdaptationWithNoKey() {
+    assertThat(AdaptationUsage.shown(" Stay sneaking, still, and empty-handed ", true, false))
+        .isEqualTo("Stay sneaking, still, and empty-handed");
   }
 
   @Test
   void aMissingUsageShowsNothing() {
-    assertThat(AdaptationUsage.shown(null, false)).isEmpty();
+    assertThat(AdaptationUsage.shown(null, false, false)).isEmpty();
+    assertThat(AdaptationUsage.shown(null, true, false)).isEmpty();
     assertThat(AdaptationUsage.lore("")).isEmpty();
   }
 

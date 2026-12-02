@@ -130,10 +130,11 @@ final class FieldLookCues {
                 }
             }
         }
-        if (k.every(20)) {
-            k.arc(k.brush("guard_spark").tint(WARD), k.at(0.0D, Math.min(2.6D, height(k)), 0.0D), ahead, radius * 0.8D,
-                    70.0D, across(k, 3.0D, 5, 14), 0.0D, 0.0D);
-        }
+        double crest = Math.min(2.6D, height(k));
+        GearMeshes.wall(k, 0, GearMeshes.WARD, WARD.packed(), k.anchor(), ahead, radius * 0.8D, 70.0D, 0.0D, crest * rise(k), 0.45D * rise(k),
+                -k.age() * 0.01D);
+        GearMeshes.wall(k, 1, GearMeshes.STRAND, WARD.packed(), k.at(0.0D, crest * rise(k) - 0.06D, 0.0D), ahead, radius * 0.8D, 70.0D, 0.0D, 0.08D,
+                0.8D * rise(k), 0.0D);
     }
 
     /**
@@ -152,6 +153,7 @@ final class FieldLookCues {
         if (k.age() % TIME_FACE_BEAT == 0) {
             k.lay(k.brush(ChronosStateCues.DIAL, "minecraft:enchant"), face, Vec3.UP);
         }
+        ChronosArt.clock(k, factor <= 0.0D ? 40 : Math.max(5, (int) Math.round(20.0D / Math.min(4.0D, Math.max(0.5D, factor)))), 0.2D);
         if (factor <= 0.0D) {
             if (k.age() % TIME_HAND_BEAT == 0) {
                 ChronosStateCues.hand(k, k.brush(ChronosStateCues.HAND, "minecraft:end_rod"), face, 0.28D, -60.0D);
@@ -177,6 +179,7 @@ final class FieldLookCues {
         double rise = rise(k);
         k.mesh(0, Shells.sphere(VEIL, center, radius).scroll(k.age() * 0.006D, 0.0D).tint(color).alpha(0.8D * rise));
         k.mesh(1, Shells.sphere(VEIL, center, radius * 0.93D).scroll(-k.age() * 0.004D, 0.4D).tint(color).alpha(0.5D * rise));
+        ChronosArt.clock(k, 20, 0.2D);
     }
 
     /**
@@ -193,6 +196,7 @@ final class FieldLookCues {
         k.mesh(1, Shells.hoop(EDGE_RING, center, radius * 1.01D).tint(STILL_AIR).alpha(0.9D * rise));
         k.mesh(2, Shells.hoop(EDGE_RING, center, radius * 0.96D).axis(new Vec3(Math.sin(tilt), 1.0D, Math.cos(tilt)))
                 .tint(STILL_AIR).alpha(0.75D * rise));
+        ChronosArt.clock(k, 30, 0.16D);
     }
 
     /** Diving Bell's air pocket: a skin of rippling light like the inside of a bubble, a bead of air rising off it now and then. */
@@ -274,14 +278,10 @@ final class FieldLookCues {
     private static void brewCloud(CueKit k) {
         double radius = radius(k);
         Rgb color = k.color("color", BREW);
-        if (k.every(2)) {
-            for (int puff = 0; puff < k.count(across(k, 1.2D, 1, 6)); puff++) {
-                Vec3 spot = inside(k, radius, 0.1D + k.random().nextDouble() * 0.5D);
-                Vec3 swirl = CueKit.side(spot.subtract(k.anchor())).multiply(0.02D);
-                k.point(k.dust(color, 1.6F), spot, swirl.add(0.0D, 0.01D, 0.0D));
-            }
-        }
-        if (k.every(6)) {
+        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius).tint(color.packed()).turn(k.age() * 0.01D).alpha(0.7D * rise(k)));
+        GearMeshes.swirl(k, 1, GearMeshes.SWIRL, color.packed(), k.anchor(), Vec3.UP, radius * 0.7D, Math.min(1.2D, radius * 0.6D), k.age() * 0.03D,
+                0.6D * rise(k));
+        if (k.every(10)) {
             k.point(k.brush("adapt:brewing/bubble_pop", "minecraft:bubble_pop").tint(color), inside(k, radius * 0.9D, 0.05D), Vec3.ZERO);
         }
     }
@@ -290,13 +290,10 @@ final class FieldLookCues {
     private static void updraftPad(CueKit k) {
         double radius = radius(k);
         Rgb color = k.color("color", BREW);
-        if (k.every(2)) {
-            double spin = k.age() * 14.0D;
-            for (int arm = 0; arm < 3; arm++) {
-                k.point(k.dust(color, 1.2F), rim(k, radius * 0.8D, spin + arm * 120.0D, 0.1D + (k.age() % 10) * 0.18D), Vec3.ZERO);
-            }
-        }
-        if (k.every(4)) {
+        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, color.packed(), k.anchor(), Vec3.UP, radius * 0.8D, 1.8D, k.age() * 0.25D, 0.85D * rise(k));
+        GearMeshes.swirl(k, 1, GearMeshes.SWIRL, GearMeshes.WHITE, k.at(0.0D, 0.2D, 0.0D), Vec3.UP, radius * 0.5D, 1.4D, k.age() * 0.35D, 0.6D * rise(k));
+        k.mesh(2, Shells.ring(EDGE_RING, k.at(0.0D, 0.04D, 0.0D), radius).tint(color.packed()).alpha(0.8D * rise(k)));
+        if (k.every(8)) {
             k.point(k.brush("adapt:gust", "minecraft:cloud"), inside(k, radius * 0.4D, 0.2D), new Vec3(0.0D, 0.15D, 0.0D));
         }
     }
@@ -306,8 +303,9 @@ final class FieldLookCues {
         double radius = radius(k);
         double height = height(k);
         Id leaf = k.id("particle", Id.adapt("leaf_fall"));
-        if (k.every(2)) {
-            for (int fall = 0; fall < k.count(across(k, 1.5D, 2, 10)); fall++) {
+        GearMeshes.fence(k, 0, VEIL, 0x7FBF5A, k.anchor(), radius, height, 4.0D, k.age() * 0.003D, 0.7D * rise(k));
+        if (k.every(5)) {
+            for (int fall = 0; fall < k.count(across(k, 0.5D, 1, 3)); fall++) {
                 Vec3 spot = rim(k, radius + k.gauss(0.15D), k.random().nextDouble() * 360.0D, height * (0.6D + 0.4D * k.random().nextDouble()));
                 k.point(k.brush(leaf, Id.minecraft("cherry_leaves")), spot, Vec3.ZERO);
             }
@@ -323,11 +321,12 @@ final class FieldLookCues {
     private static void dosePool(CueKit k) {
         double radius = radius(k);
         Rgb color = k.color("color", BREW);
-        if (k.every(5)) {
+        k.mesh(0, WorldMeshes.disc(GearMeshes.SPLAT, k.at(0.0D, 0.03D, 0.0D), 0.0D, radius * (0.4D + 0.6D * rise(k))).segments(32)
+                .turn(GearMeshes.lay(k.anchor())).tint(color.packed()).alpha(0.75D));
+        k.mesh(1, WorldMeshes.disc(RIPPLE, k.at(0.0D, 0.04D, 0.0D), 0.0D, radius).segments(32).repeat(2.0D).scroll(0.0D, -k.age() * 0.02D)
+                .tint(color.packed()).alpha(0.5D * rise(k)));
+        if (k.every(8)) {
             k.point(k.brush("adapt:ranged/splash_ring", "minecraft:splash").tint(color), inside(k, radius * 0.9D, 0.05D), Vec3.ZERO);
-        }
-        if (k.every(3)) {
-            k.point(k.dust(color, 1.1F), inside(k, radius, 0.15D + k.random().nextDouble() * 0.3D), Vec3.ZERO);
         }
     }
 

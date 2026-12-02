@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -124,9 +125,10 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
       struck.add(living.uuid());
     }
     HerbalismFidelity.cue(this, center, "cloud_pulse", FxArgs.builder().number("radius", radius).build(),
-        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-            .ring(Particles.SPORE_BLOSSOM_AIR, radius, 16, 0.2D)
-            .particle(Particles.WITCH, 6, radius * 0.5D, 0.2D, radius * 0.5D, 0D, 0.01D));
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          NatureLooks.creepRig(this, center, radius * 0.4D, radius, 16, Id.minecraft("mycelium"), FxKind.AESTHETIC, player);
+          fx.particle(Particles.WITCH, 6, radius * 0.5D, 0.2D, radius * 0.5D, 0D, 0.01D);
+        });
     AdaptApi.scheduler().runAt(center, () -> pulse(player, center, effects, left - 1, struck), PULSE_TICKS);
   }
 

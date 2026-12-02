@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -123,9 +123,11 @@ public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
           .add(0D, getConfig().knockback * 0.4D, 0D));
     }
     cue(target.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.STONE_CHIP), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-        .ring(Particles.CRIT, 0.6D, Math.min(12, 3 + spent), 0D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F));
+        (FxEmitter fallback) -> {
+          TradeLooks.burstRig(this, target.location().add(0D, 1D, 0D), Id.minecraft("bricks"), Math.min(8, 3 + spent), 12,
+              FxKind.AESTHETIC, player);
+          fallback.sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F);
+        });
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -15,6 +16,7 @@ import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -32,6 +34,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,6 +49,7 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
   private static final Id SNOWBALL = Id.minecraft("snowball");
 
   private final Map<UUID, Loc> starts = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> releases = playerState();
 
   public MasonryBolt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
@@ -58,11 +63,21 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityShootBowEvent e) {
     if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.force() < getConfig().fullDraw
-        || getActiveLevel(player) <= 0 || ArchitectBuilds.placedState(player.inventory().offHand()) == null) {
+        || !ShotFilter.launcher(getConfig().launchers, e.bow())) {
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    Long released = releases.get(player.uuid());
+    if (released != null && released == tick) {
+      e.setCancelled(true);
+      return;
+    }
+    if (getActiveLevel(player) <= 0 || ArchitectBuilds.placedState(player.inventory().offHand()) == null) {
       return;
     }
     if (fire(player, null, player.eyeLocation(), false, e)) {
       e.setCancelled(true);
+      releases.put(player.uuid(), tick);
     }
   }
 
@@ -156,6 +171,8 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
     int[] rangeByLevel = {20, 30, 40};
     @ConfigDoc(value = "Least bow draw, 0 to 1, that fires a block.", impact = "Lower values fire blocks from shorter draws.")
     double fullDraw = 0.95D;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
 
     public Config() {
       cooldownMillisByLevel = new long[]{3_000L, 2_000L, 1_000L};

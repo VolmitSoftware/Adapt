@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,7 +28,6 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -44,9 +45,9 @@ import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -134,7 +135,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
       if (preferenceEnabled(p, RangedPreferences.SNEAK) && !p.isSneaking()) {
         return;
       }
-      if (RangedProjectiles.isArrowLike(projectile)) {
+      if (ShotFilter.projectile(getConfig().projectiles, projectile)) {
         if (hasActiveAdaptation(p)) {
           if (!p.isOnGround() && predict(p)) {
             addStat(p, "ranged.lunge-shot.lunges", 1);
@@ -142,9 +143,11 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
             Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(p)));
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);
-            fx(p.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-                .trail(Particles.CLOUD, velocity.x(), velocity.y(), velocity.z(), 1.5D, 8)
-                .dustRing(new Rgb(200, 200, 210), 0.6D, 10, 1.0F)
+            Loc launch = p.location().add(0, 1, 0);
+            GearRigs.halo(this, launch, velocity, 0.3D, 0.9D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
+            GearRigs.streak(this, launch, launch.position().add(velocity.normalize().multiply(1.5D)), GearRigs.CLOUD, 0.1D, 6, FxKind.AESTHETIC, p,
+                GearRigs.EVERYONE);
+            fx(launch, FxPriority.TRAIL, FxKind.AESTHETIC, p)
                 .chord(Sounds.ITEM_ARMOR_EQUIP_TURTLE, 1F, 0.75F, Sounds.ITEM_CROSSBOW_SHOOT, 1F, 1.95F)
                 .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.9F);
           }
@@ -156,6 +159,8 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
 
   @ConfigDescription("While airborne, firing arrows kicks you backward away from your aim.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Controls Factor for the Ranged Lunge Shot adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double factor = 0.935;
 

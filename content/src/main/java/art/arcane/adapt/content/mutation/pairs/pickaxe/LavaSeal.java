@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.world.SurfaceSpec;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -74,9 +75,11 @@ public final class LavaSeal extends PairAbility<LavaSeal.Config> {
     if (SurfacePort.current().available()
         && SurfacePort.current().grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D, ticks)).isPresent()) {
       cue(player.location(), new FxCue(PickaxesDeclarations.CUE_LAVA_SEAL, FxArgs.builder().number("radius", 1.2D).build()),
-          FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-          .ring(Particles.SMOKE, 1.2D, 12, 0.1D)
-          .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.8F));
+          FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> {
+        TradeLooks.heaveRig(this, player.location(), 0.4D, 1.3D, 0.15D, Id.minecraft("basalt"), 12, FxKind.FUNCTIONAL,
+            player);
+        fallback.sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.8F);
+      });
       return Outcome.lasting(player, ticks);
     }
     if (player.hasAttribute(Attributes.MOVEMENT_SPEED)) {

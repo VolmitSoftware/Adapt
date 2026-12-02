@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -8,7 +10,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -85,7 +86,8 @@ public final class LeechingGuard extends ShieldAbility<LeechingGuard.Config> {
     Loc from = attacker.location().add(0, 1D, 0);
     Loc to = p.location().add(0, 1D, 0);
     GuardFx.cue(this, from, BlockingDeclarations.CUE_STREAM, FxArgs.builder().vector("to", to.position()).build(),
-        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.line(Particles.DAMAGE_INDICATOR, to.x(), to.y(), to.z(), 5));
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> GearRigs.streak(this, from, to.position(), Id.minecraft("red_stained_glass"), 0.08D, 8,
+            FxKind.AESTHETIC, p, GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

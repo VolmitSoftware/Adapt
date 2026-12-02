@@ -2,6 +2,8 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -90,6 +92,16 @@ class ChronosTimeBombDebuffTest {
     assertThat(ChronosTimeBomb.slowSpeedScalar(config.casterSlownessAmplifier)).isCloseTo(-0.3, within(1.0e-9));
     assertThat(ChronosTimeBomb.fatigueBreakScalar(config.fatigueAmplifier)).isCloseTo(-0.91, within(1.0e-9));
     assertThat(ChronosTimeBomb.fatigueAttackScalar(config.fatigueAmplifier)).isCloseTo(-0.2, within(1.0e-9));
+  }
+
+  @Test
+  void throwUsesSnowballVelocityUnderAKeyOldConfigsDoNotSet() {
+    ChronosTimeBomb.Config config = new ChronosTimeBomb.Config();
+    assertThat(config.thrownVelocity).isEqualTo(1.5D);
+    assertThat(ChronosTimeBomb.Config.class.getDeclaredFields())
+        .extracting(Field::getName)
+        .contains("thrownVelocity")
+        .doesNotContain("thrownSpeed");
   }
 
   @Test

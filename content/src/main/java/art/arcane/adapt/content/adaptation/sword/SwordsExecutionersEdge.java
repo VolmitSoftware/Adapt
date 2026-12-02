@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -116,12 +117,12 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
           .dustBurst(EXECUTE_RED, 6, 0.35D, 1.1F)
           .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.6F);
       if (lethal) {
+        GearRigs.shock(this, target.location(), 1.4D, 0.2D, Id.minecraft("soul_soil"), 8, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
         timeline(target.location(), FxKind.AESTHETIC, p)
             .duration(4)
             .priority(FxPriority.COMBAT)
             .cullRadius(24D)
             .frame((fx, tick, progress) -> {
-              fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);
               if (tick == 0) {
                 fx.sound(Sounds.ITEM_TRIDENT_RETURN, 0.5F, 0.6F);
               }

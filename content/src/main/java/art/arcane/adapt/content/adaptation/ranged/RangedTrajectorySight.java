@@ -83,8 +83,10 @@ import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -116,6 +118,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   private final Map<UUID, PreviewState> previewState = new ConcurrentHashMap<>();
   private final Map<UUID, AimingSession> activeSessions = new ConcurrentHashMap<>();
   private final Map<UUID, FxAttach> clientSights = new ConcurrentHashMap<>();
+  private final Map<UUID, Optional<UUID>> clientSightLocks = new ConcurrentHashMap<>();
   private Subscription sightKey = Subscription.NONE;
   private volatile RangedForce cachedRangedForce;
   private volatile RangedRicochetBolt cachedRicochetBolt;
@@ -125,6 +128,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("spyglass"));
+    setInterval(100);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("spyglass"))
         .key("challenge_ranged_trajectory_100")
@@ -207,7 +211,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     }
 
     Id type = hand.type();
-    if (!type.equals(BOW) && !type.equals(CROSSBOW)) {
+    if ((!type.equals(BOW) && !type.equals(CROSSBOW)) || !ShotFilter.launcher(getConfig().launchers, hand)) {
       return;
     }
 
@@ -353,6 +357,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     activeSessions.clear();
     clientSights.values().forEach(FxAttach::end);
     clientSights.clear();
+    clientSightLocks.clear();
     ViewerGlowPort.current().clearLayer(GlowLayers.RANGED_TRAJECTORY_SIGHT);
   }
 
@@ -396,6 +401,24 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     if (!AdaptClientApi.renders(player, ClientFeature.FX_CUES) || !AdaptClientApi.renders(player, ClientFeature.MARKS)) {
       return false;
     }
+    PreviewContext context = resolvePreviewContext(player);
+    LivingRef seeking = context == null ? null : resolveSeekingTarget(player, context);
+    FxArgs args = clientSightArgs(player, context, seeking);
+    FxAttach sight = Fx.attach(this, player, new FxCue(RangedFidelity.CUE_TRAJECTORY_SIGHT, args),
+        FxKind.FUNCTIONAL, player);
+    if (!sight.active()) {
+      return false;
+    }
+    clientSights.put(player.uuid(), sight);
+    clientSightLocks.put(player.uuid(), Optional.ofNullable(seeking == null ? null : seeking.uuid()));
+    return true;
+  }
+
+  /**
+   * What the client needs to draw the shot the player would loose now: launch tuning, Ricochet Bolt bounces and
+   * Piercing passes for a plain shot, or the Heartseeker lock and its chain tuning.
+   */
+  private FxArgs clientSightArgs(PlayerRef player, PreviewContext context, LivingRef seeking) {
     RangedForce force = PairAbility.owned(RangedForce.ID, RangedForce.class);
     RangedHeavyDraw heavy = PairAbility.owned(RangedHeavyDraw.ID, RangedHeavyDraw.class);
     int forceLevel = force == null || !force.isEnabled() ? 0 : force.getActiveLevel(player);
@@ -405,7 +428,6 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
         .number("force", forceLevel > 0 ? force.getSpeed(force.getLevelPercent(forceLevel)) : 0.0D)
         .number("heavy", heavyLevel > 0 ? heavy.getVelocityFactor(heavyLevel) : 1.0D)
         .flag("impact", preferenceEnabled(player, RangedPreferences.IMPACT));
-    PreviewContext context = resolvePreviewContext(player);
     if (context != null && !context.item().type().equals(BOW) && !context.item().type().equals(CROSSBOW)) {
       Id thrown = context.item().type();
       BallisticsProfile profile = resolveBallisticsProfile(thrown);
@@ -413,14 +435,52 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
               * getRangedForceLaunchMultiplier(player, thrown))
           .number("drag", profile.dragFactor())
           .number("gravity", profile.gravityStep());
+      return args.build();
     }
-    FxAttach sight = Fx.attach(this, player, new FxCue(RangedFidelity.CUE_TRAJECTORY_SIGHT, args.build()),
-        FxKind.FUNCTIONAL, player);
-    if (!sight.active()) {
-      return false;
+    RangedHeartseeker heartseeker = getHeartseekerAdaptation();
+    if (seeking != null && heartseeker != null) {
+      args.entity("seek", seeking.uuid());
+      heartseeker.previewSettings(player).write(args);
+      return args.build();
     }
-    clientSights.put(player.uuid(), sight);
-    return true;
+    Id weapon = context == null ? BOW : context.item().type();
+    RangedRicochetBolt ricochet = getRicochetAdaptation();
+    if (ricochet != null && ricochet.isEnabled() && ricochet.previewBounces(player, weapon) > 0) {
+      args.integer("bounces", ricochet.previewBounces(player, weapon))
+          .number("speed_up", ricochet.previewSpeedUp(player));
+    }
+    RangedPiercing piercing = resolveRangedAdaptation(RangedPiercing.class);
+    if (piercing != null && piercing.isEnabled()) {
+      args.integer("pierce", piercing.previewPierce(player, weapon));
+    }
+    return args.build();
+  }
+
+  /** Sends the client sight the new lock when the player locks on or loses the lock while drawing. */
+  private void refreshClientSight(PlayerRef player) {
+    UUID playerId = player.uuid();
+    FxAttach sight = clientSights.get(playerId);
+    if (sight == null || !player.isOnline()) {
+      return;
+    }
+    PreviewContext context = resolvePreviewContext(player);
+    LivingRef seeking = context == null ? null : resolveSeekingTarget(player, context);
+    Optional<UUID> lock = Optional.ofNullable(seeking == null ? null : seeking.uuid());
+    if (lock.equals(clientSightLocks.get(playerId))) {
+      return;
+    }
+    clientSightLocks.put(playerId, lock);
+    sight.update(clientSightArgs(player, context, seeking));
+  }
+
+  @Override
+  public void onTick() {
+    for (UUID playerId : clientSights.keySet()) {
+      PlayerRef player = AdaptApi.platform().host().player(playerId);
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> refreshClientSight(player));
+      }
+    }
   }
 
   private void runSession(AimingSession session, long token) {
@@ -546,6 +606,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
     UUID playerId = player.uuid();
     FxAttach sight = clientSights.remove(playerId);
+    clientSightLocks.remove(playerId);
     if (sight != null) {
       sight.end();
     }
@@ -628,7 +689,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     ItemRef main = p.inventory().mainHand();
     ItemRef off = p.inventory().offHand();
 
-    if (trigger != RangedPreferences.Preview.SNEAKING && isDrawingBow(p, main)) {
+    if (trigger != RangedPreferences.Preview.SNEAKING && isDrawingBow(p, main)
+        && ShotFilter.launcher(getConfig().launchers, main)) {
       return new PreviewContext(main, PreviewTrigger.DRAWING_BOW);
     }
 
@@ -1127,16 +1189,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       return false;
     }
 
-    Id type = item.type();
-    return type.equals(BOW)
-        || type.equals(CROSSBOW)
-        || type.equals(TRIDENT)
-        || type.equals(SNOWBALL)
-        || type.equals(EGG)
-        || type.equals(ENDER_PEARL)
-        || type.equals(SPLASH_POTION)
-        || type.equals(LINGERING_POTION)
-        || type.equals(EXPERIENCE_BOTTLE);
+    return ShotFilter.launcher(getConfig().launchers, item);
   }
 
   private Vec3 reflect(Vec3 incoming, BlockFace face) {
@@ -1241,6 +1294,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
   @ConfigDescription("Preview ranged projectile flight while sneaking or drawing your shot.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(List.of("minecraft:bow", "minecraft:crossbow", "minecraft:trident", "minecraft:snowball", "minecraft:egg", "minecraft:ender_pearl", "minecraft:splash_potion", "minecraft:lingering_potion", "minecraft:experience_bottle"));
     @ConfigDoc(value = "Controls Segments Base for the Ranged Trajectory Sight adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double segmentsBase = 18;
     @ConfigDoc(value = "Controls Segments Factor for the Ranged Trajectory Sight adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

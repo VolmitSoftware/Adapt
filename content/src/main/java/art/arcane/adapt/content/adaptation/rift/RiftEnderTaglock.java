@@ -214,14 +214,14 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     e.setCancelled(true);
-    RiftCues.playOr(this, target, FxCue.of(RiftCues.TAGLOCK_BIND), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, () -> {
+    cue(target, FxCue.of(RiftCues.TAGLOCK_BIND), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter unused) -> {
       fx(p, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+      RiftCues.ringRig(this, target.location().add(0D, 1D, 0D), p, 1.2D, 0.2D);
       timeline(target, FxKind.FUNCTIONAL, p)
           .duration(8)
           .priority(FxPriority.COMBAT)
           .cullRadius(24)
           .frame((fx, tick, progress) -> {
-            fx.ring(Particles.PORTAL, 1.2 - (1.1 * progress), 8, 1.0);
             if (tick == 7) {
               fx.particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.2, 0.03);
             }
@@ -309,9 +309,10 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     Vec3 dir = p.location().direction();
     Loc eye = p.eyeLocation();
     cue(eye, new FxCue(RiftCues.TETHER, RiftCues.path(eye, eye.add(dir.multiply(1.5D)))), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-        .trail(Particles.REVERSE_PORTAL, dir.x(), dir.y(), dir.z(), 1.5, 8)
-        .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f));
+        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+          cueFx.chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f);
+          RiftCues.threadRig(this, eye.add(dir.multiply(0.6D)), eye.add(dir.multiply(2.1D)), p);
+        });
     xp(p, getConfig().xpOnThrow);
   }
 
@@ -353,9 +354,10 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
     Vec3 dir = from.direction();
     cue(from, new FxCue(RiftCues.TETHER, RiftCues.path(from, from.add(dir.multiply(1.5D)))), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
-        .trail(Particles.REVERSE_PORTAL, dir.x(), dir.y(), dir.z(), 1.5, 8)
-        .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f));
+        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+          cueFx.chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f);
+          RiftCues.threadRig(this, from.add(dir.multiply(0.6D)), from.add(dir.multiply(2.1D)), p);
+        });
     return true;
   }
 
@@ -640,19 +642,11 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     cue(origin, FxCue.of(RiftCues.VOID_ESCAPE), FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower(),
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 10, 0, 1.0, 0, 0.3, 0.05));
-    RiftCues.playOr(this, operation.destination(), new FxCue(RiftCues.TAGLOCK_SHOCK, RiftCues.radius(shockRadius)),
-        FxPriority.COMBAT, FxKind.FUNCTIONAL, operation.thrower(), () -> timeline(operation.destination(),
-            FxKind.FUNCTIONAL, operation.thrower())
-            .duration(5)
-            .priority(FxPriority.COMBAT)
-            .cullRadius(28)
-            .frame((fx, tick, progress) -> {
-              fx.ring(Particles.END_ROD, 0.3 + ((shockRadius - 0.3) * progress), 16, 0.1);
-              if (tick == 0) {
-                fx.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.75f, 1.35f, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.5f, 1.9f);
-              }
-            })
-            .start());
+    cue(operation.destination(), new FxCue(RiftCues.TAGLOCK_SHOCK, RiftCues.radius(shockRadius)),
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, operation.thrower(), (FxEmitter cueFx) -> {
+          cueFx.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.75f, 1.35f, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.5f, 1.9f);
+          RiftCues.ringRig(this, operation.destination(), operation.thrower(), 0.3D, shockRadius);
+        });
     if (target instanceof PlayerRef victim && victim.isOnline()) {
       fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower())
           .sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.75f, 1.9f);

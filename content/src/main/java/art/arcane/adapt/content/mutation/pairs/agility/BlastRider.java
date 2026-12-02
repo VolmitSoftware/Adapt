@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -96,9 +97,10 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   }
 
   private void land(PlayerRef player) {
-    cue(player.location(), FxCue.of(CUE_LAND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.SMOKE, 1.0D, 10, 0.1D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.4F));
+    cue(player.location(), FxCue.of(CUE_LAND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.crack(this, player.location(), 1.3D, 20, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.4F);
+    });
   }
 
   @ConfigDescription("A jump soon after an explosion throws you rides the blast further, and the landing does not hurt.")

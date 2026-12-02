@@ -7,12 +7,12 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Agility leading Enchanting, second ability: a roll from a long fall in enchanted boots mends them, the fall's force
@@ -69,9 +70,10 @@ public final class StudiedRoll extends PairAbility<StudiedRoll.Config> {
     }
     boots.setDamage(Math.max(0, boots.damage() - byLevel(getConfig().mendByLevel, use.level())));
     player.inventory().setArmor(EquipmentSlot.FEET, boots);
-    cue(player.location(), AgilityMoves.cue(CUE_MEND, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.ENCHANT, 0.8D, 12, 0.1D)
-        .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F));
+    cue(player.location(), AgilityMoves.cue(CUE_MEND, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.gust(this, player.location(), 0.2D, 1.0D, 9, Rgb.of(0xC8F07A), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
+    });
     return Outcome.INSTANT;
   }
 

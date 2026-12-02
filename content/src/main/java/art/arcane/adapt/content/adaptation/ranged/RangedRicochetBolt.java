@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -62,6 +63,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Config> {
@@ -139,7 +141,8 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         || !(projectile.shooter() instanceof PlayerRef player)
         || !supportsRicochet(projectile)
         || !preference(player, RangedPreferences.SHOTS).accepts(projectile)
-        || (!RangedProjectiles.isArrowLike(projectile) && !preferenceEnabled(player, RangedPreferences.ALL_PROJECTILES))) {
+        || (!ShotFilter.projectile(getConfig().projectiles, projectile)
+            && !preferenceEnabled(player, RangedPreferences.ALL_PROJECTILES))) {
       return;
     }
 
@@ -173,7 +176,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
           addStat(player, "ranged.ricochet-bolt.total-ricochets", 1);
         })
         .build();
-    return RangedFidelity.seek(projectile, null, spec, 0.0D).isPresent();
+    return RangedFidelity.adopt(projectile, spec).isPresent();
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -534,7 +537,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
   }
 
   private boolean supportsRicochet(ProjectileRef projectile) {
-    if (RangedProjectiles.isArrowLike(projectile)) {
+    if (ShotFilter.projectile(getConfig().projectiles, projectile)) {
       return true;
     }
 
@@ -598,17 +601,14 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
   void emitRicochetFx(PlayerRef cause, Loc hitCenter, RicochetTransition transition) {
     Vec3 reflected = transition.direction();
     int count = transition.count();
+    GearRigs.halo(this, hitCenter, reflected, 0.2D, 0.4D + (count * 0.15D), GearRigs.WARD, 6, FxKind.AESTHETIC, cause, GearRigs.EVERYONE);
+    GearRigs.streak(this, hitCenter, hitCenter.position().add(reflected.multiply(1.2D)), GearRigs.WARD, 0.06D, 5, FxKind.AESTHETIC, cause,
+        GearRigs.EVERYONE);
     fx(hitCenter, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.ELECTRIC_SPARK, Math.max(1, getConfig().sparkParticleCount),
             0, 0, 0, getConfig().sparkSpread, 0.02D)
         .particle(Particles.CRIT, Math.max(1, getConfig().critParticleCount),
             0, 0, 0, getConfig().critSpread, 0.08D)
-        .dustRing(new Rgb(180, 210, 255), 0.4D + (count * 0.15D), 12, 1.0F)
-        .line(Particles.ELECTRIC_SPARK,
-            hitCenter.x() + (reflected.x() * 1.2D),
-            hitCenter.y() + (reflected.y() * 1.2D),
-            hitCenter.z() + (reflected.z() * 1.2D),
-            5)
         .chord(
             Sounds.BLOCK_ANVIL_HIT,
             0.85F,
@@ -631,8 +631,9 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
     addStat(player, "ranged.ricochet-bolt.ricochet-kills", 1);
+    AdaptApi.scheduler().runAt(deathLocation, () -> GearRigs.halo(this, deathLocation.add(0D, 0.1D, 0D), Vec3.UP, 0.3D, 1.1D,
+        GearRigs.glass(new Rgb(90, 220, 230)), 9, FxKind.AESTHETIC, player, GearRigs.EVERYONE));
     AdaptApi.scheduler().runAt(deathLocation, () -> fx(deathLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .dustRing(new Rgb(90, 220, 230), 1.0D, 16, 1.1F)
         .burst(Particles.FIREWORK, 8, 0.3D)
         .chord(
             Sounds.BLOCK_NOTE_BLOCK_BELL,
@@ -642,6 +643,17 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
             0.5F,
             2.0F
         ));
+  }
+
+  /** Bounces a shot of {@code weapon} from {@code player} would make now; 0 when Ricochet Bolt would not take it. */
+  int previewBounces(PlayerRef player, Id weapon) {
+    int level = getActiveLevel(player);
+    return level > 0 && preference(player, RangedPreferences.SHOTS).accepts(weapon) ? getMaxRicochets(level) : 0;
+  }
+
+  /** The speed a bolt keeps after each bounce, as a multiple of its speed off the wall. */
+  double previewSpeedUp(PlayerRef player) {
+    return 1.0D + getSpeedBonusPerRicochet(Math.max(1, getActiveLevel(player)));
   }
 
   private int getMaxRicochets(int level) {
@@ -673,6 +685,8 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
 
   @ConfigDescription("Projectiles ricochet from block impacts with chained bounces, scaling speed, and bonus damage.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Controls Max Ricochets Base for the Ranged Ricochet Bolt adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double maxRicochetsBase = 1;
     @ConfigDoc(value = "Controls Max Ricochets Factor for the Ranged Ricochet Bolt adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

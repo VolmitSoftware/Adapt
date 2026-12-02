@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -113,9 +115,11 @@ public final class KickedDirt extends PairAbility<KickedDirt.Config> {
               .build()).isPresent();
     }
     cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).id("block", ground.type())
-        .number("dx", line.x()).number("dy", line.y()).number("dz", line.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .line(Particles.blockCrack(ground), line.x(), line.y(), line.z(), 10)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 1.2F));
+        .number("dx", line.x()).number("dy", line.y()).number("dz", line.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      Loc at = player.location().add(0D, 0.2D, 0D);
+      Looks.tetherRig(this, at, at.add(line.x(), line.y(), line.z()), 8, Rgb.of(0x8A6A4A), FxKind.AESTHETIC, player);
+      fx.particle(Particles.blockCrack(ground), 6, 0, 0.2D, 0, 0.2D, 0.05D).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 1.2F);
+    });
     if (!thrown) {
       cue(target.eyeLocation(), new FxCue(CUE_BURST, FxArgs.builder().id("ability", getId()).id("block", ground.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.POOF, 4, 0.2D));
     }

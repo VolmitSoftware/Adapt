@@ -140,10 +140,10 @@ public final class OreTaglock extends PairAbility<OreTaglock.Config> {
     }
     Loc chest = player.location().add(0D, 1.1D, 0D);
     cue(ore.center(), new FxCue(CUE, RiftCues.path(ore.center(), chest)), FxPriority.TRANSITION, FxKind.AESTHETIC,
-        player, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.REVERSE_PORTAL, 14, 0, 0, 0, 0.35D, 0.05D)
-        .line(Particles.PORTAL, chest.x(), chest.y(), chest.z(), 12)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F));
+        player, (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.REVERSE_PORTAL, 14, 0, 0, 0, 0.35D, 0.05D).sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F);
+          RiftCues.threadRig(this, ore.center(), chest, player);
+        });
     fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.6F);
     return Outcome.INSTANT;
   }

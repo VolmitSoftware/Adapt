@@ -181,13 +181,16 @@ class RegisteredItemsTest {
   }
 
   @Test
-  void registeredChalkToolsReadAsTheirTool() {
-    for (ChalkWandItem.Tool tool : ChalkWandItem.Tool.values()) {
-      ChalkWandItem.WandData wand = ChalkWandItem.read(new FakeItem(Id.adapt("chalk/" + tool.id()), 1));
+  void registeredChalkItemsReadAsTheWandTheTapeOrARetiredWandInItsMode() {
+    ChalkWandItem.WandData wand = ChalkWandItem.read(new FakeItem(Id.adapt("chalk/wand"), 1));
+    ChalkWandItem.WandData retired = ChalkWandItem.read(new FakeItem(Id.adapt("chalk/arc_bow"), 1));
 
-      assertThat(wand).isNotNull();
-      assertThat(wand.tool()).isEqualTo(tool);
-    }
+    assertThat(wand.mode()).isEqualTo(ChalkWandItem.Mode.LINE);
+    assertThat(wand.legacy()).isFalse();
+    assertThat(retired.mode()).isEqualTo(ChalkWandItem.Mode.ARC);
+    assertThat(retired.legacy()).isTrue();
+    assertThat(ChalkWandItem.isTape(new FakeItem(Id.adapt("chalk/measuring_tape"), 1))).isTrue();
+    assertThat(ChalkWandItem.read(new FakeItem(Id.adapt("chalk/measuring_tape"), 1))).isNull();
     assertThat(ChalkWandItem.read(FakeItem.of("stick"))).isNull();
   }
 

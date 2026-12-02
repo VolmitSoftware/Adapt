@@ -271,6 +271,8 @@ public final class Gameplay {
             entry.addProperty("vx", motion.x);
             entry.addProperty("vy", motion.y);
             entry.addProperty("vz", motion.z);
+            entry.addProperty("yaw", entity.getYRot());
+            entry.addProperty("pitch", entity.getXRot());
             entry.addProperty("glowing", entity.isCurrentlyGlowing());
             if (entity instanceof LivingEntity living) {
                 entry.addProperty("hurt", living.hurtTime);

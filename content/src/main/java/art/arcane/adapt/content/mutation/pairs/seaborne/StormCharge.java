@@ -9,11 +9,11 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.world.LightningStrikeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Seaborne leading Golemancy, first ability: Storm Strike's lightning arcs to your copper golems and sets off Static Overdrive. */
 public final class StormCharge extends PairAbility<StormCharge.Config> {
@@ -76,8 +77,9 @@ public final class StormCharge extends PairAbility<StormCharge.Config> {
         continue;
       }
       Loc at = golem.location();
-      cue(strike.add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.STORM_CHAIN, FxArgs.builder().vector("to", at.position().add(0D, 1D, 0D)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .line(Particles.ELECTRIC_SPARK, at.x(), at.y() + 1D, at.z(), 12));
+      cue(strike.add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.STORM_CHAIN, FxArgs.builder().vector("to", at.position().add(0D, 1D, 0D)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> ElementLooks.boltRig(this, strike.add(0D, 1D, 0D), at.add(0D, 1D, 0D), 8, new Rgb(225, 130, 80),
+          FxKind.AESTHETIC, player));
+
       golem.world().strikeLightningEffect(at.position());
       SeaborneKit.layer(golem, SeaborneDeclarations.Layers.CHARGED, 0, byLevel(getConfig().overdriveTicksByLevel, level));
       AdaptApi.scheduler().runEntity(golem, () -> golem.addEffect(EffectInstance.of(SPEED,

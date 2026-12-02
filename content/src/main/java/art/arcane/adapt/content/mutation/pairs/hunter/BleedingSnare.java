@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -20,10 +19,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.function.BiConsumer;
@@ -80,9 +81,12 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
     Vec3 to = owner.location().add(0D, 1D, 0D).position();
     cue(caught.location().add(0D, caught.height() * 0.5D, 0D), new FxCue(HunterPairCues.BLEEDING_SNARE, FxArgs.builder()
             .entity("owner", owner.uuid()).vector("to", to).build()),
-        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter
-            .line(Particles.DAMAGE_INDICATOR, to.x(), to.y(), to.z(), 5)
-            .sound(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 0.4F, 1.4F));
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> {
+          Looks.tetherRig(this, caught.location().add(0D, caught.height() * 0.5D, 0D), owner.location().add(0D, 1D, 0D), 10,
+              new Rgb(154, 18, 24), FxKind.AESTHETIC, owner);
+          emitter.sound(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 0.4F, 1.4F);
+        });
+
     AdaptApi.scheduler().runEntity(owner, () -> owner.setHealth(Math.min(owner.maxHealth(), owner.health() + lost)));
   }
 

@@ -32,13 +32,14 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,12 +48,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
 public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
+  private static final Rgb TIER_GOLD = new Rgb(250, 214, 90);
   public static final Id ID = Id.adapt("excavation/haste");
   public static final PlayerPreference<CommonPreferences.Scale> TIER = CommonPreferences.scale("tier", Text.key("adapt.excavation.preferences.excavationhaste.tier"));
 
@@ -117,16 +120,18 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
 
   static void onsetFx(Adaptation<?> owner, Loc eye, PlayerRef cause) {
     ExcavationFidelity.cue(owner, eye, "haste_onset", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
-        (FxEmitter fx) -> fx
-            .helix(Particles.ENCHANT, 0.5D, 1.4D, 6, 0)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
+        (FxEmitter fx) -> {
+          Looks.gatherRig(owner, eye.add(0D, -1.6D, 0D), 0.6D, 1.4D, 8, fx.color(), FxKind.AESTHETIC, cause);
+          fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
+        });
   }
 
   static void tierUpFx(Adaptation<?> owner, Loc center, PlayerRef cause) {
     ExcavationFidelity.cue(owner, center, "haste_tier", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter emitter) -> emitter
-            .ring(Particles.WAX_ON, 0.6D, 8, 0.2D)
-            .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.5f));
+        (FxEmitter emitter) -> {
+          TradeLooks.pingRig(owner, center, 0.3D, 0.9D, 10, TIER_GOLD, FxKind.AESTHETIC, cause);
+          emitter.chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.5f);
+        });
   }
 
   /** Soil chips in the dug block's colour spray off the face the shovel works, where clients play the cue. */

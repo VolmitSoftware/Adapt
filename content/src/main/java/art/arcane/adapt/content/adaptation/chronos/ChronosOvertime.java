@@ -245,7 +245,7 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
           cueFx.particle(Particles.WAX_ON, 5, 0, 0.6D, 0, 0.25D, 0.03D)
               .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.6F, Sounds.BLOCK_BREWING_STAND_BREW, 0.3F, 1.3F);
           if (large) {
-            cueFx.ring(Particles.ENCHANT, 0.9D, 8, 0.1D);
+            ChronosCues.marksRig(owner, body, FxKind.AESTHETIC, p, 0.5D, 1.0D);
           }
         });
   }

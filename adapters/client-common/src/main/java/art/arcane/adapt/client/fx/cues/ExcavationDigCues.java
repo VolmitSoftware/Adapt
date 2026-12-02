@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -15,7 +16,6 @@ final class ExcavationDigCues {
     static final int SOFT_BEAT = 4;
     private static final double EYE = 1.55D;
     private static final Rgb SOIL = Rgb.of(0x86603F);
-    private static final Rgb SILT = new Rgb(112, 98, 74);
     private static final Rgb GILT = Rgb.of(0xE8C44A);
     private static final Rgb LAPIS = Rgb.of(0x4F7BE8);
     private static final Rgb SOUL = Rgb.of(0x8FE6EE);
@@ -27,15 +27,15 @@ final class ExcavationDigCues {
         cues.cue("bone_trail", 1, ExcavationDigCues::boneTrail);
         cues.cue("buried_curse", 1, ExcavationDigCues::buriedCurse);
         cues.cue("dry_dig", DRY_TICKS, ExcavationDigCues::dryDig);
-        cues.cue("enchant_clod", 2, ExcavationDigCues::enchantClod);
+        cues.cue("enchant_clod", 10, ExcavationDigCues::enchantClod);
         cues.cue("haste_chips", 1, ExcavationDigCues::hasteChips);
-        cues.cue("haste_onset", 4, ExcavationDigCues::hasteOnset);
+        cues.cue("haste_onset", 12, ExcavationDigCues::hasteOnset);
         cues.cue("held_gravel", HOLD_TICKS + 1, ExcavationDigCues::heldGravel);
         cues.cue("mixed_face", SOFT_BEAT + 1, ExcavationDigCues::mixedFace);
-        cues.cue("silt_cloud", 5, ExcavationDigCues::siltCloud);
+        cues.cue("silt_cloud", 12, ExcavationDigCues::siltCloud);
         cues.cue("soul_shaft", 1, ExcavationDigCues::soulShaft);
         cues.cue("wet_dig", 1, ExcavationDigCues::wetDig);
-        cues.cue("wet_onset", 2, ExcavationDigCues::wetOnset);
+        cues.cue("wet_onset", 10, ExcavationDigCues::wetOnset);
     }
 
     /** Strength of a one-shot state that lasts {@code ticks}: up over {@code in} ticks, held, down over the last {@code out}. */
@@ -119,9 +119,8 @@ final class ExcavationDigCues {
 
     /** An enchanted clod lands: a lapis ring snaps out of the hit and a few motes lift off it. */
     static void enchantClod(CueKit k) {
-        if (k.at(0)) {
-            k.ring(k.brush("adapt:lapis_mote", "minecraft:enchant"), k.anchor(), 0.25D, 6, 0.06D, 0.0D);
-        }
+        TradeArt.glyphRing(k, 0, k.anchor(), 0.25D + 0.35D * TradeArt.eased(k), k.age() * 0.12D, Looks.strength(k, 2.0D, 4.0D),
+                LAPIS.packed());
         if (k.at(1)) {
             k.cone(k.brush("adapt:insight_mote", "minecraft:enchant").tint(LAPIS), k.anchor(), Vec3.UP, 25.0D, 3, 0.03D, 0.06D);
         }
@@ -136,13 +135,12 @@ final class ExcavationDigCues {
     /** Haste takes hold: soil jumps in a ring round the feet and a gilt glint winds once up the body. */
     static void hasteOnset(CueKit k) {
         Vec3 feet = k.at(0.0D, -EYE, 0.0D);
+        TradeArt.heaveRun(k, 0, feet, 0.3D, 0.9D, 0.15D, 0, 8, Id.minecraft("dirt"));
         if (k.at(0)) {
-            CueMotifs.groundRing(k, k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), feet, 0.55D, 8, 0.05D);
             k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
         }
         if (!k.firstPersonActor()) {
-            k.spiral(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GILT), feet.add(0.0D, 0.45D * k.age(), 0.0D), Vec3.UP, 0.5D,
-                    0.45D, 0.25D, 3, 90.0D * k.age(), 0.0D, 0.0D);
+            Looks.swirl(k, 2, feet, 0.5D, 0.3D + 1.5D * TradeArt.eased(k), k.age() * 0.1D, Looks.strength(k, 2.0D, 5.0D), GILT.packed());
         }
     }
 
@@ -170,12 +168,16 @@ final class ExcavationDigCues {
         Vec3 normal = face(k.vector("direction", Vec3.ZERO));
         Vec3 on = k.anchor().add(normal.multiply(0.52D));
         boolean stone = k.integer("stone", 0) > 0;
+        if (stone) {
+            TradeArt.fracture(k, 0, on, normal, 0.25D + 0.2D * Shells.ease((k.age() + 1.0D) / 3.0D),
+                    Shells.ease((SOFT_BEAT + 1.0D - k.age()) / 3.0D));
+        }
         if (stone && k.at(0)) {
-            CueMotifs.star(k, k.brush("adapt:steel_spark", "minecraft:crit"), on, normal, 5, 0.45D, 3);
+            k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), on, normal, 40.0D, 3, 0.1D, 0.2D);
             k.cone(k.brush("adapt:rock_chip", "minecraft:white_ash"), on, normal, 55.0D, 5, 0.08D, 0.18D);
         }
         if (k.integer("soft", 0) > 0 && k.at(stone ? SOFT_BEAT : 0)) {
-            k.disc(k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), on, normal, 0.35D, 8, 0.05D, 0.1D);
+            k.cone(k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), on, normal, 55.0D, 6, 0.05D, 0.12D);
         }
     }
 
@@ -184,10 +186,9 @@ final class ExcavationDigCues {
         if (k.at(0)) {
             k.sound("minecraft:block.mud.break", 0.5D, 0.6D);
         }
-        if (k.age() <= 4 && k.every(2)) {
-            double radius = 0.5D + 0.4D * k.age();
-            k.ring(k.brush("adapt:dirt_clod", "minecraft:ash").tint(SILT), k.at(0.0D, 0.1D, 0.0D), radius, 6 + (int) (radius * 4.0D), 0.06D, 0.05D);
-            k.ring(k.brush("adapt:mud", "minecraft:squid_ink"), k.at(0.0D, 0.15D, 0.0D), radius * 0.6D, 4, 0.03D, 0.12D);
+        TradeArt.heaveRun(k, 0, k.anchor(), 0.4D, 2.2D, 0.2D, 0, 11, Id.minecraft("mud"));
+        if (k.at(2) || k.at(5)) {
+            k.cone(k.brush("adapt:mud", "minecraft:squid_ink"), k.at(0.0D, 0.15D, 0.0D), Vec3.UP, 50.0D, 2, 0.03D, 0.1D);
         }
     }
 
@@ -204,9 +205,7 @@ final class ExcavationDigCues {
                 k.point(wisp, k.random().nextBoolean() ? k.at(wall, y, along) : k.at(along, y, wall), new Vec3(0.0D, 0.02D, 0.0D));
             }
         }
-        if (k.every(20)) {
-            k.ring(k.dust(SOUL, 0.5F), k.at(0.0D, height + 0.05D, 0.0D), 0.6D, 8, 0.0D, 0.0D);
-        }
+        TradeArt.bezel(k, 0, k.at(0.0D, height + 0.05D, 0.0D), 0.65D, k.age() * 0.01D, k.envelope(20, 0) * 0.8D, SOUL.packed());
     }
 
     /** A wet dig flicks water up off the block and mud out to its sides. */
@@ -218,12 +217,10 @@ final class ExcavationDigCues {
     /** Wet haste takes hold: water leaps in a ring round the feet and leaves a ring of glints on the ground. */
     static void wetOnset(CueKit k) {
         Vec3 ground = k.at(0.0D, 0.05D - EYE, 0.0D);
+        Looks.wave(k, 0, ground, 0.2D, 0.9D, 0x6EB4E6);
         if (k.at(0)) {
-            k.ring(k.brush("adapt:spring", "minecraft:splash"), ground, 0.5D, 10, 0.03D, 0.16D);
+            k.cone(k.brush("adapt:spring", "minecraft:splash"), ground, Vec3.UP, 40.0D, 4, 0.08D, 0.16D);
             k.sound("minecraft:entity.player.splash", 0.3D, 1.4D);
-        }
-        if (k.at(1)) {
-            k.ring(k.brush("adapt:tide_glint", "minecraft:bubble_pop"), ground, 0.8D, 8, 0.0D, 0.0D);
         }
     }
 }

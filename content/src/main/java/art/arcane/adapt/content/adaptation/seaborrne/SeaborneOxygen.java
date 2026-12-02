@@ -37,6 +37,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -177,10 +178,12 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
 
         if (!was) {
           submerged.put(id, true);
-          cue(player.eyeLocation(), new FxCue(SeaborneDeclarations.Cues.DIVE_SEAL, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-              .ring(Particles.BUBBLE, 0.45D, 10, 0.0D)
-              .dustBurst(4, 0.3D, 0.9F)
-              .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.35F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.4F));
+          cue(player.eyeLocation(), new FxCue(SeaborneDeclarations.Cues.DIVE_SEAL, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+            Looks.shellRig(this, player.eyeLocation(), 0.45D, false, 10, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+            fallback.dustBurst(4, 0.3D, 0.9F)
+                .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.35F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.4F);
+          });
+
           return;
         }
 

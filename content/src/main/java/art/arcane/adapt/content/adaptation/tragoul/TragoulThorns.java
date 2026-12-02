@@ -28,12 +28,14 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -126,10 +128,12 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
 
   static void reflectFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
     TragoulCues.play(owner, attacker, TragOulDeclarations.CUE_THORNS, thornArgs(cause, attacker, false), FxPriority.COMBAT, cause,
-        (FxEmitter fx) -> fx
-            .ring(Particles.CRIT, 0.6D, 10, 1.0D)
-            .dustBurst(THORN_CRIMSON, 4, 0.4D, 1.0F)
-            .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.4F, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.8F));
+        (FxEmitter fx) -> {
+          ElementLooks.spikesRig(owner, attacker.location(), ElementLooks.Spike.BONE, 0.55D, 0.7D, true, 8, FxKind.AESTHETIC, cause);
+          fx.dustBurst(THORN_CRIMSON, 4, 0.4D, 1.0F)
+              .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.4F, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.8F);
+        });
+
   }
 
   static void lethalFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {

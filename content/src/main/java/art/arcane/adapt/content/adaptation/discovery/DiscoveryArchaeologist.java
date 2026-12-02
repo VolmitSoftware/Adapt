@@ -37,6 +37,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -215,8 +216,8 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
           .priority(FxPriority.GAMEPLAY)
           .cullRadius(32)
           .frame((f, tick, progress) -> {
-            f.ring(Particles.WAX_ON, 1.2D - (1.2D * progress), 12, 0.2D);
             if (tick == 0) {
+              Looks.wave(this, surface, 1.4D, 0.2D, 10, null, FxKind.AESTHETIC, p);
               f.chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 1F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 0.9F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.6F);
             }
           })

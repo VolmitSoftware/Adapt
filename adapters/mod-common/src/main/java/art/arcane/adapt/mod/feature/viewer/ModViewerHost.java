@@ -12,8 +12,11 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.platform.viewer.VirtualPlayer;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
@@ -25,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
@@ -196,6 +200,21 @@ public final class ModViewerHost implements ViewerHost {
             players.add(ModRefs.player(player));
         }
         return players;
+    }
+
+    @Override
+    public boolean sendBlockState(PlayerRef viewer, Loc at, BlockStateRef state) {
+        ServerPlayer player = ModRefs.player(viewer);
+        if (player == null || at == null || at.world() == null || state == null
+                || !(state.unwrap() instanceof BlockState vanilla)) {
+            return false;
+        }
+        ServerLevel level = ModRefs.world(at.world());
+        if (level == null || level != player.level()) {
+            return false;
+        }
+        player.connection.send(new ClientboundBlockUpdatePacket(new BlockPos(at.blockX(), at.blockY(), at.blockZ()), vanilla));
+        return true;
     }
 
     /** Re-evaluates every player of the entity's level, after its default visibility changed. */

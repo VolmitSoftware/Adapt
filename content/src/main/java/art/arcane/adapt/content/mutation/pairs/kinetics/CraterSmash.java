@@ -4,6 +4,8 @@ import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.item.ItemRef;
 import java.util.ArrayList;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -28,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -85,12 +88,13 @@ public final class CraterSmash extends PairAbility<CraterSmash.Config> {
       if (away.lengthSquared() > 1.0E-6D) {
         foe.setVelocity(foe.velocity().add(away.normalize().multiply(0.3D).withY(0.2D)));
       }
-      cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.POOF, foe.location().x() - origin.x(),
-          foe.location().y() + 1D - origin.y(), foe.location().z() - origin.z(), 8));
+      cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.tetherRig(this, origin, foe.location().add(0D, 1D, 0D), 8,
+          Rgb.of(0xE0D4BC), FxKind.AESTHETIC, p));
     }
-    cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-        .particle(Particles.POOF, 10, 0, 0.2D, 0, 0.6D, 0.05D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F));
+    cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.crack(this, origin, 2.0D, 30, FxKind.AESTHETIC, p);
+      fx.particle(Particles.POOF, 10, 0, 0.2D, 0, 0.6D, 0.05D).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F);
+    });
     return Outcome.INSTANT;
   }
 

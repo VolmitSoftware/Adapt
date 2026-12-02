@@ -533,7 +533,7 @@ class AdaptationGridTest {
 
     private static AdaptationView adaptation(String skillId, String id, String name) {
         List<Integer> costs = List.of(4, 6, 8, 10, 12);
-        return new AdaptationView(id, skillId, name, "What " + name + " does, at some length so the box has lines to show.",
+        return new AdaptationView(id, skillId, name, "What " + name + " does, at some length so the box has lines to show.", "",
                 IconRef.item("minecraft:feather"), true, 5, false, costs, costs, List.of(1, 0, 0, 0, 0), List.of(),
                 List.of(List.of(), List.of(), List.of(), List.of(), List.of()), List.of(), List.of());
     }
@@ -597,7 +597,7 @@ class AdaptationGridTest {
             for (String name : group) {
                 String id = mutatedId(name);
                 AdaptationView plain = adaptation(MUTATED, id, name);
-                own.add(new AdaptationView(id, MUTATED, name, (plain.description() + " ").repeat(6).trim(), plain.icon(), true, 5, false,
+                own.add(new AdaptationView(id, MUTATED, name, (plain.description() + " ").repeat(6).trim(), "", plain.icon(), true, 5, false,
                         plain.knowledgeCosts(), plain.refunds(), plain.powerCosts(), plain.requirements(), plain.statLines(), plain.preferences(),
                         plain.preferenceGroups()));
                 ids.add(id);
@@ -645,7 +645,7 @@ class AdaptationGridTest {
     private static SkillView brief(SkillView skill) {
         List<AdaptationView> adaptations = new ArrayList<>();
         for (AdaptationView view : skill.adaptations()) {
-            adaptations.add(new AdaptationView(view.id(), view.skillId(), view.name(), "Short.", view.icon(), true, view.maxLevel(), false,
+            adaptations.add(new AdaptationView(view.id(), view.skillId(), view.name(), "Short.", view.usage(), view.icon(), true, view.maxLevel(), false,
                     view.knowledgeCosts(), view.refunds(), view.powerCosts(), view.requirements(), view.statLines(), view.preferences(),
                     view.preferenceGroups()));
         }

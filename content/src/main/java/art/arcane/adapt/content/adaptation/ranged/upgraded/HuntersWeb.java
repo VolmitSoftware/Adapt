@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -25,6 +27,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
 import art.arcane.adapt.content.adaptation.ranged.RangedWebs;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -42,6 +45,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -84,7 +89,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     int level = snareArrow.spentBy(e);
-    if (level > 0 && e.projectile() instanceof ProjectileRef projectile
+    if (level > 0 && ShotFilter.launcher(getConfig().launchers, e.bow()) && e.projectile() instanceof ProjectileRef projectile
         && !RangedHeartseeker.isSeekingProjectile(projectile)) {
       WEB_LEVEL.set(projectile, level);
     }
@@ -120,9 +125,11 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
       RangedSnares.levitate(target, durationTicks, getConfig().liftAmplifier);
     }
     cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_HUNTERS_WEB, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter
-        .burst(Particles.WHITE_ASH, 12, 0.5D)
-        .dustRing(WEB_WHITE, 0.8D, 12, 1.0F));
+        (FxEmitter emitter) -> {
+          GearRigs.halo(this, target.location().add(0, target.height() * 0.5D, 0), Vec3.UP, 0.3D, 0.9D, Id.minecraft("cobweb"), 12, FxKind.AESTHETIC,
+              player, GearRigs.FALLBACK);
+          emitter.burst(Particles.WHITE_ASH, 6, 0.5D);
+        });
     LingeringSound lingering = linger(target);
     AdaptApi.scheduler().runEntity(target, lingering::stop, durationTicks);
     AdaptApi.scheduler().runEntity(player, () -> rewardCage(player, target));
@@ -240,5 +247,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     long recageMillis = 4000;
     @ConfigDoc(value = "Skill XP for each caged target.", impact = "Higher values reward caging.")
     double xpPerCage = 8;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
   }
 }

@@ -19,6 +19,7 @@ import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,6 +38,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -80,9 +83,9 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
   /** Where bolts exist, an archer who has placed blocks shoots a bolt that bounces off only those blocks. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     int level = player == null ? 0 : getActiveLevel(player);
-    if (level <= 0 || !placed.any(player.uuid())) {
+    if (level <= 0 || !placed.any(player.uuid()) || !ArrowShots.movable(ArrowShots.arrow(e))) {
       return;
     }
     UUID owner = player.uuid();
@@ -108,7 +111,7 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || e.hitFace() == null || !placed.placedBy(player.uuid(), e.hitBlock())
         || getActiveLevel(player) <= 0) {
       return;
@@ -119,7 +122,7 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Integer bounces = BOUNCES.get(e.damager());
-    PlayerRef player = bounces == null ? null : ArrowShots.archer(e);
+    PlayerRef player = bounces == null ? null : ArrowShots.archer(e, getConfig().projectiles);
     if (player != null) {
       int level = Math.max(1, getActiveLevel(player));
       e.setDamage(e.damage() + (bounces * byLevel(getConfig().damagePerBounceByLevel, level)));
@@ -146,6 +149,14 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
     }
     Loc from = arrow.location().add(normal.multiply(0.2D));
     int count = done + 1;
+    if (!ArrowShots.movable(arrow)) {
+      e.setCancelled(true);
+      arrow.setVelocity(bounced);
+      BOUNCES.set(arrow, count);
+      cue(from, new FxCue(RangedPairCues.BANK_SHOT_WALLS, FxArgs.builder().vector("direction", bounced).integer("bounces", count).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.2D));
+      return Outcome.INSTANT;
+    }
     ProjectileRef copy = handoff.relaunch(arrow, from, bounced, use.player(),
         (ProjectileRef next) -> BOUNCES.set(next, count));
     if (copy == null) {
@@ -160,6 +171,10 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
 
   @ConfigDescription("Arrows bounce off blocks you placed without losing speed and gain damage on each bounce.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Most bounces off your blocks per arrow at levels 1, 2 and 3.", impact = "Higher values allow longer bank shots.")
     int[] bouncesByLevel = {2, 3, 4};
     @ConfigDoc(value = "Damage an arrow gains per bounce at levels 1, 2 and 3.", impact = "Higher values reward longer bank shots.")

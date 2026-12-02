@@ -1,10 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -97,7 +98,8 @@ public final class MarkedCut extends PairAbility<MarkedCut.Config> {
     long millis = byLevel(getConfig().lockMillisByLevel, use.level());
     marks.put(use.player().uuid(), new Mark(target, System.currentTimeMillis() + millis));
     if (!FidelityKit.outline("adapt:swords/marked_cut", use.player(), target, LOCK_RED, (int) Math.max(1L, millis / 50L))) {
-      fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, use.player()).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+      GearRigs.halo(this, target.location().add(0D, target.height() * 0.5D, 0D), Vec3.UP, 1.1D, 0.7D,
+          GearRigs.glass(LOCK_RED), 10, FxKind.FUNCTIONAL, use.player(), GearRigs.EVERYONE);
     }
     int ticks = (int) Math.max(1L, millis / 50L);
     return Outcome.lasting(target, ticks);

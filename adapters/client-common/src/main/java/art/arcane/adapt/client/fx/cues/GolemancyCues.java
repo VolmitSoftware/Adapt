@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -12,36 +13,42 @@ public final class GolemancyCues {
     private static final double RESTING = 1.0E-4D;
     private static final Rgb CARE = Rgb.of(0xFF9FB8);
     private static final Rgb GRIT = Rgb.of(0xC4B9A4);
+    private static final int BONE = 0xE8E0C8;
+    private static final int GLEAN = 0xC8F07A;
+    private static final int DIRT = 0x9A7A52;
+    private static final int RIFT = 0xB070F0;
+    private static final Vec3 LEAN_A = new Vec3(0.42D, 1.0D, 0.0D);
+    private static final Vec3 LEAN_B = new Vec3(0.0D, 1.0D, -0.42D);
 
     private GolemancyCues() {
     }
 
     public static void register(CueSet cues) {
-        cues.cue("pin_snow", 3, GolemancyCues::pinSnow);
-        cues.cue("node_place", 6, GolemancyCues::nodePlace);
+        cues.cue("pin_snow", 8, GolemancyCues::pinSnow);
+        cues.cue("node_place", 8, GolemancyCues::nodePlace);
         cues.cue("animus_crack", 1, GolemancyCues::animusCrack);
         cues.cue("bell", 1, GolemancyCues::bell);
         cues.cue("bind", 60, GolemancyCues::bind);
         cues.cue("blade_trail", 1, GolemancyCues::bladeTrail);
-        cues.cue("bone_legion", 6, GolemancyCues::boneLegion);
+        cues.cue("bone_legion", 10, GolemancyCues::boneLegion);
         cues.cue("chop", 1, GolemancyCues::chop);
         cues.cue("colossus", 1, GolemancyCues::colossus);
-        cues.cue("command", 3, GolemancyCues::command);
+        cues.cue("command", 8, GolemancyCues::command);
         cues.cue("frost_shard", 20, GolemancyCues::frostShard);
-        cues.cue("frost_shatter", 1, GolemancyCues::frostShatter);
-        cues.cue("guard_stance", 7, GolemancyCues::guardStance);
-        cues.cue("heavy_crit", 1, GolemancyCues::heavyCrit);
-        cues.cue("kennel", 10, GolemancyCues::kennel);
+        cues.cue("frost_shatter", 16, GolemancyCues::frostShatter);
+        cues.cue("guard_stance", 9, GolemancyCues::guardStance);
+        cues.cue("heavy_crit", 6, GolemancyCues::heavyCrit);
+        cues.cue("kennel", 12, GolemancyCues::kennel);
         cues.cue("mend", 1, GolemancyCues::mend);
         cues.cue("page_fold", 8, GolemancyCues::pageFold);
         cues.cue("scrap", 1, GolemancyCues::scrap);
         cues.cue("shadow_step", 1, GolemancyCues::shadowStep);
         cues.cue("shield_flash", 1, GolemancyCues::shieldFlash);
-        cues.cue("sink", 12, GolemancyCues::sink);
+        cues.cue("sink", 14, GolemancyCues::sink);
         cues.cue("squash", 1, GolemancyCues::squash);
-        cues.cue("stasis", 1, GolemancyCues::stasis);
-        cues.cue("thread", 12, GolemancyCues::thread);
-        cues.cue("void_ripple", 1, GolemancyCues::voidRipple);
+        cues.cue("stasis", 10, GolemancyCues::stasis);
+        cues.cue("thread", 14, GolemancyCues::thread);
+        cues.cue("void_ripple", 8, GolemancyCues::voidRipple);
         cues.cue("wake", 1, GolemancyCues::wake);
         cues.cue("whet", 1, GolemancyCues::whet);
         cues.cue("work", 1, GolemancyCues::work);
@@ -61,11 +68,29 @@ public final class GolemancyCues {
         k.sound("minecraft:block.bell.use", 0.8D, 1.2D);
     }
 
-    /** Threads of animus wind round the golem and draw toward its core while the binding channels. */
+    /**
+     * Two rune rings lean round the golem and turn against each other, closing on its chest while a star of animus
+     * grows there; a rope of animus runs to it from the binder.
+     */
     private static void bind(CueKit k) {
-        double tighten = k.attached() ? Math.max(0.2D, 0.6D - 0.005D * k.age()) : 0.6D - 0.4D * k.progress();
-        if (k.every(4)) {
-            k.spiral(k.brush("adapt:animus"), k.anchor(), Vec3.UP, tighten, 0.9D, 1.5D, 6, k.age() * 24.0D, 0.0D, -0.01D);
+        int age = k.age();
+        int ticks = Math.max(1, k.integer("ticks", 60));
+        double height = k.number("height", 1.4D);
+        double t = Math.min(1.0D, (double) age / ticks);
+        double fade = k.attached() ? Shells.ease((age + 1.0D) / 6.0D) : GolemArt.envelope(age, k.lifetime(), 6.0D, 8.0D);
+        Vec3 chest = k.at(0, height * 0.55D, 0);
+        double radius = Math.max(0.5D, height * 0.46D) * (1.0D - 0.35D * t) * (0.6D + 0.4D * fade);
+        k.mesh(0, GolemArt.runeRing(chest, LEAN_A, radius, 0.34D, age * 0.12D, GolemArt.ANIMUS, fade));
+        k.mesh(1, GolemArt.runeRing(chest, LEAN_B, radius * 0.86D, 0.3D, -age * 0.16D, GolemArt.ANIMUS, fade));
+        k.mesh(2, GolemArt.mark(GolemArt.STAR, chest, 0.25D + 0.55D * t, age * 0.05D, GolemArt.ANIMUS, fade * (0.45D + 0.55D * t)));
+        Vec3 from = k.entity("from");
+        if (from != null) {
+            Vec3 hand = from.add(0.0D, 1.1D, 0.0D);
+            Vec3 toward = chest.subtract(hand);
+            if (toward.length() > 1.5D) {
+                GolemArt.rope(k::mesh, 3, 8, hand.add(toward.normalize().multiply(0.8D)), chest, -0.2D,
+                        Shells.ease((age + 1.0D) / 10.0D), 0.022D, age * 0.2D, GolemArt.ANIMUS, 0.8D * fade);
+            }
         }
         if (k.at(0)) {
             k.sound("minecraft:block.chain.place", 0.5D, 1.4D);
@@ -80,9 +105,11 @@ public final class GolemancyCues {
         k.arc(k.dust(tint, 1.0F), k.anchor(), facing, 0.6D, 90.0D, 6, 0.03D, 0.0D);
     }
 
-    /** Bones circle down into the servant's ribcage with a rattle. */
+    /** A bone-white rune ring sinks into the servant's ribcage, narrowing as it goes, with a rattle. */
     private static void boneLegion(CueKit k) {
-        k.spiral(k.brush("adapt:bone_shard"), k.at(0, 0.8D - 0.15D * k.age(), 0), Vec3.UP, 0.5D, 0.05D, 0.3D, 4, k.age() * 40.0D, -0.02D, 0.0D);
+        double t = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        k.mesh(0, GolemArt.runeRing(k.at(0, 0.8D - 0.7D * t, 0), Vec3.UP, 0.5D - 0.3D * t, 0.2D, k.age() * 0.3D, BONE,
+                GolemArt.envelope(k.age(), k.lifetime(), 2.0D, 4.0D)));
         if (k.at(0)) {
             k.sound("minecraft:entity.skeleton.ambient", 0.6D, 0.6D);
         }
@@ -103,9 +130,12 @@ public final class GolemancyCues {
         k.sound("minecraft:entity.generic.explode", 0.25D, 1.4D);
     }
 
-    /** A ping ring closes on the golem that took the signal. */
+    /** A rune ring on the ground closes on the golem that took the signal. */
     private static void command(CueKit k) {
-        k.ring(k.brush("adapt:animus"), k.at(0, 0.1D, 0), 1.2D - 0.35D * k.age(), 10, 0.0D, 0.0D);
+        double close = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        double outer = 1.3D - 0.7D * close;
+        k.mesh(0, GolemArt.runeDisc(k.at(0, 0.05D, 0), Vec3.UP, outer - 0.28D, outer, k.age() * 0.08D, GolemArt.ANIMUS,
+                GolemArt.envelope(k.age(), k.lifetime(), 2.0D, 3.0D)));
         if (k.at(0)) {
             k.sound("minecraft:block.note_block.bit", 0.6D, 1.6D);
         }
@@ -137,10 +167,17 @@ public final class GolemancyCues {
         Vec3 rebound = flight.lengthSquared() < 1.0E-6D ? normal
                 : flight.normalize().subtract(normal.multiply(2.0D * flight.normalize().dot(normal))).add(normal);
         Vec3 point = k.anchor().add(normal.multiply(0.08D));
-        k.cone(splinter(k), point, rebound, 50.0D, 9, 0.12D, 0.32D);
-        k.cone(k.block(Id.minecraft("packed_ice")), point, normal, 70.0D, 5, 0.04D, 0.14D);
+        if (k.at(0)) {
+            k.cone(splinter(k), point, rebound, 50.0D, 9, 0.12D, 0.32D);
+            k.cone(k.block(Id.minecraft("packed_ice")), point, normal, 70.0D, 5, 0.04D, 0.14D);
+        }
         if (k.args().vector("normal", null) != null) {
-            k.disc(k.dust(FROST, 0.7F), k.anchor().add(normal.multiply(0.04D)), normal, 0.35D, 8, 0.02D, 0.0D);
+            double spread = Shells.ease((k.age() + 1.0D) / 4.0D);
+            k.mesh(0, WorldMeshes.disc(GolemArt.RIPPLE, k.anchor().add(normal.multiply(0.03D)), 0.0D, 0.15D + 0.25D * spread)
+                    .axis(normal).segments(16).tint(FROST.packed()).alpha(0.9D * GolemArt.envelope(k.age(), k.lifetime(), 1.0D, 8.0D)));
+        }
+        if (!k.at(0)) {
+            return;
         }
         k.sound("minecraft:block.glass.break", 0.4D, 1.7D);
         k.sound("minecraft:block.powder_snow.break", 0.5D, 1.3D);
@@ -171,12 +208,13 @@ public final class GolemancyCues {
     private static void guardStance(CueKit k) {
         double yaw = Math.toRadians(k.number("yaw", 0.0D));
         double height = k.number("height", 1.0D);
+        k.mesh(0, GolemArt.edgeDisc(k.at(0, 0.05D, 0), Vec3.UP, 0.35D + 0.6D * Shells.ease((k.age() + 1.0D) / 6.0D), 0.25D,
+                GRIT.packed(), 1.0D - Shells.ease(k.age() / (k.lifetime() - 1.0D))));
         if (k.at(0)) {
-            k.ring(k.brush("adapt:dustwave").tint(GRIT), k.at(0, 0.05D, 0), 0.45D, 6, 0.0D, 0.0D);
             k.sound("minecraft:entity.iron_golem.step", 0.6D, 0.7D);
             k.sound("minecraft:item.shield.block", 0.4D, 0.8D);
         }
-        if (k.age() % 2 != 0) {
+        if (k.age() % 2 != 0 || k.age() > 6) {
             return;
         }
         int step = k.age() / 2;
@@ -189,10 +227,13 @@ public final class GolemancyCues {
         }
     }
 
-    /** An impact ring sets on the big target with a heavy crit. */
+    /** A line of light snaps out round the big target's middle with a heavy crit. */
     private static void heavyCrit(CueKit k) {
-        k.ring(k.brush("adapt:impact_ring"), k.at(0, 1.0D, 0), 0.6D, 6, 0.0D, 0.0D);
-        k.sound("minecraft:entity.player.attack.crit", 0.7D, 0.7D);
+        double out = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        k.mesh(0, GolemArt.edgeDisc(k.at(0, 1.0D, 0), Vec3.UP, 0.4D + 0.55D * out, 0.22D, 0xFFFFFF, 1.0D - out));
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.attack.crit", 0.7D, 0.7D);
+        }
     }
 
     /** Rivet sparks pop as the patch is pressed on. */
@@ -227,11 +268,16 @@ public final class GolemancyCues {
         k.sound("minecraft:item.shield.block", 0.6D, 1.4D);
     }
 
-    /** The ground funnels down round the golem in shrinking clod rings. */
+    /** Two rings in the earth draw in and down round the golem, with clods kicked loose. */
     private static void sink(CueKit k) {
-        if (k.every(4)) {
-            double t = k.age() / 11.0D;
-            k.spiral(k.brush("adapt:dirt_clod"), k.at(0, 0.1D - 0.4D * t, 0), Vec3.UP, 1.2D - 1.0D * t, 0.01D, 0.0D, 8, k.age() * 25.0D, -0.03D, -0.04D);
+        double fade = GolemArt.envelope(k.age(), k.lifetime(), 3.0D, 4.0D);
+        for (int ring = 0; ring < 2; ring++) {
+            double t = ((k.age() + ring * 7.0D) % 14.0D) / 14.0D;
+            k.mesh(ring, GolemArt.edgeDisc(k.at(0, 0.06D - 0.25D * t, 0), Vec3.UP, 1.25D - 0.95D * t, 0.3D, DIRT,
+                    fade * Math.sin(Math.PI * t)));
+        }
+        if (k.every(5)) {
+            k.scatter(k.brush("adapt:dirt_clod"), k.at(0, 0.1D, 0), 2, 0.6D, 0.04D);
         }
         if (k.every(6)) {
             k.sound("minecraft:block.gravel.break", 0.5D, 0.6D);
@@ -243,16 +289,23 @@ public final class GolemancyCues {
         k.sound("minecraft:block.slime_block.fall", 0.7D, 1.0D);
     }
 
-    /** The statue sets with a dust ring. */
+    /** The statue sets: a line of dust runs out over the ground from its feet and settles. */
     private static void stasis(CueKit k) {
-        k.ring(k.brush("adapt:dustwave"), k.at(0, 0.05D, 0), 0.6D, 10, 0.0D, 0.0D);
-        k.sound("minecraft:block.beacon.deactivate", 0.5D, 1.6D);
+        double out = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        k.mesh(0, GolemArt.edgeDisc(k.at(0, 0.05D, 0), Vec3.UP, 0.3D + 0.8D * out, 0.3D, GRIT.packed(), 1.0D - out));
+        if (k.at(0)) {
+            k.sound("minecraft:block.beacon.deactivate", 0.5D, 1.6D);
+        }
     }
 
     /** A small rift pinches shut on the thing with a pop. */
     private static void voidRipple(CueKit k) {
-        k.disc(k.brush("adapt:pocket_rift"), k.at(0, 0.6D, 0), k.heading(), 0.5D, 8, -0.04D, 0.0D);
-        k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.4D);
+        double shut = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        k.mesh(0, WorldMeshes.disc(GolemArt.RIPPLE, k.at(0, 0.6D, 0), 0.0D, 0.55D * (1.0D - shut) + 0.02D).axis(k.heading())
+                .segments(20).turn(k.age() * 0.3D).tint(RIFT).alpha(GolemArt.envelope(k.age(), k.lifetime(), 1.0D, 3.0D)));
+        if (k.at(0)) {
+            k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.4D);
+        }
     }
 
     /** The statue skin cracks off the golem in a burst of stone chips. */
@@ -267,10 +320,13 @@ public final class GolemancyCues {
         k.sound("minecraft:block.grindstone.use", 0.5D, 1.2D);
     }
 
-    /** Snow cuffs close round the target's feet. */
+    /** A cuff of frost closes round the target's feet. */
     private static void pinSnow(CueKit k) {
-        k.ring(k.brush("minecraft:snowflake"), k.at(0, -0.45D, 0), 0.6D - 0.15D * k.age(), 8, -0.03D, 0.0D);
+        double close = Shells.ease((k.age() + 1.0D) / 5.0D);
+        k.mesh(0, GolemArt.edgeDisc(k.at(0, -0.45D, 0), Vec3.UP, 0.75D - 0.35D * close, 0.2D, FROST.packed(),
+                GolemArt.envelope(k.age(), k.lifetime(), 2.0D, 3.0D)));
         if (k.at(0)) {
+            k.scatter(k.brush("minecraft:snowflake"), k.at(0, -0.3D, 0), 3, 0.3D, 0.01D);
             k.sound("minecraft:block.powder_snow.place", 0.6D, 1.2D);
         }
     }
@@ -279,37 +335,41 @@ public final class GolemancyCues {
     static void nodePlace(CueKit k) {
         Vec3 normal = k.vector("normal", Vec3.UP);
         Vec3 face = k.anchor().subtract(normal.multiply(0.06D));
+        double close = Shells.ease((k.age() + 1.0D) / 5.0D);
+        double outer = 0.7D - 0.3D * close;
+        k.mesh(0, GolemArt.runeDisc(face, normal, outer - 0.2D, outer, k.age() * 0.1D, 0xFFFFFF,
+                GolemArt.envelope(k.age(), k.lifetime(), 1.0D, 3.0D)));
         if (k.at(0)) {
-            k.disc(k.brush("adapt:rune_glyph"), face, normal, 0.62D, 8, -0.035D, 0.0D);
             k.sound("minecraft:block.amethyst_block.place", 0.6D, 1.4D);
         }
         if (k.at(5)) {
-            k.disc(k.brush("adapt:gear_spark", "minecraft:crit"), face, normal, 0.12D, 5, 0.05D, 0.03D);
+            k.cone(k.brush("adapt:gear_spark", "minecraft:crit"), face, normal, 60.0D, 4, 0.03D, 0.06D);
             k.sound("minecraft:block.chain.place", 0.4D, 1.8D);
         }
     }
 
     /** A halo settles from over the animal's head onto its back as the kennel tends it. */
     private static void kennel(CueKit k) {
-        if (k.every(4)) {
-            double step = k.age() / 4.0D;
-            k.ring(k.brush("adapt:ore_glint", "minecraft:wax_off").tint(CARE), k.at(0, 0.25D - 0.22D * step, 0), 0.42D - 0.05D * step,
-                    6 - (int) step, 0.0D, 0.0D);
-        }
+        double settle = Shells.ease((k.age() + 1.0D) / k.lifetime());
+        k.mesh(0, GolemArt.runeRing(k.at(0, 0.3D - 0.3D * settle, 0), Vec3.UP, 0.42D - 0.1D * settle, 0.16D, k.age() * 0.1D,
+                CARE.packed(), GolemArt.envelope(k.age(), k.lifetime(), 3.0D, 4.0D)));
         if (k.at(0)) {
             k.sound("minecraft:block.amethyst_block.chime", 0.35D, 1.6D);
         }
     }
 
-    /** What the golem gathered runs to its owner in a lifted strand and closes on the chest. */
+    /** What the golem gathered runs to its owner along a lifted rope and lights on the chest. */
     private static void thread(CueKit k) {
-        CueKit.Brush bead = k.brush(k.id("particle", Id.adapt("xp_glint")), Id.minecraft("wax_off"));
         Vec3 from = k.entity("from");
+        int run = 9;
+        double fade = GolemArt.envelope(k.age(), k.lifetime(), 1.0D, 4.0D);
         if (from != null) {
-            GolemancyPairCues.strand(k, bead, bead, from.add(0.0D, 0.6D, 0.0D), k.anchor(), 9, 0.35D);
+            GolemArt.rope(k::mesh, 0, 8, from.add(0.0D, 0.6D, 0.0D), k.anchor(), 0.35D, Shells.ease((k.age() + 1.0D) / run), 0.03D,
+                    k.age() * 0.25D, GLEAN, fade);
         }
-        if (k.at(from == null ? 0 : 9)) {
-            k.ring(bead, k.anchor(), 0.3D, 5, 0.0D, 0.0D);
+        double flash = Shells.ease((k.age() - run + 1.0D) / 2.0D);
+        k.mesh(8, GolemArt.mark(GolemArt.STAR, k.anchor(), 0.2D + 0.4D * flash, k.age() * 0.1D, GLEAN, flash * fade));
+        if (k.at(from == null ? 0 : run)) {
             k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.4D);
         }
     }

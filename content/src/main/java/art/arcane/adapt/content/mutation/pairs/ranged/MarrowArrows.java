@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -36,6 +37,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,7 +71,7 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || !ArrowShots.holds(e.item(), ArrowShots.BOW) || getActiveLevel(player) <= 0
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, e.item()) || getActiveLevel(player) <= 0
         || player.gameMode() == GameMode.CREATIVE || hasAmmo(player.inventory()) || !player.inventory().contains(BONE, 1)) {
       return;
     }
@@ -91,10 +93,10 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
       BONES.set(bone, true);
     });
     if (loosedBone != null) {
-      RangedFidelity.seek(loosedBone, null, BoltSpec.builder(RangedFidelity.STYLE_BONE_BOLT)
+      RangedFidelity.adopt(loosedBone, BoltSpec.builder(RangedFidelity.STYLE_BONE_BOLT)
           .damage(damage)
           .trail(Id.adapt("bone_shard"))
-          .build(), 0.0D);
+          .build());
     }
     cue(player.eyeLocation(), FxCue.of(RangedPairCues.MARROW_LOOSE), FxPriority.TRAIL, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.WHITE_ASH, 6, 0.2D));
@@ -102,7 +104,7 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = BONES.has(e.damager()) ? ArrowShots.archer(e) : null;
+    PlayerRef player = BONES.has(e.damager()) ? ArrowShots.archer(e, ShotFilter.ANY) : null;
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -141,6 +143,8 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
 
   @ConfigDescription("With no arrows left, the bow fires bones that drain health from what they hit.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Health a bone hit drains from the target to you at levels 1, 2 and 3.", impact = "Higher values heal you more.")
     double[] drainByLevel = {0.5D, 1D, 2D};
     @ConfigDoc(value = "Share of an arrow's damage a bone deals at levels 1, 2 and 3.", impact = "Higher values make bones hit harder.")

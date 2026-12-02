@@ -1,7 +1,10 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -21,7 +24,6 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -41,6 +43,8 @@ import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.HashSet;
 import java.util.List;
@@ -384,20 +388,36 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
 
   private void playFormFeedback(PlayerRef p, int form) {
     if (form == FORM_TITAN) {
-      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-          .ring(Particles.CLOUD, 0.9D, 12, 0.03D)
-          .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.55F));
+      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+        formRig(this, p, form);
+        fx.sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.55F);
+      });
       return;
     }
     if (form == FORM_POCKET) {
-      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-          .ring(Particles.CLOUD, 0.45D, 8, 0.03D)
-          .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.6F));
+      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+        formRig(this, p, form);
+        fx.sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.6F);
+      });
       return;
     }
-    cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
-        .ring(Particles.CLOUD, 0.6D, 8, 0.02D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F));
+    cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+      formRig(this, p, form);
+      fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+    });
+  }
+
+  /** The display form of a mass shift: a burst for titan, an inward rush for pocket, a small puff otherwise. */
+  public static void formRig(ContentComponent owner, PlayerRef p, int form) {
+    Loc at = p.location();
+    if (form == FORM_TITAN) {
+      MotionRigs.gust(owner, at, 0.4D, 2.2D, 9, Rgb.of(0xFFFFFF), FxKind.FUNCTIONAL, p);
+      Looks.shellRig(owner, at.add(0, 0.9D, 0), 1.3D, false, 12, Rgb.of(0xB8A8E8), FxKind.FUNCTIONAL, p);
+    } else if (form == FORM_POCKET) {
+      MotionRigs.gust(owner, at, 1.3D, 0.3D, 9, Rgb.of(0xB8A8E8), FxKind.FUNCTIONAL, p);
+    } else {
+      MotionRigs.gust(owner, at, 0.3D, 1.0D, 8, Rgb.of(0xFFFFFF), FxKind.FUNCTIONAL, p);
+    }
   }
 
   private double getTitanScale(int level) {

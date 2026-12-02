@@ -43,6 +43,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -57,6 +58,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -217,11 +219,13 @@ public class SeaborneTurtlesMiningSpeed extends SimpleAdaptation<SeaborneTurtles
     updateFatigueCounter(player, id);
 
     if (submerged.put(id, true) == null) {
-      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.TURTLE_DIVE, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .ring(Particles.CRIT, 0.5D, 6, 0.0D)
-          .particle(Particles.BUBBLE, 6, 0D, 0.2D, 0D, 0.35D, 0.02D)
-          .dustBurst(3, 0.3D, 0.9F)
-          .chord(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.5F, Sounds.BLOCK_CONDUIT_AMBIENT_SHORT, 0.25F, 1.0F));
+      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.TURTLE_DIVE, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+        Looks.shellRig(this, player.location().add(0D, 1.0D, 0D), 0.6D, false, 10, new Rgb(120, 190, 150), FxKind.AESTHETIC, player);
+        fallback.particle(Particles.BUBBLE, 6, 0D, 0.2D, 0D, 0.35D, 0.02D)
+            .dustBurst(3, 0.3D, 0.9F)
+            .chord(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.5F, Sounds.BLOCK_CONDUIT_AMBIENT_SHORT, 0.25F, 1.0F);
+      });
+
     }
   }
 

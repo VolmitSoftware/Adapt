@@ -17,7 +17,6 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
-import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
@@ -26,8 +25,8 @@ import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedTrajectorySight;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.ranged.TrajectoryInk;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -61,7 +60,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Trueflight extends SkillUpgrade<Trueflight.Config> {
   public static final Id ID = Id.adapt("ranged/upgrade/trueflight");
 
-  private static final Id BOW = Id.minecraft("bow");
   private static final Rgb LOCK_RED = new Rgb(255, 30, 60);
   private static final double BOW_FULL_DRAW_SPEED = 3.0D;
 
@@ -70,6 +68,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
   private final Map<UUID, Long> previewedAt = playerState();
   private final Map<UUID, Volley> volleys = playerState();
   private final Map<UUID, Long> volleyReadyAt = playerState();
+  private final Map<UUID, Release> releases = playerState();
   private final RicochetHandoff handoff = new RicochetHandoff("Trueflight");
   private final RicochetArrow ricochetArrow;
 
@@ -99,7 +98,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.action().isRightClick() || item == null || !item.type().equals(BOW) || player.hasCooldown(BOW)) {
+    if (!e.action().isRightClick() || !ShotFilter.launcher(getConfig().launchers, item) || player.hasCooldown(item.type())) {
       return;
     }
 
@@ -124,13 +123,22 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || !e.bow().type().equals(BOW)
-        || !(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
-        || arrow.type().equals(RangedProjectiles.TRIDENT) || RangedHeartseeker.isSeekingProjectile(arrow)) {
+    if (!(e.shooter() instanceof PlayerRef player) || !ShotFilter.launcher(getConfig().launchers, e.bow())
+        || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)
+        || RangedHeartseeker.isSeekingProjectile(arrow)) {
       return;
     }
 
     long now = System.currentTimeMillis();
+    long tick = AdaptApi.clock().tick();
+    Release release = releases.get(player.uuid());
+    if (release != null && release.tick() == tick && release.launcher().equals(e.bow().type())) {
+      if (getActiveLevel(player) > 0 && release.target().isValid() && !release.target().isDead()
+          && canStrike(player, release.target())) {
+        track(e, player, arrow, release.target(), release.level(), now);
+      }
+      return;
+    }
     Lock lock = locks.remove(player.uuid());
     Volley volley = volleys.remove(player.uuid());
     int level = getActiveLevel(player);
@@ -144,20 +152,23 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
       return;
     }
 
-    boolean ricochet = ricochetArrow.spentBy(e) > 0;
-    Vec3 launch = arrow.velocity();
-    if (bolt(arrow, target, ricochet)) {
-      if (volleyTargets.size() >= 2) {
-        fireVolley(player, arrow, volleyTargets.subList(1, volleyTargets.size()), level, now);
-      }
-      return;
-    }
-    flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
-        arrow.location().position(), launch.lengthSquared() <= 0.000001D ? player.eyeLocation().direction() : launch,
-        false, ricochet, now));
+    track(e, player, arrow, target, level, now);
+    releases.put(player.uuid(), new Release(tick, e.bow().type(), target, level));
     if (volleyTargets.size() >= 2) {
       fireVolley(player, arrow, volleyTargets.subList(1, volleyTargets.size()), level, now);
     }
+  }
+
+  /**
+   * Steers {@code arrow} onto {@code target}. Only a spent Ricochet Arrow bounces; a trident never does, since the
+   * bounce replaces the projectile.
+   */
+  private void track(EntityShootBowEvent e, PlayerRef player, ProjectileRef arrow, LivingRef target, int level, long now) {
+    boolean ricochet = !RangedProjectiles.TRIDENT.equals(arrow.type()) && ricochetArrow.spentBy(e) > 0;
+    Vec3 launch = arrow.velocity();
+    flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
+        arrow.location().position(), launch.lengthSquared() <= 0.000001D ? player.eyeLocation().direction() : launch,
+        false, ricochet, now));
   }
 
   @Override
@@ -265,7 +276,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     PlayerRef owner = volley.owner();
     ItemRef active = owner.activeItem();
     int level = getActiveLevel(owner);
-    if (level <= 0 || !owner.isOnline() || !owner.isHandRaised() || active == null || !active.type().equals(BOW)) {
+    if (level <= 0 || !owner.isOnline() || !owner.isHandRaised() || !ShotFilter.launcher(getConfig().launchers, active)) {
       volleys.remove(owner.uuid(), volley);
       return;
     }
@@ -279,28 +290,32 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
   }
 
+  /**
+   * Sends one plain arrow at each extra Volley target. They follow the first arrow's pickup rule: a shot that could not
+   * be picked up (Infinity, creative) sends free extras that cannot be either; otherwise each costs an arrow.
+   */
   private void fireVolley(PlayerRef player, ProjectileRef first, List<LivingRef> targets, int level, long now) {
     double speed = Math.max(first.velocity().length(), BOW_FULL_DRAW_SPEED);
+    ArrowPickup pickup = first.pickupRule();
+    boolean paid = pickup == ArrowPickup.ALLOWED;
     int fired = 0;
     for (LivingRef target : targets) {
       Loc eye = player.eyeLocation();
       Vec3 toTarget = aimPoint(target).position().subtract(eye.position());
-      if (toTarget.lengthSquared() <= 0.000001D || !payArrow(player)) {
+      if (toTarget.lengthSquared() <= 0.000001D || (paid && !payArrow(player))) {
         continue;
       }
       Vec3 direction = toTarget.normalize();
       ProjectileRef arrow = player.launchProjectile(RangedProjectiles.ARROW, (ProjectileRef launched) -> {
         launched.setVelocity(direction.multiply(speed));
-        launched.setPickupRule(ArrowPickup.ALLOWED);
+        launched.setPickupRule(pickup);
       });
       if (arrow == null) {
         continue;
       }
       fired++;
-      if (!bolt(arrow, target, false)) {
-        flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
-            eye.position(), direction, false, false, now));
-      }
+      flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
+          eye.position(), direction, false, false, now));
     }
     if (fired > 0) {
       volleyReadyAt.put(player.uuid(), now + getConfig().volleyCooldownMillis);
@@ -339,7 +354,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     PlayerRef player = lock.owner();
     ItemRef active = player.activeItem();
     TrajectoryInk.Style style = inkStyle();
-    if (style == null || !player.isOnline() || !player.isHandRaised() || active == null || !active.type().equals(BOW)
+    if (style == null || !player.isOnline() || !player.isHandRaised() || !ShotFilter.launcher(getConfig().launchers, active)
         || !lock.target().isValid()
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(lock.target()))) {
       return;
@@ -397,17 +412,6 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
   private static Loc aimPoint(LivingRef target) {
     return target.location().add(0D, target.height() * 0.6D, 0D);
-  }
-
-  /** Turns the arrow into a bolt homing on {@code target} on both sides, bouncing once with a Ricochet Arrow. */
-  private boolean bolt(ProjectileRef arrow, LivingRef target, boolean ricochet) {
-    BoltSpec spec = BoltSpec.builder(ricochet ? AdaptIds.EntityStyles.RICOCHET_BOLT : AdaptIds.EntityStyles.BOLT)
-        .damage(arrow.damage())
-        .pierce(arrow.pierceLevel())
-        .bounces(ricochet ? 1 : 0)
-        .trail(Id.adapt("shock_arc"))
-        .build();
-    return RangedFidelity.seek(arrow, target, spec, getArc().turnDegreesPerTick()).isPresent();
   }
 
   /** Lock pips for the owner: numbered outlines on each locked creature, else the red ring. */
@@ -481,6 +485,10 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
       }
       return live;
     }
+  }
+
+  /** The target one release steers to, so every arrow of a crossbow multishot follows the lock. */
+  private record Release(long tick, Id launcher, LivingRef target, int level) {
   }
 
   public record Lock(PlayerRef owner, LivingRef target, long expiresAt) {
@@ -610,6 +618,9 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     long fullDrawMillis = 1000;
     @ConfigDoc(value = "Time between Volleys, in milliseconds.", impact = "Lower values let you fire Volleys more often.")
     long volleyCooldownMillis = 6000;
-
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS);
   }
 }

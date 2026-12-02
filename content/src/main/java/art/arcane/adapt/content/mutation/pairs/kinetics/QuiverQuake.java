@@ -13,11 +13,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -100,7 +101,10 @@ public final class QuiverQuake extends PairAbility<QuiverQuake.Config> {
       return Outcome.MISSED;
     }
     ShockPort.current().shock(origin, new ShockSpec(radius, 0.6D, 5, p));
-    cue(origin, new FxCue(CUE_QUAKE, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.CRIT, radius * 0.5D, 12, 0.2D));
+    cue(origin, new FxCue(CUE_QUAKE, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.gust(this, origin, 0.3D, radius, 10, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, p);
+      MotionRigs.crack(this, origin, Math.min(1.4D, radius * 0.5D), 12, FxKind.AESTHETIC, p);
+    });
     return Outcome.INSTANT;
   }
 

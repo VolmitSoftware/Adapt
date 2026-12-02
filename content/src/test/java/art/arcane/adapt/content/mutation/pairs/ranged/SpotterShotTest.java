@@ -5,8 +5,10 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.StandInBolts;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +19,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Ranged leading Golemancy, first ability: Spotter Shot steers arrows at the mob your golem fights. */
 class SpotterShotTest {
@@ -53,6 +56,25 @@ class SpotterShotTest {
     bench.advance(1);
 
     assertThat(arrow.velocity().x()).isGreaterThan(0D);
+  }
+
+  @Test
+  void theFiredArrowItselfTurnsAndFacesItsFlight() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 1);
+    SpotterShot spotter = bench.handler("ranged", "golemancy", AbilitySlot.FIRST, SpotterShot.class);
+    golems.golem(4.5D, 4.5D).setTarget(zombie);
+
+    try (StandInBolts bolts = StandInBolts.install()) {
+      FakeProjectile arrow = archery.loose();
+      spotter.onTick();
+      bench.advance(1);
+
+      assertThat(bolts.requests()).isZero();
+      assertThat(arrow.isValid()).isTrue();
+      assertThat(arrow.velocity().x()).isGreaterThan(0D);
+      Vec3 heading = arrow.velocity().normalize();
+      assertThat((double) arrow.yaw()).isCloseTo(Math.toDegrees(Math.atan2(heading.x(), heading.z())), within(0.5D));
+    }
   }
 
   @Test

@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BlockStore;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -230,7 +233,14 @@ final class LivePlinthPlatform implements PlinthPlatform {
           switch (effect) {
             case LOADED -> fx.burst(Particles.END_ROD, 6, 0.2D).sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.5F);
             case RETRIEVED -> fx.burst(Particles.END_ROD, 4, 0.2D).sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
-            case STARTED -> fx.ring(Particles.END_ROD, 2D, 16, 0.6D).sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
+            case STARTED -> {
+              ContentComponent owner = active.component();
+              if (owner != null && fx.viewerCount() > 0) {
+                GolemRigs.wave(owner, at, InfusionVortex.PLINTH_HEIGHT, GolemRigs.ANIMUS_GLASS, 20, 0.4D,
+                    InfusionVortex.PEDESTAL_RADIUS + 0.3D, 10, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+              }
+              fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
+            }
           }
         });
   }

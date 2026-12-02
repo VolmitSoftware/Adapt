@@ -2622,11 +2622,11 @@ description = "Incendiar 2.500 atacantes corpo a corpo enquanto ardes"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "Pedreiro do Nether"
-description = "Minerar 1.000 blocos de netherrack, basalto ou pedra-negra no Nether"
+description = "Minerar 1.000 blocos de netherrack, basalto ou pedra-negra"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "Quebra-Basalto"
-description = "Minerar 25.000 blocos de netherrack, basalto ou pedra-negra no Nether"
+description = "Minerar 25.000 blocos de netherrack, basalto ou pedra-negra"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "Cavaleiro de Strider"
@@ -3270,6 +3270,7 @@ lore2 = "Reabastecimentos por minuto"
 lore = ["Reabastecimento automático da mão a partir de shulkers e sacos", "Reabastecimentos por minuto"]
 
 [adapt.architect.steady_hands]
+usage = "Agacha-te enquanto colocas blocos sobre o vazio"
 name = "Mãos Firmes"
 description = "Construir pontes sobre o vazio não dá repelão, suaviza as quedas e dá um ritmo mais estável."
 lore1 = "Sem repulsão ao construir pontes"
@@ -3277,9 +3278,9 @@ lore2 = "Blocos de Altura de Queda Segura Extra"
 lore = ["Sem repulsão ao construir pontes", "Blocos de Altura de Queda Segura Extra"]
 
 [adapt.architect.chalk_line]
-usage = "Agachado, clica no ar para limpar a guia da varinha na mão"
+usage = "Troca de mão com a varinha para mudar de modo, agachado para recuar; agachado, clica no ar para limpar"
 name = "Linha de Giz"
-description = "Fabrica Varinhas de Giz que desenham linhas, polilinhas, círculos e arcos como guias de blocos. O nível 1 desbloqueia linhas retas, o nível 2 polilinhas, o nível 3 círculos e o nível 4 arcos."
+description = "Fabrica uma varinha de giz que desenha guias de blocos como linhas, polilinhas, círculos, arcos, esferas e caixas, e uma fita métrica que mede a distância e o tamanho entre dois blocos. O nível 1 desbloqueia os modos de linha e polilinha da varinha e a fita, o nível 2 círculos, arcos, esferas e cubos."
 lore1 = "As novas receitas de varinhas aparecem no teu livro de receitas vanilla"
 lore = ["As novas receitas de varinhas aparecem no teu livro de receitas vanilla"]
 requires_level = "Requer o nível da linha de giz"
@@ -3297,26 +3298,45 @@ invalid_shape = "Estes pontos não podem constituir este guia."
 guide_too_large = "Esse guia criaria demasiados marcadores"
 guide_out_of_bounds = "Esse guia estender-se-ia para além da altura de construção deste mundo."
 invalid_plan = "Esta varinha não conseguiu guardar o guia selecionado"
+length = "{length} blocos"
+radius = "Raio {radius}"
+size = "{size}, {volume} blocos"
+measure = "{distance} blocos  dx {dx} dy {dy} dz {dz}  {size}, {volume} blocos"
+tape_start = "Início da fita definido"
+no_guide = "Nenhuma guia de giz para medir"
 
 [adapt.architect.chalk_line.tool]
 clear = "Agacha-te e clica no ar para limpar esta varinha de giz"
-persistent = "O guia guardado não tem temporizador"
+modes = "Troca de mão para o modo seguinte, agachado para recuar"
+wand_name = "Varinha de Giz ({mode})"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "Régua de Giz"
+[adapt.architect.chalk_line.tool.tape]
+name = "Fita Métrica"
+usage = "Clica em dois blocos; clica com o direito no ar para medir a tua guia"
+
+[adapt.architect.chalk_line.mode.line]
+name = "Linha"
 usage = "Clica com o botão esquerdo no início e com o direito no fim"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "Varinha de Polilinha de Giz"
+[adapt.architect.chalk_line.mode.polyline]
+name = "Polilinha"
 usage = "Clica com o botão esquerdo para começar e com o direito para adicionar vértices"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "Compasso de Círculo de Giz"
+[adapt.architect.chalk_line.mode.circle]
+name = "Círculo"
 usage = "Clica com o botão esquerdo na face central e com o direito para definir o raio"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "Arco de Giz"
+[adapt.architect.chalk_line.mode.arc]
+name = "Arco"
 usage = "Clica com o botão esquerdo no início e com o direito nos pontos de passagem e final"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "Esfera"
+usage = "Clica com o botão esquerdo num centro e com o direito para definir o raio"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "Cubo"
+usage = "Clica com o botão esquerdo num canto e com o direito no canto oposto"
 
 [adapt.architect.demolition]
 name = "Borracha do Pedreiro"
@@ -3873,6 +3893,7 @@ name = "Reconstrução de Minério"
 description = "Volta a fabricar minérios a partir dos seus componentes base!"
 
 [adapt.crafting.leather]
+usage = "Clique direito numa fogueira com carne podre"
 name = "Couro Fabricável"
 description = "Fabrica couro a partir de carne podre"
 
@@ -5652,15 +5673,16 @@ lore1 = "Probabilidade de cancelar o dano de fogo"
 lore = ["Probabilidade de cancelar o dano de fogo"]
 
 [adapt.nether.lava_walker]
+usage = "Caminha sobre a lava; agacha-te para afundar"
 name = "Caminhante de Lava"
-description = "Caminha sobre a lava no Nether ao custo de fome."
+description = "Caminha sobre a lava ao custo de fome."
 lore1 = "Velocidade sobre a lava"
 lore2 = "Custo de fome por empurrão"
 lore = ["Velocidade sobre a lava", "Custo de fome por empurrão"]
 
 [adapt.nether.ghast_ward]
 name = "Proteção contra Ghasts"
-description = "Endurece contra explosões de ghast e a pressão à distância dos esqueletos wither no Nether."
+description = "Endurece contra explosões de ghast e a pressão à distância dos esqueletos wither."
 lore1 = "Redução de projéteis de Ghast"
 lore2 = "Redução de explosões"
 lore3 = "Redução das flechas de esqueletos Wither"
@@ -5697,7 +5719,7 @@ lore = ["Duração do incêndio do atacante", "Dano de fogo extra enquanto ardes
 
 [adapt.nether.netherrack_mason]
 name = "Pedreiro de Netherrack"
-description = "Minera netherrack, basalto e pedra-negra mais depressa no Nether, com itens bónus ocasionais."
+description = "Minera netherrack, basalto e pedra-negra mais depressa, com itens bónus ocasionais."
 lore1 = "Nível de velocidade de mineração"
 lore2 = "Probabilidade de drop extra"
 lore = ["Nível de velocidade de mineração", "Probabilidade de drop extra"]
@@ -5711,11 +5733,11 @@ lore = ["Nível de velocidade do strider", "Raio de resgate ao desmontar na lava
 
 [adapt.nether.crimson_feast]
 name = "Banquete Carmesim"
-description = "Come fungos do Nether e flora deformada, e ganha resistência ao fogo com qualquer refeição no Nether."
+description = "Come fungos do Nether e flora deformada, e ganha resistência ao fogo com qualquer refeição."
 lore1 = "Comida restaurada por planta"
 lore2 = "Saturação por planta"
-lore3 = "Resistência ao fogo das refeições no Nether"
-lore = ["Comida restaurada por planta", "Saturação por planta", "Resistência ao fogo das refeições no Nether"]
+lore3 = "Resistência ao fogo por refeição"
+lore = ["Comida restaurada por planta", "Saturação por planta", "Resistência ao fogo por refeição"]
 
 [adapt.nether.ashwalker]
 name = "Caminhante das Cinzas"
@@ -5831,6 +5853,15 @@ description = "Partir pedra acumula resistência ao dano de curta duração."
 lore1 = "Minera pedra para acumular cargas de Pele de Pedra"
 lore2 = "Nível máximo de Resistência"
 lore = ["Minera pedra para acumular cargas de Pele de Pedra", "Nível máximo de Resistência"]
+
+[adapt.pickaxe.glow_miner]
+name = "Mineiro Luminoso"
+description = "Os minérios próximos brilham com uma luz que só tu vês enquanto usas um capacete de ouro."
+usage = "Usa um capacete de ouro"
+lore1 = "Alcance do brilho em blocos, por nível de Picareta"
+lore2 = "Alcance por nível de Picareta"
+lore3 = "Carvão e cobre brilham fraco, ferro médio, ouro forte, diamante ao máximo"
+lore = ["Alcance do brilho em blocos, por nível de Picareta", "Alcance por nível de Picareta", "Carvão e cobre brilham fraco, ferro médio, ouro forte, diamante ao máximo"]
 
 [adapt.ranged.arrow_recovery]
 name = "Recuperação de Flechas"
@@ -6315,6 +6346,12 @@ quip = "Os anões ficariam orgulhosos. Quase."
 unlock_quip_1 = "Rocha e pedra, até ao osso"
 unlock_quip_2 = "Ainda bem que continuaste a cavar"
 
+[adapt.skill.pickaxe.group]
+mining = "Mineração"
+yield = "Rendimento"
+senses = "Sentidos"
+upkeep = "Manutenção"
+
 [adapt.skill.ranged]
 name = "Distância"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "Bónus de Velocidade ao Agachar"
 lore = ["Bónus de Velocidade ao Agachar"]
 
 [adapt.stealth.ender_veil]
+usage = "Agacha-te enquanto olhas para um Enderman"
 name = "Véu do Ender"
 description = "Olha para os endermen sem os irritar, sem precisares de abóbora."
 lore1 = "Os endermen ignoram-te enquanto te agachas"
@@ -15766,6 +15804,10 @@ description = ["Ajuste do ganho de XP da adaptação «Bomba Temporal»."]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "XP por Nível"
 description = ["Ajuste do ganho de XP da adaptação «Bomba Temporal»."]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "Velocidade de arremesso"
+description = ["Velocidade em blocos por tick com que a bomba sai da mão; 1,5 é a de uma bola de neve."]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "Preferências do Jogador"
@@ -26115,6 +26157,82 @@ description = ["Duração em ticks do efeito de Resistência aplicado.", "Efeito
 label = "Amplificador Máximo"
 description = ["Amplificador máximo de Resistência que esta adaptação pode alcançar.", "Efeito: Valores mais altos permitem uma redução de dano maior no máximo de cargas."]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "Preferências do Jogador"
+description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "Ativo"
+description = ["Ativa ou desativa esta funcionalidade.", "Efeito: Define como false para desativar o comportamento sem desinstalar ficheiros."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "Permanente"
+description = ["Impede que o jogador desaprenda normalmente esta adaptação depois de a comprar.", "Efeito: A primeira compra continua a usar o custo e a confirmação configurados; a dispensa administrativa pode baixá-la sem reembolso."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "Mostrar Partículas"
+description = ["Mostra os efeitos de partículas desta adaptação."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "Mostrar Sons"
+description = ["Reproduz os efeitos sonoros desta adaptação."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "Custo Base"
+description = ["Custo base em conhecimento usado ao aprender esta adaptação.", "Efeito: Valores mais altos fazem cada nível custar mais conhecimento."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "Fator de Custo"
+description = ["Fator de escala aplicado aos níveis de adaptação mais altos.", "Efeito: Valores mais altos aumentam o crescimento do custo de nível para nível."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "Nível Máximo"
+description = ["Nível máximo que um jogador pode alcançar nesta adaptação.", "Efeito: Valores mais altos permitem mais níveis; valores mais baixos limitam a progressão mais cedo."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "Custo Inicial"
+description = ["Custo em conhecimento necessário para comprar o nível 1.", "Efeito: Valores mais altos tornam mais caro desbloquear o primeiro nível."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "Requisitos"
+description = ["Adaptações que o jogador já tem de ter aprendido, cada uma escrita como adaptationId:level.", "Efeito: Aprender ou subir de nível esta adaptação é recusado até todas as adaptações listadas estarem aprendidas nesse nível, e essas adaptações não podem ser desaprendidas abaixo dele enquanto esta estiver aprendida."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "Base do Alcance"
+description = ["Alcance do brilho em blocos no nível 0 de Picareta.", "Efeito: Valores mais altos iluminam minérios mais distantes logo desde o início."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "Alcance por Nível de Habilidade"
+description = ["Blocos de alcance adicionados por cada nível da habilidade Picareta.", "Efeito: Valores mais altos fazem o alcance crescer mais depressa com a habilidade."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "Alcance Máximo"
+description = ["Maior alcance do brilho em blocos; valores acima de 24 contam como 24.", "Efeito: Valores mais altos iluminam minérios mais distantes, mas cada exame lê mais blocos."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "Luzes Máximas"
+description = ["Máximo de blocos de luz privados que um jogador vê de uma vez; valores acima de 256 contam como 256.", "Efeito: Valores mais altos iluminam mais faces de minério, mas enviam mais atualizações de blocos."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "Leituras de Blocos por Tick"
+description = ["Máximo de blocos do mundo lidos por tick no exame de um jogador; valores acima de 8192 contam como 8192.", "Efeito: Valores mais altos terminam os exames mais cedo, mas custam mais tempo de servidor por tick."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "Luz Fraca"
+description = ["Nível de luz do minério de carvão, cobre e quartzo do Nether.", "Efeito: Valores mais altos fazem os minérios comuns brilhar mais."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "Luz Média"
+description = ["Nível de luz do minério de ferro, redstone e lápis-lazúli.", "Efeito: Valores mais altos fazem os minérios de nível médio brilhar mais."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "Luz Forte"
+description = ["Nível de luz do minério de ouro e de ouro do Nether.", "Efeito: Valores mais altos fazem os minérios de ouro brilhar mais."]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "Luz Brilhante"
+description = ["Nível de luz do minério de diamante, de esmeralda e dos detritos antigos.", "Efeito: Valores mais altos fazem os minérios mais raros brilhar mais."]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26299,6 +26417,14 @@ description = ["Adaptações que o jogador já tem de ter aprendido, cada uma es
 label = "Probabilidade de Acerto"
 description = ["Probabilidade de a adaptação «Recuperação de Flechas» ser acionada.", "Efeito: Adiciona ou remove entradas para controlar que valores são incluídos."]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "Lançadores"
+description = ["IDs de item ou #etiquetas dos arcos, bestas e outros lançadores com que funciona, incluindo os de mods; * para todos.", "Efeito: Só os disparos de um lançador da lista a ativam; um tridente com Correnteza nunca."]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26362,6 +26488,10 @@ description = ["Máximo de entidades de itens largados transferidas por um impac
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "Máximo de Efeitos de Alvo por Ativação"
 description = ["Máximo de recolhas bem-sucedidas que recebem efeitos de rasto individuais.", "Efeito: Valores mais baixos reduzem o envio de partículas e sons; os valores são limitados a um máximo absoluto de 8."]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "Preferências do Jogador"
@@ -26431,6 +26561,10 @@ description = ["Limite máximo aplicado à adaptação «Flutuantes»."]
 label = "XP de Habilidade na Ativação"
 description = ["Ajuste do ganho de XP da adaptação «Flutuantes»."]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26479,6 +26613,10 @@ description = ["Controla a recompensa de desafio de tiro longo da adaptação «
 label = "Fator de Velocidade"
 description = ["Escala aplicada à adaptação «Tiro Forçado»."]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26523,9 +26661,13 @@ description = ["Adaptações que o jogador já tem de ter aprendido, cada uma es
 label = "Ignorar Mobs Passivos"
 description = ["Exclui mobs passivos e neutros dos bloqueios de alvo, das cadeias automáticas e do dano das flechas perseguidoras.", "Efeito: Quando ativado, os acertos normais de flechas sem assistência não mudam."]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "Alcance de Bloqueio"
-description = ["Distância máxima a que puxar um arco pode bloquear uma criatura como alvo.", "Efeito: Valores mais altos permitem bloquear alvos a maior distância."]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "Alcance de Bloqueio Inicial"
+description = ["Distância a que puxar um arco pode bloquear uma criatura como alvo no nível 1.", "Efeito: Valores mais altos permitem bloquear alvos a maior distância em níveis baixos."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "Alcance de Bloqueio Final"
+description = ["Distância a que puxar um arco pode bloquear uma criatura como alvo no nível máximo.", "Efeito: Valores mais altos permitem bloquear alvos a maior distância em níveis altos."]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "Tempo Limite do Bloqueio (ms)"
@@ -26635,6 +26777,14 @@ description = ["XP concedido quando um tiro perseguidor é admitido.", "Efeito: 
 label = "XP por Impacto"
 description = ["XP concedido por cada acerto de flecha perseguidora.", "Efeito: Valores mais altos recompensam mais os acertos perseguidores."]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "Lançadores"
+description = ["IDs de item ou #etiquetas dos arcos, bestas e outros lançadores com que funciona, incluindo os de mods; * para todos.", "Efeito: Só os disparos de um lançador da lista a ativam; um tridente com Correnteza nunca."]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26695,6 +26845,10 @@ description = ["Fração de dano bónus no nível máximo da adaptação Tensão
 label = "XP por Acerto Pesado"
 description = ["Ajuste do ganho de XP da adaptação «Tensão Pesada»."]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26739,6 +26893,10 @@ description = ["Adaptações que o jogador já tem de ter aprendido, cada uma es
 label = "Fator"
 description = ["Escala aplicada à adaptação «Tiro de Estocada»."]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "Preferências do Jogador"
 description = ["Predefinições do servidor e escolhas permitidas para as preferências do jogador desta adaptação.", "Efeito: Cada controlo registado pode ser bloqueado ou restringido sem alterar as escolhas guardadas de outro jogador."]
@@ -26778,6 +26936,10 @@ description = ["Custo em conhecimento necessário para comprar o nível 1.", "Ef
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "Requisitos"
 description = ["Adaptações que o jogador já tem de ter aprendido, cada uma escrita como adaptationId:level.", "Efeito: Aprender ou subir de nível esta adaptação é recusado até todas as adaptações listadas estarem aprendidas nesse nível, e essas adaptações não podem ser desaprendidas abaixo dele enquanto esta estiver aprendida."]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "Preferências do Jogador"
@@ -26874,6 +27036,10 @@ description = ["Duração ou tempo usado pela adaptação «Tiro Imobilizador».
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "XP na Ativação"
 description = ["Ajuste do ganho de XP da adaptação «Tiro Imobilizador»."]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "Preferências do Jogador"
@@ -27010,6 +27176,10 @@ description = ["Ajuste do ganho de XP da adaptação «Virote de Ricochete»."]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "Aplicar a Todos os Projéteis"
 description = ["Permite que o ricochete se aplique a objetos arremessáveis (bolas de neve, ovos, pérolas, poções, frascos de experiência), para que todos os projéteis de jogador suportados possam ressaltar.", "Efeito: True ativa o ricochete universal na maioria dos projéteis arremessados por jogadores."]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "Projéteis"
+description = ["IDs de entidade ou item ou #etiquetas dos projéteis com que funciona, como minecraft:trident ou #minecraft:arrows; * para todos.", "Efeito: Só os projéteis da lista são alterados; as flechas com efeito e espectrais mantêm os seus efeitos."]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "Preferências do Jogador"
@@ -27190,6 +27360,10 @@ description = ["Percentagem de carga do ticker a partir da qual os segmentos da 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "Escala de Segmentos em Carga Alta da Pré-visualização"
 description = ["Escala de segmentos aplicada quando a redução por carga alta está ativa.", "Efeito: Valores mais baixos reduzem o custo de cálculo da trajetória de forma mais agressiva durante picos de carga."]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "Lançadores"
+description = ["IDs de item ou #etiquetas dos arcos, bestas e outros lançadores com que funciona, incluindo os de mods; * para todos.", "Efeito: Só os disparos de um lançador da lista a ativam; um tridente com Correnteza nunca."]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "Preferências do Jogador"
@@ -34245,6 +34419,7 @@ weighted = "Pesada"
 keen = "Afiada"
 
 [adapt.upgrade.axes.timberfall]
+usage = "Agacha-te e parte um tronco com um machado"
 name = "Queda de Madeira"
 description = "Um golpe derruba a árvore inteira, folhas incluídas, diretamente para o teu inventário."
 lore1 = "Troncos Derrubados por Golpe"
@@ -34259,6 +34434,7 @@ lore2 = "Dano em Arco, Parte do Teu Golpe"
 lore3 = "Armadura Desfeita por Acumulação"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "Clique esquerdo no ar com um machado"
 name = "Racha-Mundos"
 description = "Um machado arremessado esmaga o chão onde cai e depois volta atravessando tudo pelo caminho."
 lore1 = "Dano do Arremesso, x Dano Corpo a Corpo"
@@ -34312,6 +34488,7 @@ lore2 = "Nível de Levitação"
 lore3 = "Tempo de Recarga de Nova Jaula por Alvo"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "Puxa um arco enquanto olhas para uma criatura"
 name = "Voo Certeiro"
 description = "As flechas bloqueadas curvam até ao alvo, as Flechas de Ricochete continuam a saltar e uma Saraivada bloqueia vários alvos."
 lore1 = "Alcance de Fixação"
@@ -34332,6 +34509,7 @@ name = "Flecha de Armadilha"
 name = "Flecha de Ricochete"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "Levanta o escudo mesmo antes de um golpe acertar"
 name = "Guarda Espelhada"
 description = "Um bloqueio no momento certo anula o golpe e reflete-o, corpo a corpo ou projétil."
 lore1 = "Janela de Tempo após Levantar"
@@ -34347,6 +34525,7 @@ lore3 = "Duração do Muro"
 lore4 = "Recarga do Muro"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "Ergue o escudo durante um salto em corrida"
 name = "Égide Temperada"
 description = "Golpes bloqueados de inimigos reais reparam escudo e armadura, os machados não desativam o teu escudo e um encontrão em salto de corrida derruba um inimigo."
 lore1 = "Reparação do Escudo por Golpe Bloqueado"
@@ -34435,6 +34614,7 @@ lore2 = "Raio de Propagação da Praga"
 lore3 = "Vida do Cadáver Somada ao Dano da Nova"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "Agacha-te e faz clique direito com ossos para erguer um; agacha-te e faz clique direito num servo com um osso para mudar o seu papel"
 name = "Imortal"
 description = "Os ossos absorvem golpes, um salvamento da morte deixa-te com 1 de vida e servos esqueléticos erguem-se por ti."
 lore1 = "Golpe Absorvido por Osso"
@@ -34571,6 +34751,7 @@ lore4 = "Parte de Cada Golpe Adiada"
 lore5 = "Limite de Vida após um Salvamento"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "Agachar + clique direito com um relógio numa cratera de explosão"
 name = "Senhor do Tempo"
 description = "A garrafa guarda mais, a aura acelera colheitas e estações, os efeitos duram mais e um relógio repara danos de explosões."
 lore1 = "Capacidade da Garrafa"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "Faltam itens que caíram"
 restore_protected = "Não podes construir aqui"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "Agachar + clique direito com um fragmento de ametista."
 name = "Momento Congelado"
 description = "Um campo de estase que podes atirar; os teus golpes dentro dele imobilizam os alvos."
 lore1 = "Raio do Campo"
@@ -34596,6 +34778,7 @@ lore4 = "Tempo de Recarga do Arremesso"
 lore5 = "Pausa Após um Campo"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "Agacha-te e minera um minério"
 name = "Filão-Mãe"
 description = "Veios inteiros partem-se de uma vez, já fundidos e com um minério bónus, e os geradores caem com o seu mob."
 lore1 = "Alcance do Veio"
@@ -34632,6 +34815,7 @@ worn = "Picareta gasta"
 protected = "Parada em terreno protegido"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "Agacha-te ao cavar para abrir um poço; agachar + clique direito no chão com uma pá para golpear"
 name = "Modelador de Terreno"
 description = "Escava planos ou poços em terreno macio, golpeia uma linha de terra e nivela o terreno com Estacas de Nivelamento."
 lore1 = "Blocos Escavados à Volta de Cada Escavação"
@@ -34676,6 +34860,7 @@ lore2 = "Sementes Plantadas por Sementeira"
 lore3 = "Fome por Fase de Crescimento"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "Clique direito numa colheita com uma enxada."
 name = "Lua da Colheita"
 description = "Colhe e volta a plantar um campo inteiro de uma vez, e os Espantalhos tratam das colheitas enquanto estás perto."
 lore1 = "Raio do Campo"
@@ -34702,11 +34887,11 @@ lore1 = "Tamanho da Face da Varinha de Construtor"
 lore2 = "Blocos por preenchimento a giz"
 lore3 = "Maior Raio do Círculo de Giz"
 lore4 = "Altura do muro a giz"
-lore5 = "Preenchimentos de Disco Sólido Desbloqueados"
+lore5 = "Preenchimentos sólidos desbloqueados"
 overcharge = "Blocos Por Preenchimento"
 shape = "Forma do preenchimento a giz"
 shape_outline = "Contorno"
-shape_disc = "Disco sólido"
+shape_disc = "Sólido"
 shape_wall = "Muro"
 built = "{placed} colocados"
 stopped_protected = "{placed} colocados, parou num bloco protegido"
@@ -34814,6 +34999,7 @@ lore5 = "Níveis de Experiência por Livro da Mó"
 library_needs = "Precisas de um livro e {levels} níveis"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "Agachar + clique direito numa mesa de encantamentos"
 name = "Tecelão do Destino"
 description = "Vê todas as ofertas e volta a sortear com mais poder de estantes."
 lore1 = "Aumento de Poder das Ofertas"
@@ -34821,6 +35007,7 @@ lore2 = "Lápis-Lazúli por Novo Sorteio"
 lore3 = "Tempo de Recarga do Novo Sorteio"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "Agachar + clique direito numa bigorna com o item para o ligar; agachar + clique esquerdo numa mesa de encantamentos para o ascender"
 name = "Forjado na Alma"
 description = "O equipamento ligado sobrevive à morte, cresce à medida que ganhas XP, liberta-se de maldições e ascende além do máximo."
 lore1 = "Níveis de Experiência a Manter na Morte"
@@ -35023,7 +35210,7 @@ protected = "Não podes construir aqui"
 
 [adapt.upgrade.nether.hellwalker]
 name = "Andarilho do Inferno"
-description = "Caminha sobre a lava do Nether, nada em qualquer lava com visão clara, ignora o fogo e mantém os itens largados a salvo."
+description = "Caminha sobre a lava, nada nela com visão clara, ignora o fogo e mantém os itens largados a salvo."
 lore1 = "Força da Passada na Lava"
 lore2 = "Bónus de Velocidade na Areia das Almas"
 lore3 = "Fome por Passada na Lava"
@@ -35032,6 +35219,7 @@ lore5 = "Tempo na Lava por Ponto de Fome"
 lore6 = "Tempo de Flutuação de Itens Largados"
 
 [adapt.upgrade.nether.wither_king]
+usage = "Clique direito enquanto seguras um crânio de esqueleto wither"
 name = "Rei Wither"
 description = "Atira caveiras de wither, ignora o efeito Wither e recebe mais dos esqueletos wither."
 lore1 = "Tempo de Recarga do Arremesso de Caveira"
@@ -35417,7 +35605,7 @@ lore1 = "Parte extra da extensão de Senhor do Tempo"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "Brasa Longa"
-description = "No Nether, as Horas Extra dão à Resistência ao Fogo o dobro do tempo extra habitual, e a Resistência ao Fogo de comida ou bebida, como a do Banquete Carmesim, dura ainda mais."
+description = "As Horas Extra dão à Resistência ao Fogo o dobro do tempo extra habitual, e a Resistência ao Fogo de comida ou bebida, como a do Banquete Carmesim, dura ainda mais."
 lore1 = "Resistência ao Fogo mais longa"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "Espera por Golem"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "Demolidores de basalto"
-description = "Os teus golems demolidores partem basalto, pedra-negra e netherrack mais depressa no Nether."
+description = "Os teus golems demolidores partem basalto, pedra-negra e netherrack mais depressa."
 lore1 = "Limpeza Mais Rápida de Rocha do Nether"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "Nomes e Níveis"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "Olho de Brasa"
-description = "No Nether, o Olho Atento também contorna detritos antigos, pedra-negra dourada e baús através da rocha à tua volta, num pulso lento."
+description = "O Olho Atento também contorna detritos antigos, pedra-negra dourada e baús através da rocha à tua volta, num pulso lento."
 lore1 = "Alcance Através da Rocha"
 lore2 = "Tempo Entre Pulsos"
 
@@ -39325,7 +39513,7 @@ lore1 = "Itens Cobertos por Minuto"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Estudo do Fogo do Inferno"
-description = "A experiência que ganhas no Nether carrega o livro encantado na tua mão principal, mais depressa nos níveis altos."
+description = "A experiência que ganhas carrega o livro encantado na tua mão principal, mais depressa nos níveis altos."
 lore1 = "Multiplicador de Carga do Nether"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "Probabilidade de item raro"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "Laço de brasas"
-description = "Os teus laços no Nether incendeiam o que os aciona."
+description = "Os teus laços incendeiam o que os aciona."
 lore1 = "Arde durante"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "Probabilidade de troféu raro"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "Pedreira de tijolos"
-description = "Passiva: quando extrais netherrack, basalto ou pedra negra no Nether, o bloco pode cair já trabalhado: netherrack como tijolos do Nether, basalto como basalto polido e pedra negra como tijolos de pedra negra polida."
+description = "Passiva: quando extrais netherrack, basalto ou pedra negra, o bloco pode cair já trabalhado: netherrack como tijolos do Nether, basalto como basalto polido e pedra negra como tijolos de pedra negra polida."
 lore1 = "Itens largados trabalhados"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "Mais probabilidade com a Sorte do Explorador"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "Achados no entulho"
-description = "Passiva: a pedra do Nether que partes no Nether (netherrack, basalto, pedra negra e as suas formas polidas) revela de vez em quando um achado: normalmente pepitas de ouro ou quartzo, por vezes um fragmento de cerâmica ou um lingote de ouro."
+description = "Passiva: a pedra do Nether que partes (netherrack, basalto, pedra negra e as suas formas polidas) revela de vez em quando um achado: normalmente pepitas de ouro ou quartzo, por vezes um fragmento de cerâmica ou um lingote de ouro."
 lore1 = "Partidas médias por achado"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "Probabilidade de livro por troca"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "Tesouro de cinzas"
-description = "Passiva: a pedra do Nether que partes no Nether (netherrack, basalto, pedra negra e as suas formas polidas) pode revelar um achado: pepitas de ouro, quartzo ou pó de blaze, e raramente detritos antigos."
+description = "Passiva: a pedra do Nether que partes (netherrack, basalto, pedra negra e as suas formas polidas) pode revelar um achado: pepitas de ouro, quartzo ou pó de blaze, e raramente detritos antigos."
 lore1 = "Probabilidade de achado por quebra"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "Minério fundido"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "Pele de enxofre"
-description = "Passiva: cada bloco de pedra do Nether que partes no Nether acrescenta uma acumulação, e a cada poucas acumulações a tua Resistência sobe um nível, até um limite. As acumulações desvanecem-se alguns segundos depois da tua última quebra."
+description = "Passiva: cada bloco de pedra do Nether que partes acrescenta uma acumulação, e a cada poucas acumulações a tua Resistência sobe um nível, até um limite. As acumulações desvanecem-se alguns segundos depois da tua última quebra."
 lore1 = "Quebras por nível de Resistência"
 lore2 = "Nível de Resistência máximo"
 
@@ -40540,7 +40728,7 @@ lore1 = "Alcance dos golems"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "Cães do inferno"
-description = "Passiva: enquanto estás no Nether ou a arder, os teus animais de estimação perto de ti não sofrem dano de fogo, lava ou magma, e os seus golpes corpo a corpo podem pôr o alvo a arder."
+description = "Passiva: os teus animais de estimação perto de ti não sofrem dano de fogo, lava ou magma, e os seus golpes corpo a corpo podem pôr o alvo a arder."
 lore1 = "Alcance dos animais"
 lore2 = "Probabilidade de a mordidela incendiar"
 
@@ -40669,7 +40857,7 @@ lore1 = "Congelada durante"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "Lançamento de ghast"
-description = "Passiva: no Nether, uma bola de fogo de ghast ou explosão que te magoa lança-te na direção para onde olhas em vez de te repelir. A aterragem depois disso não causa dano de queda, até uma altura definida."
+description = "Passiva: uma bola de fogo de ghast ou explosão que te magoa lança-te na direção para onde olhas em vez de te repelir. A aterragem depois disso não causa dano de queda, até uma altura definida."
 lore1 = "Distância do lançamento"
 lore2 = "Altura de queda segura"
 
@@ -40735,7 +40923,7 @@ lore1 = "Resistência ao Fogo por planta"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "Corredor de fungos"
-description = "Passiva: depois de comeres uma planta do Nether com o Banquete Carmesim, durante algum tempo correr no Nether não custa fome, e corres mais depressa em netherrack, basalto, areia das almas e solo das almas."
+description = "Passiva: depois de comeres uma planta do Nether com o Banquete Carmesim, durante algum tempo correr não custa fome, e corres mais depressa em netherrack, basalto, areia das almas e solo das almas."
 lore1 = "Tempo depois de cada planta comida"
 lore2 = "Velocidade em pedra do Nether"
 
@@ -40746,19 +40934,19 @@ lore1 = "Distância do salto"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "Trela de lava"
-description = "Passiva: enquanto caminhas sobre lava no Nether com o Andarilho do Inferno (mover-te na lava empurra-te através dela), alguns dos teus animais de estimação perto de ti são puxados atrás de ti e não sofrem dano de fogo nem de lava."
+description = "Passiva: enquanto caminhas sobre lava com o Andarilho do Inferno (mover-te na lava empurra-te através dela), alguns dos teus animais de estimação perto de ti são puxados atrás de ti e não sofrem dano de fogo nem de lava."
 lore1 = "Animais transportados"
 lore2 = "Alcance dos animais"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Arado de lava"
-description = "Levanta o escudo enquanto caminhas sobre lava no Nether com o Andarilho do Inferno (mover-te na lava empurra-te através dela) para empurrar uma onda à tua frente que põe a arder os mobs diante de ti e os atira para trás. Cada onda que acerta gasta um ponto de fome (meia coxa)."
+description = "Levanta o escudo enquanto caminhas sobre lava com o Andarilho do Inferno (mover-te na lava empurra-te através dela) para empurrar uma onda à tua frente que põe a arder os mobs diante de ti e os atira para trás. Cada onda que acerta gasta um ponto de fome (meia coxa)."
 lore1 = "Comprimento da onda"
 lore2 = "Tempo de queimadura"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "Patinador de lava"
-description = "Passiva: enquanto caminhas sobre lava no Nether com o Andarilho do Inferno (mover-te na lava empurra-te através dela), correr faz-te deslizar a quase a velocidade de corrida, e saltar faz-te ressaltar da lava."
+description = "Passiva: enquanto caminhas sobre lava com o Andarilho do Inferno (mover-te na lava empurra-te através dela), correr faz-te deslizar a quase a velocidade de corrida, e saltar faz-te ressaltar da lava."
 lore1 = "Da velocidade de corrida"
 lore2 = "Altura do ressalto"
 
@@ -41741,7 +41929,7 @@ lore2 = "Corrida necessária antes"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "Atalho pelo Inferno"
-description = "Uma canalização do Portal da Fenda que começas no Nether demora menos e, no nível máximo, não deixa Cegueira à chegada."
+description = "Uma canalização do Portal da Fenda demora menos e, no nível máximo, não deixa Cegueira à chegada."
 lore1 = "Do tempo de canalização habitual"
 lore2 = "Cegueira após a chegada"
 

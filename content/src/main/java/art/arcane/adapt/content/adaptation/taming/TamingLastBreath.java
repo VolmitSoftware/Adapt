@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -35,6 +36,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -133,10 +135,11 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
 
   static void arrivalFx(Adaptation<?> owner, @Nullable PlayerRef p, Loc destination) {
     GuardFx.cue(owner, destination, TamingDeclarations.CUE_RECALL, FxArgs.builder().flag("arrive", true).build(),
-        FxPriority.TRANSITION, p, (FxEmitter emitter) -> emitter
-            .dome(Particles.PORTAL, 0.6D, 8)
-            .particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
-            .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.4F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F));
+        FxPriority.TRANSITION, p, (FxEmitter emitter) -> {
+          NatureLooks.pawsRig(owner, destination, 0.3D, 1.0D, 16, FxKind.AESTHETIC, p);
+          emitter.particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
+              .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.4F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);
+        });
   }
 
   @ConfigDescription("On a lethal hit a pet drops to 1 HP, is briefly invulnerable, and recalls to your side.")

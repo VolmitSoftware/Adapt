@@ -38,7 +38,7 @@ final class ChronosAdaptRewindCues {
         if (k.at(0)) {
             if (!self && path.lengthSquared() > 1.0E-4D) {
                 Vec3 ground = new Vec3(0.0D, -0.4D, 0.0D);
-                k.line(k.brush(ChronosArt.SAND), from.add(ground), from.add(path).add(ground), 6, Vec3.ZERO);
+                ChronosArt.streak(k, from.add(path).add(ground), from.add(ground));
             }
             k.sound("minecraft:block.amethyst_block.chime", 0.5D, 0.6D);
         }
@@ -60,7 +60,7 @@ final class ChronosAdaptRewindCues {
             ChronosArt.closing(k, center.add(0.0D, -0.9D, 0.0D), 0.6D, 8, 0.06D);
         }
         if (k.at(2)) {
-            ChronosArt.ghost(k, center.add(0.0D, -0.9D, 0.0D), 1.8D, 3, new Vec3(0.0D, 0.01D, 0.0D));
+            ChronosArt.ghost(k, center.add(0.0D, -0.9D, 0.0D), 1.8D, new Vec3(0.0D, 0.01D, 0.0D));
         }
     }
 
@@ -96,11 +96,11 @@ final class ChronosAdaptRewindCues {
         Vec3 feet = k.anchor();
         Vec3 rise = new Vec3(0.0D, 0.006D, 0.0D);
         if (k.at(0)) {
-            ChronosArt.ghost(k, feet, 1.8D, 6, rise);
+            ChronosArt.ghost(k, feet, 1.8D, rise);
             k.sound("minecraft:item.lodestone_compass.lock", 0.5D, 1.6D);
         }
         if (k.at(8)) {
-            ChronosArt.ghost(k, feet, 1.8D, 3, rise);
+            ChronosArt.ghost(k, feet, 1.8D, rise);
         }
     }
 
@@ -110,7 +110,7 @@ final class ChronosAdaptRewindCues {
         Vec3 path = ChronosArt.path(k);
         if (k.at(0)) {
             if (path.lengthSquared() > 1.0E-4D) {
-                ChronosArt.rewindTrail(k, from.add(path), from, 8, Math.min(0.3D, path.length() / 10.0D));
+                ChronosArt.rewindTrail(k, from.add(path), from, 4, Math.min(0.3D, path.length() / 10.0D));
             }
             k.sound("minecraft:block.amethyst_block.chime", 0.5D, 0.5D);
         }
@@ -129,11 +129,9 @@ final class ChronosAdaptRewindCues {
         if (k.at(0)) {
             k.sound("minecraft:entity.illusioner.mirror_move", 0.3D, 1.4D);
         }
-        if (k.every(10)) {
-            double left = 1.0D - (double) k.age() / window;
-            k.line(k.brush("adapt:tear_edge"), feet, feet.add(0.0D, 1.6D, 0.0D), (int) Math.max(2L, Math.round(6.0D * left)),
-                    new Vec3(0.0D, 0.004D, 0.0D));
-        }
+        double left = 1.0D - (double) k.age() / window;
+        double open = Math.min(Math.min(1.0D, (k.age() + 1.0D) / 6.0D), Math.min(1.0D, left * 4.0D));
+        RiftArt.tear(k, feet.add(0.0D, 0.9D, 0.0D), k.look(), 1.6D, 0.3D, open, 0xF6D58A);
     }
 
     /** Rewound Companion: a streak runs back along the pet's way and a ring closes where it is put. */
@@ -142,7 +140,7 @@ final class ChronosAdaptRewindCues {
         Vec3 path = ChronosArt.path(k);
         if (k.at(0)) {
             if (path.lengthSquared() > 1.0E-4D) {
-                k.line(k.brush(ChronosArt.STREAK), from, from.add(path), 8, path.normalize().multiply(0.3D));
+                ChronosArt.streak(k, from, from.add(path));
             }
             k.sound("minecraft:entity.illusioner.mirror_move", 0.4D, 1.2D);
         }
@@ -159,7 +157,7 @@ final class ChronosAdaptRewindCues {
             k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.35D);
         }
         if (k.at(1) && path.lengthSquared() > 1.0E-4D) {
-            k.line(ChronosArt.sprite(k, ChronosArt.GHOST), from, from.add(path), 6, path.normalize().multiply(0.08D));
+            ChronosArt.streak(k, from, from.add(path));
         }
     }
 
@@ -174,7 +172,7 @@ final class ChronosAdaptRewindCues {
     private static void echoStrike(CueKit k) {
         Vec3 center = k.anchor();
         if (k.during(0, 1)) {
-            ChronosArt.sweep(k, ChronosArt.sprite(k, ChronosArt.GHOST), center, 1.0D, -100.0D + 80.0D * k.age(), 80.0D, 6, 0.12D);
+            ChronosArt.sweep(k, ChronosArt.BLADE_BAND, center, 1.0D, 0.22D, -100.0D + 80.0D * k.age(), 80.0D, 0.1D);
         }
         if (k.at(0)) {
             k.sound("minecraft:entity.player.attack.sweep", 0.5D, 0.6D);
@@ -190,9 +188,9 @@ final class ChronosAdaptRewindCues {
         Vec3 center = k.anchor();
         if (k.at(0)) {
             Vec3 side = CueKit.side(k.heading());
-            CueKit.Brush ghost = ChronosArt.sprite(k, ChronosArt.GHOST);
-            k.point(ghost, center.add(side.multiply(0.3D)), side.multiply(-0.05D));
-            k.point(ghost, center.add(side.multiply(-0.3D)), side.multiply(0.05D));
+            Vec3 feet = center.add(0.0D, -0.9D, 0.0D);
+            ChronosArt.ghost(k, feet.add(side.multiply(0.5D)), 1.8D, side.multiply(-0.05D));
+            ChronosArt.ghost(k, feet.add(side.multiply(-0.5D)), 1.8D, side.multiply(0.05D));
             k.sound("minecraft:entity.illusioner.mirror_move", 0.3D, 1.2D);
         }
         if (k.at(2)) {

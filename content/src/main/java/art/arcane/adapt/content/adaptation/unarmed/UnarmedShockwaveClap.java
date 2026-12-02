@@ -44,6 +44,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -200,13 +201,7 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     if (ShockPort.current().available()) {
       return;
     }
-    int ringPoints = Math.min(28, 12 + (int) (range * 2));
-    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(Math.min(48.0D, (range * 2.0D) + 8.0D))
-        .frame((fx, tick, progress) -> fx.dustRing(WAVE_COLOR, 0.4D + (range * progress), ringPoints, 1.0F))
-        .start();
+    Looks.wave(owner, origin, 0.4D, 0.4D + range, 7, WAVE_COLOR, FxKind.FUNCTIONAL, cause);
   }
 
   static void impactFx(Adaptation<?> owner, PlayerRef cause, Loc targetLocation) {

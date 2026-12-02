@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -106,10 +107,12 @@ public final class AshSmash extends PairAbility<AshSmash.Config> {
     }
     AxesKit.cue(this, center, AxesDeclarations.CUE_CINDER_WAVE,
         FxArgs.builder().number("radius", landed.smash().radius()).build(), FxPriority.GAMEPLAY, player,
-        () -> fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-            .ring(Particles.FLAME, landed.smash().radius(), 16, 0.1D)
-            .burst(Particles.ASH, 20, 1.2D)
-            .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 0.7F));
+        () -> {
+          GearRigs.crown(this, center, 0.5D, landed.smash().radius(), 0.9D, GearRigs.FIRE, 12, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+            .burst(Particles.ASH, 8, 1.2D)
+            .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 0.7F);
+        });
     return Outcome.INSTANT;
   }
 

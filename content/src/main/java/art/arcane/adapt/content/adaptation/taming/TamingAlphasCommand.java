@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -37,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -166,9 +168,10 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
 
   static void commandFx(Adaptation<?> owner, PlayerRef p, Loc origin) {
     GuardFx.cue(owner, origin, TamingDeclarations.CUE_COMMAND, FxArgs.EMPTY, FxPriority.COMBAT, p,
-        (FxEmitter emitter) -> emitter
-            .ring(Particles.VILLAGER_HAPPY, 1.2D, 12, 0.3D)
-            .chord(Sounds.ENTITY_WOLF_GROWL, 0.8F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.7F));
+        (FxEmitter emitter) -> {
+          NatureLooks.pawsRig(owner, origin, 0.6D, 1.6D, 18, FxKind.AESTHETIC, p);
+          emitter.chord(Sounds.ENTITY_WOLF_GROWL, 0.8F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.7F);
+        });
   }
 
   static void focusFx(Adaptation<?> owner, PlayerRef p, LivingRef pet) {

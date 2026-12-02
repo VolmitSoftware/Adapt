@@ -11,12 +11,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -86,7 +86,7 @@ public final class TailoredStride extends PairAbility<TailoredStride.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    cue(player, AgilityMoves.cue(CUE_TAILOR, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.dome(Particles.WAX_ON, 0.8D, 8));
+    cue(player, AgilityMoves.cue(CUE_TAILOR, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> MotionRigs.plating(this, player.location(), Id.minecraft("brown_wool"), false, 14, FxKind.AESTHETIC, player));
     return Outcome.INSTANT;
   }
 

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -92,9 +93,12 @@ public final class MossBloom extends PairAbility<MossBloom.Config> {
       return Outcome.MISSED;
     }
     cue(center.center(), new FxCue(Id.adapt("herbalism/moss_bloom"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter
-            .dome(Particles.SPORE_BLOSSOM_AIR, radius, 16)
-            .sound(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.7F, 0.8F));
+        (FxEmitter emitter) -> {
+          NatureLooks.creepRig(this, center.center().add(0, 0.5D, 0), 0.3D, radius, 20, NatureLooks.MOSS, FxKind.AESTHETIC,
+              player);
+          emitter.particle(Particles.SPORE_BLOSSOM_AIR, 4, 0, 0.6D, 0, radius * 0.4D, 0.01D)
+              .sound(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.7F, 0.8F);
+        });
     return Outcome.INSTANT;
   }
 

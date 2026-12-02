@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -12,7 +13,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -53,9 +53,10 @@ public final class EscapeHour extends GuardSave<EscapeHour.Config> {
         AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().durationTicks);
     attributes.applyTimed(player, getId().toString(), ARMOR_SLOT, Attributes.ARMOR,
         byLevel(getConfig().armorByLevel, use.level()), AttributeOperation.ADD_VALUE, getConfig().durationTicks);
-    cue(player.location(), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CLOUD, 0.9D, 10, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.4F));
+    cue(player.location(), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.4F);
+      ChronosCues.sandRig(this, player.location(), player, 0.4D, 1.4D);
+    });
     FxAttach trail = Fx.attach(this, player, FxCue.of(TRAIL_CUE), FxKind.AESTHETIC, player);
     if (trail.active() && !AdaptApi.scheduler().runEntity(player, trail::end, Math.max(1L, getConfig().durationTicks),
         trail::end)) {

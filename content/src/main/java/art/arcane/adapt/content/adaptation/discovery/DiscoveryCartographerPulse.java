@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -176,17 +177,12 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     Loc eye = p.eyeLocation();
     Vec3 direction = target.position().subtract(eye.position()).normalize();
     FxArgs ribbon = FxArgs.builder().vector("toward", direction).number("distance", Math.sqrt(target.distanceSquared(eye))).build();
-    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_WAYPOINT, ribbon, FxKind.AESTHETIC, p, 20, () -> timeline(p, FxKind.AESTHETIC, p)
-        .duration(20)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(24)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.ELECTRIC_SPARK, 0.5D + (progress * 4.0D), 12, 0.1D);
-          if (tick == 0) {
-            f.chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
-          }
-        })
-        .start());
+    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_WAYPOINT, ribbon, FxKind.AESTHETIC, p, 20, () -> {
+      TradeLooks.roseRig(this, p.location(), 1.3D, Math.atan2(-direction.x(), direction.z()), 30, new Rgb(170, 240, 245),
+          FxKind.AESTHETIC, p);
+      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+          .chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
+    });
     boolean beamed = MarkViews.beam(getId().toString(), "waypoint", p, target, preference(p, COLOR).color(new Rgb(45, 220, 235)), 1200);
 
     Loc lineStart = eye.add(direction.multiply(0.65D));

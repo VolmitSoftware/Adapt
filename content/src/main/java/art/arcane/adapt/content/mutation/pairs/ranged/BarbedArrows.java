@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -22,6 +23,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Swords, first ability: your arrows bleed what they hit as Bloody Blade does, and arrows on a target
@@ -43,7 +47,7 @@ public final class BarbedArrows extends PairAbility<BarbedArrows.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -76,6 +80,8 @@ public final class BarbedArrows extends PairAbility<BarbedArrows.Config> {
 
   @ConfigDescription("Arrows bleed what they hit, and hit low targets harder as Executioner's Edge does.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Milliseconds an arrow's bleed lasts at levels 1, 2 and 3.", impact = "Higher values bleed longer.")
     long[] bleedMillisByLevel = {1_000L, 1_500L, 2_000L};
     @ConfigDoc(value = "Share of Executioner's Edge's bonus arrows get at levels 1, 2 and 3.", impact = "Higher values finish low targets faster.")

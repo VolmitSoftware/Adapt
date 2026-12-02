@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -131,10 +133,12 @@ public class BlockingShieldbearersResolve extends SimpleAdaptation<BlockingShiel
     addStat(p, "blocking.shieldbearers-resolve.recoveries", 1);
     xp(p, getConfig().xpOnResolve);
     GuardFx.cue(this, p.location().add(0, 1.0D, 0), BlockingDeclarations.CUE_RESOLVE,
-        FxArgs.builder().vector("dir", p.location().direction()).build(), FxPriority.COMBAT, p, (FxEmitter fx) -> fx
-            .ring(Particles.END_ROD, 0.6D, 8, 0)
-            .burst(Particles.CRIT, 8, 0.35D)
-            .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.8F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.6F));
+        FxArgs.builder().vector("dir", p.location().direction()).build(), FxPriority.COMBAT, p, (FxEmitter fx) -> {
+          GearRigs.pop(this, p.location().add(p.location().direction().withY(0D).multiply(0.6D)).add(0, 1.0D, 0), p.location().direction(),
+              GearRigs.SHIELD, 1.0D, 10, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
+          fx.burst(Particles.CRIT, 4, 0.35D)
+              .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.8F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.6F);
+        });
   }
 
   private double getRecoverySpeed(int level) {

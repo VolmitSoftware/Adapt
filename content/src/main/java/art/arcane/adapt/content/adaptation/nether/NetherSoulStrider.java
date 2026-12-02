@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -154,10 +155,11 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
   private void applyBurst(PlayerRef p) {
     cue(p.location(), new FxCue(NetherDeclarations.Cues.SOUL_STEP, FxArgs.builder()
             .flag("burst", true).integer("ticks", getConfig().burstTicks).build()), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-            .dustRing(BURST_COLOR, 0.7D, 10, 1.0F)
-            .helix(Particles.SOUL_FIRE_FLAME, 0.45D, 1.6D, 8, 0D)
-            .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 1.3F, Sounds.BLOCK_SOUL_SAND_STEP, 0.5F, 0.8F));
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          Looks.waveRig(this, p.location(), 0.2D, 0.9D, 8, BURST_COLOR, FxKind.AESTHETIC, p);
+          fx.particle(Particles.SOUL_FIRE_FLAME, 4, 0, 0.6D, 0, 0.3D, 0.02D)
+              .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 1.3F, Sounds.BLOCK_SOUL_SAND_STEP, 0.5F, 0.8F);
+        });
     int durationTicks = getConfig().burstTicks;
     if (durationTicks <= 0) {
       return;

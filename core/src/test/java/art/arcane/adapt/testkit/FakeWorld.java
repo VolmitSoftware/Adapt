@@ -55,6 +55,7 @@ public final class FakeWorld implements WorldRef {
   private final String name;
   private final Map<BlockPos, BlockStateRef> blocks = new HashMap<>();
   private final List<Vec3> lightningStrikes = new ArrayList<>();
+  private final List<DisplayRequest> blockDisplays = new ArrayList<>();
   private final Map<BlockPos, MemoryData> blockData = new HashMap<>();
   private final Map<BlockPos, MemoryData> blockEntityData = new HashMap<>();
   private final Map<BlockPos, InventoryRef> blockInventories = new HashMap<>();
@@ -512,7 +513,17 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public BlockDisplayRef spawnBlockDisplay(Loc location, BlockStateRef block, Consumer<BlockDisplayRef> prepare) {
+    blockDisplays.add(new DisplayRequest(location, block));
     return null;
+  }
+
+  /** Every block display asked for, in order; none is spawned. */
+  public List<DisplayRequest> blockDisplays() {
+    return List.copyOf(blockDisplays);
+  }
+
+  /** A block display requested at {@code location} showing {@code block}. */
+  public record DisplayRequest(Loc location, BlockStateRef block) {
   }
 
   @Override

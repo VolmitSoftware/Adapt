@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -100,10 +100,11 @@ public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
     });
     AxesKit.cue(this, impact, AxesDeclarations.CUE_BOUNCE, FxArgs.builder()
             .number("x", aim.x() - impact.x()).number("y", aim.y() - impact.y()).number("z", aim.z() - impact.z()).build(),
-        FxPriority.COMBAT, player, () -> fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .line(Particles.CRIT, target.location().x(), target.location().y() + target.height() * 0.5D,
-                target.location().z(), 8)
-            .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.7F, 1.2F));
+        FxPriority.COMBAT, player, () -> {
+          GearRigs.streak(this, impact, target.location().add(0D, target.height() * 0.5D, 0D).position(), GearRigs.STEEL, 0.07D, 7,
+              FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.7F, 1.2F);
+        });
     return Outcome.INSTANT;
   }
 

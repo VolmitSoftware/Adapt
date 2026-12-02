@@ -7,13 +7,13 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -71,9 +71,10 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
     player.setVelocity(push.withY(lift));
     player.setFallDistance(0F);
     ExcavationFidelity.cue(this, at, "ground_heave", FxArgs.builder().number("height", height).build(),
-        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
-            .ring(Particles.CLOUD, 1.2D, 12, 0.1D)
-            .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.7F));
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> {
+          TradeLooks.heaveRig(this, at, 0.3D, 1.4D, 0.3D, TradeLooks.ground(at), 12, FxKind.FUNCTIONAL, player);
+          fx.sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.7F);
+        });
     return Outcome.INSTANT;
   }
 

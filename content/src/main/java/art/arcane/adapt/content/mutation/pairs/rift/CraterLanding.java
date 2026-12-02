@@ -142,8 +142,7 @@ public final class CraterLanding extends PairAbility<CraterLanding.Config> {
         continue;
       }
       cue(crater, new FxCue(CLOD, RiftCues.path(crater, aim)), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> cueFx
-          .line(Particles.ASH, aim.x() - crater.x(), aim.y() - crater.y(), aim.z() - crater.z(), 4 + (2 * landed)));
+          (FxEmitter cueFx) -> RiftCues.clodRig(this, crater, aim, player));
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead()) {
           AbilityDamage.deal(target, damage, player);

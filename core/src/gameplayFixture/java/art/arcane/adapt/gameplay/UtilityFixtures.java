@@ -71,7 +71,7 @@ public final class UtilityFixtures {
                     }
                 }
             }
-            case "utility-chalk" -> Fixtures.give(actor, ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE));
+            case "utility-chalk" -> Fixtures.give(actor, ChalkWandItem.create(ChalkWandItem.Mode.LINE));
             case "utility-elevator" -> {
                 Fixtures.set(world, 2, 99, 0, "air");
                 Fixtures.set(world, 2, 98, 0, "stone");

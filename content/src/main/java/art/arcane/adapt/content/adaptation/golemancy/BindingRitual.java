@@ -20,6 +20,7 @@ final class BindingRitual {
   private final AtomicReference<ItemRef> core;
   private final AtomicBoolean finished = new AtomicBoolean();
   private volatile FxTimeline timeline;
+  private volatile RitualLooks.Look look = RitualLooks.Look.NONE;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
 
@@ -48,8 +49,9 @@ final class BindingRitual {
     return anchor;
   }
 
-  void attach(FxTimeline started) {
+  void attach(FxTimeline started, RitualLooks.Look shown) {
     timeline = started;
+    look = shown;
   }
 
   void pulsed(long nowMillis) {
@@ -76,6 +78,7 @@ final class BindingRitual {
     if (local != null) {
       local.cancel();
     }
+    look.end();
     return true;
   }
 

@@ -43,7 +43,7 @@ class FineChalkTest {
     craft.learn("architect", "architect/chalk_line", 1, ArchitectChalkLine.class);
     base = reach();
 
-    click(Forging.mark(ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE), 20));
+    click(Forging.mark(ChalkWandItem.create(ChalkWandItem.Mode.LINE), 20));
 
     assertThat(reach()).isEqualTo(base + 8D);
   }
@@ -54,7 +54,7 @@ class FineChalkTest {
     craft.learn("architect", "architect/chalk_line", 1, ArchitectChalkLine.class);
     base = reach();
 
-    click(ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE));
+    click(ChalkWandItem.create(ChalkWandItem.Mode.LINE));
 
     assertThat(reach()).isEqualTo(base);
   }
@@ -64,7 +64,7 @@ class FineChalkTest {
     craft.ability(AbilitySlot.THIRD, 1, FineChalk.class);
     craft.learn("architect", "architect/chalk_line", 1, ArchitectChalkLine.class);
     base = reach();
-    click(Forging.mark(ChalkWandItem.create(ChalkWandItem.Tool.STRAIGHTEDGE), 20));
+    click(Forging.mark(ChalkWandItem.create(ChalkWandItem.Mode.LINE), 20));
 
     craft.bench.player.holding(CraftingBench.item("stone"));
     craft.bench.adapt.post(new PlayerItemHeldEvent(craft.bench.player, 1, 0));

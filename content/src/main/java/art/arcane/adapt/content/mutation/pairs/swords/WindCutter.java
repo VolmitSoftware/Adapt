@@ -1,11 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -82,8 +82,9 @@ public final class WindCutter extends PairAbility<WindCutter.Config> {
       return Outcome.MISSED;
     }
     if (!FidelityKit.shock(player.location(), getConfig().radius, 0.5D, 6, player)) {
+      GearRigs.slash(this, player.location().add(0D, 0.8D, 0D), Vec3.UP, player.location().direction(), getConfig().radius, 300D, 200D, GearRigs.CLOUD,
+          8, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
       fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .ring(Particles.GUST, getConfig().radius, 12, 0.5D)
           .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.2F);
     }
     return Outcome.INSTANT;

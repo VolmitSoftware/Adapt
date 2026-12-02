@@ -9,13 +9,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -104,8 +104,9 @@ public final class BlazeStride extends PairAbility<BlazeStride.Config> {
     }
     AxeFidelity.cue(this, player, NetherDeclarations.Cues.BLAZE_HEELS,
         FxArgs.builder().integer("plates", plates.armor).build(), FxPriority.TRAIL, FxKind.FUNCTIONAL, player,
-        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.FUNCTIONAL, player)
-        .ring(Particles.FLAME, 0.6D, 6 + plates.armor, 0D));
+        () -> ElementLooks.flamesRig(this, player.location(), 0.6D, 0.3D + plates.armor * 0.05D, false, 10, FxKind.FUNCTIONAL,
+            player));
+
     return Outcome.INSTANT;
   }
 

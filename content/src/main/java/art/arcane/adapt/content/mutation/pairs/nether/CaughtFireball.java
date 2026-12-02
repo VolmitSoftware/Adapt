@@ -9,13 +9,13 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -31,6 +32,8 @@ import art.arcane.adapt.platform.value.Vec3;
  * caught in a Stasis Field, giving you time to punch it back.
  */
 public final class CaughtFireball extends PairAbility<CaughtFireball.Config> {
+  private static final Rgb CAUGHT = new Rgb(232, 200, 120);
+
   public CaughtFireball(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
   }
@@ -61,7 +64,8 @@ public final class CaughtFireball extends PairAbility<CaughtFireball.Config> {
     if (TimePort.current().entitiesAvailable() && TimePort.current().scale(fireball, 0D, frozen)) {
       cue(fireball.location(), new FxCue(NetherDeclarations.Cues.CAUGHT_FIREBALL, FxArgs.builder()
               .integer("ticks", frozen).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
-          (FxEmitter fx) -> fx.ring(Particles.END_ROD, 0.8D, 12, 0D));
+          (FxEmitter fx) -> Looks.gatherRig(this, fireball.location().add(0D, -0.6D, 0D), 0.7D, 1.2D, frozen, CAUGHT,
+              FxKind.FUNCTIONAL, use.player()));
       return Outcome.lasting(fireball, frozen);
     }
     Vec3 flight = fireball.velocity();
@@ -75,9 +79,10 @@ public final class CaughtFireball extends PairAbility<CaughtFireball.Config> {
         fireball.setVelocity(flight);
       }
     }, ticks);
+    Looks.gather(this, fireball.location().add(0D, -0.6D, 0D), 0.7D, 1.2D, ticks, CAUGHT, FxKind.FUNCTIONAL, use.player());
     fx(fireball.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .ring(Particles.END_ROD, 0.8D, 12, 0D)
         .sound(Sounds.BLOCK_BELL_RESONATE, 0.5F, 1.6F);
+
     return Outcome.lasting(fireball, ticks);
   }
 

@@ -5,14 +5,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
+import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,8 +78,8 @@ public final class StompHarvest extends PairAbility<StompHarvest.Config> {
     }
     double radius = byLevel(getConfig().radiusByLevel, use.level());
     if (!ExcavationFidelity.shock(center.center(), radius, 0.3D, 8, player)) {
-      fx(center.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .ring(Particles.COMPOSTER, radius, 16, 0.1D);
+      NatureLooks.sprouts(this, center.center().add(0, -0.5D, 0), 0.3D, radius, 14, null, NatureLooks.GRASS,
+          FxKind.AESTHETIC, player);
     }
     return Outcome.INSTANT;
   }

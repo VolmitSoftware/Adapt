@@ -13,6 +13,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +61,9 @@ public final class BookShot extends PairAbility<BookShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || e.projectile() == null || getActiveLevel(player) <= 0
+    if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef shot)
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || !ShotFilter.projectile(getConfig().projectiles, shot)
+        || getActiveLevel(player) <= 0
         || EnchantingPairKit.bookHand(player, false, true) == null) {
       return;
     }
@@ -167,5 +171,9 @@ public final class BookShot extends PairAbility<BookShot.Config> {
     double punchPerLevel = 0.5D;
     @ConfigDoc(value = "Chance each lent Looting level adds one more drop.", impact = "Higher values give more drops.")
     double lootingChance = 0.5D;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.ANY);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
   }
 }

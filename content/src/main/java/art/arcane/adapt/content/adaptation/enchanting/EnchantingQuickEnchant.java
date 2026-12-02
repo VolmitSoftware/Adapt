@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -183,8 +184,8 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.ENCHANT, (0.8D * (1.0D - progress)) + 0.1D, 1.4D, 3, progress * Math.PI * 2.0D);
           if (tick == 0) {
+            Looks.gatherRig(this, p.location(), 0.9D, 1.4D, 8, f.color(), FxKind.AESTHETIC, p);
             f.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 1.0F, 1.7F);
           }
           if ((tick & 1) == 0) {

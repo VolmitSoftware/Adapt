@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -44,6 +45,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config> {
   public static final Id ID = Id.adapt("tragoul/soul_siphon");
@@ -111,10 +113,11 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
     Loc attackerChest = attacker.location().add(0, 1.2D, 0);
     TragoulCues.play(owner, victimLocation.add(0, 1.0D, 0), TragOulDeclarations.CUE_SIPHON,
         TragoulCues.toward(victimLocation.add(0, 1.0D, 0), attackerChest).entity("to", attacker.uuid()).build(),
-        FxPriority.COMBAT, attacker, (FxEmitter fx) -> fx
-            .particle(Particles.SOUL, 3, 0, 0, 0, 0.15D, 0.02D)
-            .line(Particles.SOUL, attackerChest.x(), attackerChest.y(), attackerChest.z(), 4)
-            .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.4F));
+        FxPriority.COMBAT, attacker, (FxEmitter fx) -> {
+          Looks.tetherRig(owner, victimLocation.add(0, 1.0D, 0), attackerChest, 8, Rgb.of(0x5EC8D0), FxKind.AESTHETIC,
+              attacker);
+          fx.particle(Particles.SOUL, 3, 0, 0, 0, 0.15D, 0.02D).sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.4F);
+        });
   }
 
   @ConfigDescription("Every valid damage source attributed to you heals you for part of its final damage, capped per second.")

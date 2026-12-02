@@ -2622,11 +2622,11 @@ description = "自身燃烧时点燃 2,500 个近战攻击者"
 
 [adapt.advancement.challenge_nether_mason_1k]
 title = "下界石匠"
-description = "在下界开采 1,000 个下界岩、玄武岩或黑石方块"
+description = "开采 1,000 个下界岩、玄武岩或黑石方块"
 
 [adapt.advancement.challenge_nether_mason_25k]
 title = "玄武岩破碎者"
-description = "在下界开采 25,000 个下界岩、玄武岩或黑石方块"
+description = "开采 25,000 个下界岩、玄武岩或黑石方块"
 
 [adapt.advancement.challenge_nether_strider_500]
 title = "炽足兽骑手"
@@ -3270,6 +3270,7 @@ lore2 = "每分钟补充次数"
 lore = ["从潜影盒和收纳袋自动补充手持物品", "每分钟补充次数"]
 
 [adapt.architect.steady_hands]
+usage = "在悬空处放置方块时潜行"
 name = "稳健之手"
 description = "在悬空处搭桥时不受击退，摔落更轻，节奏更稳。"
 lore1 = "搭桥时免疫击退"
@@ -3277,9 +3278,9 @@ lore2 = "额外安全下落高度（方块）"
 lore = ["搭桥时免疫击退", "额外安全下落高度（方块）"]
 
 [adapt.architect.chalk_line]
-usage = "潜行并点击空气，清除手中法杖的辅助线"
+usage = "手持粉笔杖切换副手以更换模式，潜行时反向切换；潜行并点击空气以清除"
 name = "粉笔辅助线"
-description = "合成粉笔杖，以直线、折线、圆和弧绘制方块辅助线。1 级解锁直线，2 级折线，3 级圆，4 级弧。"
+description = "制作一根粉笔杖，可将方块辅助线画成直线、折线、圆、弧、球体和方框；以及一把卷尺，显示两个方块之间的距离和尺寸。1 级解锁粉笔杖的直线与折线模式和卷尺，2 级解锁圆、弧、球体和立方体。"
 lore1 = "新工具配方会出现在原版配方书中"
 lore = ["新工具配方会出现在原版配方书中"]
 requires_level = "需要的粉笔辅助线等级"
@@ -3297,26 +3298,45 @@ invalid_shape = "这些点无法构成所需形状"
 guide_too_large = "该辅助线产生的标记数量过多"
 guide_out_of_bounds = "该辅助线将超出本世界的建造高度范围"
 invalid_plan = "工具无法保存所选辅助线"
+length = "{length} 格"
+radius = "半径 {radius}"
+size = "{size}，{volume} 格"
+measure = "{distance} 格  dx {dx} dy {dy} dz {dz}  {size}，{volume} 格"
+tape_start = "已设置卷尺起点"
+no_guide = "没有可测量的粉笔辅助线"
 
 [adapt.architect.chalk_line.tool]
 clear = "潜行并点击空气可清除该工具的方案"
-persistent = "保存的辅助线不会限时消失"
+modes = "切换副手进入下一模式，潜行时反向"
+wand_name = "粉笔杖（{mode}）"
 
-[adapt.architect.chalk_line.tool.straightedge]
-name = "粉笔直尺"
+[adapt.architect.chalk_line.tool.tape]
+name = "卷尺"
+usage = "点击两个方块；对空气右击可测量你的粉笔辅助线"
+
+[adapt.architect.chalk_line.mode.line]
+name = "直线"
 usage = "左击设置起点；右击设置终点"
 
-[adapt.architect.chalk_line.tool.polyline]
-name = "粉笔折线杖"
+[adapt.architect.chalk_line.mode.polyline]
+name = "折线"
 usage = "左击设置起点；右击添加顶点"
 
-[adapt.architect.chalk_line.tool.compass]
-name = "粉笔圆规"
+[adapt.architect.chalk_line.mode.circle]
+name = "圆"
 usage = "左击表面设置圆心；右击确定半径"
 
-[adapt.architect.chalk_line.tool.arc_bow]
-name = "粉笔弧弓"
+[adapt.architect.chalk_line.mode.arc]
+name = "弧"
 usage = "左击设置起点；右击设置途经点和终点"
+
+[adapt.architect.chalk_line.mode.sphere]
+name = "球体"
+usage = "左击设置球心；右击确定半径"
+
+[adapt.architect.chalk_line.mode.cube]
+name = "立方体"
+usage = "左击设置一个角；右击设置对角"
 
 [adapt.architect.demolition]
 name = "石匠橡皮擦"
@@ -3873,6 +3893,7 @@ name = "矿石重铸"
 description = "用基础材料重新合成矿石！"
 
 [adapt.crafting.leather]
+usage = "手持腐肉右键点击营火"
 name = "皮革合成"
 description = "用腐肉制作皮革"
 
@@ -5652,15 +5673,16 @@ lore1 = "抵消火焰伤害的几率"
 lore = ["抵消火焰伤害的几率"]
 
 [adapt.nether.lava_walker]
+usage = "走上熔岩；潜行以下沉"
 name = "熔岩行走"
-description = "在下界以饥饿值为代价踏过岩浆。"
+description = "以饥饿值为代价踏过岩浆。"
 lore1 = "熔岩行走速度"
 lore2 = "每次推动的饥饿值消耗"
 lore = ["熔岩行走速度", "每次推动的饥饿值消耗"]
 
 [adapt.nether.ghast_ward]
 name = "恶魂防护"
-description = "在下界更能抵御恶魂火球和凋灵骷髅的远程攻击。"
+description = "更能抵御恶魂火球和凋灵骷髅的远程攻击。"
 lore1 = "恶魂弹射物伤害减免"
 lore2 = "爆炸伤害减免"
 lore3 = "凋灵骷髅箭矢伤害减免"
@@ -5697,7 +5719,7 @@ lore = ["攻击者燃烧时间", "自身燃烧时的额外火焰伤害"]
 
 [adapt.nether.netherrack_mason]
 name = "下界岩石匠"
-description = "在下界更快地挖掘下界岩、玄武岩和黑石，偶尔获得额外掉落。"
+description = "更快地挖掘下界岩、玄武岩和黑石，偶尔获得额外掉落。"
 lore1 = "挖掘速度档位"
 lore2 = "额外掉落概率"
 lore = ["挖掘速度档位", "额外掉落概率"]
@@ -5711,11 +5733,11 @@ lore = ["炽足兽速度等级", "熔岩上下骑的救援半径"]
 
 [adapt.nether.crimson_feast]
 name = "绯红盛宴"
-description = "可以食用下界菌类和诡异植物，在下界吃任何食物都能获得抗火。"
+description = "可以食用下界菌类和诡异植物，吃任何食物都能获得抗火。"
 lore1 = "每株植物恢复的食物"
 lore2 = "每株植物的饱和度"
-lore3 = "下界进食后的抗火效果"
-lore = ["每株植物恢复的食物", "每株植物的饱和度", "下界进食后的抗火效果"]
+lore3 = "每餐抗火"
+lore = ["每株植物恢复的食物", "每株植物的饱和度", "每餐抗火"]
 
 [adapt.nether.ashwalker]
 name = "灰烬行者"
@@ -5831,6 +5853,15 @@ description = "破坏石头会叠加短暂的伤害抗性。"
 lore1 = "开采石质方块以叠加石肤"
 lore2 = "抗性最高等级"
 lore = ["开采石质方块以叠加石肤", "抗性最高等级"]
+
+[adapt.pickaxe.glow_miner]
+name = "辉光矿工"
+description = "佩戴金头盔时，附近的矿石会发出仅你可见的光。"
+usage = "佩戴金头盔"
+lore1 = "发光范围（格），随采矿等级提升"
+lore2 = "每级采矿增加的范围"
+lore3 = "煤和铜发微光，铁中等，金明亮，钻石最亮"
+lore = ["发光范围（格），随采矿等级提升", "每级采矿增加的范围", "煤和铜发微光，铁中等，金明亮，钻石最亮"]
 
 [adapt.ranged.arrow_recovery]
 name = "箭矢回收"
@@ -6315,6 +6346,12 @@ quip = "矮人会骄傲的。大概。"
 unlock_quip_1 = "岩与石，深入骨髓"
 unlock_quip_2 = "幸好你一直在挖"
 
+[adapt.skill.pickaxe.group]
+mining = "采掘"
+yield = "产出"
+senses = "感知"
+upkeep = "保养"
+
 [adapt.skill.ranged]
 name = "远程"
 icon = "🏹"
@@ -6540,6 +6577,7 @@ lore1 = "潜行速度加成"
 lore = ["潜行速度加成"]
 
 [adapt.stealth.ender_veil]
+usage = "注视末影人时潜行"
 name = "末影面纱"
 description = "注视末影人也不会激怒它们，无需南瓜。"
 lore1 = "你潜行时末影人无视你"
@@ -15766,6 +15804,10 @@ description = ["“时间炸弹”适应能力的经验获取调整。"]
 [adapt.config.fields.adaptations.chronos.time_bomb.xpPerLevel]
 label = "每级经验"
 description = ["“时间炸弹”适应能力的经验获取调整。"]
+
+[adapt.config.fields.adaptations.chronos.time_bomb.thrownVelocity]
+label = "投掷速度"
+description = ["炸弹离手时的速度（每刻方块数）；1.5 与雪球相同。"]
 
 [adapt.config.fields.adaptations.chronos.time_bottle.playerPreferences]
 label = "玩家偏好"
@@ -26115,6 +26157,82 @@ description = ["施加的抗性提升效果持续时间（刻）。", "效果：
 label = "最大效果等级"
 description = ["此适应能力可达到的最大抗性提升效果等级。", "效果：值越高，满层时伤害减免越强。"]
 
+[adapt.config.fields.adaptations.pickaxe.glow_miner.playerPreferences]
+label = "玩家偏好"
+description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.enabled]
+label = "启用"
+description = ["启用或禁用此功能。", "效果：设为 false 可在不卸载文件的情况下禁用此功能。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.permanent]
+label = "永久"
+description = ["购买此适应能力后禁止玩家正常遗忘。", "效果：首次购买仍使用配置的消耗并需要确认；管理员绕过可能会将其降低，且不返还。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showParticles]
+label = "显示粒子"
+description = ["显示此适应能力的粒子效果。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.showSounds]
+label = "播放音效"
+description = ["播放此适应能力的音效。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.baseCost]
+label = "基础消耗"
+description = ["学习此适应能力时使用的基础知识消耗。", "效果：值越高，每一级消耗的知识越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.costFactor]
+label = "消耗系数"
+description = ["应用于更高适应能力等级的缩放系数。", "效果：值越高，每级之间的消耗增长越快。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLevel]
+label = "最高等级"
+description = ["玩家在此适应能力上可达到的最高等级。", "效果：值越高，可提升的等级越多；值越低，成长上限越早到达。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.initialCost]
+label = "初始消耗"
+description = ["购买 1 级所需的知识消耗。", "效果：值越高，解锁第一级越昂贵。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.requires]
+label = "前置要求"
+description = ["玩家必须已学习的适应能力，每项写作 adaptationId:level。", "效果：在列出的每项适应能力都达到对应等级之前，无法学习或升级此适应能力；学习此适应能力期间，这些适应能力也无法遗忘到低于该等级。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeBase]
+label = "基础范围"
+description = ["采矿等级为 0 时的发光范围（格）。", "效果：值越高，一开始就能照亮更远的矿石。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangePerSkillLevel]
+label = "每技能等级范围"
+description = ["每个采矿技能等级增加的范围（格）。", "效果：值越高，范围随技能增长得越快。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.rangeMax]
+label = "最大范围"
+description = ["最大发光范围（格）；超过 24 的值按 24 计算。", "效果：值越高，能照亮更远的矿石，但每次扫描读取的方块越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.maxLights]
+label = "最大光源数"
+description = ["单个玩家同时可见的私有光源方块上限；超过 256 的值按 256 计算。", "效果：值越高，照亮的矿石面越多，但发送的方块更新也越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.blockReadsPerTick]
+label = "每刻方块读取数"
+description = ["每刻为单个玩家扫描读取的世界方块上限；超过 8192 的值按 8192 计算。", "效果：值越高，扫描完成越快，但每刻占用的服务器时间越多。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.dimLight]
+label = "微光"
+description = ["煤矿石、铜矿石和下界石英矿石的光照等级。", "效果：值越高，常见矿石发光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.mediumLight]
+label = "中等光"
+description = ["铁矿石、红石矿石和青金石矿石的光照等级。", "效果：值越高，中级矿石发光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brightLight]
+label = "亮光"
+description = ["金矿石和下界金矿石的光照等级。", "效果：值越高，金矿石发光越亮。"]
+
+[adapt.config.fields.adaptations.pickaxe.glow_miner.brilliantLight]
+label = "璀璨光"
+description = ["钻石矿石、绿宝石矿石和远古残骸的光照等级。", "效果：值越高，最稀有的矿石发光越亮。"]
+
 [adapt.config.fields.adaptations.pickaxe.tunnel_bore.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26299,6 +26417,14 @@ description = ["玩家必须已学习的适应能力，每项写作 adaptationId
 label = "命中概率"
 description = ["“箭矢回收”适应能力的触发概率。", "效果：添加或移除条目可控制包含哪些值。"]
 
+[adapt.config.fields.adaptations.ranged.recovery.launchers]
+label = "发射器"
+description = ["其适用的弓、弩等发射器的物品 ID 或 #标签，包括模组物品；* 表示全部。", "效果：只有列表中的发射器射出的弹射才会触发；激流三叉戟永不触发。"]
+
+[adapt.config.fields.adaptations.ranged.recovery.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.fetch_shot.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26362,6 +26488,10 @@ description = ["一次弹射物命中转移的掉落物实体最大数量。", "
 [adapt.config.fields.adaptations.ranged.fetch_shot.maxTargetFxPerActivation]
 label = "每次触发最大目标特效数"
 description = ["获得单独轨迹效果的成功拾取最大数量。", "效果：值越低，粒子和音效发送越少；绝对上限为 8。"]
+
+[adapt.config.fields.adaptations.ranged.fetch_shot.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.floaters.playerPreferences]
 label = "玩家偏好"
@@ -26431,6 +26561,10 @@ description = ["应用于“浮空射击”适应能力的最大上限。"]
 label = "触发时技能经验"
 description = ["“浮空射击”适应能力的经验获取调整。"]
 
+[adapt.config.fields.adaptations.ranged.floaters.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.force.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26479,6 +26613,10 @@ description = ["控制“强力射击”适应能力的挑战：远距离射击�
 label = "速度系数"
 description = ["应用于“强力射击”适应能力的缩放倍率。"]
 
+[adapt.config.fields.adaptations.ranged.force.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.heartseeker.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26523,9 +26661,13 @@ description = ["玩家必须已学习的适应能力，每项写作 adaptationId
 label = "忽略被动生物"
 description = ["将被动和中立生物排除在目标锁定、自动连锁和追踪箭伤害之外。", "效果：启用时，普通无辅助的箭矢命中不受影响。"]
 
-[adapt.config.fields.adaptations.ranged.heartseeker.lockRange]
-label = "锁定范围"
-description = ["拉弓时可锁定生物的最大距离。", "效果：值越高，可从更远处锁定目标。"]
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeStart]
+label = "锁定范围起始值"
+description = ["1 级时拉弓可锁定生物的距离。", "效果：值越高，低等级时可从更远处锁定目标。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.lockRangeEnd]
+label = "锁定范围结束值"
+description = ["满级时拉弓可锁定生物的距离。", "效果：值越高，高等级时可从更远处锁定目标。"]
 
 [adapt.config.fields.adaptations.ranged.heartseeker.lockTimeoutMillis]
 label = "锁定超时（毫秒）"
@@ -26635,6 +26777,14 @@ description = ["追踪射击被接受时获得的经验。", "效果：值越高
 label = "每次命中经验"
 description = ["追踪箭每次命中获得的经验。", "效果：值越高，命中的追踪攻击奖励越多。"]
 
+[adapt.config.fields.adaptations.ranged.heartseeker.launchers]
+label = "发射器"
+description = ["其适用的弓、弩等发射器的物品 ID 或 #标签，包括模组物品；* 表示全部。", "效果：只有列表中的发射器射出的弹射才会触发；激流三叉戟永不触发。"]
+
+[adapt.config.fields.adaptations.ranged.heartseeker.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.heavy_draw.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26695,6 +26845,10 @@ description = ["重矢强弓适应能力满级时的额外伤害比例。", "效
 label = "每次重击命中经验"
 description = ["“重矢强弓”适应能力的经验获取调整。"]
 
+[adapt.config.fields.adaptations.ranged.heavy_draw.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.lunge_shot.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26739,6 +26893,10 @@ description = ["玩家必须已学习的适应能力，每项写作 adaptationId
 label = "系数"
 description = ["应用于“反冲射击”适应能力的缩放倍率。"]
 
+[adapt.config.fields.adaptations.ranged.lunge_shot.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
+
 [adapt.config.fields.adaptations.ranged.piercing.playerPreferences]
 label = "玩家偏好"
 description = ["此适应能力玩家偏好的服务器默认值和允许的选项。", "效果：每个已注册的控件都可单独锁定或限制，不会改变其他玩家已保存的选择。"]
@@ -26778,6 +26936,10 @@ description = ["购买 1 级所需的知识消耗。", "效果：值越高，解
 [adapt.config.fields.adaptations.ranged.piercing.requires]
 label = "前置要求"
 description = ["玩家必须已学习的适应能力，每项写作 adaptationId:level。", "效果：在列出的每项适应能力都达到对应等级之前，无法学习或升级此适应能力；学习此适应能力期间，这些适应能力也无法遗忘到低于该等级。"]
+
+[adapt.config.fields.adaptations.ranged.piercing.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.pinning_shot.playerPreferences]
 label = "玩家偏好"
@@ -26874,6 +27036,10 @@ description = ["“钉缚射击”适应能力使用的持续时间或时间间�
 [adapt.config.fields.adaptations.ranged.pinning_shot.xpOnProc]
 label = "触发时经验"
 description = ["“钉缚射击”适应能力的经验获取调整。"]
+
+[adapt.config.fields.adaptations.ranged.pinning_shot.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.playerPreferences]
 label = "玩家偏好"
@@ -27010,6 +27176,10 @@ description = ["“反弹箭”适应能力的经验获取调整。"]
 [adapt.config.fields.adaptations.ranged.ricochet_bolt.applyToAllProjectiles]
 label = "应用于所有弹射物"
 description = ["允许反弹效果作用于投掷物（雪球、鸡蛋、珍珠、药水、附魔之瓶），使所有支持的玩家弹射物都能反弹。", "效果：true 时为大多数玩家投掷的弹射物启用通用反弹。"]
+
+[adapt.config.fields.adaptations.ranged.ricochet_bolt.projectiles]
+label = "弹射物"
+description = ["其适用的弹射物的实体或物品 ID 或 #标签，例如 minecraft:trident 或 #minecraft:arrows；* 表示全部。", "效果：只改变列表中的弹射物；药箭和光灵箭保留其效果。"]
 
 [adapt.config.fields.adaptations.ranged.trajectory_sight.playerPreferences]
 label = "玩家偏好"
@@ -27190,6 +27360,10 @@ description = ["轨迹分段开始缩减时的周期任务负载百分比。", "
 [adapt.config.fields.adaptations.ranged.trajectory_sight.previewHighLoadSegmentScale]
 label = "预览高负载分段缩放"
 description = ["启用高负载削减后应用的分段缩放。", "效果：值越低，负载峰值期间越激进地降低轨迹计算开销。"]
+
+[adapt.config.fields.adaptations.ranged.trajectory_sight.launchers]
+label = "发射器"
+description = ["其适用的弓、弩等发射器的物品 ID 或 #标签，包括模组物品；* 表示全部。", "效果：只有列表中的发射器射出的弹射才会触发；激流三叉戟永不触发。"]
 
 [adapt.config.fields.adaptations.ranged.webshot.playerPreferences]
 label = "玩家偏好"
@@ -34245,6 +34419,7 @@ weighted = "重刃"
 keen = "锋锐"
 
 [adapt.upgrade.axes.timberfall]
+usage = "潜行并用斧破坏原木"
 name = "伐木倾倒"
 description = "一挥即可砍倒整棵树，连同树叶，直接进入物品栏。"
 lore1 = "每次挥砍伐倒的原木"
@@ -34259,6 +34434,7 @@ lore2 = "扇形伤害，占你这一击的比例"
 lore3 = "每层护甲削减"
 
 [adapt.upgrade.axes.worldsplitter]
+usage = "手持斧头左键点击空气"
 name = "裂地者"
 description = "掷出的斧头砸向落地处的地面，然后穿过沿途一切飞回。"
 lore1 = "投掷伤害，近战伤害的倍数"
@@ -34312,6 +34488,7 @@ lore2 = "漂浮等级"
 lore3 = "每个目标的再次困缚冷却时间"
 
 [adapt.upgrade.ranged.trueflight]
+usage = "看着生物时拉弓"
 name = "必中之矢"
 description = "锁定的箭会弯向目标，弹跳箭可继续弹射，齐射能同时锁定多个目标。"
 lore1 = "锁定距离"
@@ -34332,6 +34509,7 @@ name = "缚网箭"
 name = "弹射箭"
 
 [adapt.upgrade.blocking.mirror_guard]
+usage = "在攻击命中前一刻举起盾牌"
 name = "镜面守护"
 description = "精准格挡可抵消攻击并将其反弹，无论近战还是弹射物。"
 lore1 = "举盾后的时机窗口"
@@ -34347,6 +34525,7 @@ lore3 = "墙体持续时间"
 lore4 = "墙体冷却时间"
 
 [adapt.upgrade.blocking.tempered_aegis]
+usage = "疾跑跳跃时举起盾牌"
 name = "淬炼神盾"
 description = "格挡真正敌人的攻击可修复盾牌和护甲，斧头无法使你的盾牌失效，疾跑跳跃盾击可猛撞敌人。"
 lore1 = "每次格挡修复的盾牌耐久"
@@ -34435,6 +34614,7 @@ lore2 = "瘟疫扩散半径"
 lore3 = "计入新星伤害的尸体生命值"
 
 [adapt.upgrade.tragoul.deathless]
+usage = "手持骨头潜行并右键点击召唤一个；手持骨头潜行并右键点击仆从可切换其角色"
 name = "不死之身"
 description = "骨头吸收攻击，免死后剩 1 点生命值，骷髅仆从会为你而起。"
 lore1 = "每块骨骸吸收的伤害"
@@ -34571,6 +34751,7 @@ lore4 = "延后的单次伤害比例"
 lore5 = "获救后的生命上限"
 
 [adapt.upgrade.chronos.time_lord]
+usage = "手持时钟，潜行并右键点击爆炸坑"
 name = "时间领主"
 description = "时光之瓶储存更多，光环加速作物和工作站，增益持续更久，时钟可修复爆炸破坏。"
 lore1 = "瓶子容量"
@@ -34587,6 +34768,7 @@ restore_drops_missing = "部分掉落物已不见"
 restore_protected = "你不能在这里建造"
 
 [adapt.upgrade.chronos.frozen_moment]
+usage = "手持紫水晶碎片潜行 + 右键点击。"
 name = "凝固瞬间"
 description = "可投掷的停滞领域，你在其中的攻击会定身目标。"
 lore1 = "领域半径"
@@ -34596,6 +34778,7 @@ lore4 = "投掷冷却时间"
 lore5 = "领域结束后的间隔"
 
 [adapt.upgrade.pickaxe.motherlode]
+usage = "潜行并挖掘矿石"
 name = "主矿脉"
 description = "整条矿脉一次挖掉并自动冶炼，额外掉落一块矿石，刷怪笼会连同其中的生物一起掉落。"
 lore1 = "矿脉范围"
@@ -34632,6 +34815,7 @@ worn = "镐已磨损"
 protected = "在受保护的地面停止"
 
 [adapt.upgrade.excavation.landshaper]
+usage = "潜行挖掘以下挖竖井；手持铲子潜行并右键点击地面以重击"
 name = "塑地者"
 description = "在松软地面上开出平面或竖井，猛击出一道土墙，并用平整标桩平整地面。"
 lore1 = "每次挖掘周围挖出的方块"
@@ -34676,6 +34860,7 @@ lore2 = "每次播种种下的种子数"
 lore3 = "每个生长阶段消耗的饥饿值"
 
 [adapt.upgrade.herbalism.harvest_moon]
+usage = "手持锄头右键点击作物。"
 name = "丰收之月"
 description = "一次收割并重新种满整片田地，你在附近时稻草人会照料作物。"
 lore1 = "田地半径"
@@ -34702,11 +34887,11 @@ lore1 = "建筑师之杖的面尺寸"
 lore2 = "每次粉笔填充方块数"
 lore3 = "最大粉笔圆半径"
 lore4 = "粉笔墙高度"
-lore5 = "已解锁的实心圆盘填充"
+lore5 = "已解锁实心填充"
 overcharge = "每次填充方块数"
 shape = "粉笔填充形状"
 shape_outline = "轮廓"
-shape_disc = "实心圆盘"
+shape_disc = "实心"
 shape_wall = "墙"
 built = "已放置 {placed}"
 stopped_protected = "已放置 {placed}，在受保护方块处停止"
@@ -34814,6 +34999,7 @@ lore5 = "每本砂轮附魔书消耗的经验等级"
 library_needs = "需要一本书和 {levels} 级"
 
 [adapt.upgrade.enchanting.fate_weaver]
+usage = "潜行并右键点击附魔台"
 name = "命运编织者"
 description = "查看所有附魔选项，并以更高的书架力量重新随机。"
 lore1 = "选项强度提升"
@@ -34821,6 +35007,7 @@ lore2 = "每次重选消耗青金石"
 lore3 = "重选冷却时间"
 
 [adapt.upgrade.enchanting.soulforged]
+usage = "手持物品，潜行并右键点击铁砧以链接；潜行并左键点击附魔台以升华"
 name = "灵魂锻造"
 description = "链接的装备在死亡后保留，随你获得经验而成长，摆脱诅咒，并突破等级上限。"
 lore1 = "死亡时保留的经验等级"
@@ -35023,7 +35210,7 @@ protected = "你不能在这里建造"
 
 [adapt.upgrade.nether.hellwalker]
 name = "地狱行者"
-description = "在下界熔岩上行走，在任何熔岩中视野清晰地游泳，无视火焰，掉落物也不会被烧毁。"
+description = "在熔岩上行走，在其中视野清晰地游泳，无视火焰，掉落物也不会被烧毁。"
 lore1 = "熔岩行走强度"
 lore2 = "灵魂沙速度加成"
 lore3 = "每次熔岩行走的饥饿消耗"
@@ -35032,6 +35219,7 @@ lore5 = "每点饥饿值可在熔岩中停留的时间"
 lore6 = "掉落物漂浮时间"
 
 [adapt.upgrade.nether.wither_king]
+usage = "手持凋灵骷髅头颅右键点击"
 name = "凋灵之王"
 description = "投掷凋灵骷髅头，免疫凋零，并从凋灵骷髅身上获得更多掉落。"
 lore1 = "头颅投掷冷却时间"
@@ -35417,7 +35605,7 @@ lore1 = "时间领主延长之外的额外比例"
 
 [adapt.mutated.signature.chronos.nether.third]
 name = "长久余烬"
-description = "在下界，额外时光为抗火提供的额外时长翻倍，来自食物或饮品（例如绯红盛宴）的抗火持续得更久。"
+description = "额外时光为抗火提供的额外时长翻倍，来自食物或饮品（例如绯红盛宴）的抗火持续得更久。"
 lore1 = "更长的防火时间"
 
 [adapt.mutated.signature.chronos.pickaxe.third]
@@ -37721,7 +37909,7 @@ lore3 = "每个傀儡的等待时间"
 
 [adapt.mutated.signature.golemancy.nether.second]
 name = "玄武岩破坏者"
-description = "你的破坏者傀儡在下界破坏玄武岩、黑石和下界岩更快。"
+description = "你的破坏者傀儡破坏玄武岩、黑石和下界岩更快。"
 lore1 = "下界岩石更快清除"
 
 [adapt.mutated.signature.golemancy.discovery.second]
@@ -38744,7 +38932,7 @@ with_levels = "名称与等级"
 
 [adapt.mutated.signature.discovery.nether.first]
 name = "余烬之眼"
-description = "在下界，明察秋毫还会以缓慢的脉冲透过你周围的岩石勾勒出远古残骸、镶金黑石和箱子。"
+description = "明察秋毫还会以缓慢的脉冲透过你周围的岩石勾勒出远古残骸、镶金黑石和箱子。"
 lore1 = "穿透岩石的范围"
 lore2 = "脉动间隔"
 
@@ -39325,7 +39513,7 @@ lore1 = "每分钟可保护的物品数"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "地狱火研习"
-description = "在下界获得的经验会为你主手的附魔书充能，等级越高充能越快。"
+description = "获得的经验会为你主手的附魔书充能，等级越高充能越快。"
 lore1 = "下界充能倍率"
 
 [adapt.mutated.signature.enchanting.swords.first]
@@ -40177,7 +40365,7 @@ lore1 = "稀有掉落几率"
 
 [adapt.mutated.signature.hunter.nether.third]
 name = "余烬陷阱"
-description = "你在下界设置的陷阱会点燃触发它的任何目标。"
+description = "你设置的陷阱会点燃触发它的任何目标。"
 lore1 = "燃烧时间"
 
 [adapt.mutated.signature.hunter.swords.first]
@@ -40431,7 +40619,7 @@ lore1 = "稀有战利品几率"
 
 [adapt.mutated.signature.nether.architect.first]
 name = "烧砖采石场"
-description = "被动：你在下界挖下界岩、玄武岩或黑石时，方块可能已经加工好再掉落：下界岩变成下界砖，玄武岩变成磨制玄武岩，黑石变成磨制黑石砖。"
+description = "被动：你挖下界岩、玄武岩或黑石时，方块可能已经加工好再掉落：下界岩变成下界砖，玄武岩变成磨制玄武岩，黑石变成磨制黑石砖。"
 lore1 = "加工后掉落的几率"
 
 [adapt.mutated.signature.nether.axes.second]
@@ -40462,7 +40650,7 @@ lore2 = "探险家之运带来的额外几率"
 
 [adapt.mutated.signature.nether.discovery.second]
 name = "碎石发现"
-description = "被动：你在下界破坏的下界石（下界岩、玄武岩、黑石及其磨制种类）时不时会挖出发现物：通常是金粒或下界石英，有时是陶片或金锭。"
+description = "被动：你破坏的下界石（下界岩、玄武岩、黑石及其磨制种类）时不时会挖出发现物：通常是金粒或下界石英，有时是陶片或金锭。"
 lore1 = "每次发现平均破坏数"
 
 [adapt.mutated.signature.nether.enchanting.third]
@@ -40472,7 +40660,7 @@ lore1 = "每次易物的附魔书几率"
 
 [adapt.mutated.signature.nether.excavation.second]
 name = "灰烬宝藏"
-description = "被动：你在下界破坏的下界石（下界岩、玄武岩、黑石及其磨制种类）可能挖出发现物：金粒、下界石英或烈焰粉，极少数是远古残骸。"
+description = "被动：你破坏的下界石（下界岩、玄武岩、黑石及其磨制种类）可能挖出发现物：金粒、下界石英或烈焰粉，极少数是远古残骸。"
 lore1 = "每次破坏的发现几率"
 
 [adapt.mutated.signature.nether.hunter.second]
@@ -40487,7 +40675,7 @@ lore1 = "被熔炼的矿石"
 
 [adapt.mutated.signature.nether.pickaxe.third]
 name = "硫磺之肤"
-description = "被动：你在下界每破坏一个下界石方块就增加一层，每几层让你的抗性提升一级，有上限。层数在你最后一次破坏后数秒消退。"
+description = "被动：你每破坏一个下界石方块就增加一层，每几层让你的抗性提升一级，有上限。层数在你最后一次破坏后数秒消退。"
 lore1 = "每级抗性所需破坏数"
 lore2 = "抗性最高等级"
 
@@ -40540,7 +40728,7 @@ lore1 = "傀儡范围"
 
 [adapt.mutated.signature.nether.taming.first]
 name = "地狱猎犬"
-description = "被动：你在下界或着火时，你附近的宠物不受火焰、岩浆和岩浆块的伤害，它们的近战攻击可能点燃目标。"
+description = "被动：你附近的宠物不受火焰、岩浆和岩浆块的伤害，它们的近战攻击可能点燃目标。"
 lore1 = "宠物范围"
 lore2 = "撕咬点燃几率"
 
@@ -40669,7 +40857,7 @@ lore1 = "冻结时间"
 
 [adapt.mutated.signature.nether.kinetics.second]
 name = "恶魂弹射"
-description = "被动：在下界，伤到你的恶魂火球或爆炸会把你向你所看的方向抛出，而不是击退你。之后的落地在一定高度内不会造成摔落伤害。"
+description = "被动：伤到你的恶魂火球或爆炸会把你向你所看的方向抛出，而不是击退你。之后的落地在一定高度内不会造成摔落伤害。"
 lore1 = "弹射距离"
 lore2 = "安全摔落高度"
 
@@ -40735,7 +40923,7 @@ lore1 = "每株植物的抗火"
 
 [adapt.mutated.signature.nether.agility.third]
 name = "菌类跑者"
-description = "被动：用绯红盛宴吃下下界植物后，一段时间内在下界疾跑不消耗饥饿值，在下界岩、玄武岩、灵魂沙和灵魂土上疾跑更快。"
+description = "被动：用绯红盛宴吃下下界植物后，一段时间内疾跑不消耗饥饿值，在下界岩、玄武岩、灵魂沙和灵魂土上疾跑更快。"
 lore1 = "每次吃植物后的时间"
 lore2 = "下界石上的速度"
 
@@ -40746,19 +40934,19 @@ lore1 = "闪现距离"
 
 [adapt.mutated.signature.nether.taming.second]
 name = "岩浆牵绳"
-description = "被动：你在下界用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时，你身边的几只宠物会被拉着跟在你后面，不受火焰或岩浆伤害。"
+description = "被动：你用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时，你身边的几只宠物会被拉着跟在你后面，不受火焰或岩浆伤害。"
 lore1 = "带走的宠物"
 lore2 = "宠物范围"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "岩浆犁"
-description = "在下界用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时举盾，会在你前方推出一道浪，点燃你面前的生物并把它们击退。每道命中的浪消耗一点饥饿值（半个鸡腿）。"
+description = "用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时举盾，会在你前方推出一道浪，点燃你面前的生物并把它们击退。每道命中的浪消耗一点饥饿值（半个鸡腿）。"
 lore1 = "浪的长度"
 lore2 = "燃烧时间"
 
 [adapt.mutated.signature.nether.kinetics.first]
 name = "岩浆滑冰者"
-description = "被动：你在下界用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时，疾跑会让你以接近疾跑的速度滑行，跳跃会让你从岩浆上弹起。"
+description = "被动：你用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时，疾跑会让你以接近疾跑的速度滑行，跳跃会让你从岩浆上弹起。"
 lore1 = "占疾跑速度的比例"
 lore2 = "弹起高度"
 
@@ -41741,7 +41929,7 @@ lore2 = "需要先疾跑的时间"
 
 [adapt.mutated.signature.rift.nether.first]
 name = "地狱捷径"
-description = "在下界开始的裂隙之门引导耗时更短，最高等级时抵达后不会失明。"
+description = "裂隙之门引导耗时更短，最高等级时抵达后不会失明。"
 lore1 = "占常规引导时间的比例"
 lore2 = "抵达后的失明"
 

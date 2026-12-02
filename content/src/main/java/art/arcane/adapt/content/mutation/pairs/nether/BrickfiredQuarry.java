@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
- * Nether leading Architect, first ability: Nether stone mined in the Nether can drop dressed, one for one: netherrack
+ * Nether leading Architect, first ability: Nether stone you mine can drop dressed, one for one: netherrack
  * as nether bricks, basalt as polished basalt, blackstone as polished blackstone bricks.
  */
 public final class BrickfiredQuarry extends DropSwapAbility<BrickfiredQuarry.Config> {
@@ -33,7 +33,7 @@ public final class BrickfiredQuarry extends DropSwapAbility<BrickfiredQuarry.Con
 
   @Override
   protected boolean applies(PlayerRef player, Id broken, int level) {
-    return DRESSED.containsKey(broken) && NetherKit.inNether(player);
+    return DRESSED.containsKey(broken);
   }
 
   @Override
@@ -51,7 +51,7 @@ public final class BrickfiredQuarry extends DropSwapAbility<BrickfiredQuarry.Con
     return byLevel(getConfig().chanceByLevel, level);
   }
 
-  @ConfigDescription("Nether stone you mine in the Nether can drop as dressed building blocks.")
+  @ConfigDescription("Nether stone you mine can drop as dressed building blocks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of matching drops that come out dressed, at levels 1, 2 and 3.", impact = "Higher values dress more of what you mine.")
     double[] chanceByLevel = {0.4D, 0.7D, 1D};

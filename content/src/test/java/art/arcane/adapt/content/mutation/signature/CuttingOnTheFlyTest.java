@@ -9,7 +9,7 @@ import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.item.ChalkWandItem.Plan;
 import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.Tool;
+import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.Hand;
@@ -200,7 +200,7 @@ class CuttingOnTheFlyTest {
   }
 
   private void holdGuide(int fromX, int toX) {
-    ItemRef wand = ChalkWandItem.create(Tool.STRAIGHTEDGE);
+    ItemRef wand = ChalkWandItem.create(Mode.LINE);
     ChalkWandItem.writePlan(wand, new Plan(bench.world.uid(), List.of(new Point(fromX, Y, 3), new Point(toX, Y, 3)), Plane.XZ));
     bench.player.holding(wand);
     bench.player.setSneaking(true);

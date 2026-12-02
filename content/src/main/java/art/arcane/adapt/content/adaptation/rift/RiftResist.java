@@ -87,10 +87,11 @@ public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
     }
 
     RiftCues.play(source, location, RiftCues.VOID_SHELL, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .dome(Particles.ENCHANT, 0.9, 14)
-        .particle(Particles.WITCH, 8, 0, 1.0, 0, 0.4, 0.01)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_IRON, 1f, 1.24f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.2f, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5f, 0.8f));
+        (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.WITCH, 4, 0, 1.0, 0, 0.4, 0.01)
+              .chord(Sounds.ITEM_ARMOR_EQUIP_IRON, 1f, 1.24f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.2f, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5f, 0.8f);
+          RiftCues.shellRig(source, location.add(0D, 1D, 0D), p, 1.1D);
+        });
   }
 
   @Override

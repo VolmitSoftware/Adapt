@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -122,11 +123,8 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
       if (UnarmedFx.registered()) {
         return;
       }
-      timeline(victim.location(), FxKind.AESTHETIC, p)
-          .duration(5)
-          .priority(FxPriority.TRANSITION)
-          .frame((fx, tick, progress) -> fx.dustRing(SHATTER_COLOR, 0.3D + (1.7D * progress), 16, 1.0F))
-          .start();
+      MotionRigs.gust(this, victim.location(), 0.3D, 2.0D, 9, SHATTER_COLOR, FxKind.AESTHETIC, p);
+      MotionRigs.impact(this, victim.location().add(0, 1.0D, 0), 1.1D, SHATTER_COLOR, 6, FxKind.AESTHETIC, p);
     }
   }
 

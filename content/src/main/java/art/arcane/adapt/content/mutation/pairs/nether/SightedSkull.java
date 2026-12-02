@@ -9,8 +9,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -181,9 +180,8 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
       previewArc(player, eye, dir.multiply(NetherSkullToss.SPEED * (1D + bonus(getActiveLevel(player)))), reach);
       return;
     }
-    fx(eye, FxPriority.TRAIL, FxKind.FUNCTIONAL, player).only(player)
-        .line(Particles.SOUL, eye.x() + (dir.x() * reach), eye.y() + (dir.y() * reach), eye.z() + (dir.z() * reach),
-            (int) Math.round(reach * 2D));
+    ElementLooks.guideRig(this, eye.add(dir.multiply(0.8D)), eye.add(dir.multiply(reach)), 40, PREVIEW_COLOR, player);
+
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -8,17 +9,23 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.fx.SigilRig;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.entity.display.DisplayRef;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Rift's named cues, its two own particles, and the one call every Rift effect goes through. */
 public final class RiftCues {
@@ -27,6 +34,8 @@ public final class RiftCues {
   public static final Id POCKET = cue("pocket");
   public static final Id GATE = cue("gate");
   public static final Id GATE_CHANNEL = cue("gate_channel");
+  public static final Id GATE_CHARGE = cue("gate_charge");
+  public static final Id GATE_CHARGE_END = cue("gate_charge_end");
   public static final Id BLINK = cue("blink");
   public static final Id BLINK_FIZZLE = cue("blink_fizzle");
   public static final Id ARRIVAL = cue("arrival");
@@ -49,7 +58,8 @@ public final class RiftCues {
   public static final Id DESCENT_WAKE = cue("descent_wake");
   public static final Id GLASS_SHATTER = cue("glass_shatter");
   public static final Id CRYSTAL_BREAK = cue("crystal_break");
-  public static final List<Id> ALL = List.of(VOID_SHELL, ACCESS_TEAR, POCKET, GATE, GATE_CHANNEL, BLINK, BLINK_FIZZLE,
+  public static final List<Id> ALL = List.of(VOID_SHELL, ACCESS_TEAR, POCKET, GATE, GATE_CHANNEL, GATE_CHARGE, GATE_CHARGE_END,
+      BLINK, BLINK_FIZZLE,
       ARRIVAL, TETHER, MAGNET, VOID_ESCAPE, CONDUIT, TEAR, DESCENT, VISAGE, PEARL_BANK, ANCHOR, CHORUS_ORCHARD,
       WAYSTONE, TAGLOCK_MARK, TAGLOCK_BIND, TAGLOCK_SHOCK, ACCESS_BIND, ACCESS_OPEN, DESCENT_WAKE, GLASS_SHATTER,
       CRYSTAL_BREAK);
@@ -71,7 +81,154 @@ public final class RiftCues {
       "slingshot_blink", "splitting_arrival", "surface_shift", "surface_shift_breach", "taglock_swap", "through_cut",
       "trail_pearl", "tree_taglock", "void_fade", "void_kip", "void_rations");
 
+  private static final Id SHARD_BLOCK = Id.minecraft("crying_obsidian");
+  private static final Id VOID_GLASS = Id.minecraft("purple_stained_glass");
+  private static final Id PEARL = Id.minecraft("ender_pearl");
+  private static final Id OBSIDIAN = Id.minecraft("obsidian");
+  private static final Id DIRT = Id.minecraft("coarse_dirt");
+  private static final Brightness LIT = new Brightness(15, 15);
+  private static final Vec3 CENTRED = new Vec3(0.5D, 0.5D, 0.5D);
+  private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
+  private static final double GONE = 0.02D;
+  private static final double REACH = 48D;
+  /** Lens rows of a tear: height share, width share, centre height share. */
+  private static final double[][] TEAR_ROWS = {{0.14D, 0.18D, 0.43D}, {0.16D, 0.5D, 0.28D}, {0.4D, 1D, 0D},
+      {0.16D, 0.5D, -0.28D}, {0.14D, 0.18D, -0.43D}};
+
   private RiftCues() {
+  }
+
+  /** For viewers without cues: a ground ring of crying obsidian shards that runs from radius {@code from} to {@code to}. */
+  public static void ringRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
+    int shards = (int) Math.max(8D, Math.min(24D, 6D + (Math.max(from, to) * 3D)));
+    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, SHARD_BLOCK, shards, from, to, 10);
+  }
+
+  /** For viewers without cues: a shell of void glass that swells round {@code at} and draws back in. */
+  public static void shellRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
+    SigilRig.dome(owner, at, FxKind.AESTHETIC, cause, VOID_GLASS, radius, 12, false);
+  }
+
+  /** For viewers without cues: a thread of void glass from {@code from} to {@code to} that thins away. */
+  public static void threadRig(ContentComponent owner, Loc from, Loc to, @Nullable PlayerRef cause) {
+    SigilRig.beam(owner, from, to, FxKind.AESTHETIC, cause, VOID_GLASS, 0.09D, 8);
+  }
+
+  /** For viewers without cues: a ground ring of coarse dirt heaved out from radius {@code from} to {@code to}. */
+  public static void dirtRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
+    SigilRig.ring(owner, at, FxKind.AESTHETIC, cause, DIRT, 12, from, to, 10);
+  }
+
+  /** For viewers without cues: a clod of coarse dirt hurled from {@code from} to {@code to}. */
+  public static void clodRig(ContentComponent owner, Loc from, Loc to, @Nullable PlayerRef cause) {
+    SigilRig.beam(owner, from, to, FxKind.AESTHETIC, cause, DIRT, 0.16D, 8);
+  }
+
+  /** For viewers without cues: a rod of void glass that shoots up from {@code at} to {@code height}. */
+  public static void riseRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double height) {
+    SigilRig.rod(owner, at, FxKind.AESTHETIC, cause, VOID_GLASS, height, 0.22D, 10);
+  }
+
+  /**
+   * For viewers without cues: an upright tear {@code height} tall at {@code center} seen from {@code facing}: an
+   * obsidian slit with void-glass lips that opens to {@code width}, holds and pinches shut over {@code ticks}.
+   */
+  public static void tearRig(ContentComponent owner, Loc center, Vec3 facing, @Nullable PlayerRef cause, double height,
+                             double width, int ticks) {
+    DisplayRig rig = center == null ? null
+        : DisplayRig.open(owner, center, REACH, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    Vec3 level = new Vec3(facing.x(), 0D, facing.z());
+    Vec3 forward = level.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : level.normalize();
+    Vec3 across = new Vec3(forward.z(), 0D, -forward.x());
+    Quat face = DisplayRig.basis(across, Vec3.UP, forward);
+    List<DisplayRef> parts = new ArrayList<>(TEAR_ROWS.length * 3);
+    for (double[] row : TEAR_ROWS) {
+      parts.add(rig.block(OBSIDIAN, tearPart(face, across, row, 0, height, width, GONE), LIT));
+      parts.add(rig.block(VOID_GLASS, tearPart(face, across, row, -1, height, width, GONE), LIT));
+      parts.add(rig.block(VOID_GLASS, tearPart(face, across, row, 1, height, width, GONE), LIT));
+    }
+    int open = Math.max(2, ticks / 3);
+    int shut = Math.max(2, ticks / 3);
+    int hold = Math.max(0, ticks - open - shut);
+    rig.reveal();
+    rig.later(2, () -> poseTear(rig, parts, face, across, height, width, 1D, open));
+    rig.later(2 + open + hold, () -> poseTear(rig, parts, face, across, height, width, GONE, shut));
+    rig.later(3 + open + hold + shut, rig::close);
+  }
+
+  /**
+   * For viewers without cues: {@code count} cracks of crying obsidian that split out flat from {@code at} to
+   * {@code radius}, hold, and close up over {@code ticks}.
+   */
+  public static void crackRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int count,
+                              int ticks) {
+    DisplayRig rig = at == null ? null
+        : DisplayRig.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    int cracks = Math.max(3, Math.min(10, count));
+    List<DisplayRef> parts = new ArrayList<>(cracks);
+    for (int index = 0; index < cracks; index++) {
+      parts.add(rig.block(SHARD_BLOCK, crack(index, cracks, radius, GONE, 1D), LIT));
+    }
+    int run = 3;
+    int close = Math.max(4, ticks / 2);
+    int hold = Math.max(0, ticks - run - close);
+    rig.reveal();
+    rig.later(2, () -> poseAll(rig, parts, (Integer index) -> crack(index, cracks, radius, 1D, 1D), run));
+    rig.later(2 + run + hold, () -> poseAll(rig, parts, (Integer index) -> crack(index, cracks, radius, 1D, GONE), close));
+    rig.later(3 + run + hold + close, rig::close);
+  }
+
+  private static void poseTear(DisplayRig rig, List<DisplayRef> parts, Quat face, Vec3 across, double height,
+                               double width, double open, int ticks) {
+    for (int index = 0; index < parts.size(); index++) {
+      DisplayRef part = parts.get(index);
+      if (part != null) {
+        rig.pose(part, tearPart(face, across, TEAR_ROWS[index / 3], (index % 3 == 0) ? 0 : (index % 3 == 1 ? -1 : 1),
+            height, width, open), ticks);
+      }
+    }
+  }
+
+  private static Transform tearPart(Quat face, Vec3 across, double[] row, int side, double height, double width,
+                                    double open) {
+    double rowWidth = Math.max(GONE, width * row[1] * open);
+    double rowHeight = height * row[0] * (0.4D + (0.6D * Math.min(1D, open)));
+    Vec3 middle = new Vec3(0D, height * row[2] * Math.min(1D, open), 0D);
+    if (side == 0) {
+      return DisplayRig.pinned(middle, face, new Vec3(rowWidth, rowHeight, 0.04D), CENTRED);
+    }
+    double lip = Math.max(GONE, 0.1D * Math.min(1D, open * 1.5D));
+    return DisplayRig.pinned(middle.add(across.multiply(side * rowWidth * 0.5D)), face,
+        new Vec3(lip, rowHeight * 0.95D, lip), CENTRED);
+  }
+
+  private static Transform crack(int index, int count, double radius, double grown, double width) {
+    double angle = (Math.PI * 2D * index / count) + (0.35D * Math.sin(index * 2.3D));
+    double length = radius * (index % 2 == 0 ? 1D : 0.7D) * grown;
+    Vec3 out = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
+    Quat lay = DisplayRig.basis(out, Vec3.UP, new Vec3(-out.z(), 0D, out.x()));
+    return DisplayRig.pinned(out.multiply(0.2D).add(0D, 0.03D, 0D), lay,
+        new Vec3(Math.max(GONE, length), 0.03D, Math.max(GONE, 0.14D * width)), NEAR_END);
+  }
+
+  private static void poseAll(DisplayRig rig, List<DisplayRef> parts, Function<Integer, Transform> pose,
+                              int ticks) {
+    for (int index = 0; index < parts.size(); index++) {
+      if (parts.get(index) != null) {
+        rig.pose(parts.get(index), pose.apply(index), ticks);
+      }
+    }
+  }
+
+  /** For viewers without cues: ender pearls that wind up from {@code at} to {@code height}. */
+  public static void coilRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, double height) {
+    SigilRig.coil(owner, at, FxKind.AESTHETIC, cause, PEARL, 5, radius, height, 10);
   }
 
   private static Id cue(String name) {

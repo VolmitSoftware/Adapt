@@ -60,13 +60,13 @@ class EmberEyeTest {
   }
 
   @Test
-  void theOverworldShowsNothing() {
-    EmberEye eye = learn(3);
+  void debrisNearbyGlowsInTheOverworldToo() {
+    EmberEye eye = learn(1);
 
     eye.onTick();
     bench.advance(2);
 
-    assertThat(DiscoveryBench.cued(bench)).isFalse();
+    assertThat(DiscoveryBench.cued(bench)).isTrue();
   }
 
   private EmberEye learn(int level) {

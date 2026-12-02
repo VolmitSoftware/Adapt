@@ -22,13 +22,16 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,10 +39,13 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Config> {
+  private static final Rgb WARD_SOUL = new Rgb(90, 200, 210);
   public static final Id ID = Id.adapt("nether/wither_resist");
   private final NetherWitherWard ward = new NetherWitherWard(this, this::fx, cooldowns());
 
@@ -105,9 +111,9 @@ public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Conf
     return total;
   }
 
-  static void wardFx(FxEmitter emit, boolean mastery) {
-    emit.dome(Particles.SOUL, mastery ? 1.2D : 0.9D, mastery ? 20 : 12)
-        .dome(Particles.SCULK_SOUL, mastery ? 1.2D : 0.9D, 6)
+  static void wardFx(ContentComponent owner, FxEmitter emit, Loc center, PlayerRef cause, boolean mastery) {
+    Looks.shellRig(owner, center, mastery ? 1.2D : 0.9D, false, 12, WARD_SOUL, FxKind.AESTHETIC, cause);
+    emit.burst(Particles.SCULK_SOUL, 3, 0.5D)
         .burst(Particles.CRIT, 4, 0.6D)
         .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 0.8F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.5F);
     if (mastery) {

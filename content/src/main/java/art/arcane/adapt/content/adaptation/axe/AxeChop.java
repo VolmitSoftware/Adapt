@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -144,12 +146,13 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     {
       Loc chopLoc = target.location().add(0.5D, 1.0D, 0.5D);
       AxeFidelity.cue(this, chopLoc, AxesDeclarations.CUE_CHOP, FxArgs.builder().id("block", b.type()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, () -> {
+          GearRigs.halo(this, chopLoc, Vec3.UP, 0.6D, 0.1D, GearRigs.ground(chopLoc.add(0D, -0.5D, 0D), GearRigs.DUST), 6, FxKind.AESTHETIC, p,
+              GearRigs.FALLBACK);
           timeline(chopLoc, FxKind.AESTHETIC, p)
               .duration(4)
               .priority(FxPriority.GAMEPLAY)
               .cullRadius(24)
               .frame((fx, tick, progress) -> {
-                fx.ring(Particles.CRIT, 0.6D - (0.55D * progress), 8, 0.0D);
                 if (tick == 0) {
                   fx.chord(Sounds.ITEM_AXE_STRIP, 1.25F, 0.6F, Sounds.ITEM_AXE_WAX_OFF, 0.4F, 1.4F);
                 }

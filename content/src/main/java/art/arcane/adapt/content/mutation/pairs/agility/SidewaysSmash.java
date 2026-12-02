@@ -11,13 +11,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -92,9 +93,11 @@ public final class SidewaysSmash extends PairAbility<SidewaysSmash.Config> {
     ShockSpec shock = new ShockSpec(getConfig().throwRadius, 0.8D, 5, player);
     ShockPort.current().shock(target.location(), side.lengthSquared() > 1.0E-4D
         ? shock.cone(new Vec3(-side.z(), 0D, side.x()).normalize(), 300D) : shock);
-    cue(target.location(), AgilityMoves.cue(CUE_SMASH, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.GUST, 1.5D, 12, 0.1D)
-        .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.4F));
+    cue(target.location(), AgilityMoves.cue(CUE_SMASH, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.gust(this, target.location(), 0.4D, 1.9D, 8, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, player);
+      MotionRigs.crack(this, target.location(), 0.8D, 12, FxKind.AESTHETIC, player);
+      fx.chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.4F);
+    });
     return Outcome.INSTANT;
   }
 

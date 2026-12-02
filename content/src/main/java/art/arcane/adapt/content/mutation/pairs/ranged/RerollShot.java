@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +24,9 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Enchanting, third ability: a fully drawn arrow that hits an enchanting table you can use reshuffles
@@ -42,7 +46,7 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player != null && ArrowShots.fullDraw(e) && getActiveLevel(player) > 0) {
       FULL.set(ArrowShots.arrow(e), true);
     }
@@ -50,7 +54,7 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || !FULL.has(e.projectile()) || !EnchantingRerolls.ENCHANTING_TABLE.equals(e.hitBlock().type())
         || getActiveLevel(player) <= 0) {
       return;
@@ -83,6 +87,10 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
 
   @ConfigDescription("A fully drawn arrow into an enchanting table reshuffles its offers for you, as Offer Reroll does.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Farthest the table may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values reroll from farther away.")
     double[] rangeByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Lapis lazuli each reroll costs.", impact = "Higher values make rerolls dearer.")

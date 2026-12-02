@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -96,14 +98,14 @@ public final class SkyDuel extends PairAbility<SkyDuel.Config> {
     hovers.put(player.uuid(), used + 1);
     int ticks = byLevel(getConfig().hoverTicksByLevel, level);
     if (player.velocity().y() < 0D && LungeHelpers.SKY_HOLD.push(player, player.velocity().withY(0D), ticks)) {
-      cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.ring(Particles.CLOUD, 0.6D, 8, 0D));
+      cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> GearRigs.halo(this, player.location(), Vec3.UP, 0.3D, 1.0D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, player, GearRigs.FALLBACK));
       return Outcome.INSTANT;
     }
     hold(player);
     for (int tick = 1; tick <= ticks; tick++) {
       AdaptApi.scheduler().runEntity(player, () -> hold(player), tick);
     }
-    cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.ring(Particles.CLOUD, 0.6D, 8, 0D));
+    cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> GearRigs.halo(this, player.location(), Vec3.UP, 0.3D, 1.0D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, player, GearRigs.FALLBACK));
     return Outcome.INSTANT;
   }
 

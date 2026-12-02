@@ -260,10 +260,11 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
 
     cue(p.location(), FxCue.of(ChronosCues.REWIND_MARK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter cueFx) -> cueFx
-        .column(Particles.END_ROD, 4, 1.4D)
-        .ring(Particles.REVERSE_PORTAL, 0.5D, 8, 0.6D)
-        .sound(Sounds.BLOCK_AMETHYST_CLUSTER_PLACE, 0.5F, 1.6F));
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_AMETHYST_CLUSTER_PLACE, 0.5F, 1.6F);
+          ChronosCues.rodRig(this, p.location(), p, 1.4D);
+          ChronosCues.marksRig(this, p.location(), FxKind.AESTHETIC, p, 0.3D, 0.7D);
+        });
   }
 
   private void reject(PlayerRef p) {
@@ -500,8 +501,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
     if (home) {
       ChronosCues.play(owner, departFx, ChronosCues.REWIND_TRAIL, path, FxPriority.TRAIL, FxKind.AESTHETIC, cause,
-          (FxEmitter cueFx) -> cueFx
-          .line(Particles.PORTAL, destination.x(), destination.y() + 1, destination.z(), 10));
+          (FxEmitter cueFx) -> ChronosCues.threadRig(owner, departFx, destination.add(0D, 1D, 0D), cause));
     }
   }
 

@@ -39,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -280,11 +281,11 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     Vec3 direction = SeaborneJet.launch(p, getBurstForce(level), getConfig().hungerCost);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
+    ElementLooks.splash(this, p.location(), 0.6D, 1.0D, 12, FxKind.AESTHETIC, p);
     fx(p.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .trail(Particles.BUBBLE, -direction.x(), -direction.y(), -direction.z(), 1.6D, 12)
         .particle(Particles.SPLASH, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
-        .ring(Particles.BUBBLE, 0.6D, 8, 0.0D)
-        .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.2F);
+        .chord(
+Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.2F);
   }
 
   private double getBurstForce(int level) {

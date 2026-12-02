@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -89,12 +91,12 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
     cue(loc, FxCue.of(BrewingDeclarations.Cues.HASTE_CHIME), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
       if (!Declarations.registered()) {
+        GearRigs.halo(this, loc, Vec3.UP, 0.3D, 1.0D, GearRigs.glass(amethyst), 8, FxKind.AESTHETIC, brewer, GearRigs.FALLBACK);
         timeline(loc, FxKind.AESTHETIC, brewer)
           .duration(3)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)
           .frame((f, tick, progress) -> {
-            f.dustRing(amethyst, 0.3D + (0.7D * progress), 12, 0.6F);
             f.particle(Particles.CRIT, 2, 0, 0.3D, 0, 0.25D, 0.05D);
             if (tick == 0) {
               f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.03D)

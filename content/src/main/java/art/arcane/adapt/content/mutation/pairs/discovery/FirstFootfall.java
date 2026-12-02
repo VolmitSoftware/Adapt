@@ -6,8 +6,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,6 +14,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Discovery leading Kinetics, third ability: landing in a biome you have never visited takes away fall damage and
@@ -68,7 +68,8 @@ public final class FirstFootfall extends PairAbility<FirstFootfall.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "speed", Attributes.MOVEMENT_SPEED,
         getConfig().speedBonus, AttributeOperation.ADD_MULTIPLIED_TOTAL, burstTicks(use.level()));
     if (!ShockPort.current().shock(player.location(), new ShockSpec(2.5D, 0D, 8, player))) {
-      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.HAPPY_VILLAGER, 1D, 12, 0.1D);
+      TradeLooks.rose(this, player.location(), 1.1D, Math.toRadians(player.location().yaw()), 20, new Rgb(170, 230, 120),
+          FxKind.AESTHETIC, player);
     }
     return Outcome.INSTANT;
   }

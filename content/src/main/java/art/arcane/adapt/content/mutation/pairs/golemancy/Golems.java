@@ -42,6 +42,9 @@ import java.util.function.Predicate;
 
 /** Lookups the Golemancy abilities share: a player's awake golems, a golem's owner, and per-golem cooldowns. */
 final class Golems {
+  /** The glass of a golem's shot or throw where no projectile can fly it. */
+  static final Id SHOT_GLASS = Id.minecraft("white_stained_glass");
+
   /** The Overseer's target outline colour, for pairs that mark a golem's target. */
   static final Rgb TARGET = new Rgb(255, 85, 85);
   private static final double SHOT_SPEED = 1.6D;

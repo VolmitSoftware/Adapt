@@ -13,12 +13,12 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -88,9 +88,10 @@ public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
     if (LayerPort.current().available()) {
       LayerPort.current().show(player, LayerSpec.of(LAYER_WARD).item(player.inventory().offHand()).forTicks((int) ticks));
     }
-    cue(player.location(), AgilityMoves.cue(CUE_WARD, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.CRIT, 1D, 10, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.7F, 1.1F));
+    cue(player.location(), AgilityMoves.cue(CUE_WARD, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      MotionRigs.plating(this, player.location(), Id.minecraft("spruce_planks"), false, 14, FxKind.AESTHETIC, player);
+      fx.sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.7F, 1.1F);
+    });
     return Outcome.lasting(player, (int) ticks);
   }
 

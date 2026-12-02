@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -256,8 +257,8 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.END_ROD, (0.7D * (1.0D - progress)) + 0.15D, 1.5D, 3, progress * Math.PI * 2.0D);
           if (tick == 0) {
+            Looks.gatherRig(this, p.location(), 0.85D, 1.5D, 8, f.color(), FxKind.AESTHETIC, p);
             f.burst(Particles.SMOKE, 8, 0.35D)
                 .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 0.7F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5F, 1.4F);
           }

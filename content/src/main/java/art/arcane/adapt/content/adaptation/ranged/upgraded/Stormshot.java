@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -24,6 +25,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedShots;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,6 +38,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -79,7 +82,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef arrow = e.projectile();
     if (RangedHeartseeker.isSeekingProjectile(arrow) || STORM_LEVEL.has(arrow)
-        || !RangedProjectiles.isArrowLike(arrow) || !(arrow.shooter() instanceof PlayerRef player)
+        || !ShotFilter.projectile(getConfig().projectiles, arrow) || !(arrow.shooter() instanceof PlayerRef player)
         || !preference(player, RangedPreferences.SHOTS).accepts(arrow)) {
       return;
     }
@@ -94,8 +97,8 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
         .integer("level", level)
         .build()), FxKind.AESTHETIC, player);
     if (!crackle.active()) {
-      fx(arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .trail(Particles.ELECTRIC_SPARK, velocity.x(), velocity.y(), velocity.z(), 2.0D, 6);
+      GearRigs.streak(this, arrow.location(), arrow.location().position().subtract(velocity.normalize().multiply(2.0D)), GearRigs.WARD, 0.06D, 6,
+          FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     }
     RangedShots.pierce(arrow, getPierce(level));
     STORM_LEVEL.set(arrow, level);
@@ -127,7 +130,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (!(e.shooter() instanceof PlayerRef player) || !e.consumeItem()
-        || !(e.projectile() instanceof ProjectileRef arrow) || !RangedProjectiles.isArrowLike(arrow)
+        || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)
         || arrow.type().equals(RangedProjectiles.TRIDENT) || quiver.level(player) <= 0) {
       return;
     }
@@ -225,5 +228,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     double returnSharePerLevel = 0.15;
     @ConfigDoc(value = "Stacks of 64 the Quiver holds before adding the level.", impact = "Higher values let the Quiver hold more arrows.")
     int quiverStacksBase = 1;
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

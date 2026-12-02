@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -11,7 +12,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -22,6 +22,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedShots;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -38,6 +39,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Chronos leading Ranged, first ability: sneak and right click air with a clock to freeze the enemy arrows, tridents
@@ -113,8 +117,7 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     }
     cue(center.add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY,
         FxKind.FUNCTIONAL, player,
-        (FxEmitter cueFx) -> cueFx
-        .ring(Particles.END_ROD, radius * 0.5D, 16, 0.1D));
+        (FxEmitter cueFx) -> ChronosCues.closingRig(this, center.add(0D, 1D, 0D), player, radius * 0.5D));
     return Outcome.INSTANT;
   }
 
@@ -142,10 +145,9 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     }, Math.max(1, ticks));
   }
 
-  private static boolean enemyShot(PlayerRef player, ProjectileRef shot) {
+  private boolean enemyShot(PlayerRef player, ProjectileRef shot) {
     EntityRef shooter = shot.shooter();
-    boolean kind = RangedProjectiles.isArrowLike(shot) || RangedProjectiles.TRIDENT.equals(shot.type())
-        || shot.has(EntityTrait.FIREBALL);
+    boolean kind = ShotFilter.projectile(getConfig().projectiles, shot) || shot.has(EntityTrait.FIREBALL);
     return kind && shooter != null && !shooter.uuid().equals(player.uuid()) && shot.isValid() && !shot.isInBlock()
         && !TemporalFreezeRegistry.isFrozen(shot) && TimePort.current().factor(shot) > 0D;
   }
@@ -172,7 +174,14 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     }
   }
 
+  /**
+   * Makes a released shot the caster's own. A trident keeps its thrower, so its Loyalty return and pickup stay with
+   * them.
+   */
   private void claim(PlayerRef player, ProjectileRef shot) {
+    if (RangedProjectiles.TRIDENT.equals(shot.type())) {
+      return;
+    }
     shot.setShooter(player);
     Stormshot stormshot = owned(Stormshot.ID, Stormshot.class);
     int stormLevel = stormshot == null ? 0 : stormshot.getActiveLevel(player);
@@ -207,6 +216,8 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     int[] frozenTicksByLevel = {20, 40, 60};
     @ConfigDoc(value = "Most shots one use freezes.", impact = "Higher values catch bigger volleys at a higher cost.")
     int maxShots = 24;
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
 
     public Config() {
       cooldownMillisByLevel = new long[]{60_000L, 45_000L, 30_000L};

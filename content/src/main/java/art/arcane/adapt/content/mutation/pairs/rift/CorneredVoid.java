@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.fx.SigilRig;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -34,6 +35,7 @@ import java.util.List;
  * the level you hold it, for a share of the usual time.
  */
 public final class CorneredVoid extends PairAbility<CorneredVoid.Config> {
+  private static final Id AMBER_GLASS = Id.minecraft("orange_stained_glass");
   private static final Id CUE = Id.adapt("rift/cornered_void");
 
   private static final List<Reaction> REACTIONS = List.of(
@@ -78,9 +80,10 @@ public final class CorneredVoid extends PairAbility<CorneredVoid.Config> {
       return Outcome.MISSED;
     }
     RiftFidelity.layer(player, RiftFidelity.FADE_LAYER, 0, AMBER, ticks);
-    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .ring(Particles.CRIT, 0.8D, 12, 0.1D)
-        .particle(Particles.ANGRY_VILLAGER, 2, 0, 1.2D, 0, 0.3D, 0D));
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      cueFx.particle(Particles.ANGRY_VILLAGER, 2, 0, 1.2D, 0, 0.3D, 0D);
+      SigilRig.ring(this, player.location(), FxKind.AESTHETIC, player, AMBER_GLASS, 12, 0.4D, 1.7D, 10);
+    });
     return Outcome.INSTANT;
   }
 

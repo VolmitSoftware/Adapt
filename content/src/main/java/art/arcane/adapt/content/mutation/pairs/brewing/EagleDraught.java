@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -8,8 +9,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.Potions;
@@ -20,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -117,8 +118,8 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
       MarkPort marks = MarkPort.current();
       if (!marks.renders(player) || !marks.box(getId().toString(), "landing", player, at.add(-0.3D, 0.01D, -0.3D),
           new Vec3(0.6D, 0.02D, 0.6D), MarkStyle.outline(RETICLE).seenThroughWalls(), 4)) {
-        fx(at, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
-            .ring(Particles.END_ROD, 0.6D, 12, 0.1D);
+        GearRigs.halo(this, at.add(0D, 0.1D, 0D), Vec3.UP, 0.6D, 0.6D, GearRigs.WARD, 6, FxKind.FUNCTIONAL, player,
+            (PlayerRef viewer) -> viewer.uuid().equals(player.uuid()));
       }
     }
   }
@@ -126,12 +127,12 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || e.useItem() == UseResult.DENY || e.item() == null
-        || !Id.minecraft("bow").equals(e.item().type()) || !active(player)) {
+    if (!e.action().isRightClick() || e.useItem() == UseResult.DENY
+        || !ShotFilter.launcher(getConfig().launchers, e.item()) || !active(player)) {
       return;
     }
     RangedHeartseeker seeker = PairAbility.owned(RangedHeartseeker.ID, RangedHeartseeker.class);
-    double range = (seeker == null ? getConfig().fallbackLockRange : seeker.getLockRange()) * 2D;
+    double range = (seeker == null ? getConfig().fallbackLockRange : seeker.getLockRange(seeker.getActiveLevel(player))) * 2D;
     LivingRef target = HeartseekerGuidance.lockCandidate(player, range);
     if (target != null && !Brews.outline(player, getId().toString(), target, RETICLE, getConfig().spotTicks)) {
       Brews.give(target, EffectInstance.of(GLOWING, getConfig().spotTicks, 0).withParticles(false));
@@ -193,5 +194,7 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
     int spotTicks = 60;
     @ConfigDoc(value = "Lock range doubled for spotting when Heartseeker is disabled, in blocks.", impact = "Higher values spot farther.")
     double fallbackLockRange = 32D;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = "Only drawing a listed launcher spots targets; every shot still marks its landing.")
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
   }
 }

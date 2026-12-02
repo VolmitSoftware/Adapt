@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -51,7 +52,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 
@@ -105,10 +105,6 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       walkSurface(e, p);
       return;
     }
-    if (p.world().environment() != Environment.NETHER) {
-      return;
-    }
-
     withAdaptedPlayer(p, e, () -> {
       if (!NetherLavaStride.canStride(p) || !NetherLavaStride.onLava(p)) {
         return;
@@ -147,7 +143,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
   /** Lava held solid under the owner: walked at normal speed, hunger charged per block, a crust under each step. */
   private void walkSurface(PlayerMoveEvent e, PlayerRef p) {
     int level = isPlayerEnabled(p) ? getActiveLevel(p) : 0;
-    if (level <= 0 || p.world().environment() != Environment.NETHER) {
+    if (level <= 0) {
       NetherLavaWalk.hold(p, SURFACE, false);
       return;
     }
@@ -201,19 +197,21 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
   static void strideFx(Adaptation<?> owner, PlayerRef p, Vec3 dir, boolean hadFireResistance) {
     Fx.cue(owner, p.location(), new FxCue(NetherDeclarations.Cues.LAVA_STRIDE, FxArgs.builder()
             .vector("direction", dir).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .trail(Particles.LAVA, dir.x(), 0.1D, dir.z(), 1.0D, 6)
-        .trail(Particles.FLAME, dir.x(), 0.1D, dir.z(), 0.8D, 4)
+        .particle(Particles.LAVA, 2, 0D, 0.1D, 0D, 0.2D, 0D)
+        .particle(Particles.FLAME, 2, 0D, 0.1D, 0D, 0.2D, 0.01D)
         .particle(Particles.SMOKE, 2, 0D, 0.1D, 0D, 0.15D, 0.02D)
         .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.25F, 1.4F, Sounds.ENTITY_BLAZE_AMBIENT, 0.2F, 1.6F));
     if (!hadFireResistance) {
       Fx.cue(owner, p.location(), FxCue.of(NetherDeclarations.Cues.STRIDE_WARD), FxPriority.TRANSITION,
-          FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-              .dustRing(ORANGE, 0.7D, 8, 1.0F)
-              .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.2F));
+          FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+            Looks.waveRig(owner, p.location(), 0.3D, 0.8D, 10, ORANGE, FxKind.AESTHETIC, p);
+            fallback.sound(Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.2F);
+          });
+
     }
   }
 
-  @ConfigDescription("Stride over lava in the Nether at the cost of hunger.")
+  @ConfigDescription("Stride over lava at the cost of hunger.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Stride Base for the Nether Lava Walker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double strideBase = 0.18;

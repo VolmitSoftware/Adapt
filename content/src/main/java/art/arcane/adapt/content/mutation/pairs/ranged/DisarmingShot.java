@@ -18,6 +18,7 @@ import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -32,6 +33,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -50,7 +53,7 @@ public final class DisarmingShot extends PairAbility<DisarmingShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || target instanceof PlayerRef || getActiveLevel(player) <= 0) {
       return;
     }
@@ -106,6 +109,8 @@ public final class DisarmingShot extends PairAbility<DisarmingShot.Config> {
 
   @ConfigDescription("A Pinning Shot hit can knock the weapon out of a mob's hand.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Chance a pinning hit disarms at levels 1, 2 and 3.", impact = "Higher values disarm more often.")
     double[] chanceByLevel = {0.1D, 0.15D, 0.2D};
     @ConfigDoc(value = "Ticks before a knocked weapon can be picked up.", impact = "Higher values keep mobs from grabbing it back at once.")

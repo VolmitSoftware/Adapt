@@ -29,24 +29,18 @@ final class UnarmedHitCues {
                 k.sound("minecraft:entity.player.attack.knockback", 0.6D, 0.7D);
             }
         });
-        cues.cue("battering_ring", 6, (CueKit k) -> {
+        cues.cue("battering_ring", 9, (CueKit k) -> {
             Vec3 origin = k.vector("origin", k.anchor()).add(0.0D, 0.1D, 0.0D);
             Vec3 shove = k.heading();
             double reach = 0.2D + k.number("r", 1.9D) * Math.min(1.0D, (k.age() + 1) / 5.0D);
-            if (k.during(0, 5)) {
-                k.arc(k.brush("dustwave"), origin, shove, reach, 150.0D, k.count(6 + k.age() * 2), 0.05D, 0.02D);
-            }
+            MotionArt.sweep(k, 0, origin, shove, reach, 150.0D, 0, 9, 0xE0D4BC);
             if (k.at(4)) {
-                k.arc(k.brush("scuff"), origin, shove, reach, 90.0D, k.count(4), 0.0D, 0.0D);
                 k.sound("minecraft:block.gravel.step", 0.5D, 0.7D);
             }
         });
-        cues.cue("battering_prime", 6, (CueKit k) -> {
+        cues.cue("battering_prime", 8, (CueKit k) -> {
             Vec3 feet = k.at(0.0D, 0.15D, 0.0D);
-            double radius = 1.4D - 0.9D * Math.min(1.0D, k.age() / 5.0D);
-            if (k.during(0, 6) && k.every(2)) {
-                k.ring(k.brush("knuckle_spark"), feet, radius, k.count(6), -0.06D, 0.01D);
-            }
+            MotionArt.gust(k, 0, feet, Vec3.UP, 1.4D, 0.45D, 0, 8, UnarmedCues.STAR.packed());
             if (k.at(0)) {
                 k.sound("minecraft:block.note_block.basedrum", 0.55D, 1.15D);
             }
@@ -56,9 +50,9 @@ final class UnarmedHitCues {
                 k.sound("minecraft:block.note_block.basedrum", 0.4D, 1.4D);
             }
         });
-        cues.cue("battering_fizzle", 1, (CueKit k) -> {
+        cues.cue("battering_fizzle", 6, (CueKit k) -> {
+            MotionArt.gust(k, 0, k.anchor(), Vec3.UP, 0.2D, 0.7D, 0, 6, 0xC8C0B4);
             if (k.at(0)) {
-                k.ring(k.brush("dustwave"), k.anchor(), 0.25D, k.count(5), 0.03D, 0.0D);
                 k.scatter(k.brush("smoke_volume"), k.at(0.0D, 0.3D, 0.0D), k.count(2), 0.1D, 0.01D);
                 k.sound("minecraft:block.note_block.basedrum", 0.3D, 0.85D);
             }
@@ -77,12 +71,12 @@ final class UnarmedHitCues {
                 k.sound("minecraft:entity.player.attack.sweep", 0.3D, 1.9D);
             }
         });
-        cues.cue("disarm", 3, (CueKit k) -> {
+        cues.cue("disarm", 6, (CueKit k) -> {
             Vec3 away = k.heading();
             Vec3 hand = k.at(0.0D, -0.3D, 0.0D).add(CueKit.side(away).multiply(0.3D));
+            MotionArt.sweep(k, 0, hand, away, 0.5D, 100.0D, 0, 6, 0xDCE4EE);
             if (k.at(0)) {
                 k.cone(k.brush("knuckle_spark"), hand, away.add(0.0D, 0.5D, 0.0D), 35.0D, k.count(6), 0.2D, 0.35D);
-                k.arc(k.brush("steel_spark"), hand, away, 0.3D, 90.0D, k.count(4), 0.12D, 0.04D);
                 k.sound("minecraft:entity.player.attack.knockback", 0.8D, 1.35D);
                 k.sound("minecraft:item.lead.break", 0.9D, 0.8D);
                 if (k.flag("shield")) {
@@ -109,7 +103,9 @@ final class UnarmedHitCues {
                 k.sound("minecraft:item.armor.equip_chain", 0.3D, 1.7D);
             }
         });
-        cues.cue("meditation_settle", 1, (CueKit k) -> {
+        cues.cue("meditation_settle", 18, (CueKit k) -> {
+            MotionArt.chi(k, 0, k.anchor(), 1.3D - 0.6D * Shells.ease(MotionArt.through(k, 0, 12)), MotionArt.strength(k, 0, 18, 0.5D),
+                    UnarmedCues.CHI.packed());
             if (k.at(0)) {
                 k.sound("minecraft:block.amethyst_block.resonate", 0.4D, 1.2D);
             }
@@ -123,28 +119,28 @@ final class UnarmedHitCues {
             }
         });
         cues.cue("power_kill", 8, (CueKit k) -> {
+            Looks.swirl(k, 0, k.at(0.0D, 0.3D, 0.0D), 0.35D, 1.0D, k.age() * 0.08D, MotionArt.strength(k, 0, 8, 0.6D), 0x7FE0E8);
             if (k.at(0)) {
-                k.spiral(k.brush("soul_wisp"), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 0.3D, 0.8D, 1.0D, k.count(5), 0.0D, 0.04D, 0.0D);
                 k.sound("minecraft:entity.player.attack.sweep", 0.4D, 1.3D);
             }
             if (k.at(7)) {
                 k.sound("minecraft:particle.soul_escape", 0.5D, 1.1D);
             }
         });
-        cues.cue("pressure_strike", 1, (CueKit k) -> {
+        cues.cue("pressure_strike", 6, (CueKit k) -> {
             Vec3 point = k.anchor();
             Vec3 in = k.heading();
+            MotionArt.thrust(k, 0, point.subtract(in.multiply(0.7D)), point, 0.06D, 0, 6, UnarmedCues.GUARD.packed());
+            MotionArt.impact(k, 1, point, 0.5D, 1, 4, UnarmedCues.GUARD.packed());
             if (k.at(0)) {
-                k.line(k.brush("chi").tint(UnarmedCues.GUARD), point.subtract(in.multiply(0.6D)), point, k.count(4),
-                        in.multiply(0.05D));
                 k.point(k.brush("knuckle_spark"), point, Vec3.ZERO);
                 k.sound("minecraft:block.pointed_dripstone.land", 0.6D, 1.6D);
                 k.sound("minecraft:entity.player.hurt", 0.2D, 1.8D);
             }
         });
-        cues.cue("pressure_weaken", 1, (CueKit k) -> {
+        cues.cue("pressure_weaken", 10, (CueKit k) -> {
+            MotionArt.halo(k, 0, k.anchor(), 0.5D, MotionArt.strength(k, 0, 10, 0.6D), UnarmedCues.INK.packed());
             if (k.at(0)) {
-                k.ring(k.brush("shade").tint(UnarmedCues.INK), k.anchor(), 0.4D, k.count(6), -0.04D, -0.03D);
                 k.sound("minecraft:block.sculk_sensor.clicking", 0.4D, 0.7D);
             }
         });
@@ -162,9 +158,10 @@ final class UnarmedHitCues {
         });
         cues.cue("titan_burst", 6, (CueKit k) -> {
             Vec3 shove = k.heading();
+            MotionArt.gust(k, 0, k.anchor().add(shove.multiply(0.3D)), shove, 0.2D, 1.1D, 0, 6, 0xC8C0B4);
             if (k.at(0)) {
                 k.point(k.brush("impact_ring"), k.anchor(), Vec3.ZERO);
-                k.disc(k.brush("rock_chip"), k.anchor().add(shove.multiply(0.3D)), shove, 0.15D, k.count(10), 0.22D, 0.15D);
+                k.cone(k.brush("rock_chip"), k.anchor().add(shove.multiply(0.3D)), shove, 45.0D, k.count(8), 0.15D, 0.3D);
                 k.sound("minecraft:entity.iron_golem.attack", 0.7D, 0.7D);
                 k.sound("minecraft:block.anvil.land", 0.25D, 0.5D);
             }
@@ -175,27 +172,30 @@ final class UnarmedHitCues {
     }
 
     private static void pairs(CueSet cues) {
-        cues.cue("execute_edge", 1, (CueKit k) -> {
+        cues.cue("execute_edge", 7, (CueKit k) -> {
             Vec3 swing = k.heading();
+            MotionArt.sweep(k, 0, k.anchor().subtract(swing.multiply(0.3D)), swing, 0.8D, 130.0D, 0, 7, UnarmedCues.SWORDS.packed());
             if (k.at(0)) {
-                k.arc(k.brush("steel_spark").tint(UnarmedCues.SWORDS), k.anchor().subtract(swing.multiply(0.3D)), swing, 0.7D,
-                        130.0D, k.count(10), 0.06D, 0.0D);
                 k.cone(k.brush("knuckle_spark"), k.anchor(), swing, 30.0D, k.count(6), 0.2D, 0.35D);
                 k.sound("minecraft:entity.player.attack.sweep", 0.7D, 1.4D);
                 k.sound("minecraft:entity.player.attack.crit", 0.8D, 0.7D);
             }
         });
-        cues.cue("golem_impact", 1, (CueKit k) -> {
+        cues.cue("golem_impact", 8, (CueKit k) -> {
+            boolean copper = "COPPER".equals(k.args().text("body", ""));
+            MotionArt.impact(k, 0, k.anchor(), 1.0D, 0, 6, copper ? COPPER.packed() : 0xCFEFFF);
+            if (!copper) {
+                MotionArt.gust(k, 1, k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.3D, 1.1D, 0, 8, 0xCFEFFF);
+            }
             if (!k.at(0)) {
                 return;
             }
-            if ("COPPER".equals(k.args().text("body", ""))) {
-                k.sphere(k.brush("rock_chip").tint(COPPER), k.anchor(), 0.2D, k.count(10), 0.14D, false);
+            if (copper) {
+                k.scatter(k.brush("rock_chip").tint(COPPER), k.anchor(), k.count(5), 0.2D, 0.14D);
                 k.sound("minecraft:block.copper.hit", 0.9D, 0.8D);
                 k.sound("minecraft:block.anvil.land", 0.2D, 1.6D);
             } else {
-                k.sphere(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.anchor(), 0.2D, k.count(10), 0.16D, false);
-                k.ring(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.at(0.0D, -0.9D, 0.0D), 0.3D, k.count(8), 0.12D, 0.02D);
+                k.scatter(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.anchor(), k.count(5), 0.2D, 0.16D);
                 k.sound("minecraft:block.glass.break", 0.4D, 1.6D);
                 k.sound("minecraft:block.powder_snow.break", 0.8D, 1.0D);
                 k.sound("minecraft:entity.player.hurt_freeze", 0.4D, 1.2D);

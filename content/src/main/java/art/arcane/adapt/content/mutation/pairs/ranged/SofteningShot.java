@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +27,8 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -48,7 +51,7 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void arrow(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -89,6 +92,8 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
 
   @ConfigDescription("Arrow hits press Pressure Point into the target, and a punch soon after opens with combo stacks.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Combo stacks the opening punch counts as having at levels 1, 2 and 3.", impact = "Higher values make the opening punch hit harder.")
     int[] openingStacksByLevel = {1, 2, 3};
     @ConfigDoc(value = "Extra damage per opening stack, as a Combo Chain stack adds.", impact = "Higher values make the opening punch hit harder.")

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -100,7 +100,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
       fireball.setVelocity(Vec3.ZERO);
     }
     cue(fireball.location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter cueFx) -> cueFx.ring(Particles.FLAME, 0.6D, 8, 0.02D));
+        (FxEmitter cueFx) -> ChronosCues.closingRig(this, fireball.location(), use.player(), 0.8D));
     return Outcome.INSTANT;
   }
 

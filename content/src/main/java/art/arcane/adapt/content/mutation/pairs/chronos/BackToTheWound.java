@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -122,8 +121,10 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     Loc from = prey.location().add(0D, prey.height() * 0.5D, 0D);
     Loc to = wound.at().add(0D, prey.height() * 0.5D, 0D);
     MarkPort.current().clearViewerKey(ChronosFidelity.MARKS, "wound-" + prey.uuid(), player.uuid());
-    cue(from, new FxCue(CUE, ChronosCues.path(from, to)), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .line(Particles.REVERSE_PORTAL, to.x(), to.y(), to.z(), 12));
+    cue(from, new FxCue(CUE, ChronosCues.path(from, to)), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
+      ChronosCues.threadRig(this, from, to, player);
+      ChronosCues.marksRig(this, wound.at(), FxKind.AESTHETIC, player, 0.9D, 0.5D);
+    });
     AdaptApi.scheduler().runEntity(prey, () -> {
       if (prey.isValid() && !prey.isDead()) {
         prey.teleport(wound.at(), TeleportCause.PLUGIN);

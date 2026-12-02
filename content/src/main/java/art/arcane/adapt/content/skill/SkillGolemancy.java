@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
@@ -943,6 +944,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     @Override
     public void sound(PlayerRef viewer, Id sound, float volume, float pitch) {
       Fx.sound(SkillGolemancy.this, viewer, viewer.location(), sound, volume, pitch, FxKind.FUNCTIONAL);
+    }
+
+    @Override
+    public ContentComponent component() {
+      return SkillGolemancy.this;
     }
 
     @Override

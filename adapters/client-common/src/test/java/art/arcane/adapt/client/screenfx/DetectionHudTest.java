@@ -107,6 +107,28 @@ class DetectionHudTest {
     }
 
     @Test
+    void wedgeCostStaysBoundedOnALargeScreen() {
+        for (double bearing = -180.0D; bearing < 180.0D; bearing += 15.0D) {
+            RecordingDraw draw = new RecordingDraw(1280, 800);
+            DetectionHud.wedge(draw, bearing, 1.0F);
+            assertTrue(draw.calls().size() <= 900, "bearing " + bearing + " drew " + draw.calls().size());
+        }
+    }
+
+    @Test
+    void wedgeSpreadsItsFillsOverShortLayers() {
+        RecordingDraw draw = new RecordingDraw(1280, 800);
+        DetectionHud.wedge(draw, 45.0D, 1.0F);
+        int previous = 0;
+        for (int at : draw.layers()) {
+            assertTrue(at - previous <= DetectionHud.FILLS_PER_LAYER + 24, "layer of " + (at - previous));
+            previous = at;
+        }
+        assertTrue(draw.calls().size() - previous <= DetectionHud.FILLS_PER_LAYER + 24);
+        assertTrue(draw.layers().size() > 1);
+    }
+
+    @Test
     void eyeShutDrawsLidAndLashesAndOpenDrawsAnIris() {
         RecordingDraw shut = new RecordingDraw();
         DetectionHud.eye(shut, 100, 100, 0.0F, 1.0F);

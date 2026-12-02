@@ -93,6 +93,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
   private static final int TICKS_PER_SECOND = 20;
   private static final int MAX_RECALL_COOLDOWN_SECONDS = 60;
   private static final int CHANNEL_SOUND_INTERVAL_TICKS = 10;
+  private static final int ACCENT_INTERVAL_TICKS = 4;
   private static final double STATUE_SCALE = 0.25D;
   private static final int STATUE_TICKS = 30;
 
@@ -305,19 +306,22 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
     ParticleSpec bodyParticle = bodyParticle(channel.handle().body());
     double height = golem.height();
+    RitualLooks.Look look = RitualLooks.packing(this, golem, channel.durationTicks(), player);
     FxTimeline timeline = timeline(golem, FxKind.AESTHETIC, player)
         .duration(channel.durationTicks())
         .priority(FxPriority.TRANSITION)
         .cullRadius(24D)
         .frame((fx, tick, progress) -> {
-          fx.helix(Particles.REVERSE_PORTAL, 0.15D + 1.1D * (1D - progress), height, 3, -tick * 0.5D);
-          fx.particle(bodyParticle, 1, 0D, height * 0.5D, 0D, 0.25D, 0.01D);
+          look.step(tick, progress);
+          if (tick % ACCENT_INTERVAL_TICKS == 0) {
+            fx.particle(bodyParticle, 1, 0D, height * 0.5D, 0D, 0.2D, 0.01D);
+          }
           if (tick % CHANNEL_SOUND_INTERVAL_TICKS == 0) {
             fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 0.8F + ((float) progress * 0.8F));
           }
         });
     timeline.start();
-    channel.attach(timeline);
+    channel.attach(timeline, look);
   }
 
   /** The golem shrinks toward its statue over the channel, where the platform registers statue blocks. */
@@ -387,27 +391,30 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
           player, (FxEmitter ignored) -> {
           });
     }
-    scheduleRise(player, golem, target, 1, ticks);
+    RitualLooks.Look look = Declarations.registered() ? RitualLooks.Look.NONE : RitualLooks.rising(this, golem, ticks, player);
+    scheduleRise(golem, target, 1, ticks, look);
   }
 
-  private void scheduleRise(PlayerRef player, MobRef golem, double target, int step, int ticks) {
-    AdaptApi.scheduler().runEntity(golem, () -> riseStep(player, golem, target, step, ticks), 1);
+  private void scheduleRise(MobRef golem, double target, int step, int ticks, RitualLooks.Look look) {
+    if (!AdaptApi.scheduler().runEntity(golem, () -> riseStep(golem, target, step, ticks, look), 1, look::end)) {
+      look.end();
+    }
   }
 
-  private void riseStep(PlayerRef player, MobRef golem, double target, int step, int ticks) {
+  private void riseStep(MobRef golem, double target, int step, int ticks, RitualLooks.Look look) {
     if (!golem.isValid()) {
+      look.end();
       return;
     }
     double progress = (double) step / ticks;
     GolemScale.stepTo(golem, RISE_FROM_SCALE, target, progress);
-    if (!Declarations.registered()) {
-      fx(golem, FxPriority.AMBIENT, FxKind.AESTHETIC, player).ring(Particles.END_ROD, 0.6D, 6, golem.height() * progress);
-    }
+    look.step(step, progress);
     if (step >= ticks) {
       GolemScale.clearStep(golem);
+      look.end();
       return;
     }
-    scheduleRise(player, golem, target, step + 1, ticks);
+    scheduleRise(golem, target, step + 1, ticks, look);
   }
 
   private void schedulePulse(PackChannel channel) {

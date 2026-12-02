@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -9,7 +10,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -111,9 +111,10 @@ public final class JetCleave extends PairAbility<JetCleave.Config> {
     }
     AxesKit.cue(this, player.location().add(0D, 1D, 0D), AxesDeclarations.CUE_JET_CLEAVE,
         FxArgs.builder().number("radius", radius).build(), FxPriority.COMBAT, player,
-        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .ring(Particles.SPLASH, radius, 24, 0D)
-            .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.7F));
+        () -> {
+          GearRigs.crown(this, player.location(), 0.5D, radius, 1.1D, GearRigs.WATER, 10, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.7F);
+        });
     return Outcome.INSTANT;
   }
 

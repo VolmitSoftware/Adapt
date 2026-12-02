@@ -17,7 +17,6 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -359,12 +358,13 @@ public class Comet extends SkillUpgrade<Comet.Config> {
   private void playFormFeedback(PlayerRef p, int form) {
     cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY,
         FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          KineticsMassShift.formRig(this, p, form);
           if (form == KineticsMassShift.FORM_TITAN) {
-            fx.ring(Particles.CLOUD, 1.1D, 14, 0.03D).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
+            fx.sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
           } else if (form == KineticsMassShift.FORM_POCKET) {
-            fx.ring(Particles.CLOUD, 0.45D, 8, 0.03D).sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
+            fx.sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
           } else {
-            fx.ring(Particles.CLOUD, 0.6D, 8, 0.02D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+            fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
           }
         });
   }

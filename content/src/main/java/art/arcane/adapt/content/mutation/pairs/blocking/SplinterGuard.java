@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -7,7 +8,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -65,9 +65,9 @@ public final class SplinterGuard extends ShieldAbility<SplinterGuard.Config> {
         AbilityDamage.deal(attacker, damage, defender);
       }
     });
+    GearRigs.streak(this, defender.location().add(0, 0.2D, 0), attacker.location().add(0D, 1D, 0D).position(), floor.type(), 0.18D, 7,
+        FxKind.AESTHETIC, defender, GearRigs.EVERYONE);
     fx(defender.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .line(Particles.blockCrack(floor.state()), attacker.location().x(), attacker.location().y() + 1D,
-            attacker.location().z(), 8)
         .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 1.3F);
     return Outcome.INSTANT;
   }

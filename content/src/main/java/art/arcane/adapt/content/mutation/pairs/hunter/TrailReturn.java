@@ -7,11 +7,9 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
-import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,26 +55,22 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
         || prey.location().distanceSquared(player.location()) > seek * seek) {
       return Outcome.MISSED;
     }
-    if (RangedFidelity.seek(projectile, prey, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
-        .damage(projectile.damage())
-        .build(), getConfig().homeDegreesPerTick).isPresent()) {
-      return Outcome.INSTANT;
-    }
     AdaptApi.scheduler().runEntity(projectile, () -> bend(projectile, prey), 1L);
     return Outcome.INSTANT;
   }
 
+  /** Points the sent-back shot itself at the prey, then keeps turning it onto the prey as it flies. */
   private void bend(ProjectileRef projectile, EntityRef prey) {
     if (!projectile.isValid() || !prey.isValid() || prey.isDead()) {
       return;
     }
     Vec3 to = prey.location().add(0D, prey.height() * 0.5D, 0D).position().subtract(projectile.location().position());
-    double distance = to.length();
-    if (distance < 1.0E-3D) {
+    if (to.lengthSquared() < 1.0E-6D) {
       return;
     }
     double speed = Math.max(getConfig().minSpeed, projectile.velocity().length());
-    projectile.setVelocity(to.multiply(speed / distance));
+    HeartseekerGuidance.fly(projectile, to, speed);
+    HeartseekerGuidance.home(projectile, prey, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
   }
 
   @ConfigDescription("Shots Mirror Guard sends back bend toward the nearest mob on your blood trail.")
@@ -85,7 +79,9 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
     double[] seekByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Slowest speed a bent shot flies at.", impact = "Higher values keep slow shots dangerous.")
     double minSpeed = 1.2D;
-    @ConfigDoc(value = "Degrees a sent-back bolt turns toward the trailed mob each tick, where the server flies bolts.", impact = "Higher values bend harder onto the prey.")
+    @ConfigDoc(value = "Degrees a sent-back shot turns toward the trailed mob each tick.", impact = "Higher values bend harder onto the prey.")
     double homeDegreesPerTick = 15D;
+    @ConfigDoc(value = "Longest a sent-back shot keeps turning toward the trailed mob, in ticks.", impact = "Higher values chase moving prey longer.")
+    int homeTicks = 60;
   }
 }

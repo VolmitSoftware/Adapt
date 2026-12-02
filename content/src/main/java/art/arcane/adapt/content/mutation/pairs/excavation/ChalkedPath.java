@@ -131,7 +131,7 @@ public final class ChalkedPath extends PairAbility<ChalkedPath.Config> {
   private static List<Point> guide(PlayerRef player) {
     WandData wand = ArchitectChalkLine.plannedWand(player);
     ArchitectChalkLine chalk = ArchitectBuilds.find(ArchitectChalkLine.ID, ArchitectChalkLine.class);
-    return wand == null || chalk == null ? null : ArchitectChalkFill.path(wand.tool(), wand.plan(), chalk.arcRadiusLimit());
+    return wand == null || chalk == null ? null : ArchitectChalkFill.path(wand.mode(), wand.plan(), chalk.arcRadiusLimit());
   }
 
   private static boolean onGuide(List<Point> guide, BlockRef clicked) {

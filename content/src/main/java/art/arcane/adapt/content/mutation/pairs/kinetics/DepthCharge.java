@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMeteorCadence;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -118,7 +120,10 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
     }
     ShockPort.current().shock(origin, new ShockSpec(radius, getConfig().force, 8, p));
     cue(origin, new FxCue(CUE_CHARGE, KineticsKit.args(this).number("radius", radius).number("surface", surface(origin))
-        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius * 0.7D, 20, 0.3D));
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      MotionRigs.gust(this, origin, 0.3D, radius, 10, Rgb.of(0x7FD0F0), FxKind.AESTHETIC, p);
+      fx.particle(Particles.BUBBLE, 8, 0, 0.3D, 0, radius * 0.3D, 0.1D);
+    });
     return Outcome.INSTANT;
   }
 

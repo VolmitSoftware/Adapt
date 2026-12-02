@@ -41,6 +41,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.ElementLooks;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -56,6 +58,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -79,6 +82,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   public static final PlayerPreference<CommonPreferences.Toggle> RAIN = CommonPreferences.toggle("rain", Text.key("adapt.seabornetidecaller.preferences.preference_rain"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> FLAT = CommonPreferences.toggle("flat", Text.key("adapt.seabornetidecaller.preferences.preference_flat"), CommonPreferences.Toggle.OFF);
 
+  private static final Rgb WAKE = new Rgb(159, 232, 255);
   private static final Id HEART_OF_THE_SEA = Id.minecraft("heart_of_the_sea");
 
   private final Cooldowns fizzleThrottle = cooldowns();
@@ -321,10 +325,12 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       Loc launch = p.location();
       int fan = (int) Math.min(20L, 12L + Math.round(dashDistance));
 
-      fx(launch.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .trail(Particles.SPLASH, direction.x(), direction.y(), direction.z(), Math.min(4.0D, dashDistance * 0.4D), fan)
+      Loc chest = launch.add(0D, 1.0D, 0D);
+      Looks.tether(this, chest, chest.add(direction.normalize().multiply(Math.min(4.0D, dashDistance * 0.4D))), 10, WAKE,
+          FxKind.AESTHETIC, p);
+      fx(chest, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+          .particle(Particles.SPLASH, Math.max(6, fan / 2), 0D, 0.2D, 0D, 0.35D, 0.05D)
           .particle(Particles.BUBBLE, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
-          .ring(Particles.BUBBLE, 0.6D, 6, 0.0D)
           .dustBurst(6, 0.4D, 1.0F)
           .chord(Sounds.ITEM_TRIDENT_RIPTIDE_2, 0.75F, 1.2F, Sounds.ENTITY_DOLPHIN_SPLASH, 0.5F, 0.9F);
       if (getConfig().useVelocityDash) {
@@ -419,9 +425,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
     Loc actualTarget = p.location();
     applyDashMomentum(p, origin, actualTarget);
-    fx(origin.add(0D, 1.0D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .line(Particles.BUBBLE, actualTarget.x(), actualTarget.y() + 1.0D, actualTarget.z(), 12)
-        .line(Particles.SPLASH, actualTarget.x(), actualTarget.y() + 1.0D, actualTarget.z(), 8);
+    Looks.tether(this, origin.add(0D, 1.0D, 0D), actualTarget.add(0D, 1.0D, 0D), 12, WAKE, FxKind.AESTHETIC, p);
     finishSuccessfulDash(p, actualTarget, wasSwimming, dashDistance, level);
   }
 
@@ -434,12 +438,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         .particle(Particles.SPLASH, 24, 0D, 0D, 0D, 0.35D, 0.08D)
         .particle(Particles.BUBBLE, 14, 0D, 0D, 0D, 0.4D, 0.05D)
         .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.65F, 1.15F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.1F);
-    timeline(target, FxKind.AESTHETIC, p)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(32)
-        .frame((f, tick, progress) -> f.ring(Particles.BUBBLE, 0.3D + (arrivalRadius * progress), 12, 0.2D))
-        .start();
+    ElementLooks.splash(this, target, arrivalRadius * 0.6D, 1.1D, 12, FxKind.AESTHETIC, p);
+
     settle(p, level);
   }
 

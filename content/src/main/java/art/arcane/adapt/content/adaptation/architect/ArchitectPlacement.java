@@ -47,6 +47,7 @@ import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -64,6 +65,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -307,9 +309,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       addStat(p, "architect.placement.blocks-placed", result.placed());
       Mutations.landed(this, p);
       WreckingHand.site(p, result.blocks());
-      cue(placed.location().add(0.5, 0.5, 0.5), new FxCue(ArchitectDeclarations.Cues.PLACEMENT_LAND, FxArgs.builder().number("pitch", 1.2D + Math.min(0.6D, result.placed() * 0.05D)).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-          .dustRing(0.8D, 16, 1.0F)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.5f, 1.2f + Math.min(0.6f, result.placed() * 0.05f)));
+      cue(placed.location().add(0.5, 0.5, 0.5), new FxCue(ArchitectDeclarations.Cues.PLACEMENT_LAND, FxArgs.builder().number("pitch", 1.2D + Math.min(0.6D, result.placed() * 0.05D)).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+        TradeLooks.frameRig(this, placed.location().add(0.5D, 1.02D, 0.5D), Vec3.UP, TradeLooks.Frame.BLUEPRINT, 0.85D,
+            0.5D, 0D, 8, fallback.color(), FxKind.AESTHETIC, p);
+        fallback.sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.5f, 1.2f + Math.min(0.6f, result.placed() * 0.05f));
+      });
     });
     BuildBatches.start(batch.build());
   }
@@ -581,11 +585,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         activePreviews.add(key);
         if (!ensurePreviewDisplay(id, key, b.state())) {
           fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
-              .dustRing(0.55D, 8, 0.6F);
+              .dustBurst(1, 0D, 0.6F);
         }
       } else {
         fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
-            .dustRing(0.55D, 8, 0.6F);
+            .dustBurst(1, 0D, 0.6F);
       }
     }
 

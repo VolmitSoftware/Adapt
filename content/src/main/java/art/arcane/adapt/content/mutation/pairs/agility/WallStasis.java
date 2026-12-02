@@ -10,12 +10,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.HashMap;
@@ -73,9 +74,11 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     PlayerRef player = use.player();
     int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
     new Stasis(player, byLevel(getConfig().radiusByLevel, use.level()), ticks).step();
-    cue(player.location(), AgilityMoves.cue(CUE_STASIS, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .ring(Particles.REVERSE_PORTAL, byLevel(getConfig().radiusByLevel, use.level()), 16, 1D)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F));
+    cue(player.location(), AgilityMoves.cue(CUE_STASIS, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      double radius = byLevel(getConfig().radiusByLevel, use.level());
+      Looks.waveRig(this, player.location().add(0D, 1D, 0D), 0.4D, radius, 12, Rgb.of(0xE8C878), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F);
+    });
     return Outcome.lasting(player, ticks);
   }
 

@@ -38,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -230,8 +231,8 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
         .frame((f, tick, progress) -> {
-          f.ring(Particles.TOTEM, (0.4D + progress) * 0.8D, 10, 1.0D);
           if (tick == 0) {
+            Looks.waveRig(this, p.location(), 0.3D, 1.2D, 8, f.color(), FxKind.AESTHETIC, p);
             f.particle(Particles.END_ROD, 4, 0, 0.6D, 0, 0.3D, 0.04D)
                 .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 0.9F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, 1.5F);
           }
@@ -245,10 +246,9 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
         .priority(FxPriority.TRANSITION)
         .cullRadius(20.0D)
         .frame((f, tick, progress) -> {
-          f.helix(Particles.TOTEM, (0.8D * (1.0D - progress)) + 0.2D, 1.7D, 4, progress * Math.PI * 3.0D);
           if (tick == 0) {
-            f.dome(Particles.END_ROD, 1.4D, 12)
-                .chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.2F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
+            Looks.gatherRig(this, p.location(), 1.0D, 1.7D, 10, f.color(), FxKind.AESTHETIC, p);
+            f.chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.2F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
           }
         })
         .start();

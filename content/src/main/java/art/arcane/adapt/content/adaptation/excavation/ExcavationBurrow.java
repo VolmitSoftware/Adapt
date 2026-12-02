@@ -41,6 +41,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -54,6 +56,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -62,6 +65,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> {
+  private static final Rgb EARTH = new Rgb(134, 96, 67);
   public static final Id ID = Id.adapt("excavation/burrow");
   public static final PlayerPreference<CommonPreferences.Scale> DEPTH = CommonPreferences.scale("depth", Text.key("adapt.excavation.preferences.excavationburrow.depth"));
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.excavation.preferences.excavationburrow.food-reserve"), CommonPreferences.Toggle.OFF);
@@ -201,8 +205,9 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
                 .priority(FxPriority.GAMEPLAY)
                 .cullRadius(24)
                 .frame((fx, tick, progress) -> {
-                  fx.ring(Particles.blockCrack(clickedData), 1.4D - (1.1D * progress), 10, 0.1D);
                   if (tick == 0) {
+                    Looks.waveRig(this, p.location(), 1.4D, 0.3D, 6, EARTH, FxKind.AESTHETIC, p);
+                    fx.particle(Particles.blockCrack(clickedData), 5, 0, 0.1D, 0, 0.5D, 0.05D);
                     fx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, 0.7f, Sounds.ITEM_SHOVEL_FLATTEN, 0.5f, 0.9f);
                   }
                 })
@@ -216,10 +221,11 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
   static void bottomOutFx(Adaptation<?> owner, Loc floor, BlockStateRef floorData, PlayerRef cause) {
     ExcavationFidelity.cue(owner, floor, "shaft_floor", FxArgs.builder().id("block", floorData.type()).build(),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
-            .dome(Particles.CLOUD, 0.6D, 12)
-            .particle(Particles.blockCrack(floorData), 6, 0, 0.2D, 0, 0.15D, 0.15D)
-            .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8f, 0.6f, Sounds.ITEM_SHOVEL_FLATTEN, 0.4f, 0.5f));
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter fx) -> {
+          TradeLooks.heaveRig(owner, floor, 0.2D, 1.0D, 0.2D, floorData.type(), 10, FxKind.AESTHETIC, cause);
+          fx.particle(Particles.blockCrack(floorData), 6, 0, 0.2D, 0, 0.15D, 0.15D)
+              .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8f, 0.6f, Sounds.ITEM_SHOVEL_FLATTEN, 0.4f, 0.5f);
+        });
   }
 
   static void digFx(Adaptation<?> owner, Loc center, BlockStateRef data, float pitch, PlayerRef cause) {

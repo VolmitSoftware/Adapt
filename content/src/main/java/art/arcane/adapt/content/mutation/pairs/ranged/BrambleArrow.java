@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -46,7 +49,7 @@ public final class BrambleArrow extends PairAbility<BrambleArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = ArrowShots.blockArcher(e);
+    PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
     if (player == null || e.hitFace() != BlockFace.UP || !SOIL.contains(e.hitBlock().type().path())
         || !e.hitBlock().relative(BlockFace.UP).isAir() || getActiveLevel(player) <= 0
         || (player.gameMode() != GameMode.CREATIVE && !player.inventory().contains(BERRIES, 1))) {
@@ -81,6 +84,8 @@ public final class BrambleArrow extends PairAbility<BrambleArrow.Config> {
 
   @ConfigDescription("An arrow stuck in grass, dirt or farmland plants a sweet berry bush there from your berries.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Age the bush is planted at, at levels 1, 2 and 3.", impact = "Higher values plant thornier, fruiting bushes.")
     int[] bushAgeByLevel = {1, 2, 3};
 

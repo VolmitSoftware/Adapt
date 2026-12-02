@@ -230,7 +230,7 @@ lore2 = "Sprint needed first"
 
 [mutated.signature.rift.nether.first]
 name = "Shortcut Through Hell"
-description = "A Rift Gate channel you start in the Nether takes less time, and at the top level leaves no Blindness when you arrive."
+description = "A Rift Gate channel takes less time, and at the top level leaves no Blindness when you arrive."
 lore1 = "Of the usual channel time"
 lore2 = "Blindness after arrival"
 

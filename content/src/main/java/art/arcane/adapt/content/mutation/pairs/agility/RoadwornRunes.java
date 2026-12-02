@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -11,7 +12,6 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -104,9 +105,10 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
     boots.setEnchantment(raised, boots.enchantmentLevel(raised) + 1);
     store(boots, 0D, byLevel(getConfig().blocksPerLevelByLevel, use.level()));
     player.inventory().setArmor(EquipmentSlot.FEET, boots);
-    cue(player.location(), AgilityMoves.cue(CUE_ETCH, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .helix(Particles.ENCHANT, 0.6D, 1.6D, 16, 0D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F));
+    cue(player.location(), AgilityMoves.cue(CUE_ETCH, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      Looks.gatherRig(this, player.location(), 0.8D, 1.6D, 14, Rgb.of(0xB07CFF), FxKind.AESTHETIC, player);
+      fx.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F);
+    });
     return Outcome.INSTANT;
   }
 

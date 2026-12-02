@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -30,6 +31,9 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ranged leading Nether, first ability: with a wither skeleton skull in the off hand, a fully drawn arrow carries it
@@ -50,7 +54,7 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || !ArrowShots.fullDraw(e) || !ArrowShots.holds(player.inventory().offHand(), NetherSkullToss.WITHER_SKELETON_SKULL)
         || getActiveLevel(player) <= 0) {
       return;
@@ -61,7 +65,7 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     Double strength = SKULLS.get(e.projectile());
-    PlayerRef player = strength == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile());
+    PlayerRef player = strength == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null) {
       return;
     }
@@ -101,6 +105,10 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
 
   @ConfigDescription("A fully drawn arrow carries the wither skeleton skull in your off hand and bursts as a wither skull where it hits.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Share of a thrown skull's burst the arrow carries at levels 1, 2 and 3.", impact = "Higher values make the burst stronger.")
     double[] strengthByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Explosion power of a full skull burst; it never breaks blocks.", impact = "Higher values blast harder.")

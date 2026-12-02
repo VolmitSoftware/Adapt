@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,7 +51,7 @@ public final class WardBreaker extends PairAbility<WardBreaker.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
     if (player == null || !(e.damager() instanceof ProjectileRef arrow) || arrow.pierceLevel() <= 0
         || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0 || protection(target)[0] <= 0) {
       return;
@@ -91,6 +93,8 @@ public final class WardBreaker extends PairAbility<WardBreaker.Config> {
 
   @ConfigDescription("Piercing arrows pass through Protection, and each Protection level worn adds damage.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Damage each worn Protection level adds at levels 1, 2 and 3.", impact = "Higher values punish heavily enchanted armor more.")
     double[] damagePerLevelByLevel = {0.5D, 0.75D, 1D};
   }

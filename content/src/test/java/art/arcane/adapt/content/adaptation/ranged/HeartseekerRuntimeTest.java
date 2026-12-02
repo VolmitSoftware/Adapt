@@ -27,12 +27,15 @@ class HeartseekerRuntimeTest {
     UUID victim = UUID.randomUUID();
     UUID next = UUID.randomUUID();
     UUID bystander = UUID.randomUUID();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, victim)).isTrue();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, null, victim)).isFalse();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, victim, victim)).isFalse();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, next)).isFalse();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, bystander)).isFalse();
-    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(null, next, victim)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, victim, false)).isTrue();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, null, victim, false)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, victim, victim, false)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, next, false)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, next, bystander, false)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(null, next, victim, false)).isFalse();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, victim, victim, true)).isTrue();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, null, victim, true)).isTrue();
+    assertThat(HeartseekerChainRules.passesThroughPreviousVictim(victim, victim, bystander, true)).isFalse();
   }
 
   @Test
@@ -206,9 +209,9 @@ class HeartseekerRuntimeTest {
     HeartseekerFlightMath.Facing east = HeartseekerFlightMath.facing(new Vec3(1D, 0D, 0D));
     HeartseekerFlightMath.Facing up = HeartseekerFlightMath.facing(new Vec3(0D, 1D, 0D));
 
-    assertThat(east.yaw()).isCloseTo(-90F, offset(0.0001F));
+    assertThat(east.yaw()).isCloseTo(90F, offset(0.0001F));
     assertThat(east.pitch()).isCloseTo(0F, offset(0.0001F));
-    assertThat(up.pitch()).isCloseTo(-90F, offset(0.0001F));
+    assertThat(up.pitch()).isCloseTo(90F, offset(0.0001F));
   }
 
   @Test

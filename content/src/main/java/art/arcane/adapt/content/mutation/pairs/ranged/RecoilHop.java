@@ -1,16 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +24,8 @@ import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -50,7 +52,7 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    PlayerRef player = ArrowShots.archer(e);
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
     if (player == null || player.isOnGround() || player.isFlying() || !ArrowShots.fullDraw(e) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -105,7 +107,7 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
     double lift = launchSpeed(byLevel(getConfig().heightByLevel, use.level()));
     player.setVelocity(player.velocity().withY(lift));
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 0.8D, 10, 0D);
+    GearRigs.shock(this, player.location(), 0.2D, 1.0D, GearRigs.CLOUD, 7, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     return Outcome.INSTANT;
   }
 
@@ -127,6 +129,10 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
 
   @ConfigDescription("A fully drawn shot fired straight down in the air kicks you upward.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks the kick lifts you at levels 1, 2 and 3.", impact = "Higher values kick you higher.")
     double[] heightByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "How straight down the shot must go, from 0 to 1, where 1 is straight down.", impact = "Lower values accept slanted shots.")

@@ -47,6 +47,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -61,6 +62,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.UUID;
@@ -194,9 +196,11 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         cue(landed, new FxCue(AgilityMotionIds.CUE_FEARLESS_ROLL, FxArgs.builder()
                 .id("floor", landed.world().blockAt(landed).relative(BlockFace.DOWN).state().type())
                 .vector("direction", p.movement()).number("fall", p.fallDistance()).build()),
-            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
-                .ring(Particles.CRIT, 1.0D, 10, 0.1D)
-                .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F));
+            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+              MotionRigs.crack(this, landed, 1.5D, 24, FxKind.AESTHETIC, p);
+              MotionRigs.gust(this, landed, 0.5D, 2.4D, 9, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, p);
+              fx.sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F);
+            });
         if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_agility_fearless")) {
           getPlayer(p).grant(getId(), "challenge_agility_fearless");
         }

@@ -24,7 +24,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Nether leading Excavation, second ability: Nether stone you break in the Nether can turn up a Treasure Hunter find
+ * Nether leading Excavation, second ability: Nether stone you break can turn up a Treasure Hunter find
  * from a Nether table: gold nuggets, quartz, blaze powder and the odd ancient debris.
  */
 public final class AshTreasure extends MasonAbility<AshTreasure.Config> {
@@ -68,7 +68,7 @@ public final class AshTreasure extends MasonAbility<AshTreasure.Config> {
     };
   }
 
-  @ConfigDescription("Nether stone you break in the Nether can turn up Nether treasure.")
+  @ConfigDescription("Nether stone you break can turn up Nether treasure.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a break turns up a find, at levels 1, 2 and 3.", impact = "Higher values find treasure more often.")
     double[] chanceByLevel = {0.01D, 0.02D, 0.03D};

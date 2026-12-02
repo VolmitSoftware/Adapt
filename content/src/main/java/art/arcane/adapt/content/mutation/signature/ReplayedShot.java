@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -30,10 +31,13 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,7 +48,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * hurts its archer or anything the archer may not hurt, and cannot be picked up.
  */
 public final class ReplayedShot extends Signature<ReplayedShot.Config> {
-  private static final Id BOW = Id.minecraft("bow");
   private static final ProjectileMemo<UUID> REPLAYS = ProjectileMemo.create();
   private final Map<UUID, Shot> shots = new ConcurrentHashMap<>();
 
@@ -68,12 +71,13 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)
-        || !BOW.equals(e.bow().type()) || e.force() < getConfig().fullDrawForce
-        || !RangedProjectiles.ARROW.equals(arrow.type()) && !RangedProjectiles.SPECTRAL_ARROW.equals(arrow.type())
+        || !ShotFilter.launcher(getConfig().launchers, e.bow()) || e.force() < getConfig().fullDrawForce
+        || !ShotFilter.projectile(getConfig().projectiles, arrow) || RangedProjectiles.TRIDENT.equals(arrow.type())
         || getActiveLevel(player) <= 0) {
       return;
     }
-    shots.put(player.uuid(), new Shot(arrow.type(), arrow.location(), arrow.velocity(), arrow.damage()));
+    shots.put(player.uuid(), new Shot(arrow.type(), arrow.location(), arrow.velocity(), arrow.damage(),
+        arrow.arrowPotion()));
     try {
       fire(player, null, arrow.location(), false);
     } finally {
@@ -124,6 +128,7 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
           replay.setCritical(false);
           replay.setDamage(damage);
           replay.setVelocity(shot.velocity());
+          replay.setArrowPotion(shot.potion());
         }
       });
       fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.END_ROD, 10, 0.15D, 0.15D, 0.15D, 0.02D, 0D);
@@ -150,7 +155,7 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
     return PairAbility.scaled(level, getMaxLevel(), getConfig().damageShareAtFirstLevel, getConfig().damageShareAtTopLevel);
   }
 
-  private record Shot(Id type, Loc from, Vec3 velocity, double damage) {
+  private record Shot(Id type, Loc from, Vec3 velocity, double damage, PotionContents potion) {
   }
 
   @ConfigDescription("A fully drawn bow shot fires again from where it left, on the same path, without an arrow.")
@@ -165,5 +170,9 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
     float fullDrawForce = 1F;
     @ConfigDoc(value = "Cooldown after a replay, in milliseconds.", impact = "Higher values make replays rarer.")
     long cooldownMillis = 8_000L;
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS);
   }
 }

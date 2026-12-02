@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,6 +30,8 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
@@ -122,9 +125,11 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
     MotionPush.velocity(player, new Vec3(push.x(), Math.max(player.velocity().y(), 0D) + getConfig().carryLift, push.z()));
     skimmingUntil.put(player.uuid(), AgilityMoves.now() + 20L);
     cue(player.location(), new FxCue(CUE_RESCUE, FxArgs.builder().id("ability", getId()).number("dx", push.x())
-        .number("dz", push.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .trail(Particles.FLAME, push.x(), 0.05D, push.z(), 1.2D, 6)
-        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.4F));
+        .number("dz", push.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+      Loc at = player.location().add(0D, 0.05D, 0D);
+      Looks.tetherRig(this, at, at.add(push.x() * 1.2D, 0D, push.z() * 1.2D), 10, Rgb.of(0xFF8A3A), FxKind.AESTHETIC, player);
+      fx.particle(Particles.FLAME, 3, 0, 0.1D, 0, 0.15D, 0.02D).sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.4F);
+    });
     return Outcome.INSTANT;
   }
 

@@ -12,13 +12,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -84,9 +84,10 @@ public final class ShedPlating extends PairAbility<ShedPlating.Config> {
       if (LayerPort.current().available()) {
         LayerPort.current().show(player, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(4).forTicks((int) getConfig().armorTicks));
       }
-      cue(player, new FxCue(CUE_SHED, AgilityMoves.args(this).id("item", piece.type()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-          .dome(Particles.WAX_ON, 1D, 12)
-          .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.8F, 1.2F));
+      cue(player, new FxCue(CUE_SHED, AgilityMoves.args(this).id("item", piece.type()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        MotionRigs.plating(this, player.location(), Id.minecraft("iron_block"), true, 14, FxKind.AESTHETIC, player);
+        fx.sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.8F, 1.2F);
+      });
       return Outcome.lasting(player, (int) getConfig().armorTicks);
     }
     return Outcome.MISSED;

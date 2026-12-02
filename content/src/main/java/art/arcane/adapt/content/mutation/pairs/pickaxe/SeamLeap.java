@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -19,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
@@ -98,16 +98,17 @@ public final class SeamLeap extends PairAbility<SeamLeap.Config> {
       AdaptApi.scheduler().runEntity(player, () -> MotionLedger.port().enter(player, AgilityMotionIds.KERNEL_WALL_JUMP,
           AgilityKernels.LATCHED, normal), travel);
       cue(player.location(), new FxCue(PickaxesDeclarations.CUE_SEAM_LINE, FxArgs.builder().vector("to", ore.position())
-              .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .line(Particles.CRIT, ore.x(), ore.y(), ore.z(), 10)
-          .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F));
+              .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+        TradeLooks.chipsRig(this, player.location().add(0D, 1D, 0D), ore, null, 5, 8, FxKind.AESTHETIC, player);
+        fallback.sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F);
+      });
       return Outcome.lasting(player, getConfig().holdTicks);
     }
     player.setVelocity(toward.normalize().multiply(speed).add(0D, getConfig().lift, 0D));
     player.setFallDistance(0F);
     player.addEffect(EffectInstance.of(SLOW_FALLING, Math.max(1, getConfig().holdTicks), 0).withParticles(false));
+    TradeLooks.chips(this, player.location().add(0D, 1D, 0D), ore, null, 5, 8, FxKind.AESTHETIC, player);
     fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, ore.x(), ore.y(), ore.z(), 10)
         .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F);
     return Outcome.lasting(player, getConfig().holdTicks);
   }

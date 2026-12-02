@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -7,7 +8,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -58,8 +58,8 @@ public final class ChaseDown extends PairAbility<ChaseDown.Config> {
       screen.play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 6));
     }
     AxesKit.cue(this, player, AxesDeclarations.CUE_DUST_TRAIL, FxArgs.builder().number("ticks", ticks).build(),
-        FxPriority.GAMEPLAY, player, () -> fx(player.location().add(0D, 0.2D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-            .ring(Particles.CLOUD, 0.6D, 10, 0D));
+        FxPriority.GAMEPLAY, player, () -> GearRigs.shock(this, player.location(), 0.2D, 0.9D, GearRigs.ground(player.location(), GearRigs.DUST), 8,
+            FxKind.AESTHETIC, player, GearRigs.FALLBACK));
     return Outcome.lasting(player, ticks);
   }
 

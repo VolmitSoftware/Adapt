@@ -260,20 +260,12 @@ final class StealthDetailCues {
         }
     }
 
-    /** The hidden owner's heels: a faint shade smudge pressed into the ground, a wisp curling off now and then. */
+    /** The hidden owner's heels: one faint wisp now and then. */
     private static void ownerTrail(CueKit k) {
-        Vec3 feet = k.anchor();
-        if (k.at(0)) {
-            int smudges = Math.max(1, Math.min(3, k.integer("count", 2) / 2));
-            double spread = Math.min(0.3D, k.number("spread", 0.15D));
-            int total = k.count(smudges);
-            for (int i = 0; i < total; i++) {
-                k.point(k.brush("adapt:shade").tint(SHADE), feet.add(k.gauss(spread), 0.02D, k.gauss(spread)),
-                        new Vec3(k.gauss(0.005D), -0.004D, k.gauss(0.005D)));
-            }
-        }
-        if (k.at(2) && k.random().nextInt(3) == 0) {
-            k.point(k.brush("adapt:umbra_wisp").tint(SHADE), feet.add(k.gauss(0.1D), 0.1D, k.gauss(0.1D)), new Vec3(0.0D, 0.02D, 0.0D));
+        if (k.at(0) && k.count(1) > 0) {
+            double spread = Math.min(0.15D, k.number("spread", 0.1D));
+            k.point(k.brush("adapt:umbra_wisp").tint(SHADE), k.anchor().add(k.gauss(spread), 0.05D, k.gauss(spread)),
+                    new Vec3(0.0D, 0.01D, 0.0D));
         }
     }
 

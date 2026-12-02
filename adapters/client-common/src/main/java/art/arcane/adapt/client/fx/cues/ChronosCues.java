@@ -36,20 +36,15 @@ public final class ChronosCues {
         ChronosPairCues.register(cues);
     }
 
-    /** Fast Hours' bank around the dome's foot: one sand grain standing in each notch already earned. */
+    /** Fast Hours' bank around the dome's foot: a band of sand filled round as far as the time already earned. */
     private static void fastHoursBank(CueKit k) {
-        if (!k.every(10)) {
-            return;
-        }
         double radius = k.number("radius", 3.0D);
         int cap = Math.max(1, Math.min(24, k.integer("cap", 12)));
         int banked = Math.max(0, Math.min(cap, k.integer("banked", 0)));
-        Vec3 center = k.anchor().add(0.0D, 0.23D, 0.0D);
-        CueKit.Brush sand = k.brush(ChronosArt.SAND);
-        for (int notch = 0; notch < banked; notch++) {
-            double angle = (Math.PI * 2.0D * notch) / cap;
-            k.point(sand, center.add(Math.cos(angle) * radius, 0.0D, Math.sin(angle) * radius), Vec3.ZERO);
+        if (banked == 0) {
+            return;
         }
+        ChronosArt.bank(k, k.anchor().add(0.0D, 0.06D, 0.0D), radius, (double) banked / cap);
     }
 
     /** Time spent on a block: two hands turn once over the face and a ring goes out, with a quickening tick. */
@@ -60,7 +55,7 @@ public final class ChronosCues {
             k.sound("minecraft:block.note_block.hat", 0.4D, 1.5D);
         }
         if (k.during(0, 3)) {
-            ChronosArt.hands(k, face.add(0.0D, 0.05D, 0.0D), 0.35D, 2, 60.0D * k.age(), 0.0D);
+            ChronosArt.hands(k, face.add(0.0D, 0.05D, 0.0D), 0.35D, 2, 60.0D * k.age());
         }
     }
 
@@ -105,7 +100,7 @@ public final class ChronosCues {
             k.sound("minecraft:item.lodestone_compass.lock", 0.6D, 0.8D);
         }
         if (k.age() >= 10 && k.every(10)) {
-            k.ring(ChronosArt.sprite(k, ChronosArt.RING), feet, 0.5D, 8, 0.0D, 0.0D);
+            ChronosArt.dial(k, feet, 0.5D, 0.0D);
         }
     }
 
@@ -114,11 +109,11 @@ public final class ChronosCues {
         Vec3 body = k.anchor();
         double radius = k.number("radius", 0.6D);
         if (k.at(0)) {
-            k.ring(ChronosArt.sprite(k, ChronosArt.TICK), body, radius + 0.3D, 8, -0.06D, 0.0D);
+            ChronosArt.dial(k, body, radius + 0.3D, -0.06D);
             k.sound("minecraft:block.glass.place", 0.5D, 1.5D);
         }
         if (k.at(1)) {
-            k.ring(ChronosArt.sprite(k, ChronosArt.RING), body, radius, 10, 0.0D, 0.0D);
+            ChronosArt.dial(k, body, radius, 0.0D);
         }
     }
 
@@ -131,7 +126,7 @@ public final class ChronosCues {
     private static void overtime(CueKit k) {
         Vec3 chest = k.anchor().add(0.0D, 1.0D, 0.0D);
         if (k.at(0)) {
-            ChronosArt.sweep(k, ChronosArt.sprite(k, ChronosArt.RING), chest, 0.7D, -90.0D, 360.0D, 10, 0.04D);
+            ChronosArt.sweep(k, ChronosArt.BLADE_BAND, chest, 0.7D, 0.14D, -90.0D, 300.0D, 0.12D);
             k.sound("minecraft:block.amethyst_block.chime", 0.3D, 0.8D);
         }
     }
@@ -150,7 +145,7 @@ public final class ChronosCues {
         if (k.flag("flip")) {
             double angle = Math.PI * Math.min(1.0D, (k.age() + 1.0D) / 6.0D);
             Vec3 axis = Vec3.UP.multiply(Math.cos(angle)).add(CueKit.side(k.heading()).multiply(Math.sin(angle)));
-            ChronosArt.hourglass(k, neck, axis, 0.4D, 0.3D, 6);
+            ChronosArt.hourglass(k, neck, axis, 0.4D, 0.3D);
             return;
         }
         if (k.at(0)) {
@@ -205,7 +200,7 @@ public final class ChronosCues {
         if (k.at(0)) {
             k.sound("minecraft:block.respawn_anchor.charge", 0.4D, 1.6D);
         }
-        ChronosArt.hands(k, dial, 0.5D, 4, 45.0D * k.age(), 0.2D);
+        ChronosArt.hands(k, dial, 0.5D, 4, 45.0D * k.age());
     }
 
     /** Paused Potions: a ring shuts on the player; the HUD shows the waiting effects. */
