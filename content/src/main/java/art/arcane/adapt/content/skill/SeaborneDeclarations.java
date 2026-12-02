@@ -179,10 +179,6 @@ public final class SeaborneDeclarations {
         .category(SKILL).owner(TIDECALLER).build();
     public static final Binding DOLPHIN_KICK = Binding.builder(id("dolphin_kick"), VanillaAction.SPRINT)
         .category(SKILL).owner(SPEED).build();
-    public static final Binding MAELSTROM_SURGE = Binding.builder(id("maelstrom_surge"), VanillaAction.ATTACK)
-        .category(SKILL).owner(MAELSTROM).build();
-    public static final Binding STORM_SLAM = Binding.builder(id("storm_slam"), VanillaAction.SNEAK)
-        .category(SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("seaborne", "axes", AbilitySlot.SECOND)).build();
     public static final Binding TIDE_MEDITATION = Binding.builder(id("tide_meditation"), VanillaAction.SNEAK)
         .category(SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("seaborne", "unarmed", AbilitySlot.THIRD)).build();
 
@@ -242,8 +238,6 @@ public final class SeaborneDeclarations {
     declarations.binding(Bindings.HYDRO_JET);
     declarations.binding(Bindings.TIDE_DASH);
     declarations.binding(Bindings.DOLPHIN_KICK);
-    declarations.binding(Bindings.MAELSTROM_SURGE);
-    declarations.binding(Bindings.STORM_SLAM);
     declarations.binding(Bindings.TIDE_MEDITATION);
     declarations.motion(Kernels.HYDRO_JET, SeaborneKernels.hydroJet(Bindings.HYDRO_JET.id(), Cues.JET));
     declarations.motion(Kernels.TIDE_DASH, SeaborneKernels.tideDash(Bindings.TIDE_DASH.id(), Cues.TIDE_DASH));

@@ -11,11 +11,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lists every hinted enchantment of the hovered offer row. */
+/** Lists every hinted enchantment of the hovered offer row; a newly opened table starts with none. */
 @Mixin(EnchantmentScreen.class)
 public abstract class EnchantClueScreenEvents {
     @Unique
     private final MinecraftUiDraw adapt$draw = new MinecraftUiDraw();
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void adapt$freshClues(CallbackInfo callback) {
+        EnchantClueClient.reset();
+    }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"), require = 0)
     private void adapt$clues(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick,

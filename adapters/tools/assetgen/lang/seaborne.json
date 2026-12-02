@@ -4,12 +4,13 @@
     "key.adapt.seaborne.hydro_jet": "Hydro Jet",
     "key.adapt.seaborne.tide_dash": "Tidecaller dash",
     "key.adapt.seaborne.dolphin_kick": "Dolphin kick",
-    "key.adapt.seaborne.maelstrom_surge": "Maelstrom surge",
-    "key.adapt.seaborne.storm_slam": "Storm Slam",
     "key.adapt.seaborne.tide_meditation": "Tide Meditation",
     "effect.adapt.tide_sight": "Tide Sight",
     "effect.adapt.bitten_luck": "Bitten Luck",
     "block.adapt.tide_shrine": "Tide Shrine",
-    "item.adapt.seaborne.tool.tide_shrine": "Tide Shrine"
+    "item.adapt.seaborne.tool.tide_shrine": "Tide Shrine",
+    "item.adapt.seaborne.tool.tide_shrine.desc": "Makes the water around it breathable and calm",
+    "item.adapt.tide_shrine.desc": "Makes the water around it breathable and calm",
+    "item.adapt.sea_chart.desc": "Leads to an undiscovered structure"
   }
 }

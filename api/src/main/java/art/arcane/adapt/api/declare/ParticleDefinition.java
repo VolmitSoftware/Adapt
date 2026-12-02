@@ -14,7 +14,11 @@ import java.util.Objects;
 public record ParticleDefinition(Id id, String spriteSet, Motion motion, int lifetimeTicks, float sizeStart,
                                  float sizeEnd, Tint tint, boolean emissive, ParticleSpec fallback) {
   public enum Motion {
-    DRIFT, RISE, FALL, ORBIT, SPARK, RIBBON, DECAL, GLINT
+    DRIFT, RISE, FALL, ORBIT, SPARK, RIBBON, DECAL, GLINT,
+    /** Lies still in the plane its spawn velocity faces and fades in and out. */
+    FLAT,
+    /** Lies still with its long axis along its spawn velocity and fades in and out. */
+    STREAK
   }
 
   public enum Tint {

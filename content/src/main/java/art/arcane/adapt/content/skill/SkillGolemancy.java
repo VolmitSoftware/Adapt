@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
@@ -66,8 +65,6 @@ import art.arcane.adapt.content.adaptation.golemancy.upgraded.Forgemaster;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.Runeforged;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
-import art.arcane.adapt.content.golem.gui.CrookGestures;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.golemancy.GolemancyGuide;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
 import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
@@ -144,12 +141,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import org.jetbrains.annotations.Nullable;
 
 public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   public static final Id ID = Id.adapt("golemancy");
-  private volatile @Nullable CrookInteractions crook;
-  private Subscription crookKeys = Subscription.NONE;
   private final XpSource build = xpSource("build", Text.key("adapt.xp_guide.golemancy.build"));
   private final XpSource bind = xpSource("bind", Text.key("adapt.xp_guide.golemancy.build"));
   private final XpSource firstBind = xpSource("first_bind", Text.key("adapt.xp_guide.golemancy.build"));
@@ -464,40 +458,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    Subscription send = BindingRoute.on(GolemancyDeclarations.OVERSEER_SIGNAL,
-        (PlayerRef player) -> crook(player, CrookGestures.Action.SEND_SIGNAL));
-    Subscription cycle = BindingRoute.on(GolemancyDeclarations.OVERSEER_CYCLE,
-        (PlayerRef player) -> crook(player, CrookGestures.Action.CYCLE_SIGNAL));
-    Subscription roster = BindingRoute.on(GolemancyDeclarations.ROSTER,
-        (PlayerRef player) -> crook(player, CrookGestures.Action.ROSTER_GUI));
-    crookKeys = () -> {
-      send.cancel();
-      cycle.cancel();
-      roster.cancel();
-    };
-  }
-
-  @Override
-  public void unregister() {
-    crookKeys.cancel();
-    super.unregister();
-  }
-
-  private void crook(PlayerRef player, CrookGestures.Action action) {
-    CrookInteractions listener = crook;
-    if (listener != null) {
-      listener.pressed(player, action);
-    }
-  }
-
-  @Override
   protected List<?> createCompanionListeners() {
     NodeAreaSelector areas = new NodeAreaSelector();
     NodeTagPrompt prompt = new NodeTagPrompt(areas);
     NodeInteractions nodes = new NodeInteractions(prompt, areas);
     CrookInteractions crook = new CrookInteractions(areas);
-    this.crook = crook;
     return List.of(areas, crook, nodes, prompt, new NodeItemTags.ReloadListener(), new CopperCareListener());
   }
 

@@ -21,6 +21,10 @@ final class FieldLookCues {
     private static final Rgb FROST = new Rgb(200, 235, 255);
     private static final Rgb BREW = new Rgb(130, 90, 200);
     private static final Rgb SHIELD = new Rgb(170, 200, 230);
+    /** A clock face lasts 24 ticks and a resting hand 12; one laid every three quarters of that holds steady. */
+    private static final int TIME_FACE_BEAT = 18;
+    private static final int TIME_HAND_BEAT = 9;
+    private static final int TIME_FADE = 18;
 
     private FieldLookCues() {
     }
@@ -124,36 +128,39 @@ final class FieldLookCues {
     }
 
     /**
-     * A time field over a block: a level clock face whose hand sweeps at the field's {@code factor}, frozen at 0, with
-     * a second hand running down the {@code ticks} it has left and loose sand that falls as fast as time runs.
+     * A time field over a block: a clock face lies level over it. At {@code factor} 0 its hand stands still and only a
+     * short hand creeps round as the {@code ticks} run down; otherwise the hand sweeps at the field's factor and sand
+     * falls as fast as time runs. The face fades in when the field opens and out as it closes.
      */
-    private static void timeField(CueKit k) {
+    static void timeField(CueKit k) {
         double radius = Math.min(1.2D, radius(k));
         Vec3 face = k.at(0.0D, sphere(k) ? radius * 0.75D : Math.min(height(k), 1.0D), 0.0D);
         double factor = k.number("factor", 1.0D);
-        if (k.every(10)) {
-            k.ring(ChronosArt.sprite(k, ChronosArt.TICK), face, radius, 12, 0.0D, 0.0D);
+        int ticks = k.integer("ticks", 0);
+        if (ticks > 0 && k.age() > ticks - TIME_FADE) {
+            return;
         }
-        if (k.every(2)) {
-            double sweep = factor <= 0.0D ? 90.0D : k.age() * 6.0D * Math.min(8.0D, factor);
-            hand(k, face, radius * 0.8D, sweep);
-            int ticks = k.integer("ticks", 0);
-            if (ticks > 0) {
-                hand(k, face, radius * 0.5D, 90.0D + 360.0D * Math.min(1.0D, (double) k.age() / ticks));
+        if (k.age() % TIME_FACE_BEAT == 0) {
+            k.lay(k.brush(ChronosStateCues.DIAL, "minecraft:enchant"), face, Vec3.UP);
+        }
+        if (factor <= 0.0D) {
+            if (k.age() % TIME_HAND_BEAT == 0) {
+                ChronosStateCues.hand(k, k.brush(ChronosStateCues.HAND, "minecraft:end_rod"), face, 0.28D, -60.0D);
+                if (ticks > 0) {
+                    ChronosStateCues.hand(k, k.brush(ChronosStateCues.HAND_SMALL, "minecraft:end_rod"), face, 0.14D,
+                            -90.0D + 360.0D * k.age() / ticks);
+                }
             }
+            return;
         }
-        if (factor > 0.0D && k.every(Math.max(1, (int) Math.round(6.0D / Math.max(1.0D, factor))))) {
+        ChronosStateCues.hand(k, k.brush(ChronosStateCues.SWEEP, "minecraft:end_rod"), face, 0.28D,
+                -90.0D + k.age() * 6.0D * Math.min(8.0D, factor));
+        if (k.every(Math.max(1, (int) Math.round(6.0D / Math.max(1.0D, factor))))) {
             k.point(k.brush(ChronosArt.SAND), face.add(k.gauss(radius * 0.4D), 0.1D, k.gauss(radius * 0.4D)), Vec3.ZERO);
         }
     }
 
-    private static void hand(CueKit k, Vec3 face, double length, double degrees) {
-        double angle = Math.toRadians(degrees);
-        Vec3 tip = face.add(Math.cos(angle) * length, 0.0D, Math.sin(angle) * length);
-        k.line(ChronosArt.sprite(k, ChronosArt.TICK), face, tip, 3, Vec3.ZERO);
-    }
-
-    /** Steeped Bomb's bubble: two bands of motes in the brew's colour swirl round it, ringed by clock ticks. */
+    /** Steeped Bomb's bubble: two bands of motes in the brew's colour swirl round it inside a slowly turning dashed band. */
     private static void steepedField(CueKit k) {
         double radius = radius(k);
         Rgb color = k.color("color", BREW);
@@ -170,26 +177,23 @@ final class FieldLookCues {
                 }
             }
         }
-        if (k.every(12)) {
-            k.ring(ChronosArt.sprite(k, ChronosArt.TICK), center, radius, across(k, 4.0D, 8, 24), 0.0D, 0.0D);
+        if (k.every(4)) {
+            ChronosStateCues.band(k, center, Vec3.UP, radius, across(k, 4.0D, 8, 24), k.age() * 2.0D);
         }
     }
 
     /**
-     * Air that holds shots still: a band of clock ticks round the bubble and a tilted second band, at the shield for
-     * Shield Bubble.
+     * Air that holds shots still: a dashed band stands round the bubble and a tilted second band turns slowly through
+     * it, at the shield for Shield Bubble.
      */
     private static void stoppedAir(CueKit k) {
         double radius = radius(k);
         Vec3 center = k.flag("shield") ? k.at(0.0D, 1.2D, 0.0D).add(CueKit.flat(k.look()).multiply(0.6D))
                 : sphere(k) ? k.at(0.0D, Math.min(1.0D, radius), 0.0D) : k.anchor();
-        CueKit.Brush tick = ChronosArt.sprite(k, ChronosArt.TICK);
-        if (k.every(8)) {
-            k.ring(tick, center, radius, across(k, 5.0D, 8, 30), 0.0D, 0.0D);
-        }
-        if (k.every(16)) {
+        if (k.every(4)) {
+            ChronosStateCues.band(k, center, Vec3.UP, radius, across(k, 5.0D, 8, 30), 0.0D);
             double tilt = Math.toRadians(k.age() * 4.0D);
-            k.disc(tick, center, new Vec3(Math.sin(tilt), 1.0D, Math.cos(tilt)), radius * 0.9D, across(k, 4.0D, 6, 24), 0.0D, 0.0D);
+            ChronosStateCues.band(k, center, new Vec3(Math.sin(tilt), 1.0D, Math.cos(tilt)), radius * 0.9D, across(k, 4.0D, 6, 24), 0.0D);
         }
     }
 

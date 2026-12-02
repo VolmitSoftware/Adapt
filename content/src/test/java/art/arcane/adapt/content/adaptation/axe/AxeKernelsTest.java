@@ -103,8 +103,38 @@ class AxeKernelsTest {
   }
 
   @Test
-  void aSprintBurstNeedsASprintAndRespectsItsCooldown() {
-    MotionAbility burst = AxeKernels.sprintBurst(BIND);
+  void anAnchorPullStartsWithoutAPressAndNeverRepeatsOnTheSameAnchor() {
+    MotionAbility pull = AxeKernels.anchorPull();
+    MotionTuning tuning = new MotionTuning(1, Map.of("active", 1D, "tx", 10D, "ty", 64D, "tz", 0D, "speed", 2D,
+        "cooldown", 1D));
+    MotionResult start = pull.step(body(new Vec3(0D, 64D, 0D), Vec3.ZERO, true, false), input(false, false),
+        MotionState.IDLE, tuning);
+    assertThat(start.acted()).isTrue();
+    assertThat(start.velocity()).isEqualTo(new Vec3(2D, 0D, 0D));
+
+    MotionResult arrived = pull.step(body(new Vec3(9.5D, 64D, 0D), Vec3.ZERO, false, false), input(false, false),
+        start.state(), tuning);
+    assertThat(arrived.state().phase()).isZero();
+    MotionState rested = arrived.state().aged().aged();
+    assertThat(pull.step(body(new Vec3(9.5D, 64D, 0D), Vec3.ZERO, true, false), input(false, false), rested, tuning)
+        .acted()).isFalse();
+  }
+
+  @Test
+  void anAnchorPullHoldEndsOnItsTimerNotOnAPress() {
+    MotionAbility pull = AxeKernels.anchorPull();
+    MotionTuning tuning = new MotionTuning(1, Map.of("active", 1D, "tx", 1D, "ty", 0D, "tz", 0D, "hold", 2D));
+    MotionResult arrived = pull.step(body(new Vec3(0.5D, 0D, 0D), Vec3.ZERO, false, false), input(false, false),
+        MotionState.IDLE, tuning);
+    assertThat(arrived.state().phase()).isEqualTo(AxeKernels.HOLDING);
+    MotionResult held = pull.step(body(new Vec3(1D, 0D, 0D), Vec3.ZERO, false, false), input(false, true),
+        arrived.state(), tuning);
+    assertThat(held.state().phase()).isEqualTo(AxeKernels.HOLDING);
+  }
+
+  @Test
+  void aSprintBurstFiresWhenASprintStartsAndRespectsItsCooldown() {
+    MotionAbility burst = AxeKernels.sprintBurst();
     MotionTuning tuning = new MotionTuning(1, Map.of("speed", 1D, "lift", 0.2D, "cooldown", 5D));
     assertThat(burst.step(body(Vec3.ZERO, Vec3.ZERO, true, false), input(false, true), MotionState.IDLE, tuning)
         .acted()).isFalse();
@@ -115,6 +145,10 @@ class AxeKernelsTest {
     assertThat(fired.state().cooldownTicks()).isEqualTo(5);
     assertThat(burst.step(body(Vec3.ZERO, Vec3.ZERO, true, true), input(false, true), fired.state(), tuning)
         .acted()).isFalse();
+    MotionState stopped = burst.step(body(Vec3.ZERO, Vec3.ZERO, true, false), input(false, false),
+        fired.state().withCooldown(0), tuning).state();
+    assertThat(burst.step(body(Vec3.ZERO, Vec3.ZERO, true, true), input(false, false), stopped, tuning).acted())
+        .isTrue();
   }
 
   @Test

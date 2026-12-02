@@ -1,11 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
-import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.Hand;
@@ -51,27 +48,6 @@ class ChiselShotTest {
   @AfterEach
   void stop() {
     bench.close();
-    FakeBindings.uninstall();
-  }
-
-  @Test
-  void withTheChiselKeyOnItsOwnKeyTheKeyChipsTheFarOreAndTheAirClickDoesNot() {
-    bench.close();
-    FakeBindings keys = FakeBindings.install();
-    keys.rebind(PickaxesDeclarations.Bindings.CHISEL);
-    open(data.resolve("modded"));
-    bench.kit.learn("pickaxe", "ranged", AbilitySlot.SECOND, 1);
-    bench.handler("pickaxe", "ranged", AbilitySlot.SECOND, ChiselShot.class).getConfig().chipChance = 1D;
-
-    shoot();
-    bench.advance(2);
-    assertThat(bench.player.inventory().mainHand().damage()).isZero();
-
-    keys.press(bench.player, PickaxesDeclarations.Bindings.CHISEL);
-    bench.advance(2);
-
-    assertThat(bench.count(DIAMOND)).isEqualTo(1);
-    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(2);
   }
 
   @Test
@@ -92,15 +68,6 @@ class ChiselShotTest {
     shoot();
 
     assertThat(bench.count(DIAMOND)).isZero();
-  }
-
-  @Test
-  void theChiselBindingListsOreChiselAndThisAbilityAsOwners() {
-    bench.kit.learn("pickaxe", "ranged", AbilitySlot.SECOND, 1);
-    Id shot = bench.handler("pickaxe", "ranged", AbilitySlot.SECOND, ChiselShot.class).getId();
-
-    assertThat(PickaxesDeclarations.Bindings.CHISEL.ownedBy(shot)).isTrue();
-    assertThat(PickaxesDeclarations.Bindings.CHISEL.ownedBy(PickaxeChisel.ID)).isTrue();
   }
 
   private void shoot() {

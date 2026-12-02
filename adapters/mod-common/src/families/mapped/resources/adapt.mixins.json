@@ -100,6 +100,7 @@
     "fidelity.AttackPaceEvents"
   ],
   "client": [
+    "fidelity.client.ItemPropertiesInvoker",
     "fidelity.client.HoldPoseClientEvents",
     "fidelity.client.ClimbSlideEvents",
     "fidelity.client.ResourceReloadEvents",

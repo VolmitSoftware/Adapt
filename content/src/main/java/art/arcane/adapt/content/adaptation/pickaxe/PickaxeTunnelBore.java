@@ -36,12 +36,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -85,7 +83,6 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + Text.key("adapt.pickaxe.tunnel_bore.lore1").resolve());
     statLore(v, TextFormat.GREEN, "", getBoreWidth(level) + "x" + getBoreHeight(level), 2);
     statLore(v, TextFormat.RED, "- ", getConfig().durabilityPerBonusBlock, 3);
   }
@@ -103,7 +100,7 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     PlayerRef p = e.player();
     BlockRef block = e.block();
     MarkPort marks = MarkPort.current();
-    if (!stance(p) || !marks.renders(p) || !PickaxeBore.STONE.contains(block.type())
+    if (!p.isSneaking() || !marks.renders(p) || !PickaxeBore.STONE.contains(block.type())
         || !preference(p, PickaxePreferences.TRIGGER).accepts(true)
         || !preference(p, PickaxePreferences.MATERIALS).accepts(block.type())
         || !ItemKinds.isPickaxe(p.inventory().mainHand())) {
@@ -138,7 +135,7 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     }
 
     PlayerRef p = e.player();
-    if (!preference(p, PickaxePreferences.TRIGGER).accepts(stance(p))
+    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())
         || !preference(p, PickaxePreferences.MATERIALS).accepts(originType)
         || !ItemKinds.isPickaxe(p.inventory().mainHand())) {
       return;
@@ -210,9 +207,5 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
       maxLevel = 3;
       initialCost = 3;
     }
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

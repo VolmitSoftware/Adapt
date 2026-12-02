@@ -47,11 +47,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <ul>
  *   <li>Multi-items (Omni Tool, Multi Armor): they keep the look of the item they currently are.</li>
  *   <li>The Phalanx Crafter netherite shield: a vanilla shield drawn by the built-in shield renderer.</li>
+ *   <li>The Witch's Shelf mixed splash: a splash potion drawn in the colour of the mix it holds.</li>
  * </ul>
  */
 class ContentItemLooksTest {
   /** Definitions that only recognise stacks built elsewhere, which are checked one variant at a time below. */
   private static final Set<Id> UMBRELLA_DEFINITIONS = Set.of(GolemItems.ITEM.id(), ArchitectChalkLine.ITEM.id());
+  /** Definitions drawn by the vanilla look of their material on purpose. */
+  private static final Set<Id> VANILLA_LOOK = Set.of(Id.adapt("mixed_splash"));
 
   @TempDir
   Path dataFolder;
@@ -65,7 +68,7 @@ class ContentItemLooksTest {
       RecordedLooks looks = RecordedLooks.install();
       golemItems(items);
       for (CustomItem.Definition<?> definition : AdaptItems.items()) {
-        if (!UMBRELLA_DEFINITIONS.contains(definition.id())) {
+        if (!UMBRELLA_DEFINITIONS.contains(definition.id()) && !VANILLA_LOOK.contains(definition.id())) {
           items.put(definition.id().toString(), definition.create(1));
         }
       }

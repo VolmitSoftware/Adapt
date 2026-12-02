@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -41,8 +40,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * golem, which strikes each one as it lands.
  */
 public final class PitchToTheGuard extends PairAbility<PitchToTheGuard.Config> {
-  private Subscription waveHook = Subscription.NONE;
-
   private final Launches launches = new Launches();
 
   public PitchToTheGuard(MutationSlot slot) {
@@ -53,17 +50,6 @@ public final class PitchToTheGuard extends PairAbility<PitchToTheGuard.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
     statLore(v, "x" + Format.f(byLevel(getConfig().strikeByLevel, level), 1), 2);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveHook = launches.follow(this);
-  }
-
-  @Override
-  public void unregister() {
-    waveHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

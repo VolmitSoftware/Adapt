@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -17,7 +16,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,23 +35,10 @@ import java.util.List;
  * top log comes off through the void into your inventory, as Axe Chop would take it up close.
  */
 public final class LongChop extends PairAbility<LongChop.Config> {
-  private Subscription keys = Subscription.NONE;
   private static final Id AIR = Id.minecraft("air");
 
   public LongChop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    keys = BindingRoute.on(this, AxesDeclarations.Bindings.CHOP, this::reach);
-  }
-
-  @Override
-  public void unregister() {
-    keys.cancel();
-    keys = Subscription.NONE;
-    super.unregister();
   }
 
   @Override
@@ -68,7 +53,7 @@ public final class LongChop extends PairAbility<LongChop.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR || !BindingRoute.vanilla(e.player(), AxesDeclarations.Bindings.CHOP)) {
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR) {
       return;
     }
     reach(e.player());

@@ -5,7 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -35,7 +34,6 @@ import org.jetbrains.annotations.Nullable;
  * the nearest vein of that ore instead of a structure.
  */
 public final class LodeCompass extends PairAbility<LodeCompass.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final Id LINE_BLOCK = Id.minecraft("light_gray_stained_glass");
   private static final Rgb LINE_COLOR = new Rgb(210, 210, 220);
@@ -65,11 +63,6 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
     if (family != null && pulse != null && pulse.getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, family);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -144,7 +137,6 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
 
   @Override
   public void unregister() {
-    pulseHook.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }

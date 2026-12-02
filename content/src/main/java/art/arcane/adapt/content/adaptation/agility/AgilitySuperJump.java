@@ -43,7 +43,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -157,7 +156,6 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getJumpHeight(level), 2), 1);
-    v.addLore(TextFormat.LIGHT_PURPLE + " " + Text.key("adapt.agility.super_jump.lore2").resolve());
   }
 
   private void reconcileJump(PlayerRef p) {

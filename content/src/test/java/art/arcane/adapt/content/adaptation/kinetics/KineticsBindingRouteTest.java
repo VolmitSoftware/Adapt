@@ -134,28 +134,9 @@ class KineticsBindingRouteTest {
   }
 
   @Test
-  void aReboundBindingBracesWhileHeld() {
+  void aKeyedClientBracesOnSneak() {
     learn("kinetics/heavy_frame");
     keys.keyed.add(player.uuid());
-    keys.rebound.add(KineticsDeclarations.HEAVY_FRAME.id());
-    player.inventory().setMainHand(FakeItem.of("mace"));
-    double resistance = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
-
-    keys.edge(player, KineticsDeclarations.HEAVY_FRAME, KeyEdge.PRESS);
-    platform.scheduler().advance(1);
-    double braced = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
-    keys.edge(player, KineticsDeclarations.HEAVY_FRAME, KeyEdge.RELEASE);
-    platform.scheduler().advance(1);
-
-    assertThat(braced).isGreaterThan(resistance);
-    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isEqualTo(resistance);
-  }
-
-  @Test
-  void aReboundBindingDoesNotBraceOnVanillaSneak() {
-    learn("kinetics/heavy_frame");
-    keys.keyed.add(player.uuid());
-    keys.rebound.add(KineticsDeclarations.HEAVY_FRAME.id());
     player.inventory().setMainHand(FakeItem.of("mace"));
     double resistance = player.attributeValue(Attributes.KNOCKBACK_RESISTANCE);
     player.setSneaking(true);
@@ -163,7 +144,7 @@ class KineticsBindingRouteTest {
     adapt.post(new PlayerToggleSneakEvent(player, true));
     platform.scheduler().advance(1);
 
-    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isEqualTo(resistance);
+    assertThat(player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isGreaterThan(resistance);
   }
 
   @Test

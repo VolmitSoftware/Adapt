@@ -411,7 +411,11 @@ public final class GolemItems {
       if (kind == GolemItemKind.DORMANT_GOLEM) {
         CustomBlock.Definition<CustomBlock.Plain> statue = GolemancyDeclarations.statueOf(base);
         if (statue != null) {
-          return AdaptApi.platform().host().items().create(statue.id(), 1);
+          ItemRef item = AdaptApi.platform().host().items().create(statue.id(), 1);
+          if (statue == GolemancyDeclarations.DORMANT_COPPER) {
+            ItemArt.applyLook(item, look(kind, base, data));
+          }
+          return item;
         }
       } else {
         Registered registered = REGISTERED.get(Id.adapt(NAMESPACE + "/" + variantPath(kind, data)));

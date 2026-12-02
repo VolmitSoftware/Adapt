@@ -106,7 +106,7 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
 
   /**
    * The remembered cause as a HUD icon by the hotbar for {@code ticks}, its ring draining from {@code left} to empty;
-   * {@code pulse} flickers it on a cut hit.
+   * {@code pulse} flashes a ring around it once on a cut hit.
    */
   private static void showCause(PlayerRef player, DamageCause cause, int ticks, double left, boolean pulse) {
     ChronosFidelity.hud(player, HudWidgets.ICON, "remembered_death", ticks, FxArgs.builder()

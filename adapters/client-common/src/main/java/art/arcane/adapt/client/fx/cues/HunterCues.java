@@ -57,8 +57,6 @@ public final class HunterCues {
                 k.sound("minecraft:block.note_block.chime", 0.5D, 1.8D);
             }
         });
-        cues.cue("luck_charm", 1, (CueKit k) -> {
-        });
         cues.cue("speed_burst", 2, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.breeze.wind_burst", 0.35D, 1.6D);
@@ -224,8 +222,7 @@ public final class HunterCues {
                 k.sound("minecraft:entity.sheep.shear", 0.5D, 1.4D);
             }
         });
-        cues.cue("fire_blooded", 1, (CueKit k) -> {
-        });
+        cues.cue("fire_blooded", 12, HunterCues::fireBlooded);
         cues.cue("honed_focus", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.anvil.use", 0.25D, Math.min(2.0D, 1.5D + 0.05D * k.integer("steps", 2)));
@@ -373,6 +370,19 @@ public final class HunterCues {
             }
         });
         cues.cue("bleeding_snare", 10, (CueKit k) -> {
+            Vec3 to = k.vector("to", k.anchor());
+            if (k.during(0, 6)) {
+                double t = k.age() / 6.0D;
+                Vec3 at = arcPoint(k.anchor(), to, 0.6D, t);
+                Vec3 next = arcPoint(k.anchor(), to, 0.6D, Math.min(1.0D, t + 1.0D / 6.0D));
+                k.line(k.brush("adapt:blood_mote", "minecraft:damage_indicator"), at, next, 3, Vec3.ZERO);
+            }
+            if (k.at(0)) {
+                k.sound("minecraft:block.pointed_dripstone.drip_lava", 0.5D, 1.3D);
+            }
+            if (k.at(7)) {
+                k.sound(Id.minecraft("block.pointed_dripstone.land"), to, 0.3D, 1.5D);
+            }
         });
         cues.cue("blood_in_the_water", 2, (CueKit k) -> {
             if (k.at(0)) {
@@ -533,5 +543,27 @@ public final class HunterCues {
     /** A point on the arc from {@code from} to {@code to} raised by {@code lift} at its middle. */
     private static Vec3 arcPoint(Vec3 from, Vec3 to, double lift, double t) {
         return from.add(to.subtract(from).multiply(t)).add(0.0D, lift * 4.0D * t * (1.0D - t), 0.0D);
+    }
+
+    /**
+     * Fire taken as a frenzy hit: sparks jump off the ground in a ring round the feet and rings of embers rise and close on the body. For the
+     * burning player it stops short of the eyes, far enough out to stay in view.
+     */
+    static void fireBlooded(CueKit k) {
+        if (k.at(0)) {
+            k.sound("minecraft:block.fire.extinguish", 0.2D, 1.6D);
+        }
+        if (!k.during(0, 9)) {
+            return;
+        }
+        double closed = k.age() / 9.0D;
+        double inner = k.firstPersonActor() ? 1.8D : 0.5D;
+        double radius = 2.4D - (2.4D - inner) * closed;
+        if (k.every(2)) {
+            k.ring(k.brush("adapt:ember", "minecraft:small_flame"), k.at(0.0D, 0.2D + 0.14D * k.age(), 0.0D), radius, 10, -0.03D, 0.05D);
+        }
+        if (k.at(0)) {
+            k.ring(k.brush("adapt:forge_spark", "minecraft:flame"), k.at(0.0D, 0.1D, 0.0D), 2.4D, 8, -0.03D, 0.16D);
+        }
     }
 }

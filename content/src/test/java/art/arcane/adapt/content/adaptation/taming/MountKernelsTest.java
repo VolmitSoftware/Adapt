@@ -71,13 +71,13 @@ class MountKernelsTest {
 
   @Test
   void steedWalksWhereTheRiderLooksAndHops() {
-    MotionAbility steed = MountKernels.steed(TamingDeclarations.BIND_STEED);
+    MotionAbility steed = MountKernels.steed();
     FakeMotion.Input input = FakeMotion.input();
     input.forward = 1.0F;
     input.look = new Vec3(1.0D, 0.0D, 0.0D);
     MotionResult walk = steed.step(FakeMotion.body(), input, MotionState.IDLE, TUNING);
     assertThat(walk.velocity().x()).isCloseTo(0.18D, within(1.0E-9D));
-    input.bindingsPressed.add(TamingDeclarations.BIND_STEED);
+    input.pressed.add(art.arcane.adapt.api.input.VanillaAction.JUMP);
     assertThat(steed.step(FakeMotion.body(), input, MotionState.IDLE, TUNING).velocity().y()).isEqualTo(0.42D);
     assertThat(steed.step(FakeMotion.body(), FakeMotion.input(), MotionState.IDLE, TUNING).acted()).isFalse();
   }

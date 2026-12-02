@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,9 +17,7 @@ import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -50,7 +47,6 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
   private static final int MAX_WOUNDS = 128;
   private static final long KEEP_MILLIS = 30_000L;
   private final Map<UUID, Wound> wounds = new ConcurrentHashMap<>();
-  private Subscription bound = Subscription.NONE;
 
   public BackToTheWound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
@@ -92,39 +88,22 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     wounds.remove(e.entity().uuid());
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.RECALL, this::bound);
-  }
-
-  @Override
-  public void unregister() {
-    bound.cancel();
-    super.unregister();
-  }
-
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  /**
+   * Runs before Instant Recall's clock clicks and takes the click when it pulls, so one click never also recalls you.
+   * Sneak and right-click on a block stays Time Lord's restore.
+   */
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() == InteractAction.PHYSICAL || !BindingRoute.vanilla(player, ChronosDeclarations.RECALL)
-        || !RecallKit.holdsClock(player)) {
-      return;
-    }
-    pull(player);
-  }
-
-  private void bound(PlayerRef player) {
-    pull(player);
-  }
-
-  private void pull(PlayerRef player) {
-    if (getActiveLevel(player) <= 0) {
+    InteractAction action = e.action();
+    if (action == InteractAction.PHYSICAL || RecallKit.clickTaken(e) || action == InteractAction.RIGHT_CLICK_BLOCK && player.isSneaking()
+        || !RecallKit.holdsClock(player) || getActiveLevel(player) <= 0) {
       return;
     }
     StalkersTrail trail = owned(StalkersTrail.ID, StalkersTrail.class);
     EntityRef prey = trail == null ? null : trail.wounds.nearestPrey(player);
-    if (prey instanceof LivingRef living) {
-      fire(player, living, prey.location(), false);
+    if (prey instanceof LivingRef living && fire(player, living, prey.location(), false)) {
+      e.setCancelled(true);
     }
   }
 

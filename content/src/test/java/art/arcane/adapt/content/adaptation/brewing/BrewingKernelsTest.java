@@ -69,6 +69,23 @@ class BrewingKernelsTest {
     assertThat(hit.state().phase()).isZero();
   }
 
+  @Test
+  void aJumpFromTheFloorLiftsAndKeepsSidewaysMotion() {
+    MotionAbility lift = BrewingKernels.liftOnJump(1.1D, 10);
+    MotionTuning tuning = new MotionTuning(1, Map.of("lift", 0.9D));
+    MotionResult standing = lift.step(body(new Vec3(0.2D, 0.0D, 0.0D), true, false), input(), MotionState.IDLE, tuning);
+    MotionResult airborne = lift.step(body(new Vec3(0.2D, -0.3D, 0.0D), false, false), input(true), MotionState.IDLE,
+        tuning);
+    MotionResult jumped = lift.step(body(new Vec3(0.2D, 0.0D, 0.0D), true, false), input(true), MotionState.IDLE, tuning);
+
+    assertThat(standing.acted()).isFalse();
+    assertThat(airborne.acted()).isFalse();
+    assertThat(jumped.acted()).isTrue();
+    assertThat(jumped.velocity().y()).isEqualTo(0.9D);
+    assertThat(jumped.velocity().x()).isEqualTo(0.2D);
+    assertThat(jumped.state().cooldownTicks()).isEqualTo(10);
+  }
+
   private static MotionBody body(Vec3 velocity, boolean onGround, boolean blocked) {
     return new MotionBody() {
       @Override
@@ -139,6 +156,10 @@ class BrewingKernelsTest {
   }
 
   private static MotionInput input() {
+    return input(false);
+  }
+
+  private static MotionInput input(boolean jump) {
     return new MotionInput() {
       @Override
       public boolean down(VanillaAction action) {
@@ -147,7 +168,7 @@ class BrewingKernelsTest {
 
       @Override
       public boolean pressed(VanillaAction action) {
-        return false;
+        return jump && action == VanillaAction.JUMP;
       }
 
       @Override

@@ -209,10 +209,6 @@ public final class AdaptIds {
 
   /** Cues the sheet names with an id. Others are {@code <skill>/<name>}; shared ones have no skill. */
   public static final class Cues {
-    // shared
-    public static final Id SHOCK = Id.adapt("shock");
-    public static final Id FLYIN = Id.adapt("flyin");
-    public static final Id BREAK_WAVE = Id.adapt("break_wave");
     // skills
     public static final Id UNARMED_IRON_GUARD = Id.adapt("unarmed/iron_guard");
     public static final Id STEALTH_SHADOW_RIPOSTE = Id.adapt("stealth/shadow_riposte");

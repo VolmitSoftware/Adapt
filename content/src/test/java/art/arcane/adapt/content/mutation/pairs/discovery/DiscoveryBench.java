@@ -82,9 +82,9 @@ final class DiscoveryBench {
   }
 
   /** A right click into the air with the item in the main hand. */
-  static void use(SignatureBench bench) {
-    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  static PlayerInteractEvent use(SignatureBench bench) {
+    return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 
   /** Marks the first-visit record of {@code name} as seeded, so the next check sees the current biome as new. */

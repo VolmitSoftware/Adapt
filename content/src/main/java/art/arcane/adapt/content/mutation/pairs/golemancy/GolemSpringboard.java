@@ -86,6 +86,8 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
     double fall = Math.max(player.fallDistance(), e.damage() + 3D);
     double height = Math.min(getConfig().maxBounceHeight, fall * byLevel(getConfig().bounceByLevel, use.level()));
     e.setCancelled(true);
+    arcs.put(player.uuid(), new Arc(height * byLevel(getConfig().arcByLevel, use.level()),
+        System.currentTimeMillis() + getConfig().arcMillis));
     MotionPort motion = MotionLedger.port();
     if (motion.available()) {
       player.setFallDistance(0F);
@@ -100,8 +102,6 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
     player.setVelocity(new Vec3(velocity.x(), Math.min(getConfig().maxBounceSpeed, Math.sqrt(2D * getConfig().gravity * height)),
         velocity.z()));
     player.setFallDistance(0F);
-    arcs.put(player.uuid(), new Arc(height * byLevel(getConfig().arcByLevel, use.level()),
-        System.currentTimeMillis() + getConfig().arcMillis));
     cue(player.location(), FxCue.of(GolemancyDeclarations.CUE_SPRINGBOARD), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.burst(Particles.ITEM_SLIME, 8, 0.5D));
     return Outcome.INSTANT;

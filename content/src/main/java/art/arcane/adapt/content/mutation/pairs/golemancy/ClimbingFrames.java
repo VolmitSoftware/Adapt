@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -119,7 +120,7 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
       if (use.at() == null) {
         return Outcome.MISSED;
       }
-      cue(use.at(), FxCue.of(GolemancyDeclarations.CUE_CLIMB_CATCH), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+      cue(use.at(), new FxCue(GolemancyDeclarations.CUE_CLIMB_CATCH, FxArgs.builder().vector("direction", use.at().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
           (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.3D));
       return Outcome.INSTANT;
     }

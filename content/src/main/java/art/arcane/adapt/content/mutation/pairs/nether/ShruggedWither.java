@@ -31,6 +31,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -42,7 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Nether leading Ranged, third ability: when Wither Resistance stops Wither on you, your next arrows carry Wither I. */
 public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
   private static final Id WITHER = Id.minecraft("wither");
-  private final Map<UUID, Integer> charges = new ConcurrentHashMap<>();
+  private final Map<UUID, Charge> charges = new ConcurrentHashMap<>();
   private final Set<UUID> withering = ConcurrentHashMap.newKeySet();
 
   public ShruggedWither(MutationSlot slot) {
@@ -70,26 +72,24 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     if (e.isCancelled() || charges.isEmpty() || !arrow.has(EntityTrait.ARROW) || !(arrow.shooter() instanceof PlayerRef shooter)) {
       return;
     }
-    Integer left = charges.get(shooter.uuid());
-    if (left == null || left <= 0) {
+    Charge charge = charges.get(shooter.uuid());
+    if (charge == null) {
       return;
     }
-    if (left == 1) {
-      charges.remove(shooter.uuid());
+    int level = getActiveLevel(shooter);
+    long now = System.currentTimeMillis();
+    if (level <= 0 || charge.expiresAt() <= now) {
+      drop(shooter);
+      return;
+    }
+    int left = charge.left() - 1;
+    if (left <= 0) {
+      drop(shooter);
     } else {
-      charges.put(shooter.uuid(), left - 1);
+      charges.put(shooter.uuid(), new Charge(left, charge.expiresAt()));
+      pips(shooter, left, byLevel(getConfig().arrowsByLevel, level), charge.expiresAt() - now);
     }
     withering.add(arrow.uuid());
-    ScreenPort screen = ScreenPort.current();
-    if (screen.renders(shooter)) {
-      if (left == 1) {
-        screen.clearHud(shooter, HudWidgets.PIPS);
-      } else {
-        screen.hud(shooter, HudWidgets.PIPS, FxArgs.builder().integer(HudWidgets.COUNT, left - 1)
-            .integer(HudWidgets.MAX, byLevel(getConfig().arrowsByLevel, getActiveLevel(shooter)))
-            .text(HudWidgets.KEY, getId().toString()).integer(HudWidgets.TICKS, 0).build());
-      }
-    }
     cue(arrow,
         new FxCue(NetherDeclarations.Cues.SKULL,
         FxArgs.builder().id("sound", Id.minecraft("entity.wither_skeleton.step")).build()),
@@ -119,20 +119,43 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     charges.remove(e.player().uuid());
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    drop(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    drop(e.player());
+  }
+
+  private void drop(PlayerRef player) {
+    if (charges.remove(player.uuid()) != null && ScreenPort.current().renders(player)) {
+      ScreenPort.current().clearHud(player, HudWidgets.PIPS);
+    }
+  }
+
+  private void pips(PlayerRef player, int count, int max, long remainingMillis) {
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.hud(player, HudWidgets.PIPS, FxArgs.builder().integer(HudWidgets.COUNT, count)
+          .integer(HudWidgets.MAX, max).text(HudWidgets.KEY, getId().toString())
+          .integer(HudWidgets.TICKS, (int) Math.max(1L, remainingMillis / 50L)).build());
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int arrows = byLevel(getConfig().arrowsByLevel, use.level());
-    if (charges.getOrDefault(player.uuid(), 0) >= arrows) {
+    long now = System.currentTimeMillis();
+    Charge held = charges.get(player.uuid());
+    if (held != null && held.expiresAt() > now && held.left() >= arrows) {
       return Outcome.MISSED;
     }
-    charges.put(player.uuid(), arrows);
-    ScreenPort screen = ScreenPort.current();
-    if (screen.renders(player)) {
-      screen.hud(player, HudWidgets.PIPS,
-          FxArgs.builder().integer(HudWidgets.COUNT, arrows).integer(HudWidgets.MAX, arrows)
-          .text(HudWidgets.KEY, getId().toString()).integer(HudWidgets.TICKS, 0).build());
-    }
+    long lasting = Math.max(1, getConfig().chargeTicks) * 50L;
+    charges.put(player.uuid(), new Charge(arrows, now + lasting));
+    pips(player, arrows, arrows, lasting);
     AxeFidelity.cue(this, player, NetherDeclarations.Cues.WITHER_TIP, FxArgs.EMPTY, FxPriority.COMBAT,
         FxKind.FUNCTIONAL, player,
         () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.SOUL,
@@ -146,5 +169,10 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     int[] arrowsByLevel = {1, 2, 3};
     @ConfigDoc(value = "How long a charged arrow withers its target, in ticks.", impact = "Higher values wither longer.")
     int witherTicks = 60;
+    @ConfigDoc(value = "How long charged arrows stay charged, in ticks.", impact = "Higher values keep the charge longer before it fades.")
+    int chargeTicks = 600;
+  }
+
+  private record Charge(int left, long expiresAt) {
   }
 }

@@ -5,7 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -19,8 +18,6 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryPolymath;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryXpShare;
 import art.arcane.adapt.content.adaptation.discovery.WorldArmor;
 import art.arcane.adapt.content.adaptation.discovery.XpMending;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -49,7 +46,6 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
   private static final long MULTIPLIER_DURATION_MILLIS = 2600L;
   private final Map<UUID, Double> bonuses = playerState();
   private final WorldArmor armor = new WorldArmor(this, playerState());
-  private Subscription mendHook = Subscription.NONE;
 
   public UnityPrime() {
     super(ID);
@@ -102,15 +98,9 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
     return false;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    mendHook = DiscoveryBetterMending.PRESSES.before(this, (PlayerRef player) -> mend(player, null));
-  }
-
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!XpMending.isPress(e) || !e.player().isSneaking()
-        || !BindingRoute.vanilla(e.player(), DiscoveryDeclarations.BETTER_MENDING)) {
+    if (!XpMending.isPress(e) || !e.player().isSneaking()) {
       return;
     }
     mend(e.player(), e);
@@ -186,7 +176,6 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
 
   @Override
   public void unregister() {
-    mendHook.cancel();
     armor.clear();
     super.unregister();
   }

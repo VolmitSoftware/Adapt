@@ -11,8 +11,6 @@ import art.arcane.adapt.content.golem.node.NodeContainers;
 import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeService;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -95,18 +93,10 @@ final class HerbalismG5Parts {
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY
         || composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking()
-        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0
-        || !BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
       return null;
     }
     return composter;
-  }
-
-  /** The composter a press of the Compost Cascade binding runs a cascade on, or null. */
-  static @Nullable BlockRef pressTarget(PlayerRef player) {
-    BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
-    return composter == null || player.hasCooldown(COMPOSTER)
-        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0 ? null : composter;
   }
 
   /** Raises the composter by {@code levels}, at most to full; the levels that did not fit. */

@@ -12,7 +12,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -53,7 +52,6 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
   private static final long APPRAISE_COOLDOWN_MILLIS = 400L;
   private final Cooldowns scanThrottle = cooldowns();
   private final Cooldowns appraiseCooldowns = cooldowns();
-  private Subscription appraiseHook = Subscription.NONE;
 
   public ExplorersLuck() {
     super(ID);
@@ -148,17 +146,6 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     if (bonus > 0D) {
       e.setDamage(e.damage() + bonus);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    appraiseHook = DiscoveryRelicAppraiser.PRESSES.before(this, (PlayerRef player) -> appraise(player, null));
-  }
-
-  @Override
-  public void unregister() {
-    appraiseHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST)

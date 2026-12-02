@@ -14,9 +14,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -62,7 +60,7 @@ public final class StemFeller extends PairAbility<StemFeller.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     BlockRef origin = e.block();
-    if (e.protectionProbe() || VEIN_MINED.get(origin) || !(BindingRoute.vanilla(player, AxesDeclarations.Bindings.VEINMINE) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.VEINMINE)) || !isStem(origin.type())
+    if (e.protectionProbe() || VEIN_MINED.get(origin) || !player.isSneaking() || !isStem(origin.type())
         || !ItemKinds.isAxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
         || AxesKit.level(player, Timberfall.ID) <= 0) {
       return;

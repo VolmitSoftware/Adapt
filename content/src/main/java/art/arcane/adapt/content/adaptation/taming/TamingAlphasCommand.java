@@ -31,14 +31,12 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -56,7 +54,6 @@ import java.util.List;
 
 public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Config> {
   public static final Id ID = Id.adapt("tame/alphas_command");
-  private Subscription commandKey = Subscription.NONE;
   private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
     addStat(p, "taming.alphas-command.commands", 1);
     xp(p, getConfig().xpPerCommand);
@@ -123,15 +120,9 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     }
 
     PlayerRef p = e.player();
-    if (p.isSneaking() && TamePackCommand.BONE.equals(p.inventory().mainHand().type())
-        && BindingRoute.vanilla(p, TamingDeclarations.COMMAND) && command(p)) {
+    if (p.isSneaking() && TamePackCommand.BONE.equals(p.inventory().mainHand().type()) && command(p)) {
       e.setCancelled(true);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    commandKey = BindingRoute.on(this, TamingDeclarations.COMMAND, this::command);
   }
 
   private boolean command(PlayerRef p) {
@@ -150,7 +141,6 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
 
   @Override
   public void unregister() {
-    commandKey.cancel();
     if (pack.close()) {
       super.unregister();
     }

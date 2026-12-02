@@ -1,11 +1,9 @@
 {
   "en_us": {
-    "key.adapt.swords.lunge": "Lunge Strike",
-    "key.adapt.swords.dual_wield": "Dual Wield off-hand strike",
     "key.adapt.swords.killing_step": "Killing Step blink",
-    "key.adapt.swords.stonecutter_hone": "Stonecutter Hone",
     "key.categories.adapt.swords": "Adapt: Swords",
     "effect.adapt.bleed": "Bleed",
-    "item.adapt.swords.tool.whetstone": "Whetstone"
+    "item.adapt.swords.tool.whetstone": "Whetstone",
+    "item.adapt.swords.tool.whetstone.desc": "Grinds a sword Serrated, Weighted or Keen"
   }
 }

@@ -1,5 +1,12 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.mod.mixin.fidelity.client.ItemPropertiesInvoker;
+import art.arcane.adapt.mod.registry.ModContent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import art.arcane.adapt.client.assets.ReceivedAssets;
 import art.arcane.adapt.client.input.BindingKeys;
 import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
@@ -27,6 +34,7 @@ public final class ClientPlatform implements ClientKeys {
 
     private final MinecraftUiDraw hud = new MinecraftUiDraw();
     private final AdaptClient client;
+    private boolean shieldsRaised;
 
     private ClientPlatform(ClientTransport transport, Path configDirectory) {
         client = AdaptClient.initialize(new MinecraftUiHost(), this, MinecraftClientNet.create(transport, configDirectory),
@@ -36,6 +44,25 @@ public final class ClientPlatform implements ClientKeys {
         JumpKeyReporter jumps = new JumpKeyReporter(client.net());
         client.net().offer(ClientProtocol.JUMPS);
         client.onTickStart(jumps::tick);
+        client.onTick(this::raiseShields);
+    }
+
+    /**
+     * Adapt's shields lift like the vanilla one: vanilla gives the {@code blocking} model predicate to its shield only.
+     * Runs on the first client tick, once every loader has registered the items.
+     */
+    private void raiseShields() {
+        if (shieldsRaised) {
+            return;
+        }
+        shieldsRaised = true;
+        ResourceLocation blocking = ResourceLocation.tryBuild("minecraft", "blocking");
+        for (Item item : ModContent.items().values()) {
+            if (item instanceof ShieldItem) {
+                ItemPropertiesInvoker.adapt$register(item, blocking, (ItemStack stack, ClientLevel level, LivingEntity entity, int seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
+        }
     }
 
     /** Creates the client once, from the loader's client entry point, with its {@code adapt:ui} transport. */

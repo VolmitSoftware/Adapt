@@ -42,6 +42,8 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -90,6 +92,16 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
   public void addStats(int level, StatLines v) {
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 1);
     statLore(v, TextFormat.AQUA, "* ", Format.duration(getInvulnTicks() * 50D, 1), 2);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    lastStand.reshow(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    lastStand.reshow(e.player());
   }
 
   @Handle(priority = EventPriority.LOWEST)

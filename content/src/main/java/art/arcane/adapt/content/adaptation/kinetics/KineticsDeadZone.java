@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
@@ -39,6 +41,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> {
   public static final Id ID = Id.adapt("kinetics/dead_zone");
@@ -49,6 +52,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   private static final double SHOVE_LIFT = 0.25D;
   private static final Rgb ZONE = Rgb.of(0xC9D9E8);
   private final Map<UUID, Long> riposteUntil = playerState();
+  private final Map<UUID, FxAttach> windowCues = new ConcurrentHashMap<>();
   private final Cooldowns shoveCooldown = cooldowns();
 
   public KineticsDeadZone() {
@@ -67,7 +71,33 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     riposteUntil.remove(player.player().uuid());
+    closeWindow(player.player().uuid());
     HudStatus.clear(player.player().uuid(), this, HudGlyph.DURATION);
+  }
+
+  /** Shows the riposte window on the defender until the riposte lands or the window runs out. */
+  private void openWindow(PlayerRef defender, int ticks) {
+    closeWindow(defender.uuid());
+    FxAttach window = Fx.attach(this, defender, new FxCue(KineticsMotionIds.CUE_RIPOSTE,
+        FxArgs.builder().integer("ticks", ticks).build()), FxKind.AESTHETIC, defender);
+    if (!window.active()) {
+      return;
+    }
+    UUID id = defender.uuid();
+    windowCues.put(id, window);
+    Runnable close = () -> {
+      if (windowCues.remove(id, window)) {
+        window.end();
+      }
+    };
+    AdaptApi.scheduler().runEntity(defender, close, ticks, close);
+  }
+
+  private void closeWindow(UUID player) {
+    FxAttach window = windowCues.remove(player);
+    if (window != null) {
+      window.end();
+    }
   }
 
   @Override
@@ -151,6 +181,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     long now = System.currentTimeMillis();
     riposteUntil.put(defender.uuid(), now + (getConfig().riposteWindowTicks * 50L));
     HudStatus.duration(defender.uuid(), this, now, getConfig().riposteWindowTicks * 50L);
+    openWindow(defender, getConfig().riposteWindowTicks);
     ShockPort.current().shock(defender.location(), new ShockSpec(1.5D, 0.6D, 4, defender));
     cue(defender.location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_DEAD_ZONE, FxArgs.builder().vector("direction", shove).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
@@ -175,9 +206,12 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     }
 
     riposteUntil.remove(combat.attacker().uuid());
+    closeWindow(combat.attacker().uuid());
     HudStatus.clear(combat.attacker().uuid(), this, HudGlyph.DURATION);
     e.setDamage(e.damage() * (1D + getRiposteBonus(combat.level())));
-    cue(combat.target().location().add(0, 1, 0), FxCue.of(KineticsMotionIds.CUE_GLINT), FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
+    Vec3 thrust = combat.target().location().position().subtract(attacker.location().position()).withY(0);
+    cue(combat.target().location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_GLINT,
+        FxArgs.builder().vector("direction", thrust).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .dustBurst(ZONE, 3, 0.3D, 1.0F)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F));

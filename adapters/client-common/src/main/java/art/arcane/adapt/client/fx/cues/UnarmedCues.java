@@ -169,10 +169,13 @@ public final class UnarmedCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.6D);
             }
         });
-        cues.cue("smother", 1, (CueKit k) -> {
+        cues.cue("smother", 6, (CueKit k) -> {
             if (k.at(0)) {
-                k.ring(k.brush("minecraft:cloud"), k.at(0.0D, 0.2D, 0.0D), 0.5D, 10, 0.03D, 0.18D);
+                k.ring(k.brush("smoke_volume"), k.at(0.0D, 0.9D, 0.0D), 0.6D, k.count(8), -0.06D, 0.02D);
                 k.sound("minecraft:block.fire.extinguish", 0.8D, 1.1D);
+            }
+            if (k.at(2)) {
+                k.ring(k.brush("ash_fall"), k.at(0.0D, 1.6D, 0.0D), 0.35D, k.count(6), -0.02D, 0.0D);
             }
         });
         cues.cue("haymaker", 1, (CueKit k) -> {
@@ -280,11 +283,14 @@ public final class UnarmedCues {
                 k.sound("minecraft:entity.player.hurt_drown", 0.6D, 0.8D);
             }
             int bubbles = Math.max(1, (int) k.number("bubbles", 3));
-            if (k.every(10)) {
+            double strength = k.envelope(4, 10);
+            if (k.every(3)) {
                 int left = Math.max(0, bubbles - k.age() / 20);
                 for (int bubble = 0; bubble < left; bubble++) {
                     double side = (bubble - (left - 1) / 2.0D) * 0.22D;
-                    k.point(k.brush("tide_glint").tint(SEA), k.at(side, 2.2D, 0.0D), Vec3.ZERO);
+                    if (k.random().nextDouble() < strength) {
+                        k.point(k.brush("tide_glint").tint(SEA), k.at(side, 2.2D, 0.0D), Vec3.ZERO);
+                    }
                 }
             }
         });
@@ -293,11 +299,14 @@ public final class UnarmedCues {
             if (k.at(0)) {
                 k.sound("minecraft:block.bell.resonate", 0.6D, 1.6D);
             }
-            if (k.every(10)) {
+            double strength = k.envelope(4, 10);
+            if (k.every(2)) {
                 int marks = Math.max(1, (int) Math.round(12 * (1.0D - k.progress())));
                 for (int mark = 0; mark < marks; mark++) {
                     Vec3 spoke = CueKit.turn(new Vec3(0.8D, 0.0D, 0.0D), mark * 30.0D);
-                    k.point(k.dust(CHRONOS, 0.9F), middle.add(spoke), Vec3.ZERO);
+                    if (k.random().nextDouble() < strength) {
+                        k.point(k.dust(CHRONOS, 0.9F), middle.add(spoke), Vec3.ZERO);
+                    }
                 }
             }
         });

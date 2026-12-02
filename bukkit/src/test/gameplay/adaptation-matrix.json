@@ -2481,7 +2481,7 @@
         "PlayerInteractEvent",
         "PlayerQuitEvent"
       ],
-      "expectation": "Sneak-right-click with a compass to lock onto a nearby structure and show a private glowing direction line.",
+      "expectation": "Lock a compass onto a nearby structure and show a private glowing direction line.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryCartographerPulse.java",
       "sounds": [
         "BLOCK_BEACON_ACTIVATE",
@@ -3368,7 +3368,7 @@
         "PlayerQuitEvent",
         "PlayerToggleSneakEvent"
       ],
-      "expectation": "See ores through the ground using Glowberries in your main hand.",
+      "expectation": "See ores through the ground at the cost of a Glowberry.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/excavation/ExcavationSpelunker.java",
       "sounds": [
         "BLOCK_BEACON_ACTIVATE",
@@ -4789,6 +4789,7 @@
         "kind": "always"
       },
       "triggers": [
+        "PlayerAnimationEvent",
         "PlayerItemHeldEvent"
       ],
       "expectation": "Spears strike farther in your hands.",
@@ -5452,6 +5453,7 @@
         "kind": "always"
       },
       "triggers": [
+        "BlockBreakEvent",
         "PlayerInteractEvent",
         "PlayerQuitEvent"
       ],
@@ -7197,7 +7199,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "PlayerQuitEvent"
       ],
       "expectation": "Wield a sword in both hands for increased damage output.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/sword/SwordsDualWield.java",
@@ -7639,7 +7642,9 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "PlayerChangedWorldEvent",
+        "PlayerJoinEvent"
       ],
       "expectation": "On a lethal hit a pet drops to 1 HP, is briefly invulnerable, and recalls to your side.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/TamingLastBreath.java",

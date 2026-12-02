@@ -3,7 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -42,6 +44,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * and a kill they make there pays Grave Digger's bone loot as if you had made it.
  */
 public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
+  /** How long a sent pet kicks up its trail. */
+  private static final long TRAIL_TICKS = 400L;
   private final ExcavationLoot loot = new ExcavationLoot();
   private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
 
@@ -110,7 +114,10 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
       int sent = 0;
       for (MobRef pet : Pets.near(use.player(), getConfig().petRadius, byLevel(getConfig().petsByLevel, use.level()))) {
         pet.setTarget(grave.mob());
-        Fx.attach(this, pet, FxCue.of(ExcavationFidelity.cueId("bone_trail")), FxKind.AESTHETIC, use.player());
+        FxAttach trail = Fx.attach(this, pet, FxCue.of(ExcavationFidelity.cueId("bone_trail")), FxKind.AESTHETIC, use.player());
+        if (trail.active() && !AdaptApi.scheduler().runEntity(pet, trail::end, TRAIL_TICKS, trail::end)) {
+          trail.end();
+        }
         sent++;
       }
       return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;

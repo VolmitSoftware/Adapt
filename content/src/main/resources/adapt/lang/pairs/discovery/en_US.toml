@@ -276,7 +276,7 @@ lore1 = "Ingredient chance"
 [mutated.signature.discovery.chronos.first]
 name = "First Sight Mark"
 description = "The first visit to a biome or structure marks the spot. For a while, you can return to it."
-usage = "Click a clock"
+usage = "Right-click a clock"
 lore1 = "Mark lasts"
 lore2 = "Return reach in blocks"
 
@@ -288,7 +288,7 @@ lore1 = "Time stored per disc, less for others"
 [mutated.signature.discovery.chronos.third]
 name = "Stalled Spawner"
 description = "Stop a spawner from spawning for a while."
-usage = "Click a clock while looking at a spawner"
+usage = "Right-click a clock while looking at a spawner"
 lore1 = "Spawner stops for"
 
 [mutated.signature.discovery.golemancy.first]

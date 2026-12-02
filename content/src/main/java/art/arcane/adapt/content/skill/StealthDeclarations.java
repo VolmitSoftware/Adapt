@@ -42,8 +42,6 @@ public final class StealthDeclarations {
       Id.adapt("stealth/speed"));
   public static final Binding LOW_GLIDE = bind("low_glide", VanillaAction.SNEAK, Gesture.PRESS,
       BindingOwners.pair("stealth", "kinetics", AbilitySlot.FIRST));
-  public static final Binding SHADOW_STEP = bind("shadow_step", VanillaAction.USE, Gesture.PRESS,
-      BindingOwners.pair("stealth", "rift", AbilitySlot.FIRST));
   public static final Binding PACK_SWAP = bind("pack_swap", VanillaAction.SWAP_HANDS, Gesture.PRESS,
       BindingOwners.pair("stealth", "taming", AbilitySlot.SECOND));
 
@@ -63,7 +61,7 @@ public final class StealthDeclarations {
       "low_glide", "snatch", "ghost_shatter", "umbral_trail", "trap_ripple",
       "ender_shimmer", "ambush_cleave", "decoy_counter", "decoy_draw", "decoy_shield", "decoy_thorns", "coated",
       "sonar", "plate_lock", "echo_shard", "curtain", "scarecrow_pulse", "rewind_trail", "pearl_rift", "glint_trail",
-      "cooling", "compress", "pry", "pilfer", "rift_pull", "silent_rise", "riposte_slash", "stasis_dome",
+      "cooling", "compress", "pry", "pilfer", "rift_pull", "silent_rise", "riposte_slash",
       "ender_orbit", "relic_pilfer", "pattern_lift", "pattern_refund", "snare_open", "grounded_brace", "felt_echo",
       "felt_pips", "pounce", "lunge_smear", "coated_drip"};
   private static final String[] CODED_CUES = {
@@ -80,8 +78,7 @@ public final class StealthDeclarations {
 
   public static void declare(Declarations declarations) {
     declarations.item(SmokePellet.ITEM);
-    for (Binding binding : List.of(SHADOW_DECOY, SMOKE_PELLET, DECOY_SWAP, SNEAK_STEP, LOW_GLIDE, SHADOW_STEP,
-        PACK_SWAP)) {
+    for (Binding binding : List.of(SHADOW_DECOY, SMOKE_PELLET, DECOY_SWAP, SNEAK_STEP, LOW_GLIDE, PACK_SWAP)) {
       declarations.binding(binding);
     }
     declarations.motion(STEP_KERNEL, StealthKernels.sneakStep());

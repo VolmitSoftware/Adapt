@@ -151,6 +151,12 @@ public final class MinecraftUiDraw implements UiDraw {
     }
 
     @Override
+    public boolean hasItem(String itemId) {
+        return !items.computeIfAbsent(itemId + '|' + 0 + '|' + false,
+                (String key) -> MinecraftItemStacks.create(itemId, 0, false)).isEmpty();
+    }
+
+    @Override
     public void item(String itemId, String model, int customModelData, boolean glint, int x, int y) {
         ItemStack stack = items.computeIfAbsent(itemId + '|' + customModelData + '|' + glint,
                 (String key) -> MinecraftItemStacks.create(itemId, customModelData, glint));

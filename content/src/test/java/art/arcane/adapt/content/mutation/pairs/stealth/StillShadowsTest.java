@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Stealth leading Chronos, first ability: Still Shadows slows mobs near you while melded. */
 class StillShadowsTest {
@@ -40,7 +41,7 @@ class StillShadowsTest {
     StealthPairMob near = StealthPairMob.at(bench.world, 3.5D, SignatureBench.Y, 0.5D);
     StealthPairMob far = StealthPairMob.at(bench.world, 9.5D, SignatureBench.Y, 0.5D);
 
-    PairTests.move(bench, 0D);
+    tick();
 
     assertThat(near.effect(Id.minecraft("slowness")).amplifier()).isZero();
     assertThat(far.hasEffect(Id.minecraft("slowness"))).isFalse();
@@ -52,8 +53,26 @@ class StillShadowsTest {
     StealthPairMob near = StealthPairMob.at(bench.world, 3.5D, SignatureBench.Y, 0.5D);
     bench.player.setSneaking(true);
 
-    PairTests.move(bench, 0D);
+    tick();
 
     assertThat(near.hasEffect(Id.minecraft("slowness"))).isFalse();
+  }
+
+  @Test
+  void slowedShareFollowsTheTimeScaleWhereTimeCanBeScaled() {
+    assertThat(StillShadows.slowedShare(0, true)).isCloseTo(0.5D, within(1.0E-9D));
+    assertThat(StillShadows.slowedShare(1, true)).isCloseTo(2D / 3D, within(1.0E-9D));
+    assertThat(StillShadows.slowedShare(2, true)).isCloseTo(0.75D, within(1.0E-9D));
+  }
+
+  @Test
+  void slowedShareFollowsSlownessElsewhere() {
+    assertThat(StillShadows.slowedShare(0, false)).isCloseTo(0.15D, within(1.0E-9D));
+    assertThat(StillShadows.slowedShare(2, false)).isCloseTo(0.45D, within(1.0E-9D));
+  }
+
+  private void tick() {
+    bench.handler("stealth", "chronos", AbilitySlot.FIRST, StillShadows.class).onTick();
+    bench.advance(1);
   }
 }

@@ -76,13 +76,13 @@ public final class AgilityDeclarations {
     declarations.motion(AgilityMotionIds.KERNEL_AIR_DASH, AgilityKernels.airDash(AgilityMotionIds.BIND_AIR_DASH));
     declarations.motion(AgilityMotionIds.KERNEL_SLIDE, AgilityKernels.slide(AgilityMotionIds.BIND_SLIDE));
     declarations.motion(AgilityMotionIds.KERNEL_LADDER_SLIDE, AgilityKernels.ladderSlide());
-    declarations.motion(AgilityMotionIds.KERNEL_VAULT, AgilityKernels.vault(AgilityMotionIds.BIND_VAULT));
-    declarations.motion(AgilityMotionIds.KERNEL_KIP_UP, AgilityKernels.kipUp(AgilityMotionIds.BIND_KIP_UP));
+    declarations.motion(AgilityMotionIds.KERNEL_VAULT, AgilityKernels.vault());
+    declarations.motion(AgilityMotionIds.KERNEL_KIP_UP, AgilityKernels.kipUp());
     declarations.motion(AgilityMotionIds.KERNEL_ROLL, AgilityKernels.roll(AgilityMotionIds.BIND_ROLL));
     declarations.motion(AgilityMotionIds.KERNEL_SIDESTEP, AgilityKernels.sidestep());
     declarations.motion(AgilityMotionIds.KERNEL_SKYRUNNER, AgilityKernels.skyrunner(AgilityMotionIds.BIND_WALL_JUMP,
-        AgilityMotionIds.BIND_AIR_JUMP, AgilityMotionIds.BIND_AIR_DASH));
-    declarations.motion(AgilityMotionIds.KERNEL_GRAPPLE, AgilityKernels.grapple(AgilityMotionIds.BIND_GRAPPLE));
+        AgilityMotionIds.BIND_AIR_DASH));
+    declarations.motion(AgilityMotionIds.KERNEL_GRAPPLE, AgilityKernels.grapple());
     declarations.motion(AgilityMotionIds.KERNEL_PUSH, AgilityKernels.push());
     declarations.motion(AgilityMotionIds.KERNEL_MOUNT_LEAP, AgilityKernels.mountLeap());
     for (Id cue : CUES) {
@@ -149,29 +149,13 @@ public final class AgilityDeclarations {
       BindingOwners.pair("agility", "ranged", AbilitySlot.SECOND),
       BindingOwners.pair("agility", "hunter", AbilitySlot.SECOND),
       BindingOwners.pair("agility", "rift", AbilitySlot.SECOND));
-  public static final Binding VAULT = bind(AgilityMotionIds.BIND_VAULT, VanillaAction.JUMP, Gesture.PRESS,
-      Id.adapt("agility/vault"));
-  public static final Binding KIP_UP = bind(AgilityMotionIds.BIND_KIP_UP, VanillaAction.JUMP, Gesture.PRESS,
-      Id.adapt("agility/kip_up"),
-      Id.adapt("agility/upgrade/untouchable"),
-      BindingOwners.pair("agility", "golemancy", AbilitySlot.SECOND),
-      BindingOwners.pair("agility", "seaborne", AbilitySlot.THIRD),
-      BindingOwners.pair("agility", "excavation", AbilitySlot.THIRD),
-      BindingOwners.pair("agility", "axes", AbilitySlot.THIRD),
-      BindingOwners.pair("agility", "crafting", AbilitySlot.THIRD),
-      BindingOwners.pair("agility", "swords", AbilitySlot.THIRD));
   public static final Binding ROLL = bind(AgilityMotionIds.BIND_ROLL, VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("agility/roll_landing"),
       Id.adapt("agility/upgrade/untouchable"),
       BindingOwners.pair("agility", "tragoul", AbilitySlot.THIRD));
-  public static final Binding AIR_JUMP = bind(AgilityMotionIds.BIND_AIR_JUMP, VanillaAction.JUMP, Gesture.PRESS,
-      Id.adapt("agility/upgrade/skyrunner"));
-  public static final Binding GRAPPLE = bind(AgilityMotionIds.BIND_GRAPPLE, VanillaAction.USE, Gesture.HOLD,
-      Id.adapt("agility/upgrade/skyrunner"));
 
   /** Every binding Agility's own adaptations declare. */
-  public static final List<Binding> BINDINGS = List.of(WALL_JUMP, SUPER_JUMP, AIR_DASH, SLIDE, VAULT, KIP_UP, ROLL,
-      AIR_JUMP, GRAPPLE);
+  public static final List<Binding> BINDINGS = List.of(WALL_JUMP, SUPER_JUMP, AIR_DASH, SLIDE, ROLL);
 
   private static void bindings(Declarations declarations) {
     for (Binding binding : BINDINGS) {

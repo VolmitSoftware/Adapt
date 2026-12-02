@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -22,9 +21,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -58,7 +55,6 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
   private static final double RECALL_SPIN = 36D;
   private static final int RECALL_TICKS = 60;
   private final Map<UUID, Id> raised = new ConcurrentHashMap<>();
-  private Subscription bound = Subscription.NONE;
   private final Map<UUID, Throw> throwsByPlayer = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> ownersByBall = new ConcurrentHashMap<>();
 
@@ -115,21 +111,14 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     landed(e.entity());
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
-  }
-
-  @Override
-  public void unregister() {
-    bound.cancel();
-    super.unregister();
-  }
-
-  @Handle(priority = EventPriority.HIGH)
+  /**
+   * Runs after Arrow Stop (LOW) and before Held Combo (HIGH); fires only while a thrown axe is out, and a
+   * click it takes is skipped by the later one.
+   */
+  @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() != InteractAction.PHYSICAL && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
+    if (e.action() != InteractAction.PHYSICAL && e.action() != InteractAction.RIGHT_CLICK_BLOCK && !RecallKit.clickTaken(e)
         && player.isSneaking() && RecallKit.holdsClock(player)
         && throwsByPlayer.containsKey(player.uuid()) && getActiveLevel(player) > 0
         && fire(player, null, player.location(), false)) {
@@ -144,13 +133,6 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     Throw known = throwsByPlayer.remove(player);
     if (known != null) {
       ownersByBall.remove(known.ball());
-    }
-  }
-
-  private void bound(PlayerRef player) {
-    if (throwsByPlayer.containsKey(player.uuid())
-        && getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false);
     }
   }
 

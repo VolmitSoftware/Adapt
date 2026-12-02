@@ -75,7 +75,7 @@ class PitSnareTest {
     bench.advance(10);
 
     assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(30);
-    assertThat(zombie.isGlowing()).isTrue();
+    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(200);
   }
 
   @Test

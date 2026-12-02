@@ -118,7 +118,10 @@ public final class ArchitectCues {
             }
         });
         cues.cue("ghost_refill", 40, (CueKit k) -> {
-            if (k.at(20)) {
+            if (k.at(0) || k.at(8)) {
+                outline(k, k.brush(BLUEPRINT), k.anchor(), 0.51D, Math.max(1, k.count(2)));
+            }
+            if (k.at(16)) {
                 k.sound("minecraft:block.amethyst_block.place", 0.5D, 1.2D);
             }
             if (k.at(0)) {
@@ -370,10 +373,23 @@ public final class ArchitectCues {
             }
         });
         cues.cue("brick_embers", 1, (CueKit k) -> {
+            if (k.random().nextDouble() < k.envelope(3, 0)) {
+                k.point(k.brush("adapt:ember", "minecraft:small_flame"), k.anchor().add(k.gauss(0.08D), k.gauss(0.08D), k.gauss(0.08D)),
+                        new Vec3(k.gauss(0.01D), 0.03D, k.gauss(0.01D)));
+            }
         });
         cues.cue("brick_wake", 1, (CueKit k) -> {
+            Vec3 back = k.heading().multiply(-0.08D);
+            if (k.every(2) && k.envelope(3, 0) >= 1.0D) {
+                k.point(k.brush("adapt:speedline", "minecraft:cloud"), k.anchor(), back);
+            }
         });
         cues.cue("brick_chips", 1, (CueKit k) -> {
+            int chips = Math.max(1, k.integer("chips", 1));
+            if (k.every(Math.max(1, 4 - chips)) && k.envelope(3, 0) >= 1.0D) {
+                k.point(k.brush("adapt:rock_chip"), k.anchor().add(k.gauss(0.1D), k.gauss(0.1D), k.gauss(0.1D)),
+                        new Vec3(k.gauss(0.02D), -0.02D, k.gauss(0.02D)));
+            }
         });
         cues.cue("combo_pop", 8, (CueKit k) -> {
             if (k.at(0)) {
@@ -669,6 +685,18 @@ public final class ArchitectCues {
         for (int i = 0; i < 4; i++) {
             Vec3 spoke = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 90.0D * i + 45.0D);
             k.point(brush, center.add(spoke.multiply(radius)), spoke.multiply(outward));
+        }
+    }
+
+    /** The twelve edges of a cube of half size {@code half} around {@code center}, {@code perEdge} points apart. */
+    private static void outline(CueKit k, CueKit.Brush brush, Vec3 center, double half, int perEdge) {
+        double[] signs = {-half, half};
+        for (double a : signs) {
+            for (double b : signs) {
+                k.line(brush, center.add(-half, a, b), center.add(half, a, b), perEdge + 1, Vec3.ZERO);
+                k.line(brush, center.add(a, -half, b), center.add(a, half, b), perEdge + 1, Vec3.ZERO);
+                k.line(brush, center.add(a, b, -half), center.add(a, b, half), perEdge + 1, Vec3.ZERO);
+            }
         }
     }
 }

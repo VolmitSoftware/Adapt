@@ -14,13 +14,11 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,7 +42,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BenchCover extends PairAbility<BenchCover.Config> {
   private static final long COVER_TICKS = 21L;
   private final Set<UUID> crafting = ConcurrentHashMap.newKeySet();
-  private Subscription stationKey = Subscription.NONE;
 
   public BenchCover(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("scaffolding"));
@@ -56,13 +53,7 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
-  }
-
-  @Override
   public void unregister() {
-    stationKey.cancel();
     crafting.clear();
     super.unregister();
   }

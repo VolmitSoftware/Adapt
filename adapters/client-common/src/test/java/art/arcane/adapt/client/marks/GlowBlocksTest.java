@@ -53,4 +53,28 @@ class GlowBlocksTest {
                 GlowBlocks.parts("minecraft:oak_stairs[facing=north,half=top]"));
         assertArrayEquals(new String[]{"minecraft:diamond_ore"}, GlowBlocks.parts("minecraft:diamond_ore"));
     }
+
+    @Test
+    void aGlowEasesInHoldsAndEasesOut() {
+        assertEquals(0.0F, GlowBlocks.strength(0L, -1L), 1.0E-6F);
+        assertEquals(0.5F, GlowBlocks.strength(GlowBlocks.EASE_IN_TICKS * 25L, -1L), 1.0E-6F);
+        assertEquals(1.0F, GlowBlocks.strength(5_000L, -1L), 1.0E-6F);
+        assertEquals(1.0F, GlowBlocks.strength(5_000L, 0L), 1.0E-6F);
+        assertEquals(0.5F, GlowBlocks.strength(5_000L, GlowBlocks.EASE_OUT_TICKS * 25L), 1.0E-6F);
+        assertEquals(0.0F, GlowBlocks.strength(5_000L, GlowBlocks.EASE_OUT_TICKS * 50L), 1.0E-6F);
+        float before = 0.0F;
+        for (long millis = 0L; millis <= GlowBlocks.EASE_IN_TICKS * 50L; millis += 10L) {
+            float now = GlowBlocks.strength(millis, -1L);
+            assertTrue(now >= before);
+            before = now;
+        }
+    }
+
+    @Test
+    void aDimGlowKeepsItsHueAndNeverReadsAsNoOutline() {
+        assertEquals(0x5AE6EB, GlowBlocks.glow(0x5AE6EB, 1.0F));
+        assertEquals(0, GlowBlocks.glow(0x000000, 0.0F));
+        assertEquals((64 << 16) | (32 << 8) | 16, GlowBlocks.glow((255 << 16) | (128 << 8) | 64, 0.0F));
+        assertTrue(GlowBlocks.glow(0xFFFFFF, 0.0F) != MarkClient.NO_OUTLINE);
+    }
 }

@@ -33,7 +33,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -43,11 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
-import art.arcane.adapt.content.adaptation.Aim;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -66,7 +61,6 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -81,9 +75,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
 
   private static final int CASCADE_TICKS_PER_RING = 2;
   public static final Id ID = Id.adapt("herbalism/compost_cascade");
-  /** Compost Cascade's pairs, run around a cascade sent on the binding. */
-  public static final PressChain PRESSES = new PressChain();
-  private Subscription cascadeKey = Subscription.NONE;
   public static final PlayerPreference<HerbalismPreferences.Materials> MATERIALS = HerbalismPreferences.materials("materials", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.materials"));
   public static final PlayerPreference<CommonPreferences.Toggle> LEAVES = CommonPreferences.toggle("leaves", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.leaves"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> DROPS = CommonPreferences.toggle("dropped-items", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.dropped-items"), CommonPreferences.Toggle.ON);
@@ -149,18 +140,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 4);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    cascadeKey = BindingRoute.on(HerbalismDeclarations.COMPOST_CASCADE, (PlayerRef p) -> PRESSES.reaches(p, this),
-        this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    cascadeKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
@@ -173,7 +152,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || !BindingRoute.vanilla(p, HerbalismDeclarations.COMPOST_CASCADE)) {
+    if (!p.isSneaking()) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
@@ -183,17 +162,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     cascade(p, clicked == null ? p.targetBlock(5) : clicked, clicked == null, e);
   }
 
-  /** The composter a press of the Compost Cascade binding works on: the one the player looks at, or null. */
-  public static @Nullable BlockRef aimedComposter(PlayerRef player) {
-    BlockHit hit = Aim.block(player);
-    return hit != null && COMPOSTER.equals(hit.block().type()) ? hit.block() : null;
-  }
-
-  private void pressed(PlayerRef p) {
-    PRESSES.run(this, p, (PlayerRef pressed) -> cascade(pressed, aimedComposter(pressed), true, null));
-  }
-
-  private void cascade(PlayerRef p, @Nullable BlockRef composter, boolean probe, @Nullable PlayerInteractEvent e) {
+  private void cascade(PlayerRef p, @Nullable BlockRef composter, boolean probe, PlayerInteractEvent e) {
     if (!hasActiveAdaptation(p) || p.hasCooldown(COMPOSTER)) {
       return;
     }
@@ -253,9 +222,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(COMPOSTER, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
-    if (e != null) {
-      e.setCancelled(true);
-    }
+    e.setCancelled(true);
 
     addStat(p, "harvest.composted", state.consumed);
     addStat(p, "herbalism.compost-cascade.items-composted", state.consumed);
@@ -803,7 +770,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   private int getValuableRolls(int level) {
     return Math.max(0, (int) Math.round(getConfig().valuableRollsBase + (getLevelPercent(level) * getConfig().valuableRollsFactor)));
   }
-
 
   @ConfigDescription("Sneak-right-click a composter to consume nearby drops, harvest and replant mature crops, compost your inventory, and spend the compost maturing nearby crops.")
   protected static class Config extends AdaptationConfig {

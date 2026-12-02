@@ -23,7 +23,6 @@ import art.arcane.adapt.content.adaptation.axe.AxeDropCatch;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -78,7 +77,7 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
     PlayerRef p = e.player();
     BlockRef origin = e.block();
     if (!ItemKinds.isAxe(p.inventory().mainHand()) || !AxeFelling.isWood(origin.type())
-        || !preference(p, AxePreferences.TRIGGER).accepts(BindingRoute.vanilla(p, AxesDeclarations.Bindings.VEINMINE) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.VEINMINE))) {
+        || !preference(p, AxePreferences.TRIGGER).accepts(p.isSneaking())) {
       return;
     }
 

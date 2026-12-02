@@ -43,8 +43,7 @@ public final class HerbalismCues {
         cues.cue("echo_swing", 10, HerbalismCues::echoSwing);
         cues.cue("fungus_build", 18, HerbalismCues::fungusBuild);
         cues.cue("glint", 1, HerbalismCues::glint);
-        cues.cue("grow", 1, (CueKit k) -> {
-        });
+        cues.cue("grow", 4, HerbalismCues::grow);
         cues.cue("harvest_sweep", 14, HerbalismCues::harvestSweep);
         cues.cue("hippo_meal", 8, HerbalismCues::hippoMeal);
         cues.cue("leaf_trail", 1, (CueKit k) -> {
@@ -54,8 +53,7 @@ public final class HerbalismCues {
         cues.cue("oven_puff", 12, HerbalismCues::ovenPuff);
         cues.cue("pollen_trail", 1, (CueKit k) -> {
         });
-        cues.cue("replant", 1, (CueKit k) -> {
-        });
+        cues.cue("replant", 6, HerbalismCues::replant);
         cues.cue("rift_harvest", 14, HerbalismCues::riftHarvest);
         cues.cue("rooted_landing", 4, HerbalismCues::rootedLanding);
         cues.cue("roots", 4, HerbalismCues::roots);
@@ -68,6 +66,41 @@ public final class HerbalismCues {
         });
         cues.cue("xp_fold", 1, HerbalismCues::xpFold);
         HerbalismHitCues.register(cues);
+    }
+
+    /** A crop the aura finished pops a small sprout ring and a chime; the per-tick growth itself draws nothing. */
+    private static void grow(CueKit k) {
+        if (!k.flag("mature")) {
+            return;
+        }
+        if (k.during(0, 1)) {
+            k.ring(k.brush("adapt:sprout"), k.anchor(), 0.2D + 0.2D * k.age(), 6, 0.03D, 0.04D);
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:item.crop.plant", 0.35D, 1.2D);
+            k.sound("minecraft:block.note_block.chime", 0.3D, 1.6D);
+        }
+    }
+
+    /** A replant harvest lets off a few leaves in the crop's colour. */
+    private static void replant(CueKit k) {
+        if (k.at(0)) {
+            k.scatter(k.brush("adapt:leaf_fall").tint(cropTint(k.id("crop", null))), k.anchor(), 4, 0.25D, 0.03D);
+        }
+    }
+
+    private static Rgb cropTint(Id crop) {
+        if (crop == null) {
+            return LEAF;
+        }
+        return switch (crop.path()) {
+            case "wheat" -> Rgb.of(0xD8B64A);
+            case "carrots" -> Rgb.of(0xE58A2A);
+            case "potatoes" -> Rgb.of(0xC9A66B);
+            case "beetroots" -> Rgb.of(0xA8323E);
+            case "nether_wart" -> Rgb.of(0x8E1F2A);
+            default -> LEAF;
+        };
     }
 
     /** Blood beads into the soil and seeps outward in a few darkening rings. */

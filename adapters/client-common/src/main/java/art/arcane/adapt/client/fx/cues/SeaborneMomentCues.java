@@ -128,10 +128,25 @@ final class SeaborneMomentCues {
                 k.sound("minecraft:block.conduit.activate", 0.45D, 1.4D);
             }
         });
-        cues.cue("ward_burst", 1, (CueKit k) -> {
+        cues.cue("ward_burst", 8, (CueKit k) -> {
             if (k.at(0)) {
-                k.sphere(k.brush("minecraft:splash"), k.anchor(), 0.8D, 12, 0.12D, false);
+                for (int i = 0; i < 10; i++) {
+                    double yaw = Math.toRadians(i * 36.0D + k.gauss(12.0D));
+                    double pitch = Math.toRadians(-20.0D + (i % 3) * 25.0D + k.gauss(8.0D));
+                    Vec3 normal = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
+                    k.point(k.brush("adapt:tide_glint", "minecraft:glow"), k.anchor().add(normal.multiply(0.75D)),
+                            normal.multiply(0.14D).add(new Vec3(0.0D, -0.02D, 0.0D)));
+                }
                 k.sound("minecraft:block.conduit.deactivate", 0.3D, 1.2D);
+                k.sound("minecraft:block.glass.break", 0.15D, 1.8D);
+            }
+            if (k.during(1, 6)) {
+                double drop = (k.age() - 1) * 0.18D;
+                for (int i = 0; i < 8; i++) {
+                    double angle = Math.toRadians(i * 45.0D + k.age() * 9.0D);
+                    k.point(k.dust(FOAM, 0.7F), k.at(Math.cos(angle) * 0.6D, 0.4D - drop, Math.sin(angle) * 0.6D),
+                            new Vec3(0.0D, -0.1D, 0.0D));
+                }
             }
         });
         cues.cue("shrine_bounds", 16, (CueKit k) -> {

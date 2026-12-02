@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -15,8 +16,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Ranged's movement kernels. Each one watches its own binding, which follows Use: holding it is a draw, and the
- * release is the shot. Phase 1 is a draw in progress; its age is the draw time.
+ * Ranged's movement kernels. Each one watches Use: holding it is a draw, and the release is the shot. Phase 1 is a
+ * draw in progress; its age is the draw time.
  */
 public final class RangedKernels {
   static final int DRAWING = 1;
@@ -35,14 +36,12 @@ public final class RangedKernels {
    * Lunge Shot and Kick Shot: an airborne release kicks the body back against its aim by tuning {@code speed}, plus
    * tuning {@code lift}. With {@code offWall} the release needs wall contact and kicks off along the wall normal too.
    */
-  public static MotionAbility recoil(Id binding, double speed, double lift, boolean offWall, int cooldownTicks,
-                                     Id cue) {
-    Objects.requireNonNull(binding, "binding");
+  public static MotionAbility recoil(double speed, double lift, boolean offWall, int cooldownTicks, Id cue) {
     Objects.requireNonNull(cue, "cue");
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      if (!input.released(binding)) {
-        return MotionResult.pass(track(aged, input, binding));
+      if (!input.released(VanillaAction.USE)) {
+        return MotionResult.pass(track(aged, input));
       }
       int drawn = aged.phase() == DRAWING ? aged.phaseTicks() : 0;
       MotionState idle = aged.enter(0, Vec3.ZERO);
@@ -67,13 +66,12 @@ public final class RangedKernels {
    * Recoil Hop: a full draw released in the air while aiming nearly straight down lifts the body by tuning
    * {@code lift}, replacing its fall.
    */
-  public static MotionAbility hop(Id binding, double lift, double steepness, int cooldownTicks, Id cue) {
-    Objects.requireNonNull(binding, "binding");
+  public static MotionAbility hop(double lift, double steepness, int cooldownTicks, Id cue) {
     Objects.requireNonNull(cue, "cue");
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      if (!input.released(binding)) {
-        return MotionResult.pass(track(aged, input, binding));
+      if (!input.released(VanillaAction.USE)) {
+        return MotionResult.pass(track(aged, input));
       }
       int drawn = aged.phase() == DRAWING ? aged.phaseTicks() : 0;
       MotionState idle = aged.enter(0, Vec3.ZERO);
@@ -88,13 +86,12 @@ public final class RangedKernels {
   }
 
   /**
-   * Air Draw: while the binding is held in the air the fall is scaled by tuning {@code gravity} and capped at tuning
+   * Air Draw: while Use is held in the air the fall is scaled by tuning {@code gravity} and capped at tuning
    * {@code fall}, for at most tuning {@code budget} ticks per draw.
    */
-  public static MotionAbility airDraw(Id binding, double gravity, double maxFall, int budgetTicks) {
-    Objects.requireNonNull(binding, "binding");
+  public static MotionAbility airDraw(double gravity, double maxFall, int budgetTicks) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState drawing = track(state.aged(), input, binding);
+      MotionState drawing = track(state.aged(), input);
       if (!armed(tuning) || drawing.phase() != DRAWING || body.onGround() || body.fluid() != MotionBody.Fluid.NONE
           || drawing.phaseTicks() > tuning.scalar("budget", budgetTicks)) {
         return MotionResult.pass(drawing);
@@ -106,7 +103,7 @@ public final class RangedKernels {
         return result;
       }
       return new MotionResult(drawing, velocity.withY(fall), result.gravityScale(), null, 0, null, false, null, 0, null,
-          null, 0.0D);
+          null, 0.0D, false);
     };
   }
 
@@ -114,9 +111,9 @@ public final class RangedKernels {
     return tuning.scalar(ARMED, 1D) > 0D;
   }
 
-  /** Enters the draw phase while the binding is held and leaves it once it is not. */
-  static MotionState track(MotionState state, MotionInput input, Id binding) {
-    if (input.down(binding)) {
+  /** Enters the draw phase while Use is held and leaves it once it is not. */
+  static MotionState track(MotionState state, MotionInput input) {
+    if (input.down(VanillaAction.USE)) {
       return state.phase() == DRAWING ? state : state.enter(DRAWING, Vec3.ZERO);
     }
     return state.phase() == DRAWING ? state.enter(0, Vec3.ZERO) : state;

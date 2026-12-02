@@ -1,13 +1,10 @@
 {
   "en_us": {
-    "key.adapt.discovery.cartographer_pulse": "Cartographer Pulse",
-    "key.adapt.discovery.seekers_eye": "Seeker's Eye Target",
-    "key.adapt.discovery.better_mending": "Better Mending",
-    "key.adapt.discovery.appraise": "Relic Appraisal",
-    "key.adapt.discovery.first_sight_return": "First Sight Return",
-    "key.adapt.discovery.stalled_spawner": "Stalled Spawner",
     "item.adapt.discovery.tool.explorers_atlas": "Explorer's Atlas",
     "item.adapt.experience_orb": "Experience Orb",
-    "item.adapt.knowledge_orb": "Knowledge Orb"
+    "item.adapt.knowledge_orb": "Knowledge Orb",
+    "item.adapt.discovery.tool.explorers_atlas.desc": "Records the places you discover",
+    "item.adapt.experience_orb.desc": "Holds skill experience",
+    "item.adapt.knowledge_orb.desc": "Holds skill knowledge"
   }
 }

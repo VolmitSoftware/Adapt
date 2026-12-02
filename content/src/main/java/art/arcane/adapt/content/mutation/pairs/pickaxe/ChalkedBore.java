@@ -18,10 +18,8 @@ import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -59,7 +57,7 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
     }
     PlayerRef player = e.player();
     BlockRef origin = e.block();
-    if (BonusBreaks.isActive(player) || !stance(player) || !PickaxeSignals.boreStone(origin.type())
+    if (BonusBreaks.isActive(player) || !player.isSneaking() || !PickaxeSignals.boreStone(origin.type())
         || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
         || !PickaxeSignals.anyActive(player, PickaxeSignals.TUNNEL_BORE, PickaxeSignals.EARTHSHAKER)) {
       return;
@@ -170,9 +168,5 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
     int[] blocksByLevel = {4, 8, 12};
     @ConfigDoc(value = "Pickaxe durability spent per guide block bored.", impact = "Higher values wear the pickaxe faster.")
     int durabilityPerBlock = 1;
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

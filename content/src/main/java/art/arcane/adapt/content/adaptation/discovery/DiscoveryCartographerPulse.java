@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -33,15 +34,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.PressChain;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -74,10 +72,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   private static final int MAX_SEARCH_RADIUS_CHUNKS = 96;
   private static final Id COMPASS = Id.minecraft("compass");
   private static final Id LINE_BLOCK = Id.minecraft("cyan_stained_glass");
-  /** The pairs that ride a pulse sent on the binding, around the pulse itself. */
-  public static final PressChain PRESSES = new PressChain();
   private final Cooldowns cooldowns = cooldowns();
-  private Subscription pulseKey = Subscription.NONE;
 
   public DiscoveryCartographerPulse() {
     super(ID);
@@ -120,12 +115,6 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    pulseKey = BindingRoute.on(DiscoveryDeclarations.CARTOGRAPHER_PULSE, (PlayerRef p) -> PRESSES.reaches(p, this),
-        (PlayerRef p) -> PRESSES.run(this, p, this::pulse));
-  }
-
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     if (e.hand() != Hand.MAIN_HAND) {
@@ -138,8 +127,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     }
 
     PlayerRef p = e.player();
-    if (p.isSneaking() && COMPASS.equals(p.inventory().mainHand().type())
-        && BindingRoute.vanilla(p, DiscoveryDeclarations.CARTOGRAPHER_PULSE)) {
+    if (p.isSneaking() && COMPASS.equals(p.inventory().mainHand().type())) {
       pulse(p);
     }
   }
@@ -175,12 +163,12 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
               .number("pitch", 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F));
-      p.sendMessage(TextFormat.GRAY + Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(getSearchRange(level))).resolve());
+      report(p, TextFormat.GRAY, Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(getSearchRange(level))));
       return;
     }
 
     p.setCompassTarget(target);
-    p.sendMessage(TextFormat.AQUA + Text.key("adapt.discovery.cartographer_pulse.target").withMarkup("x", TextFormat.WHITE + Format.f(target.blockX())).withMarkup("z", Format.f(target.blockZ())).resolve());
+    report(p, TextFormat.AQUA, Text.key("adapt.discovery.cartographer_pulse.target").withMarkup("x", TextFormat.WHITE + Format.f(target.blockX())).withMarkup("z", Format.f(target.blockZ())));
     if (hungerCost > 0) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
@@ -226,6 +214,15 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     addStat(p, "discovery.cartographer-pulse.pulses", 1);
   }
 
+  /** The pulse result: above the hotbar where the client draws the HUD, in chat elsewhere. */
+  private void report(PlayerRef p, TextFormat color, Text line) {
+    if (HudStatus.capable(p.uuid())) {
+      HudStatus.show(p, color + line.resolve(p));
+    } else {
+      p.sendMessage(color + line.resolve(p));
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     UUID playerId = event.player().uuid();
@@ -235,7 +232,6 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
   @Override
   public void unregister() {
-    pulseKey.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
@@ -262,7 +258,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   }
 
 
-  @ConfigDescription("Sneak-right-click with a compass to lock onto a nearby structure and show a private glowing direction line.")
+  @ConfigDescription("Lock a compass onto a nearby structure and show a private glowing direction line.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Search Range Base for the Discovery Cartographer Pulse adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double searchRangeBase = 640;

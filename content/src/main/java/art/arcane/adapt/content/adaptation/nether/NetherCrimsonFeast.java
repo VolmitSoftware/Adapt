@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -43,7 +42,6 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.FoodPort;
 import art.arcane.adapt.api.world.FoodSpec;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -82,7 +80,6 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
   private final Cooldowns eatCooldowns = cooldowns();
   private static final Map<String, BiConsumer<PlayerRef, Id>> FEASTS = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> fed = new ConcurrentHashMap<>();
-  private Subscription feastKey = Subscription.NONE;
 
   public NetherCrimsonFeast() {
     super(ID);
@@ -107,7 +104,8 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK, MEAL_BUFF), SNEAK);
+    return FoodPort.current().available() ? List.of(CommonPreferences.ENABLED, MEAL_BUFF)
+        : List.of(CommonPreferences.ENABLED, SNEAK, MEAL_BUFF);
   }
 
   @Override
@@ -115,18 +113,6 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     statLore(v, getFloraFood(level), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Format.f(getFloraSaturation(level), 1), 2);
     statLore(v, Format.duration(getResistTicks(level) * 50D, 1), 3);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    feastKey = BindingRoute.on(this, NetherDeclarations.Bindings.CRIMSON_FEAST, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    feastKey.cancel();
-    feastKey = Subscription.NONE;
-    super.unregister();
   }
 
   @Override
@@ -162,14 +148,13 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
       return;
     }
     fed.put(p.uuid(), level);
-    FoodSpec meal = new FoodSpec(getFloraFood(level), (float) getFloraSaturation(level), getConfig().eatTicks, false,
-        (PlayerRef eater) -> ate(eater));
     for (Id flora : EDIBLE_FLORA) {
-      port.grant(p, flora, meal);
+      port.grant(p, flora, new FoodSpec(getFloraFood(level), (float) getFloraSaturation(level), getConfig().eatTicks,
+          false, (PlayerRef eater) -> ate(eater, flora)));
     }
   }
 
-  private void ate(PlayerRef p) {
+  private void ate(PlayerRef p, Id plant) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
@@ -177,6 +162,9 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     grantNetherFireResist(p, level);
     addStat(p, "nether.crimson-feast.fungi-eaten", 1);
     xp(p, getConfig().xpPerFungus);
+    for (BiConsumer<PlayerRef, Id> feast : FEASTS.values()) {
+      feast.accept(p, plant);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -199,10 +187,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     }
 
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, NetherDeclarations.Bindings.CRIMSON_FEAST)) {
-      return;
-    }
-    if (BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()) {
+    if (preferenceEnabled(p, SNEAK) && !p.isSneaking()) {
       return;
     }
     withAdaptedPlayer(p, () -> {
@@ -230,26 +215,9 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     });
   }
 
-  /** Runs {@code feast} with the eater and the plant on each meal eaten through the binding, under {@code key}. */
+  /** Runs {@code feast} with the eater and the plant on each meal granted as food, under {@code key}. */
   public static void onFeast(String key, BiConsumer<PlayerRef, Id> feast) {
     FEASTS.put(key, feast);
-  }
-
-  private void pressed(PlayerRef p) {
-    withAdaptedPlayer(p, () -> {
-      int level = getActiveLevel(p);
-      ItemRef item = p.inventory().mainHand();
-      if (level <= 0 || item == null || item.isEmpty() || !isEdibleFlora(item.type()) || fed.containsKey(p.uuid())
-          || !eatCooldowns.isReady(p.uuid(), getConfig().eatCooldownMillis)) {
-        return;
-      }
-      Id plant = item.type();
-      if (eat(p, item, level)) {
-        for (BiConsumer<PlayerRef, Id> feast : FEASTS.values()) {
-          feast.accept(p, plant);
-        }
-      }
-    });
   }
 
   private boolean eat(PlayerRef p, ItemRef item, int level) {

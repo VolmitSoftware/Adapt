@@ -14,8 +14,6 @@ import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.motion.ImpulseSpec;
-import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.brewing.BrewingKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -69,8 +67,6 @@ public final class BrewingDeclarations {
       .category(SKILL).owner(Id.adapt("brewing/upgrade/master_distiller")).build();
   public static final Binding BIND_BANDOLIER_BACK = Binding.builder(Id.adapt("brewing/bandolier_back"),
       VanillaAction.SWAP_HANDS).category(SKILL).owner(Id.adapt("brewing/upgrade/master_distiller")).build();
-  public static final Binding BIND_STAND_FLETCHING = Binding.builder(Id.adapt("brewing/stand_fletching"),
-      VanillaAction.USE).category(SKILL).owner(BindingOwners.pair("brewing", "ranged", AbilitySlot.FIRST)).build();
   public static final Binding BIND_VANISHING_DECOY = Binding.builder(Id.adapt("brewing/vanishing_decoy"),
       VanillaAction.SNEAK).category(SKILL).gesture(Gesture.HOLD)
       .owner(BindingOwners.pair("brewing", "stealth", AbilitySlot.SECOND)).build();
@@ -294,14 +290,10 @@ public final class BrewingDeclarations {
     for (Id cue : cueIds()) {
       declarations.cue(cue, CueSource.renderer());
     }
-    declarations.binding(Binding.builder(UPDRAFT, VanillaAction.JUMP).category(SKILL)
-        .owner(BindingOwners.pair("brewing", "agility", AbilitySlot.SECOND)).build());
     declarations.binding(BIND_BANDOLIER_PICK);
     declarations.binding(BIND_BANDOLIER_BACK);
-    declarations.binding(BIND_STAND_FLETCHING);
     declarations.binding(BIND_VANISHING_DECOY);
-    declarations.motion(UPDRAFT, MotionKernels.impulseOnInput(
-        new ImpulseSpec(UPDRAFT, 0.0D, 1.1D, ImpulseSpec.Where.GROUND, 10, 0, null)));
+    declarations.motion(UPDRAFT, BrewingKernels.liftOnJump(1.1D, 10));
     declarations.motion(SPRINGING_MIST, BrewingKernels.springOnLanding(0.25D, 0.9D));
     declarations.motion(BOTTLED_BLINK, BrewingKernels.blink(6.0D, 3));
   }

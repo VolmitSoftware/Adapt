@@ -4,11 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -35,7 +33,6 @@ import java.util.UUID;
  * toward the structure it finds. From level 2, a block placed on the guide lays a road along it.
  */
 public final class PulseChalkLine extends PairAbility<PulseChalkLine.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final Id LINE_BLOCK = Id.minecraft("white_stained_glass");
   private static final Rgb CHALK = new Rgb(240, 240, 240);
@@ -92,16 +89,6 @@ public final class PulseChalkLine extends PairAbility<PulseChalkLine.Config> {
     if (start >= 0) {
       lay(player, e.block().world(), guide, start + 1, e.itemInHand().type());
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    Subscription before = DiscoveryCartographerPulse.PRESSES.before(this, this::beforePulse);
-    Subscription after = DiscoveryCartographerPulse.PRESSES.after(this, this::afterPulse);
-    pulseHook = () -> {
-      before.cancel();
-      after.cancel();
-    };
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -173,7 +160,6 @@ public final class PulseChalkLine extends PairAbility<PulseChalkLine.Config> {
 
   @Override
   public void unregister() {
-    pulseHook.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }

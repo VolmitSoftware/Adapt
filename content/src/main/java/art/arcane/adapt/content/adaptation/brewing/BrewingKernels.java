@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
+import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
@@ -32,6 +34,22 @@ public final class BrewingKernels {
       }
       double lift = tuning.scalar("bounce", bounce);
       return MotionResult.act(aged.enter(0, Vec3.ZERO), new Vec3(velocity.x(), lift, velocity.z()));
+    };
+  }
+
+  /**
+   * Updraft Cloud: a jump from the floor lifts the body to {@code lift} upward speed, keeping its sideways motion. Tuning
+   * {@code lift} overrides the speed.
+   */
+  public static MotionAbility liftOnJump(double lift, int cooldownTicks) {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (!input.pressed(VanillaAction.JUMP) || aged.cooldownTicks() > 0 || MotionKernels.takeoffRise(body) < 0.0D) {
+        return MotionResult.pass(aged);
+      }
+      Vec3 velocity = body.velocity();
+      double up = tuning.scalar("lift", lift);
+      return MotionResult.act(aged.withCooldown(cooldownTicks), new Vec3(velocity.x(), Math.max(velocity.y(), up), velocity.z()));
     };
   }
 

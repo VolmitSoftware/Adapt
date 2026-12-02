@@ -10,7 +10,6 @@ import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Kinetics' movement kernels. Each reads only its arguments, so client prediction and server checks agree. */
@@ -28,10 +27,10 @@ public final class KineticsKernels {
   }
 
   /**
-   * Moon Jump: a press of the binding on the ground jumps at the full height the level promises on that tick, then
+   * Moon Jump: a jump on the ground jumps at the full height the level promises on that tick, then
    * falls at reduced gravity until landing or until the float runs out.
    */
-  public static MotionAbility moonHop(Id binding) {
+  public static MotionAbility moonHop() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double gravity = tuning.scalar("gravity", 0.7D);
@@ -42,7 +41,7 @@ public final class KineticsKernels {
         }
         return MotionResult.pass(aged).withGravity(gravity);
       }
-      if (!input.pressed(binding) || MotionKernels.takeoffRise(body) < 0.0D || aged.cooldownTicks() > 0
+      if (!input.pressed(VanillaAction.JUMP) || MotionKernels.takeoffRise(body) < 0.0D || aged.cooldownTicks() > 0
           || tuning.scalar("sneakOnly", 0.0D) > 0.0D && !input.down(VanillaAction.SNEAK)) {
         return MotionResult.pass(aged);
       }
@@ -54,9 +53,9 @@ public final class KineticsKernels {
 
   /**
    * Surface Skate: on the ground the player coasts on their momentum when they let go of the movement keys, and
-   * holding the brake binding scrubs speed off fast.
+   * sneaking scrubs speed off fast.
    */
-  public static MotionAbility skate(Id brake) {
+  public static MotionAbility skate() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       Vec3 flat = flat(body.velocity());
@@ -64,7 +63,7 @@ public final class KineticsKernels {
       if (!body.onGround() || body.fluid() != MotionBody.Fluid.NONE) {
         return MotionResult.pass(aged.phase() == IDLE ? aged : aged.enter(IDLE, Vec3.ZERO));
       }
-      if (input.down(brake)) {
+      if (input.down(VanillaAction.SNEAK)) {
         if (flat.length() < minSpeed) {
           return MotionResult.pass(aged.phase() == IDLE ? aged : aged.enter(IDLE, Vec3.ZERO));
         }
@@ -95,10 +94,10 @@ public final class KineticsKernels {
 
   /**
    * Mounted Lunge: a charge the server hands over on the rider's spear lunge surges the ridden mount along the rider's
-   * heading on the next tick.
+   * heading on the next tick. It runs against the mount, as the rider's client steers it.
    */
   public static MotionAbility mountLunge() {
-    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+    return MotionAbility.mounted((MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       Vec3 heading = flat(input.look());
       if (aged.charges() <= 0 || heading.lengthSquared() < EPSILON) {
@@ -108,7 +107,7 @@ public final class KineticsKernels {
       return MotionResult.act(aged, dash.withY(Math.max(0.1D, body.velocity().y()))).spending(1)
           .withCue(new FxCue(KineticsMotionIds.CUE_MOUNT_SURGE, FxArgs.builder().vector("direction", heading.normalize())
               .build()));
-    };
+    });
   }
 
   /**

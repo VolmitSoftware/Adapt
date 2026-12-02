@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
@@ -42,7 +41,6 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemFit;
@@ -57,7 +55,6 @@ import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.PackedGolem;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
@@ -88,7 +85,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
-  private Subscription rebuildKey = Subscription.NONE;
 
   private static final int PATCH_TICKS = 100;
   public static final Id ID = Id.adapt("golem/mending");
@@ -113,7 +109,6 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   @Override
   public void unregister() {
-    rebuildKey.cancel();
     GolemMend.Mender registered = mender;
     mender = null;
     if (registered != null) {
@@ -172,8 +167,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     if (held.isEmpty()) {
       return;
     }
-    if (hand == Hand.MAIN_HAND && player.isSneaking() && target instanceof MobRef golem && rebuilds(golem, held)
-        && BindingRoute.vanilla(player, GolemancyDeclarations.REBUILD)) {
+    if (hand == Hand.MAIN_HAND && player.isSneaking() && target instanceof MobRef golem && rebuilds(golem, held)) {
       e.setCancelled(true);
       rebuild(player, golem, held);
       return;
@@ -184,13 +178,6 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     MendingRules.Remedy.of(held.type())
         .filter(remedy -> mendable(player, target, remedy))
         .ifPresent(remedy -> mend(e, player, target, remedy));
-  }
-
-  private void pressed(PlayerRef player) {
-    ItemRef held = player.inventory().mainHand();
-    if (Aim.entity(player) instanceof MobRef golem && AdaptApi.scheduler().owns(golem) && rebuilds(golem, held)) {
-      rebuild(player, golem, held);
-    }
   }
 
   private boolean rebuilds(MobRef golem, ItemRef held) {
@@ -231,7 +218,6 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   @Override
   protected void onRuntimeActivated() {
-    rebuildKey = BindingRoute.on(this, GolemancyDeclarations.REBUILD, this::pressed);
     GolemMend.Mender next = new Mender();
     mender = next;
     GolemMend.register(next);

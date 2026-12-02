@@ -35,12 +35,15 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.multiItems.MultiArmor;
@@ -77,7 +80,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   private static final MultiArmor multiarmor = new MultiArmor();
   private static final long SWAP_COOLDOWN_MILLIS = 3000L;
   private final Cooldowns swapCooldowns = cooldowns();
-  private Subscription glideKey = Subscription.NONE;
+  private final MotionGrant wings = MotionGrant.of(BlockingDeclarations.KERNEL_WING_JUMP);
   private Subscription splitKey = Subscription.NONE;
 
 
@@ -115,8 +118,6 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.blocking.multi_armor.lore1").resolve());
     v.addLore(TextFormat.GRAY + "" + TextFormat.GRAY + Text.key("adapt.blocking.multi_armor.lore2").resolve());
-    v.addLore(TextFormat.GREEN + Text.key("adapt.blocking.multi_armor.lore3").resolve());
-    v.addLore(TextFormat.RED + Text.key("adapt.blocking.multi_armor.lore4").resolve());
     v.addLore(TextFormat.GRAY + Text.key("adapt.blocking.multi_armor.lore5").resolve());
     v.addLore(TextFormat.UNDERLINE + Text.key("adapt.blocking.multi_armor.lore6").resolve());
   }
@@ -129,9 +130,11 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
     }
 
     PlayerRef p = e.player();
-    listenForGlide();
     ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
-    if (chest.isEmpty() || !hasActiveAdaptation(p) || !validateArmor(chest)) {
+    boolean worn = !chest.isEmpty() && hasActiveAdaptation(p) && validateArmor(chest);
+    boolean fallSwap = worn && preferenceEnabled(p, BlockingPreferences.FALL);
+    wings.sync(p, ID, MotionTuning.ofLevel(fallSwap ? getActiveLevel(p) : 0));
+    if (!worn) {
       return;
     }
 
@@ -147,7 +150,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
       swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
       transformFx(p, false);
       addStat(p, "blocking.multi-armor.swaps", 1);
-    } else if (glideKey == Subscription.NONE && preferenceEnabled(p, BlockingPreferences.FALL)
+    } else if (!MotionGrant.live() && preferenceEnabled(p, BlockingPreferences.FALL)
         && preference(p, BlockingPreferences.FALL_DISTANCE).exceeded(p.fallDistance())) {
       if (ItemKinds.isElytra(chest)) {
         return;
@@ -160,19 +163,14 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   }
 
   /**
-   * Where the glide key reaches the server, pressing it in the air unfolds the wings on that frame, in place of the
-   * fall-distance swap a move event later.
+   * Where kernels run, a jump pressed in the air unfolds the wings on that frame, in place of the fall-distance swap a
+   * move event later.
    */
-  private synchronized void listenForGlide() {
-    if (glideKey == Subscription.NONE) {
-      glideKey = GuardFx.onPress(this, BlockingDeclarations.GLIDE, this::glide);
-    }
-  }
-
   private void glide(PlayerRef p) {
     AdaptApi.scheduler().runEntity(p, () -> {
       ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
-      if (p.isOnGround() || p.isFlying() || chest.isEmpty() || !hasActiveAdaptation(p) || !validateArmor(chest)
+      if (p.isOnGround() || p.isFlying() || p.isInWater() || p.isClimbing() || chest.isEmpty()
+          || !hasActiveAdaptation(p) || !validateArmor(chest) || !preferenceEnabled(p, BlockingPreferences.FALL)
           || !ItemKinds.isChestplate(chest) || !swapCooldowns.isReady(p.uuid(), SWAP_COOLDOWN_MILLIS)) {
         return;
       }
@@ -187,8 +185,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   @Override
   public void unregister() {
     splitKey.cancel();
-    glideKey.cancel();
-    glideKey = Subscription.NONE;
+    wings.clear(ID);
     super.unregister();
   }
 
@@ -246,6 +243,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   @Override
   protected void onRuntimeActivated() {
     splitKey = BindingRoute.on(this, BlockingDeclarations.SPLIT, this::splitHeld);
+    wings.onAct(ID, (PlayerRef player, MotionResult result) -> glide(player));
   }
 
 

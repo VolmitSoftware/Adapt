@@ -92,11 +92,6 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     statLore(v, Format.f(getStaggerAmplifier(level) + 1, 0), 3);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    parry.listen();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     parry.raise(e);

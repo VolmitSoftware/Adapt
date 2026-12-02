@@ -14,7 +14,6 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
@@ -55,7 +54,8 @@ public final class LessonLearned extends ResistPayingAbility<LessonLearned.Confi
     if (ItemVariants.live() && shield.itemModel() == null) {
       int crack = Math.min(ItemVariants.SHIELD_CRACK.size() - 1, worn * ItemVariants.SHIELD_CRACK.size() / 100);
       ItemVariants.flashShield(player, ItemVariants.SHIELD_CRACK.get(crack), CRACK_TICKS);
-      player.playSound(player.location(), Sounds.ITEM_SHIELD_BREAK, SoundCategory.PLAYERS, 0.35F, 1.6F);
+      fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player)
+          .sound(Sounds.ITEM_SHIELD_BREAK, 0.35F, 1.6F);
     } else {
       fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .burst(Particles.CRIT, 10, 0.5D);

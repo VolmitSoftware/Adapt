@@ -2,6 +2,8 @@ package art.arcane.adapt.assetgen;
 
 import art.arcane.adapt.api.declare.ParticleDefinition;
 import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.engine.item.look.ItemLook;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 import art.arcane.adapt.platform.value.Id;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -268,17 +270,125 @@ final class Generator {
                 textures.addProperty("layer0", texture);
                 model.add("textures", textures);
             }
+            List<ItemLook> looks = new ArrayList<>();
+            if (hint.has("looks")) {
+                for (String key : ArtData.strings(hint.getAsJsonArray("looks"))) {
+                    ItemLook look = ItemLooks.look(key);
+                    if (look == null) {
+                        throw new IllegalStateException("models.json gives " + path + " an unknown look " + key);
+                    }
+                    looks.add(look);
+                }
+            }
+            if (!modern && !looks.isEmpty()) {
+                JsonArray overrides = new JsonArray();
+                for (ItemLook look : looks) {
+                    JsonObject predicate = new JsonObject();
+                    predicate.addProperty("custom_model_data", look.number());
+                    JsonObject override = new JsonObject();
+                    override.add("predicate", predicate);
+                    override.addProperty("model", look.art().toString());
+                    overrides.add(override);
+                }
+                model.add("overrides", overrides);
+            }
+            boolean shield = hint.has("shield") && hint.get("shield").getAsBoolean();
+            if (shield) {
+                String held = "adapt:item/" + path + "_held";
+                if (!authored(ROOT + "textures/item/" + path + "_held.png")) {
+                    throw new IllegalStateException("The shield " + path + " has no held texture textures/item/" + path + "_held.png");
+                }
+                json(ROOT + "models/item/" + path + "_held.json", ShieldModels.held(held, false, modern));
+                json(ROOT + "models/item/" + path + "_blocking.json", ShieldModels.held(held, true, modern));
+                if (!modern) {
+                    model = legacyShield(path);
+                }
+            }
             json(ROOT + "models/item/" + path + ".json", model);
             if (modern) {
-                JsonObject reference = new JsonObject();
-                reference.addProperty("type", "minecraft:model");
-                reference.addProperty("model", "adapt:item/" + path);
+                JsonObject reference = modelReference("adapt:item/" + path);
                 JsonObject definition = new JsonObject();
-                definition.add("model", reference);
+                JsonObject drawn = looks.isEmpty() ? reference : lookDispatch(reference, looks);
+                definition.add("model", shield ? modernShield(path, drawn) : drawn);
                 json(ROOT + "items/" + path + ".json", definition);
             }
             lang.put((block ? "block" : "item") + ".adapt." + key(path), title(path));
         }
+    }
+
+    /** Before 26.x a shield draws its held model everywhere, as the vanilla shield does, and lifts by the blocking predicate. */
+    private static JsonObject legacyShield(String path) {
+        JsonObject predicate = new JsonObject();
+        predicate.addProperty("blocking", 1);
+        JsonObject override = new JsonObject();
+        override.add("predicate", predicate);
+        override.addProperty("model", "adapt:item/" + path + "_blocking");
+        JsonArray overrides = new JsonArray();
+        overrides.add(override);
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "adapt:item/" + path + "_held");
+        model.add("overrides", overrides);
+        return model;
+    }
+
+    /** On 26.x a shield is its icon in a slot, on the ground and in a frame, and its held model in a hand, as the trident is. */
+    private static JsonObject modernShield(String path, JsonObject icon) {
+        JsonObject condition = new JsonObject();
+        condition.addProperty("type", "minecraft:condition");
+        condition.addProperty("property", "minecraft:using_item");
+        condition.add("on_true", modelReference("adapt:item/" + path + "_blocking"));
+        condition.add("on_false", modelReference("adapt:item/" + path + "_held"));
+        JsonArray when = new JsonArray();
+        for (String context : List.of("gui", "ground", "fixed", "on_shelf")) {
+            when.add(context);
+        }
+        JsonObject flat = new JsonObject();
+        flat.add("when", when);
+        flat.add("model", icon);
+        JsonArray cases = new JsonArray();
+        cases.add(flat);
+        JsonObject select = new JsonObject();
+        select.addProperty("type", "minecraft:select");
+        select.addProperty("property", "minecraft:display_context");
+        select.add("cases", cases);
+        select.add("fallback", condition);
+        return select;
+    }
+
+    private static JsonObject modelReference(String model) {
+        JsonObject reference = new JsonObject();
+        reference.addProperty("type", "minecraft:model");
+        reference.addProperty("model", model);
+        return reference;
+    }
+
+    /** A 26.x item model that draws each look by its custom model data number and {@code fallback} otherwise. */
+    private static JsonObject lookDispatch(JsonObject fallback, List<ItemLook> looks) {
+        JsonArray entries = new JsonArray();
+        for (int index = 0; index < looks.size(); index++) {
+            ItemLook look = looks.get(index);
+            JsonObject art = new JsonObject();
+            art.addProperty("type", "minecraft:model");
+            art.addProperty("model", look.art().toString());
+            entries.add(dispatchEntry(look.number(), art));
+            if (index + 1 == looks.size() || looks.get(index + 1).number() != look.number() + 1) {
+                entries.add(dispatchEntry(look.number() + 1, fallback.deepCopy()));
+            }
+        }
+        JsonObject dispatch = new JsonObject();
+        dispatch.addProperty("type", "minecraft:range_dispatch");
+        dispatch.addProperty("property", "minecraft:custom_model_data");
+        dispatch.addProperty("index", 0);
+        dispatch.add("entries", entries);
+        dispatch.add("fallback", fallback);
+        return dispatch;
+    }
+
+    private static JsonObject dispatchEntry(int threshold, JsonObject model) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("threshold", threshold);
+        entry.add("model", model);
+        return entry;
     }
 
     /**

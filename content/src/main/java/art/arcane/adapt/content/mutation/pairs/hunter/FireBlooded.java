@@ -7,6 +7,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -30,6 +31,7 @@ import java.util.UUID;
  * Blood Frenzy, so standing in flame keeps its regeneration, strength and speed running.
  */
 public final class FireBlooded extends PairAbility<FireBlooded.Config> {
+  private static final Id HEARTBEAT = Id.minecraft("entity.warden.heartbeat");
   private static final Id IN_FIRE = Id.minecraft("in_fire");
 
   private final Map<UUID, Long> counted = playerState();
@@ -72,8 +74,9 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     }
     frenzy.on(new EntityDamageEvent(use.player(), DamageCause.FIRE, IN_FIRE, e.damage(), FinalDamage.IDENTITY));
     cue(use.player(), FxCue.of(HunterPairCues.FIRE_BLOODED), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
-        (FxEmitter emitter) -> {
-        });
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.FLAME, 4, 0D, 0.1D, 0D, 0.3D, 0.01D)
+            .sound(HEARTBEAT, 0.5F, 1.0F));
     return Outcome.INSTANT;
   }
 

@@ -23,10 +23,13 @@ class ArchitectUnlockDefaultsTest extends AdaptTestBase {
   }
 
   @Test
-  void elevatorDescriptionExplainsUseAndLeavesTheRecipeToTheDiagram() {
+  void elevatorUsageExplainsUseAndTheDescriptionLeavesControlsAndRecipeOut() {
     TextValue elevator = (TextValue) BuiltInText.catalog().require("adapt.architect.elevator.description").englishValue();
+    TextValue usage = (TextValue) BuiltInText.catalog().require("adapt.architect.elevator.usage").englishValue();
 
-    assertThat(elevator.template()).contains("jump to rise", "sneak to drop").doesNotContain("Ender Pearl", "Wool");
+    assertThat(usage.template()).containsIgnoringCase("jump to rise").containsIgnoringCase("sneak to descend");
+    assertThat(elevator.template()).doesNotContainIgnoringCase("jump").doesNotContainIgnoringCase("sneak")
+        .doesNotContain("Ender Pearl", "Wool");
   }
 
   @Test

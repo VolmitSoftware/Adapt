@@ -13,12 +13,13 @@ lore2 = "Book chance"
 
 [mutated.signature.enchanting.excavation.second]
 name = "Omni Binding"
-description = "Clicking an enchanted book onto an OMNI tool enchants the tools inside it too, not only the one showing."
+description = "An enchanted book applied to an OMNI tool enchants the tools inside it too, not only the one showing."
 lore1 = "Tools per book"
 
 [mutated.signature.enchanting.excavation.third]
 name = "Earthen Reroll"
-description = "Sneak right-click an enchanting table to reroll its offers for clay balls or mud instead of lapis."
+description = "Reroll an enchanting table's offers for clay balls or mud instead of lapis."
+usage = "Sneak + right-click an enchanting table"
 lore1 = "Clay or mud per reroll"
 
 [mutated.signature.enchanting.pickaxe.first]

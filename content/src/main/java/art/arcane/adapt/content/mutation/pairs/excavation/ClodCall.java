@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -13,6 +12,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * no bone spent. The mob glows while marked and your nearest pets go for it.
  */
 public final class ClodCall extends PairAbility<ClodCall.Config> {
+  private static final Id GLOWING = Id.minecraft("glowing");
   private static final Rgb PET_MARK = new Rgb(240, 180, 60);
   public ClodCall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bell"));
@@ -62,8 +63,7 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
     }
     int ticks = byLevel(getConfig().markTicksByLevel, use.level());
     if (!ExcavationFidelity.outline(getId().toString(), player, target, PET_MARK, ticks)) {
-      target.setGlowing(true);
-      AdaptApi.scheduler().runEntity(target, () -> target.setGlowing(false), ticks);
+      target.addEffect(EffectInstance.of(GLOWING, ticks, 0).withParticles(false));
     }
     fx(player.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F);
     return Outcome.INSTANT;

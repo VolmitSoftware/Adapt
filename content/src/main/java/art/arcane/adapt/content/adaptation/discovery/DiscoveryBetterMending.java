@@ -30,15 +30,12 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -58,9 +55,6 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
   static final Id MENDING = Id.minecraft("mending");
   public static final PlayerPreference<CommonPreferences.Scale> REPAIR_LIMIT = CommonPreferences.scale("repair-limit", Text.key("adapt.discovery.preferences.discoverybettermending.repair-limit"));
 
-  /** Better Mending's pairs and upgrade, run around its own press on the binding. */
-  public static final PressChain PRESSES = new PressChain();
-  private Subscription mendKey = Subscription.NONE;
 
   public DiscoveryBetterMending() {
     super(ID);
@@ -96,22 +90,9 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    mendKey = BindingRoute.on(DiscoveryDeclarations.BETTER_MENDING, (PlayerRef p) -> PRESSES.reaches(p, this),
-        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> press(pressed, null)));
-  }
-
-  @Override
-  public void unregister() {
-    mendKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!XpMending.isPress(e) || !e.player().isSneaking()
-        || !BindingRoute.vanilla(e.player(), DiscoveryDeclarations.BETTER_MENDING)) {
+    if (!XpMending.isPress(e) || !e.player().isSneaking()) {
       return;
     }
     press(e.player(), e);

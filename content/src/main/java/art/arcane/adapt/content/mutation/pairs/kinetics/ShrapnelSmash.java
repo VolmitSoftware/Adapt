@@ -80,7 +80,8 @@ public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
             aim.normalize().multiply(0.9D), ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK).spin(40D).gravity(0.0D)
                 .lifetimeTicks((int) Math.ceil(aim.length() / 0.9D) + 1).build());
       }
-      cue(from, new FxCue(CUE_SHARD, KineticsKit.args(this).id("block", off.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.CRIT, foe.location().x() - from.x(),
+      cue(from, new FxCue(CUE_SHARD, KineticsKit.args(this).id("block", off.type()).vector("direction", aim)
+          .number("distance", aim.length()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.CRIT, foe.location().x() - from.x(),
           foe.location().y() + 1D - from.y(), foe.location().z() - from.z(), 6));
     }
     int left = off.amount() - foes.size();

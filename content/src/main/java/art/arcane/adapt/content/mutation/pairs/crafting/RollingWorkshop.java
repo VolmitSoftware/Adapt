@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -30,7 +28,6 @@ import art.arcane.adapt.content.skill.CraftingDeclarations;
 public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
   private static final KernelGrants PUSH = new KernelGrants(CraftingDeclarations.KERNEL_PUSH);
   private final Map<UUID, Vec3> carried = playerState();
-  private Subscription stationKey = Subscription.NONE;
 
   public RollingWorkshop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("minecart"));
@@ -39,17 +36,6 @@ public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().keptByLevel, level), 0), 1);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
-  }
-
-  @Override
-  public void unregister() {
-    stationKey.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

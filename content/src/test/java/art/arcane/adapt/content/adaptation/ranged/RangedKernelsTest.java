@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
@@ -15,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 class RangedKernelsTest {
-  private static final Id BIND = Id.adapt("ranged/test");
+  private static final VanillaAction BIND = VanillaAction.USE;
   private static final Id CUE = Id.adapt("ranged/test_cue");
   private static final MotionTuning LEVEL = MotionTuning.ofLevel(1);
 
@@ -30,7 +31,7 @@ class RangedKernelsTest {
 
   @Test
   void recoilKicksAgainstTheAimOnAnAirborneRelease() {
-    MotionAbility kernel = RangedKernels.recoil(BIND, 0.9D, 0.1D, false, 10, CUE);
+    MotionAbility kernel = RangedKernels.recoil(0.9D, 0.1D, false, 10, CUE);
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
     MotionState state = draw(kernel, body, input, 6);
@@ -46,7 +47,7 @@ class RangedKernelsTest {
 
   @Test
   void recoilIgnoresTapsGroundShotsAndCooldown() {
-    MotionAbility kernel = RangedKernels.recoil(BIND, 0.9D, 0.1D, false, 10, CUE);
+    MotionAbility kernel = RangedKernels.recoil(0.9D, 0.1D, false, 10, CUE);
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
 
@@ -64,7 +65,7 @@ class RangedKernelsTest {
 
   @Test
   void kickOffAWallNeedsContactAndPushesAlongTheNormal() {
-    MotionAbility kernel = RangedKernels.recoil(BIND, 1.0D, 0.0D, true, 0, CUE);
+    MotionAbility kernel = RangedKernels.recoil(1.0D, 0.0D, true, 0, CUE);
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
     MotionState state = draw(kernel, body, input, 6);
@@ -84,11 +85,11 @@ class RangedKernelsTest {
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
 
-    MotionAbility recoil = RangedKernels.recoil(BIND, 0.9D, 0.1D, false, 0, CUE);
+    MotionAbility recoil = RangedKernels.recoil(0.9D, 0.1D, false, 0, CUE);
     MotionState drawn = draw(recoil, body, input, 6);
     assertThat(recoil.step(body, input.release(BIND), drawn, disarmed).acted()).isFalse();
 
-    MotionAbility hop = RangedKernels.hop(BIND, 0.8D, 0.5D, 0, CUE);
+    MotionAbility hop = RangedKernels.hop(0.8D, 0.5D, 0, CUE);
     MotionState full = draw(hop, body, input.idle(), 25);
     input.look = new Vec3(0.0D, -1.0D, 0.0D);
     assertThat(hop.step(body, input.release(BIND), full, disarmed).acted()).isFalse();
@@ -96,7 +97,7 @@ class RangedKernelsTest {
 
   @Test
   void tuningOverridesTheDeclaredSpeed() {
-    MotionAbility kernel = RangedKernels.recoil(BIND, 0.9D, 0.0D, false, 0, CUE);
+    MotionAbility kernel = RangedKernels.recoil(0.9D, 0.0D, false, 0, CUE);
     KernelRig.Body body = new KernelRig.Body();
     KernelRig.Input input = new KernelRig.Input();
     MotionState state = draw(kernel, body, input, 6);
@@ -108,7 +109,7 @@ class RangedKernelsTest {
 
   @Test
   void hopNeedsAFullDrawAimedDown() {
-    MotionAbility kernel = RangedKernels.hop(BIND, 1.2D, 0.8D, 0, CUE);
+    MotionAbility kernel = RangedKernels.hop(1.2D, 0.8D, 0, CUE);
     KernelRig.Body body = new KernelRig.Body();
     body.velocity = new Vec3(0.1D, -0.5D, 0.0D);
     KernelRig.Input input = new KernelRig.Input();
@@ -130,7 +131,7 @@ class RangedKernelsTest {
 
   @Test
   void airDrawSlowsTheFallWithinItsBudget() {
-    MotionAbility kernel = RangedKernels.airDraw(BIND, 0.3D, 0.2D, 5);
+    MotionAbility kernel = RangedKernels.airDraw(0.3D, 0.2D, 5);
     KernelRig.Body body = new KernelRig.Body();
     body.velocity = new Vec3(0.0D, -0.6D, 0.0D);
     KernelRig.Input input = new KernelRig.Input().hold(BIND);

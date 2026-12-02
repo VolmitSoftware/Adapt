@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.hud;
 
 import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.kit.UiIcons;
 
@@ -244,14 +245,15 @@ final class AbilityWidget implements HudWidget {
         begin();
         span(0.0, 1.0, HudPaint.fade(GUARD, opacity));
         ring(draw, frame, x - 1, y - 1, size + 2, 1.0);
-        wipe(draw, frame, x, y, size, thickness, 1.0, HudPaint.fade(ROUNDEL, opacity));
+        wipe(draw, frame, x, y, size, thickness, 1.0, HudPaint.fade(ToneRule.toned(ROUNDEL), opacity));
         if (halo > 0.02) {
             begin();
             span(0.0, 1.0, HudPaint.fade(HudPaint.opaque(accent), opacity * halo));
             ring(draw, frame, x - 2, y - 2, size + 4, 1.0);
         }
         HudPaint.icon(draw, UiIcons.status(status.purpose(), status.icon()), iconX, iconY, iconSize, opacity);
-        boolean count = group > 1 || countShown(status);
+        String countText = group > 1 ? number(group) : countShown(status) ? status.countText() : "";
+        boolean count = !countText.isEmpty();
         boolean seconds = shade > 0.0 && !count && status.countsDown(now);
         if (shade > 0.0 || overlay != 0 || count) {
             draw.pushPose();
@@ -266,14 +268,13 @@ final class AbilityWidget implements HudWidget {
                 countdown(draw, frame, status.secondsLeft(now), x, y, size);
             }
             if (count) {
-                String text = group > 1 ? number(group) : status.countText();
-                int width = draw.textWidth(text);
+                int width = draw.textWidth(countText);
                 double textScale = countScale(width, draw.lineHeight(), size, frame.pixelScale());
                 draw.pushPose();
                 draw.translate((float) (x + size - width * textScale), (float) (y + size - (draw.lineHeight() - 1) * textScale));
                 draw.scale((float) textScale, (float) textScale);
-                draw.fill(-1, -1, width, draw.lineHeight() - 1, HudPaint.fade(COUNT_BACKING, opacity));
-                HudPaint.ink(draw, text, 0, 0, HudPaint.ink(), opacity);
+                draw.fill(-1, -1, width, draw.lineHeight() - 1, HudPaint.fade(countBacking(), opacity));
+                HudPaint.ink(draw, countText, 0, 0, HudPaint.ink(), opacity);
                 draw.popPose();
             }
             draw.popPose();
@@ -382,6 +383,11 @@ final class AbilityWidget implements HudWidget {
         draw.scale((float) scale, (float) scale);
         HudPaint.text(draw, text, 0, 0, HudPaint.TEXT, frame.opacity());
         draw.popPose();
+    }
+
+    /** The count tag's plate, toned with the ink written on it so the number reads in either page tone. */
+    static int countBacking() {
+        return ToneRule.toned(COUNT_BACKING);
     }
 
     private static boolean countShown(HudStatusEntry status) {

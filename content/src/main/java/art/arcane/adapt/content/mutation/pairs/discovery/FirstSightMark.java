@@ -13,15 +13,14 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.PressChain;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,8 +40,6 @@ import java.util.UUID;
  * clock click returns you there.
  */
 public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
-  private Subscription recallKey = Subscription.NONE;
-
   static final Id CLOCK = Id.minecraft("clock");
 
   private final FirstSight firsts = new FirstSight("first-sight-mark");
@@ -66,6 +63,10 @@ public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
 
   @Override
   public void onTick() {
+    if (!marks.isEmpty()) {
+      long now = System.currentTimeMillis();
+      marks.values().removeIf((Mark mark) -> mark.until() < now);
+    }
     for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
       PlayerRef player = data.player();
       if (player != null) {
@@ -82,32 +83,33 @@ public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    recallKey = BindingRoute.on(this, DiscoveryDeclarations.FIRST_SIGHT_RETURN, (PlayerRef player) -> recall(player, PressChain.PRESSED));
-  }
-
-  @Override
-  public void unregister() {
-    recallKey.cancel();
-    super.unregister();
-  }
-
+  /**
+   * A plain clock click away from a spawner; sneaking clock clicks stay with the Chronos clock abilities, and a click at a
+   * spawner is Stalled Spawner's. Only a return denies the click's use; a refused one leaves it open.
+   */
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && CLOCK.equals(player.inventory().mainHand().type())
-        && StalledSpawner.lookedSpawner(player) == null
-        && BindingRoute.vanilla(player, DiscoveryDeclarations.FIRST_SIGHT_RETURN)) {
-      recall(player, e);
+    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || RecallKit.clickTaken(e) || player.isSneaking()
+        || !CLOCK.equals(player.inventory().mainHand().type()) || StalledSpawner.lookedSpawner(player) != null) {
+      return;
     }
+    Mark mark = marks.isEmpty() ? null : marks.get(player.uuid());
+    if (mark == null || getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (mark.until() < System.currentTimeMillis()) {
+      marks.remove(player.uuid());
+      return;
+    }
+    fire(player, null, mark.at(), false, e);
   }
 
-  private void recall(PlayerRef player, Object context) {
-    Mark mark = marks.isEmpty() ? null : marks.get(player.uuid());
-    if (mark != null && mark.until() >= System.currentTimeMillis() && getActiveLevel(player) > 0) {
-      fire(player, null, mark.at(), false, context);
-    }
+  private void refuse(PlayerRef player) {
+    cue(player.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+            .number("pitch", 0.6D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F));
   }
 
   @Override
@@ -115,16 +117,18 @@ public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
     PlayerInteractEvent e = context(PlayerInteractEvent.class);
     PlayerRef player = use.player();
     Mark mark = marks.get(player.uuid());
-    if ((e == null && context(PressChain.Pressed.class) == null) || mark == null || !mark.at().sameWorld(player.location())
+    if (e == null || mark == null) {
+      return Outcome.MISSED;
+    }
+    if (!mark.at().sameWorld(player.location())
         || mark.at().distanceSquared(player.location()) > (double) reach(use.level()) * reach(use.level())
         || !safe(mark.at())) {
+      refuse(player);
       return Outcome.MISSED;
     }
     marks.remove(player.uuid());
     AnchorPort.current().find(getId(), player.uuid().toString()).ifPresent(Anchor::remove);
-    if (e != null) {
-      e.setCancelled(true);
-    }
+    e.setCancelled(true);
     Loc from = player.location();
     player.teleport(mark.at().withRotation(from.yaw(), from.pitch()), TeleportCause.PLUGIN);
     cue(from, new FxCue(DiscoveryDeclarations.CUE_INK_SPLASH, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,

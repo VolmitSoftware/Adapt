@@ -42,7 +42,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class HatchetTether extends PairAbility<HatchetTether.Config> {
   private static final Id MODDED_HIT = Id.adapt("axes/pair/hatchet_tether");
   private static final int ANCHOR_TICKS = 100;
-  private static final int ROPE_REFRESH_TICKS = 3;
   private final Map<UUID, Anchor> anchors = new ConcurrentHashMap<>();
 
   private record Anchor(UUID axe, Loc at, FxAttach rope) {
@@ -54,20 +53,9 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     MotionLedger.port().onAct(AxesDeclarations.KERNEL_HATCHET_TETHER, this::pulled);
   }
 
-  /** Keeps the rope's far end on the stuck axe while the player moves. */
-  private void tighten(PlayerRef player, FxAttach rope) {
-    Anchor anchor = anchors.get(player.uuid());
-    if (anchor == null || anchor.rope() != rope || !rope.active() || !player.isOnline()) {
-      return;
-    }
-    rope.update(ropeArgs(player, anchor.at()));
-    AdaptApi.scheduler().runEntity(player, () -> tighten(player, rope), ROPE_REFRESH_TICKS);
-  }
-
-  private static FxArgs ropeArgs(PlayerRef player, Loc at) {
-    Loc feet = player.location();
-    return FxArgs.builder().number("x", at.x() - feet.x()).number("y", at.y() - feet.y())
-        .number("z", at.z() - feet.z()).build();
+  /** The rope's far end, fixed on the stuck axe; the client keeps the near end on the player. */
+  private static FxArgs ropeArgs(Loc at) {
+    return FxArgs.builder().vector("axe", at.position()).build();
   }
 
   /** The pull fired: the rope reels in and the axe comes free into the hand as the player arrives. */
@@ -84,7 +72,7 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }, travel);
   }
 
-  /** The modded tether: a stuck axe becomes the pull target of the tether kernel until it is used or times out. */
+  /** The modded tether: a stuck axe arms the tether kernel, which pulls at once; the anchor clears after a timeout. */
   private void anchored(PlayerRef player, ThrownHit hit) {
     int level = getActiveLevel(player);
     if (hit.block() == null || hit.entity() != null || level <= 0
@@ -97,13 +85,12 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }
     Loc at = hit.at();
     UUID axe = hit.thrown().entity().uuid();
-    FxAttach rope = Fx.attach(this, player, new FxCue(AxesDeclarations.CUE_HATCHET_ROPE, ropeArgs(player, at)),
+    FxAttach rope = Fx.attach(this, player, new FxCue(AxesDeclarations.CUE_HATCHET_ROPE, ropeArgs(at)),
         FxKind.AESTHETIC, player);
     Anchor previous = anchors.put(player.uuid(), new Anchor(axe, at, rope));
     if (previous != null) {
       previous.rope().end();
     }
-    tighten(player, rope);
     MotionTuning tuning = new MotionTuning(level, Map.of("active", 1D, "tx", at.x(), "ty", at.y(), "tz", at.z(),
         "speed", getConfig().maxSpeed, "cooldown", 10D));
     if (AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, tuning)) {

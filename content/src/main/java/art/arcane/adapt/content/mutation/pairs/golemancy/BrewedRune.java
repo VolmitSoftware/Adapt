@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,10 +17,8 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRuneGlyphs;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -48,7 +45,6 @@ import java.util.Map;
  * golem keeps that effect while it is near you.
  */
 public final class BrewedRune extends PairAbility<BrewedRune.Config> {
-  private Subscription brewKey = Subscription.NONE;
 
   private static final Rgb BREW_TINT = new Rgb(170, 90, 220);
   private static final DataKey<String> BREWS = DataKey.adapt("brewed-rune", DataCodecs.STRING);
@@ -105,29 +101,12 @@ public final class BrewedRune extends PairAbility<BrewedRune.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    brewKey = BindingRoute.on(this, GolemancyDeclarations.BREWED_RUNE, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    brewKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
     if (!e.isCancelled() && e.hand() == Hand.MAIN_HAND && player.isSneaking() && e.clicked() instanceof MobRef body
-        && BindingRoute.vanilla(player, GolemancyDeclarations.BREWED_RUNE) && brew(player, body)) {
+        && brew(player, body)) {
       e.setCancelled(true);
-    }
-  }
-
-  private void pressed(PlayerRef player) {
-    if (Aim.entity(player) instanceof MobRef body) {
-      brew(player, body);
     }
   }
 

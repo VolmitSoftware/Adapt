@@ -28,9 +28,8 @@ class AgilityKineticsBindingOwnersTest {
   void everyBindingHasAnOwnerThatExists() throws IOException {
     Set<Id> known = knownOwners();
     List<Binding> bindings = Stream.concat(AgilityDeclarations.BINDINGS.stream(), Stream.of(
-        KineticsDeclarations.MOON_JUMP, KineticsDeclarations.SKATE_BRAKE, KineticsDeclarations.MASS_SHIFT,
-        KineticsDeclarations.METEOR_DIVE, KineticsDeclarations.TERMINAL_TOGGLE, KineticsDeclarations.HEAVY_FRAME,
-        KineticsDeclarations.STEPPING_HOP, KineticsDeclarations.RECOILED_CHARGE, KineticsDeclarations.AIR_CATCH))
+        KineticsDeclarations.MASS_SHIFT, KineticsDeclarations.METEOR_DIVE, KineticsDeclarations.TERMINAL_TOGGLE,
+        KineticsDeclarations.STEPPING_HOP))
         .toList();
 
     for (Binding binding : bindings) {

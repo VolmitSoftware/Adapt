@@ -32,6 +32,11 @@ public interface UiDraw {
     /** Draws a 16x16 item icon; {@code model} is an item model id or null. Unknown items draw nothing. */
     void item(String itemId, String model, int x, int y);
 
+    /** Whether {@link #item} draws {@code itemId}: false for an item this game does not have. */
+    default boolean hasItem(String itemId) {
+        return true;
+    }
+
     /**
      * Draws a 16x16 item icon with custom model data (0 = none) and, when {@code glint} is set, the enchantment
      * glint.

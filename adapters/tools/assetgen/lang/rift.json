@@ -4,14 +4,19 @@
     "key.adapt.rift.descent": "Rift Descent",
     "key.adapt.rift.void_magnet": "Void Magnet",
     "key.adapt.rift.pocket_realm": "Pocket Realm",
-    "key.adapt.rift.ender_chest": "Remote Ender Chest",
     "key.adapt.rift.pocket_store": "Store in Pocket",
-    "key.adapt.rift.void_kip": "Void Kip",
     "block.adapt.rift_anchor": "Rift Anchor",
     "block.adapt.void_glass": "Void Glass",
     "effect.adapt.rift_resistance": "Rift Resistance",
     "item.adapt.rift.tool.anchor": "Rift Anchor",
     "item.adapt.rift.tool.eye": "Rift Eye",
-    "item.adapt.conduit_taglock": "Rift Conduit Taglock"
+    "item.adapt.conduit_taglock": "Rift Conduit Taglock",
+    "item.adapt.rift_anchor.desc": "Links a base to your rift network",
+    "item.adapt.rift.tool.anchor.desc": "Links a base to your rift network",
+    "item.adapt.rift.tool.eye.desc": "Travels to one of your Rift Anchors",
+    "item.adapt.conduit_taglock.desc": "Links one container to another",
+    "item.adapt.ender_taglock.desc": "Teleports only the tagged target",
+    "item.adapt.bound_ender_pearl.desc": "Opens the container it is bound to",
+    "item.adapt.bound_eye_of_ender.desc": "Takes you to the place it is bound to"
   }
 }

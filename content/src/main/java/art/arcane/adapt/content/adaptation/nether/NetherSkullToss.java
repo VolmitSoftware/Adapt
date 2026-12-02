@@ -171,38 +171,6 @@ public final class NetherSkullToss {
     return true;
   }
 
-  /**
-   * Throws a skull on a press of the toss binding: the held skull when there is one, else the first in the
-   * inventory. Returns whether a skull was thrown.
-   */
-  public boolean press(PlayerRef p, long cooldownMillis, double xpOnThrow) {
-    boolean creative = p.gameMode() == GameMode.CREATIVE;
-    if (!creative && !p.inventory().contains(WITHER_SKELETON_SKULL, 1)) {
-      return false;
-    }
-    if (!cooldowns.isReady(p, cooldownMillis)) {
-      NetherSkullYeet.tossDeniedFx(owner, p);
-      return false;
-    }
-    if (!creative && !owner.payItemCost(p, "skull", AdaptApi.platform().host().items().create(WITHER_SKELETON_SKULL), 1,
-        () -> spendSkull(p))) {
-      return false;
-    }
-    cooldowns.mark(p, cooldownMillis);
-    launch(p, xpOnThrow);
-    return true;
-  }
-
-  private static boolean spendSkull(PlayerRef p) {
-    ItemRef held = p.inventory().mainHand();
-    if (held != null && !held.isEmpty() && held.type().equals(WITHER_SKELETON_SKULL)) {
-      held.setAmount(held.amount() - 1);
-      p.inventory().setMainHand(held);
-      return true;
-    }
-    return p.inventory().removeItem(WITHER_SKELETON_SKULL, 1) == 1;
-  }
-
   private void launch(PlayerRef p, double xpOnThrow) {
     Loc eye = p.eyeLocation();
     Vec3 dir = eye.direction();

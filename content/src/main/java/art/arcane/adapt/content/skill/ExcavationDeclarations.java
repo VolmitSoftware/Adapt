@@ -3,6 +3,8 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.GradingStakes;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.api.declare.ItemComponent;
+import art.arcane.adapt.api.declare.ParticleDefinition;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.declare.CueSource;
 import art.arcane.adapt.api.declare.CustomBlock;
 import art.arcane.adapt.api.declare.CustomEffect;
@@ -44,14 +46,6 @@ public final class ExcavationDeclarations {
       .category(EffectCategory.HARMFUL)
       .color(new Rgb(150, 120, 90))
       .build();
-  public static final Binding BURROW = bind(ExcavationMotion.BURROW_BINDING, VanillaAction.USE,
-      Id.adapt("excavation/burrow"));
-  public static final Binding EARTH_MOVER = bind(ExcavationMotion.EARTH_MOVER_BINDING, VanillaAction.USE,
-      Id.adapt("excavation/earth_mover"), Id.adapt("excavation/upgrade/landshaper"),
-      BindingOwners.pair("excavation", "chronos", AbilitySlot.SECOND), BindingOwners.pair("excavation", "kinetics", AbilitySlot.FIRST), BindingOwners.pair("excavation", "stealth", AbilitySlot.THIRD),
-      BindingOwners.pair("excavation", "agility", AbilitySlot.THIRD), BindingOwners.pair("excavation", "ranged", AbilitySlot.SECOND), BindingOwners.pair("excavation", "golemancy", AbilitySlot.SECOND));
-  public static final Binding SHAFT_SPRING = bind(ExcavationMotion.SHAFT_SPRING_BINDING, VanillaAction.JUMP,
-      BindingOwners.pair("excavation", "agility", AbilitySlot.FIRST));
   public static final Binding ENDER_RISE = bind(ExcavationMotion.ENDER_RISE_BINDING, VanillaAction.SNEAK,
       BindingOwners.pair("excavation", "rift", AbilitySlot.FIRST));
   public static final Binding OMNI_SPLIT = bind(Id.adapt("excavation/omni_split"), VanillaAction.DROP,
@@ -66,12 +60,20 @@ public final class ExcavationDeclarations {
   public static final Id POUR_SOUND = Id.adapt("excavation.pour");
   public static final Id PING_SOUND = Id.adapt("excavation.ping");
 
+  /** Grit that hangs still under gravel held in place. */
+  public static final ParticleDefinition HELD_GRIT = new ParticleDefinition(Id.adapt("held_grit"), "held_grit",
+      ParticleDefinition.Motion.GLINT, 14, 0.05F, 0.03F, ParticleDefinition.Tint.NONE, false, Particles.WHITE_ASH);
+
+  /** One stretch of the ore sonar's front, laid along it on the rock it crosses. */
+  public static final ParticleDefinition SONAR_STREAK = new ParticleDefinition(Id.adapt("sonar_streak"), "streak",
+      ParticleDefinition.Motion.STREAK, 7, 0.5F, 0.5F, ParticleDefinition.Tint.CALLER, true, Particles.WAX_OFF);
+
   /** Every Excavation cue, by name under {@code adapt:excavation/}. */
   public static final List<String> CUES = List.of(
       "sonar", "seismic_ping", "burrow", "earth_pillar", "landshaper_slam", "treasure", "grave_rise", "clod_impact",
-      "omni_mode", "ambush_launch", "buried_curse", "curse_surface", "dirt_ballast", "dirt_smear", "dive_burrow", "dry_dig",
-      "ender_ripple", "ground_heave", "ground_listener", "heavy_landing", "held_gravel", "hanging_launch",
-      "pit_snare", "rooted_launch", "shaft_spring", "shield_foxhole", "silt_cloud", "sinkhole", "survey_line",
+      "omni_mode", "ambush_launch", "buried_curse", "curse_surface", "dirt_ballast", "dirt_smear", "dry_dig",
+      "ender_ripple", "ground_heave", "ground_listener", "held_gravel", "hanging_launch",
+      "pit_snare", "rooted_launch", "shaft_spring", "shield_foxhole", "silt_cloud", "sinkhole",
       "foundation_pour", "mixed_face", "unbroken_chime", "furrow", "spoil_merge", "mud_coat", "soft_cushion",
       "ashen_cushion", "magma_lick", "haste_chips", "haste_tier", "wet_dig", "mud_fleck", "bone_trail", "bone_payout",
       "soul_shaft", "potion_splash", "enchant_clod", "burning_clod", "rune_surface", "trench_shove", "tool_strain",
@@ -101,13 +103,12 @@ public final class ExcavationDeclarations {
 
   public static void declare(Declarations declarations) {
     declarations.item(GradingStakes.ITEM);
-    for (Binding binding : List.of(BURROW, EARTH_MOVER, SHAFT_SPRING, ENDER_RISE, OMNI_SPLIT, SPELUNKER)) {
+    for (Binding binding : List.of(ENDER_RISE, OMNI_SPLIT, SPELUNKER)) {
       declarations.binding(binding);
     }
 
     declarations.motion(ExcavationMotion.BURROW_DESCENT, ExcavationMotion.BURROW);
     declarations.motion(ExcavationMotion.SHAFT_SPRING, ExcavationMotion.SPRING);
-    declarations.motion(ExcavationMotion.GROUND_HEAVE, ExcavationMotion.HEAVE);
     declarations.motion(ExcavationMotion.DIGGING_STRIDE, ExcavationMotion.STRIDE);
     declarations.motion(ExcavationMotion.DIVE_BURROW, ExcavationMotion.DIVE);
     declarations.motion(ExcavationMotion.ENDER_RISE, ExcavationMotion.RISE);
@@ -126,6 +127,8 @@ public final class ExcavationDeclarations {
     declarations.component(OMNI_SLOTS);
     declarations.block(STAKE);
     declarations.block(DRY_AIR);
+    declarations.particle(HELD_GRIT);
+    declarations.particle(SONAR_STREAK);
 
     declarations.palette(new SkillPalette(ExcavationFidelity.SKILL, List.of(
         new SkillPalette.Swap(Id.minecraft("block"), Id.adapt("dirt_clod"), null),

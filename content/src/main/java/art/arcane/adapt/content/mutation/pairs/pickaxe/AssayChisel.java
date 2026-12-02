@@ -4,7 +4,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,10 +12,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
-import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -39,8 +36,6 @@ import java.util.Set;
  * the vein glows for you a while and the action bar says how many blocks it holds.
  */
 public final class AssayChisel extends PairAbility<AssayChisel.Config> {
-  private Subscription key = Subscription.NONE;
-
   public AssayChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brush"));
   }
@@ -51,22 +46,10 @@ public final class AssayChisel extends PairAbility<AssayChisel.Config> {
     statLore(v, byLevel(getConfig().maxBlocksByLevel, level), 2);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player, player.targetBlock(5)));
-  }
-
-  @Override
-  public void unregister() {
-    key.cancel();
-    key = Subscription.NONE;
-    super.unregister();
-  }
-
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_BLOCK
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }

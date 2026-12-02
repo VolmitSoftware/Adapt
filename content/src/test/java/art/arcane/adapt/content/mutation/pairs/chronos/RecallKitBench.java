@@ -46,8 +46,9 @@ final class RecallKitBench {
     return swap;
   }
 
+  /** A click on air as the platforms post it: the block use denied, the item use open. */
   PlayerInteractEvent click(InteractAction action) {
     return bench.adapt.post(new PlayerInteractEvent(bench.player, action, Hand.MAIN_HAND,
-        bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
   }
 }

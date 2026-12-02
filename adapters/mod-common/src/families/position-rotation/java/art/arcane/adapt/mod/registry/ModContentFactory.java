@@ -1,6 +1,7 @@
 package art.arcane.adapt.mod.registry;
 
 import art.arcane.adapt.api.declare.CustomBlock;
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.registry.block.AdaptBlock;
 import art.arcane.adapt.mod.registry.block.AdaptBlockEntity;
@@ -57,11 +58,19 @@ public final class ModContentFactory {
         return AdaptBlock.create(definition, properties);
     }
 
-    /** A registered item; one that keeps its base's projectile use is a snowball or an arrow of its own. */
-    static Item item(Id id, int maxStackSize, Id base, boolean projectile) {
+    /** A registered item; one that keeps its base's projectile or equipment use is that kind of item of its own. */
+    static Item item(CustomItem.Definition<?> definition) {
+        Id id = definition.id();
+        Id base = definition.baseItem();
+        boolean projectile = definition.projectile();
+        int maxStackSize = definition.maxStackSize();
         Item.Properties properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ModConversions.identifier(id)));
         if (maxStackSize > 0) {
             properties.stacksTo(maxStackSize);
+        }
+        Item equipment = ModItemKinds.equipment(definition, properties);
+        if (equipment != null) {
+            return equipment;
         }
         if (projectile && SNOWBALL.equals(base)) {
             return new SnowballItem(properties);

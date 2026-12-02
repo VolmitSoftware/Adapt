@@ -9,16 +9,11 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
-import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
-import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,8 +24,6 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.Map;
-
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -39,10 +32,6 @@ import org.jetbrains.annotations.Nullable;
  * the ability rides Earth Mover's gesture rather than replacing it.
  */
 public final class GroundHeave extends PairAbility<GroundHeave.Config> {
-  private static final double REACH = 5D;
-
-  private Subscription waveHook = Subscription.NONE;
-
   private static final double GRAVITY = 0.08D;
 
   public GroundHeave(MutationSlot slot) {
@@ -52,21 +41,6 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().heightByLevel, level), 0), 1);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveHook = ExcavationEarthMover.PRESSES.before(this, (PlayerRef player) -> {
-      if (Launches.sets(player)) {
-        heave(player, player.targetBlock(REACH));
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    waveHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -94,14 +68,7 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
     Vec3 forward = Vec3.fromRotation(at.yaw(), 0F).withY(0D);
     Vec3 push = forward.lengthSquared() < 0.01D ? Vec3.ZERO : forward.normalize().multiply(getConfig().forwardSpeed);
     double lift = Math.sqrt(2D * GRAVITY * height);
-    MotionPort motion = MotionLedger.port();
-    boolean predicted = motion.available()
-        && motion.state(player, ExcavationMotion.GROUND_HEAVE).cooldownTicks() > 0;
-    if (!predicted) {
-      player.setVelocity(push.withY(lift));
-    }
-    ExcavationFidelity.charge(player, ExcavationMotion.GROUND_HEAVE, use.level(),
-        Map.of("speed", getConfig().forwardSpeed, "lift", lift), 1);
+    player.setVelocity(push.withY(lift));
     player.setFallDistance(0F);
     ExcavationFidelity.cue(this, at, "ground_heave", FxArgs.builder().number("height", height).build(),
         FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx

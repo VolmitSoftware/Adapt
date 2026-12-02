@@ -60,13 +60,6 @@ public final class HerbalismDeclarations {
   /** Every Herbalism cue, by name under {@code adapt:herbalism/}. */
   public static final Binding DRIFT = Binding.builder(HerbalismMotion.DRIFT_BINDING, VanillaAction.SNEAK)
       .category(HerbalismFidelity.SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("herbalism", "chronos", AbilitySlot.THIRD)).build();
-  public static final Binding COMPOST_CASCADE = bind("compost_cascade", Id.adapt("herbalism/compost_cascade"),
-      BindingOwners.pair("herbalism", "chronos", AbilitySlot.FIRST), BindingOwners.pair("herbalism", "crafting", AbilitySlot.THIRD), BindingOwners.pair("herbalism", "enchanting", AbilitySlot.SECOND),
-      BindingOwners.pair("herbalism", "golemancy", AbilitySlot.SECOND), BindingOwners.pair("herbalism", "rift", AbilitySlot.SECOND), BindingOwners.pair("herbalism", "seaborne", AbilitySlot.SECOND),
-      BindingOwners.pair("herbalism", "tragoul", AbilitySlot.FIRST));
-  public static final Binding SEED_SOWER = bind("seed_sower", Id.adapt("herbalism/seed_sower"),
-      BindingOwners.pair("herbalism", "architect", AbilitySlot.SECOND), BindingOwners.pair("herbalism", "excavation", AbilitySlot.SECOND));
-  public static final Binding NYLIUM_BLOOM = bind("nylium_bloom", BindingOwners.pair("herbalism", "nether", AbilitySlot.SECOND));
 
   public static final List<String> CUES = List.of(
       "grow", "replant", "harvest_sweep", "cascade_wave", "spore_creep", "pollen_trail", "echo_swing",
@@ -93,9 +86,7 @@ public final class HerbalismDeclarations {
 
   public static void declare(Declarations declarations) {
     declarations.item(Scarecrow.ITEM);
-    for (Binding binding : List.of(DRIFT, COMPOST_CASCADE, SEED_SOWER, NYLIUM_BLOOM)) {
-      declarations.binding(binding);
-    }
+    declarations.binding(DRIFT);
 
     declarations.motion(HerbalismMotion.DANDELION_DRIFT, HerbalismMotion.DRIFT);
     declarations.motion(HerbalismMotion.HUNGRY_SIDESTEP, HerbalismMotion.SIDESTEP);
@@ -121,14 +112,5 @@ public final class HerbalismDeclarations {
         new SkillPalette.Swap(Id.minecraft("warped_spore"), Id.adapt("spore"), null),
         new SkillPalette.Swap(Id.minecraft("cherry_leaves"), Id.adapt("leaf_fall"), null),
         new SkillPalette.Swap(Id.minecraft("crit"), Id.adapt("leaf_fall"), new Rgb(150, 200, 80)))));
-  }
-
-  private static Binding bind(String name, Id... owners) {
-    Binding.Builder builder = Binding.builder(Id.adapt("herbalism/" + name), VanillaAction.USE)
-        .category(HerbalismFidelity.SKILL);
-    for (Id owner : owners) {
-      builder.owner(owner);
-    }
-    return builder.build();
   }
 }

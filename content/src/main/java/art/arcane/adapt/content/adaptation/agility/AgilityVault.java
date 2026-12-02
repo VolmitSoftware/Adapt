@@ -326,6 +326,10 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   }
 
   private void reconcilePlayer(PlayerRef p) {
+    if (MotionGrant.live()) {
+      disarm(p);
+      return;
+    }
     Loc origin = p.location();
     refreshPreArm(p, origin, horizontalDirection(null, origin.direction()));
   }

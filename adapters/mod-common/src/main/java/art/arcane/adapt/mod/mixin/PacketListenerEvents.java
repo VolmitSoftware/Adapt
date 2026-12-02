@@ -152,6 +152,16 @@ public abstract class PacketListenerEvents implements MoveState.Holder {
         }
     }
 
+    /**
+     * A spear jab: the server swings the arm itself, with no swing packet from the client. Cancelling the swing event
+     * leaves the jab and its damage alone.
+     */
+    @Inject(method = "handlePlayerAction", require = 0, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/item/component/PiercingWeapon;attack"))
+    private void adapt$jabbed(CallbackInfo callback) {
+        art.arcane.adapt.mod.event.player.PlayerGapHooks.animating(player);
+    }
+
     @Inject(method = "handleTeleportToEntityPacket", at = @At("HEAD"))
     private void adapt$spectating(ServerboundTeleportToEntityPacket packet, CallbackInfo callback) {
         PlayerHooks.teleportCause(TeleportCause.SPECTATE);

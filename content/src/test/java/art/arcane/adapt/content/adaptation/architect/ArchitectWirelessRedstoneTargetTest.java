@@ -37,13 +37,18 @@ class ArchitectWirelessRedstoneTargetTest {
   }
 
   @Test
-  void itemLoreExplainsThatAnyBlockCanBeBound() {
-    TextValue usage1 = (TextValue) BuiltInText.catalog().require("adapt.items.bound_redstone_torch.usage1").englishValue();
-    TextValue usage2 = (TextValue) BuiltInText.catalog().require("adapt.items.bound_redstone_torch.usage2").englishValue();
-    String item = usage1.template() + " " + usage2.template();
+  void usageLineExplainsLinkingAndItemLoreHoldsNoControls() {
+    String usage = ((TextValue) BuiltInText.catalog().require("adapt.architect.wireless_redstone.usage").englishValue())
+        .template();
+    String linked = ((TextValue) BuiltInText.catalog().require("adapt.items.bound_redstone_torch.linked").englishValue())
+        .template();
+    String unlinked = ((TextValue) BuiltInText.catalog().require("adapt.items.bound_redstone_torch.unlinked")
+        .englishValue()).template();
 
-    assertThat(item).contains("any block", "bound face", "4 ticks");
-    assertThat(item).doesNotContain("'Target' Block", "1-Tick Redstone pulse", "2-Tick Redstone pulse");
+    assertThat(usage).contains("block face", "pulse");
+    assertThat(linked).contains("{x}", "{y}", "{z}");
+    assertThat(linked + " " + unlinked).doesNotContainIgnoringCase("click").doesNotContainIgnoringCase("shift")
+        .doesNotContainIgnoringCase("sneak");
   }
 
   private static String method(String source, String startMarker, String endMarker) {

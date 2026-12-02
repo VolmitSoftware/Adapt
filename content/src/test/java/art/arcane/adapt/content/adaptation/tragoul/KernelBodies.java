@@ -11,20 +11,20 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Optional;
 
-/** A still body and a single binding press looking along +X, for kernel tests. */
+/** A still body and a single vanilla action press looking along +X, for kernel tests. */
 final class KernelBodies {
   private KernelBodies() {
   }
 
-  record Input(Id pressed) implements MotionInput {
+  record Input(VanillaAction pressed) implements MotionInput {
     @Override
     public boolean down(VanillaAction action) {
-      return false;
+      return action == pressed;
     }
 
     @Override
     public boolean pressed(VanillaAction action) {
-      return false;
+      return action == pressed;
     }
 
     @Override
@@ -34,12 +34,12 @@ final class KernelBodies {
 
     @Override
     public boolean down(Id binding) {
-      return binding.equals(pressed);
+      return false;
     }
 
     @Override
     public boolean pressed(Id binding) {
-      return binding.equals(pressed);
+      return false;
     }
 
     @Override

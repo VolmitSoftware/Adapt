@@ -2,8 +2,6 @@ package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -75,7 +73,7 @@ public final class CrookInteractions {
     long now = System.currentTimeMillis();
     switch (e.action()) {
       case RIGHT_CLICK_AIR -> {
-        if (BindingRoute.vanilla(player, GolemancyDeclarations.ROSTER) && CrookGestures.onAir(player.isSneaking(), gestures.isEntityClickEcho(player.uuid(), now)) == CrookGestures.Action.ROSTER_GUI) {
+        if (CrookGestures.onAir(player.isSneaking(), gestures.isEntityClickEcho(player.uuid(), now)) == CrookGestures.Action.ROSTER_GUI) {
           RosterGui.open(player);
         }
       }
@@ -112,31 +110,9 @@ public final class CrookInteractions {
   private void signal(PlayerRef player, long now) {
     CrookGestures.Action action = CrookGestures.onLeftAir(player.isSneaking(), gestures.isEntityClickEcho(player.uuid(), now));
     switch (action) {
-      case SEND_SIGNAL -> {
-        if (BindingRoute.vanilla(player, GolemancyDeclarations.OVERSEER_SIGNAL)) {
-          Overseer.commander().ifPresent(commander -> commander.send(player));
-        }
-      }
-      case CYCLE_SIGNAL -> {
-        if (BindingRoute.vanilla(player, GolemancyDeclarations.OVERSEER_CYCLE)) {
-          Overseer.commander().ifPresent(commander -> commander.cycle(player));
-        }
-      }
-      case NONE, GOLEM_GUI, PACK, ROSTER_GUI, LINK_CHEST -> {
-      }
-    }
-  }
-
-  /** A press of a crook binding on its own key: {@code SEND_SIGNAL}, {@code CYCLE_SIGNAL} or {@code ROSTER_GUI}. */
-  public void pressed(PlayerRef player, CrookGestures.Action action) {
-    if (areas.swallows(player)) {
-      return;
-    }
-    switch (action) {
       case SEND_SIGNAL -> Overseer.commander().ifPresent(commander -> commander.send(player));
       case CYCLE_SIGNAL -> Overseer.commander().ifPresent(commander -> commander.cycle(player));
-      case ROSTER_GUI -> RosterGui.open(player);
-      case NONE, GOLEM_GUI, PACK, LINK_CHEST -> {
+      case NONE, GOLEM_GUI, PACK, ROSTER_GUI, LINK_CHEST -> {
       }
     }
   }

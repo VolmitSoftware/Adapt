@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -36,8 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * levitation, so they make easy targets for your bow.
  */
 public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
-  private Subscription waveHook = Subscription.NONE;
-
   private static final Id LEVITATION = Id.minecraft("levitation");
   private static final long WAVE_MILLIS = 1500L;
   private final Launches launches = new Launches();
@@ -54,17 +51,6 @@ public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().hangTicksByLevel, level) * 50D, 1), 1);
     statLore(v, byLevel(getConfig().mobsByLevel, level), 2);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveHook = launches.follow(this);
-  }
-
-  @Override
-  public void unregister() {
-    waveHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

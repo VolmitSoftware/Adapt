@@ -133,6 +133,9 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
     return kept;
   }
 
+  /** Ticks the refill outline shows before the block comes back. */
+  private static final int OUTLINE_LEAD_TICKS = 16;
+
   @Override
   public Outcome run(BlockUse use) {
     Restore restore = context(Restore.class);
@@ -140,18 +143,23 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
       return Outcome.MISSED;
     }
     PlayerRef owner = use.player();
-    int ticks = (int) (byLevel(getConfig().delayMillisByLevel, use.level()) / 50L);
+    int ticks = Math.max(1, (int) (byLevel(getConfig().delayMillisByLevel, use.level()) / 50L));
+    int lead = Math.min(OUTLINE_LEAD_TICKS, ticks - 1);
     for (int index = 0; index < restore.blocks().size(); index++) {
       BlockRef block = restore.blocks().get(index);
       BlockStateRef state = restore.states().get(index);
       AdaptApi.scheduler().runAt(block.location(), () -> {
         if (block.isAir() || block.isReplaceable()) {
-          block.setState(state, true);
-          placed.record(owner.uuid(), block, System.currentTimeMillis());
           cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.GHOST_REFILL), FxPriority.AMBIENT, FxKind.AESTHETIC, owner,
               (FxEmitter fallback) -> fallback.burst(Particles.REVERSE_PORTAL, 4, 0.3D));
         }
-      }, Math.max(1, ticks));
+      }, ticks - lead);
+      AdaptApi.scheduler().runAt(block.location(), () -> {
+        if (block.isAir() || block.isReplaceable()) {
+          block.setState(state, true);
+          placed.record(owner.uuid(), block, System.currentTimeMillis());
+        }
+      }, ticks);
     }
     return Outcome.INSTANT;
   }

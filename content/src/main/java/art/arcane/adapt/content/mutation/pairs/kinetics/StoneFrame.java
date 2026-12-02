@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.skill.KineticsDeclarations;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -38,7 +35,6 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
   private static final int PERIOD_TICKS = 20;
   private static final int REFRESH_TICKS = 40;
   private final Map<UUID, TaskHandle> holds = playerState();
-  private Subscription braceKey = Subscription.NONE;
 
   public StoneFrame(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("polished_andesite"));
@@ -50,16 +46,7 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    super.onRuntimeActivated();
-    braceKey.cancel();
-    braceKey = BindingRoute.on(this, KineticsDeclarations.HEAVY_FRAME, (PlayerRef p) -> braced(p));
-  }
-
-  @Override
   public void unregister() {
-    braceKey.cancel();
-    braceKey = Subscription.NONE;
     holds.values().forEach(TaskHandle::cancel);
     holds.clear();
     super.unregister();
@@ -67,7 +54,7 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking() && BindingRoute.vanilla(e.player(), KineticsDeclarations.HEAVY_FRAME)) {
+    if (e.isSneaking()) {
       braced(e.player());
     }
   }

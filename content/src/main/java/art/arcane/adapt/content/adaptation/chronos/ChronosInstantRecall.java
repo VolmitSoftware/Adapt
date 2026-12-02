@@ -45,6 +45,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -162,7 +163,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Override
   protected void onRuntimeActivated() {
     acceptingRewinds.set(true);
-    bound = BindingRoute.on(this, ChronosDeclarations.RECALL, this::attemptRecall);
+    bound = BindingRoute.on(this, ChronosDeclarations.RECALL, this::pressed);
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       AdaptApi.scheduler().runEntity(player, () -> restoreStampedRewindState(player));
     }
@@ -648,27 +649,16 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, ChronosDeclarations.RECALL) || !isRecallEligible(p)) {
+    if (RecallKit.clickTaken(e) || !BindingRoute.vanilla(p, ChronosDeclarations.RECALL) || !isRecallEligible(p)) {
       return;
     }
 
-    if (BindingRoute.bound()) {
-      if (isRightClick(e.action()) && resolveRecallHand(p, e.hand()) != null) {
-        e.setCancelled(true);
-        attemptRecall(p);
-      }
-      return;
-    }
-
-    if (shouldTriggerSprintClockClick(e)) {
+    // Only a client without bindings reaches here on a modded server; a client with them recalls on its own key.
+    boolean triggered = BindingRoute.bound()
+        ? isRightClick(e.action()) && resolveRecallHand(p, e.hand()) != null
+        : shouldTriggerSprintClockClick(e) || shouldTriggerClockClick(e);
+    if (triggered && attemptRecall(p)) {
       e.setCancelled(true);
-      attemptRecall(p);
-      return;
-    }
-
-    if (shouldTriggerClockClick(e)) {
-      e.setCancelled(true);
-      attemptRecall(p);
     }
   }
 
@@ -860,11 +850,29 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       });
     }
 
-    ItemRef plain = AdaptApi.platform().host().items().create(CLOCK);
-    if (!BindingRoute.vanilla(p, ChronosDeclarations.RECALL) && p.inventory().containsAtLeast(plain, 1)) {
-      return payItemCost(p, "clock", plain, 1, () -> p.inventory().removeSimilar(plain, 1) > 0);
+    int slot = BindingRoute.vanilla(p, ChronosDeclarations.RECALL) ? -1 : carriedClockSlot(p);
+    if (slot >= 0) {
+      return payItemCost(p, "clock", AdaptApi.platform().host().items().create(CLOCK), 1, () -> {
+        ItemRef carried = p.inventory().item(slot);
+        if (!isRecallClock(carried)) {
+          return false;
+        }
+        carried.setAmount(carried.amount() - 1);
+        p.inventory().setItem(slot, carried);
+        return true;
+      });
     }
     return false;
+  }
+
+  /** The first inventory slot holding a clock that pays for a recall, any name, or -1. */
+  private int carriedClockSlot(PlayerRef p) {
+    for (int slot = 0; slot < p.inventory().size(); slot++) {
+      if (isRecallClock(p.inventory().item(slot))) {
+        return slot;
+      }
+    }
+    return -1;
   }
 
   void applyRecallHealthCost(PlayerRef p) {
@@ -884,14 +892,26 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     });
   }
 
-  private void attemptRecall(PlayerRef p) {
+  /** The recall key: a clock carried anywhere is required, and paid when the config consumes one. */
+  private void pressed(PlayerRef p) {
+    if (carriedClockSlot(p) < 0 && !hasRecallClockInEitherHand(p)) {
+      if (isRecallEligible(p) && getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
+        ChronosSoundFX.playClockReject(this, p);
+      }
+      return;
+    }
+    attemptRecall(p);
+  }
+
+  /** Starts a rewind; true when one began, false when the recall was refused or could not run. */
+  private boolean attemptRecall(PlayerRef p) {
     UUID id = p.uuid();
     if (!acceptingRewinds.get() || !isRecallEligible(p)) {
-      return;
+      return false;
     }
 
     if (rewinding.containsKey(id)) {
-      return;
+      return false;
     }
 
     long now = System.currentTimeMillis();
@@ -903,7 +923,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
         ChronosSoundFX.playClockReject(this, p);
       }
-      return;
+      return false;
     }
 
     int level = getActiveLevel(p);
@@ -913,7 +933,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
         ChronosSoundFX.playClockReject(this, p);
       }
-      return;
+      return false;
     }
 
     int animationTicks = getRewindAnimationTicks();
@@ -923,11 +943,14 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
         ChronosSoundFX.playClockReject(this, p);
       }
-      return;
+      return false;
     }
 
     if (!consumeRecallClock(p)) {
-      return;
+      if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
+        ChronosSoundFX.playClockReject(this, p);
+      }
+      return false;
     }
 
     Snapshot finalSnapshot = animationPath.get(animationPath.size() - 1);
@@ -938,7 +961,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     if (KernelGrants.available()) {
       traceBack(p, level, animationPath, new FinalRecall(id, UUID.randomUUID(), finalSnapshot, healthBeforeRecall,
           healthAfterRecall, level, xpContext), castAt);
-      return;
+      return true;
     }
     GameMode originalGameMode = p.gameMode();
     TemporalFreezeRegistry.Flight originalFlight = TemporalFreezeRegistry.flightBeforeFreeze(p);
@@ -1093,6 +1116,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     } else {
       AdaptApi.scheduler().runGlobal(rewindTask[0]);
     }
+    return true;
   }
 
   /**

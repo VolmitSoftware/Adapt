@@ -57,7 +57,7 @@ public final class ModContent {
         DeclarationSet set = ModRegistries.declare();
         if (ITEMS.isEmpty()) {
             for (CustomItem.Definition<?> item : set.items().values()) {
-                ITEMS.put(item.id(), ModContentFactory.item(item.id(), item.maxStackSize(), item.baseItem(), item.projectile()));
+                ITEMS.put(item.id(), ModContentFactory.item(item));
             }
             for (AdaptBlock block : buildBlocks().values()) {
                 Id id = block.definition().id();

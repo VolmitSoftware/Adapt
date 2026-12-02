@@ -101,7 +101,8 @@ lore2 = "Share of the full throw"
 
 [mutated.signature.axes.kinetics.second]
 name = "Felling Dive"
-description = "With an axe in hand, holding sneak while falling dives like Meteor Cadence, and the Axe Ground Smash that ends the dive lands wider and harder for every block fallen."
+description = "With an axe in hand you can dive while falling, like Meteor Cadence, and the Axe Ground Smash that ends the dive lands wider and harder for every block fallen."
+usage = "Hold sneak while falling with an axe"
 lore1 = "Extra radius in blocks"
 lore2 = "Extra damage per block fallen"
 
@@ -119,7 +120,8 @@ lore2 = "Return on a kill"
 
 [mutated.signature.axes.stealth.second]
 name = "Leaf Curtain"
-description = "Sneak-breaking leaves with an axe drops a curtain of leaves around you. You are hidden as inside a Smoke Pellet cloud, with no gunpowder spent."
+description = "Clearing leaves with an axe drops a curtain of leaves around you. You are hidden as inside a Smoke Pellet cloud, with no gunpowder spent."
+usage = "Sneak and break leaves with an axe"
 lore1 = "Hidden time"
 
 [mutated.signature.axes.stealth.third]
@@ -144,7 +146,8 @@ lore1 = "Return time"
 
 [mutated.signature.axes.nether.first]
 name = "Stem Feller"
-description = "A sneaking Timberfall swing at a crimson or warped stem fells the whole fungus: stems, wart blocks, shroomlights and vines. Stems add Bark Hide absorption and stack Fire Resistance up to a cap."
+description = "A Timberfall swing at a crimson or warped stem fells the whole fungus: stems, wart blocks, shroomlights and vines. Stems add Bark Hide absorption and stack Fire Resistance up to a cap."
+usage = "Sneak and break a crimson or warped stem with an axe"
 lore1 = "Fire Resistance per stem"
 lore2 = "Most Fire Resistance"
 
@@ -346,6 +349,7 @@ lore1 = "Most plants per swing"
 [mutated.signature.axes.rift.second]
 name = "Long Chop"
 description = "Axe Chop reaches through the void: a distant log column you look at gives up its top log into your inventory."
+usage = "Right-click the air at a distant log with an axe"
 lore1 = "Reach in blocks"
 
 [mutated.signature.axes.rift.third]

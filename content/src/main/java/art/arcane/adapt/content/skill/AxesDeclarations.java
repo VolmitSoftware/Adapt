@@ -11,9 +11,7 @@ import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.motion.ImpulseSpec;
 import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxeKernels;
@@ -140,9 +138,7 @@ public final class AxesDeclarations {
   public static final Id LAYER_UNWRITTEN = LayerLook.declare(Id.adapt("axes/unwritten"), LayerLook.pips(0x3F5FE0));
   public static final Id LAYER_FLOW_PIPS = LayerLook.declare(Id.adapt("axes/flow_pips"), LayerLook.pips(0x9FE8FF));
 
-  public static final Id BIND_THROW = Id.adapt("axes/throw");
   public static final Id BIND_GROUND_SMASH = Id.adapt("axes/ground_smash");
-  public static final Id BIND_HATCHET_TETHER = Id.adapt("axes/hatchet_tether");
 
   /** Key bindings; each follows a vanilla action until the player rebinds it. */
   public static final class Bindings {
@@ -152,17 +148,7 @@ public final class AxesDeclarations {
         .owner(BindingOwners.pair("axes", "blocking", AbilitySlot.FIRST)).owner(BindingOwners.pair("axes", "excavation", AbilitySlot.SECOND))
         .owner(BindingOwners.pair("axes", "pickaxe", AbilitySlot.FIRST)).owner(BindingOwners.pair("axes", "taming", AbilitySlot.SECOND))
         .owner(BindingOwners.pair("axes", "golemancy", AbilitySlot.FIRST)).owner(BindingOwners.pair("axes", "chronos", AbilitySlot.FIRST))
-        .owner(BindingOwners.pair("axes", "kinetics", AbilitySlot.SECOND)).build();
-    public static final Binding HATCHET_TETHER = Binding.builder(BIND_HATCHET_TETHER, VanillaAction.USE).category(SKILL)
-        .owner(BindingOwners.pair("axes", "agility", AbilitySlot.SECOND)).build();
-    public static final Binding CHOP = Binding.builder(Id.adapt("axes/chop"), VanillaAction.USE).category(SKILL)
-        .owner(Id.adapt("axe/chop")).owner(BindingOwners.pair("axes", "rift", AbilitySlot.SECOND)).build();
-    public static final Binding VEINMINE = Binding.builder(Id.adapt("axes/veinmine"), VanillaAction.SNEAK).category(SKILL)
-        .gesture(Gesture.HOLD).owner(Id.adapt("axe/wood_veinminer")).owner(Id.adapt("axe/leaf_veinminer"))
-        .owner(Id.adapt("axes/upgrade/timberfall")).owner(Id.adapt("axe/iris_feller"))
-        .owner(BindingOwners.pair("axes", "nether", AbilitySlot.FIRST)).owner(BindingOwners.pair("axes", "stealth", AbilitySlot.SECOND)).build();
-    public static final Binding POLLARD_CUT = Binding.builder(Id.adapt("axes/pollard_cut"), VanillaAction.ATTACK)
-        .category(SKILL).owner(BindingOwners.pair("axes", "herbalism", AbilitySlot.THIRD)).build();
+        .owner(BindingOwners.pair("axes", "kinetics", AbilitySlot.SECOND)).owner(BindingOwners.pair("seaborne", "axes", AbilitySlot.SECOND)).build();
 
     private Bindings() {
     }
@@ -175,12 +161,9 @@ public final class AxesDeclarations {
 
   public static final Id KERNEL_FELLING_DIVE = Id.adapt("axes/felling_dive");
   public static final Id KERNEL_HATCHET_TETHER = Id.adapt("axes/hatchet_tether");
-  public static final Id KERNEL_RECOIL_THROW = Id.adapt("axes/recoil_throw");
 
   private static final MotionAbility FELLING_DIVE = AxeKernels.dive(BIND_GROUND_SMASH, CUE_DIVE_LAND);
-  private static final MotionAbility HATCHET_TETHER = AxeKernels.pull(BIND_HATCHET_TETHER);
-  private static final MotionAbility RECOIL_THROW = MotionKernels.impulseOnInput(
-      new ImpulseSpec(BIND_THROW, -0.8D, 0.15D, ImpulseSpec.Where.AIR, 10, 1, null));
+  private static final MotionAbility HATCHET_TETHER = AxeKernels.anchorPull();
 
   private AxesDeclarations() {
   }
@@ -237,14 +220,12 @@ public final class AxesDeclarations {
       declared.add(cue);
     }
 
-    for (Binding binding : List.of(Bindings.GROUND_SMASH, Bindings.HATCHET_TETHER, Bindings.CHOP,
-        Bindings.VEINMINE, Bindings.POLLARD_CUT)) {
+    for (Binding binding : List.of(Bindings.GROUND_SMASH)) {
       declarations.binding(binding);
     }
 
     declarations.motion(KERNEL_FELLING_DIVE, FELLING_DIVE);
     declarations.motion(KERNEL_HATCHET_TETHER, HATCHET_TETHER);
-    declarations.motion(KERNEL_RECOIL_THROW, RECOIL_THROW);
 
     for (Id cue : CODED) {
       if (declared.add(cue)) {

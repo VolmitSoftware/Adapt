@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -54,7 +53,6 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
   private static final Id LEATHER = Id.minecraft("leather");
   private static final DataKey<Byte> COLLAR = DataKey.adapt("pet_collar", DataCodecs.BYTE);
   private static final DataKey<List<String>> PETS = DataKey.adapt("collared_pets", DataCodecs.STRING_LIST);
-  private Subscription recallKey = Subscription.NONE;
 
   public PetCollar(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
@@ -101,27 +99,15 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     e.setCancelled(true);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    recallKey = BindingRoute.on(this, CraftingDeclarations.BIND_PET_RECALL, (PlayerRef p) -> recall(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    recallKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && e.clickedBlock() == null
-        && BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_PET_RECALL)) {
-      recall(e.player(), true);
+    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && e.clickedBlock() == null) {
+      recall(e.player());
     }
   }
 
-  private void recall(PlayerRef player, boolean gesture) {
-    if ((!gesture || player.isSneaking() && player.inventory().mainHand().data().get(COLLAR) != null)
+  private void recall(PlayerRef player) {
+    if ((BindingRoute.bound() || player.isSneaking()) && player.inventory().mainHand().data().get(COLLAR) != null
         && getActiveLevel(player) > 0 && Parents.learned(player, TamingBeastRecall.ID)) {
       fire(player, null, player.location(), false);
     }

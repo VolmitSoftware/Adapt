@@ -89,8 +89,9 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
         .priority(FxPriority.COMBAT)
         .cullRadius(24D)
         .frame((fx, tick, progress) -> {
-          if (tick % 5 == 0) {
-            fx.particle(Particles.SMOKE, 6, 0, 0.25D, 0.9D, 0.25D, 0.01D);
+          int count = (int) Math.round(3D * Math.min(1D, Math.min(progress * 5D, (1D - progress) * 3D)));
+          if (tick % 2 == 0 && count > 0) {
+            fx.particle(Particles.SMOKE, count, 0, 0.25D, 0.9D, 0.25D, 0.005D);
           }
         })
         .start();

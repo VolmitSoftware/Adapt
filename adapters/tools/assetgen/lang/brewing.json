@@ -179,12 +179,12 @@
     "effect.adapt.tide_draught": "Tide",
     "effect.adapt.eagle_draught": "Eagle Eye",
     "effect.adapt.whetstone_oil": "Whetstone Oil",
-    "key.adapt.brewing.updraft": "Updraft Launch",
     "key.adapt.brewing.bandolier_pick": "Bandolier Pick",
     "key.adapt.brewing.bandolier_back": "Bandolier Pick Back",
-    "key.adapt.brewing.stand_fletching": "Stand Fletching",
     "key.adapt.brewing.vanishing_decoy": "Vanishing Decoy",
     "key.category.adapt.brewing": "Adapt: Brewing",
-    "item.adapt.brewing.tool.bandolier": "Alchemist's Bandolier"
+    "item.adapt.brewing.tool.bandolier": "Alchemist's Bandolier",
+    "item.adapt.mixed_splash.desc": "Splashes several brews at once",
+    "item.adapt.brewing.tool.bandolier.desc": "Carries the potions your doses use"
   }
 }

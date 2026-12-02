@@ -111,8 +111,6 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.excavation.omni_tool.lore1").resolve());
     v.addLore(TextFormat.GRAY + Text.key("adapt.excavation.omni_tool.lore2").resolve());
-    v.addLore(TextFormat.GREEN + Text.key("adapt.excavation.omni_tool.lore3").resolve());
-    v.addLore(TextFormat.RED + Text.key("adapt.excavation.omni_tool.lore4").resolve());
     v.addLore(TextFormat.GRAY + Text.key("adapt.excavation.omni_tool.lore5").resolve());
     statLore(v, TextFormat.GREEN, "", level + getConfig().startingSlots, 6);
     v.addLore(TextFormat.UNDERLINE + Text.key("adapt.excavation.omni_tool.lore7").resolve());

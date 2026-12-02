@@ -58,8 +58,7 @@ class ClodCallTest {
 
     assertThat(near.target()).isSameAs(zombie);
     assertThat(far.target()).isNull();
-    assertThat(zombie.isGlowing()).isTrue();
-    bench.advance(80);
+    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(60);
     assertThat(zombie.isGlowing()).isFalse();
   }
 

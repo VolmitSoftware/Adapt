@@ -77,8 +77,10 @@ public final class BoundRedstoneTorch {
 
   private static void applyLore(Data data, List<String> lore) {
     lore.add(TextFormat.WHITE + Text.key("adapt.items.bound_redstone_torch.name").resolve());
-    lore.add(TextFormat.GRAY + Text.key("adapt.items.bound_redstone_torch.usage1").resolve());
-    lore.add(TextFormat.GRAY + Text.key("adapt.items.bound_redstone_torch.usage2").resolve());
+    Loc target = data.getLocation();
+    lore.add(TextFormat.GRAY + (target == null ? Text.key("adapt.items.bound_redstone_torch.unlinked")
+        : Text.key("adapt.items.bound_redstone_torch.linked")
+            .with("x", target.blockX()).with("y", target.blockY()).with("z", target.blockZ())).resolve());
   }
 
   private static void applyMeta(Data data, ItemRef item) {

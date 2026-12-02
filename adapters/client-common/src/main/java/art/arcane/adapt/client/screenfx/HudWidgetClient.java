@@ -34,6 +34,9 @@ public final class HudWidgetClient {
     private static final int SAND = 0xFFE8C15A;
     private static final int AIR = 0xFF9FD8FF;
     private static final int BACK = 0xA0101010;
+    private static final int UNPICKED = 0x8A101010;
+    private static final double RING_PULSE_MILLIS = 900.0D;
+    private static final long FLASH_MILLIS = 300L;
     private static final Map<String, Shown> SHOWN = new LinkedHashMap<>();
 
     private record Shown(Id widget, FxArgs args, long startedAt, long endsAt) {
@@ -146,7 +149,7 @@ public final class HudWidgetClient {
                     spent(entry);
                 }
             } else if (widget.equals(HudWidgets.ICON)) {
-                icon(draw, args, now, progress, iconColumn++);
+                icon(draw, args, now - entry.startedAt(), progress, iconColumn++);
             } else if (widget.equals(HudWidgets.RADIAL)) {
                 radial(draw, args, color);
             }
@@ -205,8 +208,11 @@ public final class HudWidgetClient {
         int x = draw.width() - 25 * (slot + 1);
         int y = args.flag("harmful") ? 27 : 1;
         float fill = value(args);
-        boolean pulse = args.flag(HudWidgets.PULSE) && (now / 250L) % 2L == 0L;
-        int ring = pulse ? 0xFFFFFFFF : color;
+        int ring = color;
+        if (args.flag(HudWidgets.PULSE)) {
+            double wave = 0.5D + 0.5D * Math.cos(Math.PI * 2.0D * (now % (long) RING_PULSE_MILLIS) / RING_PULSE_MILLIS);
+            ring = ((int) Math.round(0xFF * (0.45D + 0.55D * wave)) << 24) | (color & 0xFFFFFF);
+        }
         int perimeter = 24 * 4;
         int lit = Math.round(perimeter * fill);
         for (int step = 0; step < lit; step++) {
@@ -381,10 +387,11 @@ public final class HudWidgetClient {
     }
 
     /**
-     * An item or effect icon. {@code frozen} greys it, {@code label} prints small under it, and {@code value} (from
-     * {@code from} over the widget's ticks) lights a ring around it.
+     * An item or effect icon, shown {@code age} millis ago. {@code frozen} greys it, {@code label} prints small under it,
+     * {@code value} (from {@code from} over the widget's ticks) lights a ring around it, and {@code pulse} flashes a ring
+     * in its colour once as it appears.
      */
-    static void icon(UiDraw draw, FxArgs args, long now, float progress, int column) {
+    static void icon(UiDraw draw, FxArgs args, long age, float progress, int column) {
         Id icon = args.id(HudWidgets.ICON_ID, null);
         if (icon == null) {
             return;
@@ -392,18 +399,12 @@ public final class HudWidgetClient {
         int x = draw.width() / 2 - ICON_LEFT - column * 22;
         int y = draw.height() - 24;
         boolean frozen = args.flag(HudWidgets.FROZEN);
-        if (args.flag(HudWidgets.PULSE) && !frozen) {
-            float wave = 0.5F + 0.5F * (float) Math.sin(now / 160.0D);
-            int alpha = Math.round(0x50 * wave);
-            draw.fill(x - 1, y - 1, x + 17, y + 17, (alpha << 24) | 0x00FFFFFF);
+        if (args.flag(HudWidgets.PULSE) && !frozen && age < FLASH_MILLIS) {
+            double fade = 1.0D - age / (double) FLASH_MILLIS;
+            int alpha = (int) Math.round(0xFF * fade * fade);
+            draw.outline(x - 2, y - 2, 20, 20, (alpha << 24) | (args.color(HudWidgets.COLOR, Rgb.of(0xE8C15A)).packed() & 0xFFFFFF));
         }
-        String effect = effectTexture(icon.toString());
-        UiTexture texture = effect == null || draw.sprites() == null ? null : draw.sprites().texture(effect);
-        if (texture != null) {
-            draw.blit(texture, x - 1, y - 1, 18, 18, 0, 0, texture.width(), texture.height());
-        } else {
-            draw.item(icon.toString(), null, x, y);
-        }
+        sprite(draw, icon, x, y);
         if (frozen) {
             draw.fill(x - 1, y - 1, x + 17, y + 17, 0x9A3A3A3A);
             draw.outline(x - 2, y - 2, 20, 20, 0xFF8A8A8A);
@@ -421,6 +422,17 @@ public final class HudWidgetClient {
             draw.scale(0.5F, 0.5F);
             draw.centeredText(label, 0, 0, frozen ? 0xFFB8B8B8 : 0xFFFFFFFF, true);
             draw.popPose();
+        }
+    }
+
+    /** An effect's sprite, or an item's icon, for the 16 unit slot at {@code x}, {@code y}. */
+    private static void sprite(UiDraw draw, Id icon, int x, int y) {
+        String effect = effectTexture(icon.toString());
+        UiTexture texture = effect == null || draw.sprites() == null ? null : draw.sprites().texture(effect);
+        if (texture != null) {
+            draw.blit(texture, x - 1, y - 1, 18, 18, 0, 0, texture.width(), texture.height());
+        } else {
+            draw.item(icon.toString(), null, x, y);
         }
     }
 
@@ -464,8 +476,15 @@ public final class HudWidgetClient {
             if (active) {
                 draw.outline(x - 1, y - 1, 20, 20, color);
             }
-            if (icon != null) {
-                draw.item(icon.toString(), null, x + 1, y + 1);
+            Id own = args.id(HudWidgets.ICON_ID + slot, icon);
+            if (own != null) {
+                sprite(draw, own, x + 1, y + 1);
+                if (!active) {
+                    draw.pushPose();
+                    draw.depth(200.0F);
+                    draw.fill(x + 1, y + 1, x + 17, y + 17, UNPICKED);
+                    draw.popPose();
+                }
             }
         }
         String label = args.text(HudWidgets.LABEL, "");

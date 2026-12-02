@@ -5,11 +5,11 @@ import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
+import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
-import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -21,21 +21,22 @@ public final class GuardKernels {
   static final int ARMED = 1;
   static final int LUNGING = 2;
   static final int CHARGE_GAP = 10;
+  static final int AIRBORNE_TICKS = 2;
 
   private GuardKernels() {
   }
 
   /**
-   * Bulwark Bash: pressing the bash key in a sprint-jump arms the lunge, and the landing frame pushes the body along
-   * the remembered heading for {@code ticks} ticks, fading out.
+   * Bulwark Bash: an attack in a sprint-jump arms the lunge, and the landing frame pushes the body along the remembered
+   * heading for {@code ticks} ticks, fading out.
    */
-  public static MotionAbility bashLunge(Id trigger) {
+  public static MotionAbility bashLunge() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double speed = tuning.scalar("speed", 0.85D);
       int ticks = (int) tuning.scalar("ticks", 4.0D);
       if (aged.phase() == IDLE) {
-        if (aged.cooldownTicks() == 0 && !body.onGround() && body.sprinting() && input.pressed(trigger)) {
+        if (aged.cooldownTicks() == 0 && !body.onGround() && body.sprinting() && input.pressed(VanillaAction.ATTACK)) {
           return MotionResult.pass(aged.enter(ARMED, flat(input.look())));
         }
         return MotionResult.pass(aged);
@@ -53,6 +54,26 @@ public final class GuardKernels {
       }
       double fade = 1.0D - ((double) aged.phaseTicks() / ticks);
       return MotionResult.act(aged, push(body, aged.memory(), speed * fade));
+    };
+  }
+
+  /**
+   * Multi-Armor: a jump pressed after {@code AIRBORNE_TICKS} ticks off the floor, out of water and lava, reports to the
+   * server, which unfolds the wings on that frame. The takeoff of a jump and the first ticks after stepping off a
+   * ledge do not count. The velocity is left as it was.
+   */
+  public static MotionAbility wingJump() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (MotionKernels.takeoffRise(body) >= 0.0D || body.fluid() != MotionBody.Fluid.NONE) {
+        return MotionResult.pass(aged.phase() == IDLE ? aged : aged.enter(IDLE, Vec3.ZERO));
+      }
+      MotionState airborne = aged.phase() == ARMED ? aged : aged.enter(ARMED, Vec3.ZERO);
+      if (airborne.cooldownTicks() > 0 || airborne.phaseTicks() < AIRBORNE_TICKS
+          || !input.pressed(VanillaAction.JUMP)) {
+        return MotionResult.pass(airborne);
+      }
+      return MotionResult.act(airborne.withCooldown(CHARGE_GAP), body.velocity());
     };
   }
 

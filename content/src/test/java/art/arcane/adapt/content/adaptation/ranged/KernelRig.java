@@ -95,6 +95,8 @@ public final class KernelRig {
     public final Set<Id> down = new HashSet<>();
     public final Set<Id> pressed = new HashSet<>();
     public final Set<Id> released = new HashSet<>();
+    public final Set<VanillaAction> actionsDown = new HashSet<>();
+    public final Set<VanillaAction> actionsReleased = new HashSet<>();
     public float forward;
     public float strafe;
     public Vec3 look = new Vec3(0.0D, 0.0D, 1.0D);
@@ -114,7 +116,23 @@ public final class KernelRig {
       return this;
     }
 
+    /** Holds the vanilla action for this tick. */
+    public Input hold(VanillaAction action) {
+      actionsReleased.remove(action);
+      actionsDown.add(action);
+      return this;
+    }
+
+    /** Lets go of the vanilla action on this tick. */
+    public Input release(VanillaAction action) {
+      actionsDown.remove(action);
+      actionsReleased.add(action);
+      return this;
+    }
+
     public Input idle() {
+      actionsDown.clear();
+      actionsReleased.clear();
       down.clear();
       pressed.clear();
       released.clear();
@@ -123,7 +141,7 @@ public final class KernelRig {
 
     @Override
     public boolean down(VanillaAction action) {
-      return false;
+      return actionsDown.contains(action);
     }
 
     @Override
@@ -133,7 +151,7 @@ public final class KernelRig {
 
     @Override
     public boolean released(VanillaAction action) {
-      return false;
+      return actionsReleased.contains(action);
     }
 
     @Override

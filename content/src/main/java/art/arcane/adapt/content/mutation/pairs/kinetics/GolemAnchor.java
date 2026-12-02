@@ -1,9 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.mob.AccentPort;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.skill.KineticsDeclarations;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
@@ -44,7 +41,6 @@ public final class GolemAnchor extends PairAbility<GolemAnchor.Config> {
   private static final int CHECK_TICKS = 10;
   private final Map<UUID, Boolean> anchored = playerState();
   private final Map<UUID, Boolean> anchorGrabbed = playerState();
-  private Subscription braceKey = Subscription.NONE;
 
   public GolemAnchor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_trapdoor"));
@@ -56,32 +52,15 @@ public final class GolemAnchor extends PairAbility<GolemAnchor.Config> {
     statLore(v, Format.pc(getConfig().resistance, 0), 2);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    super.onRuntimeActivated();
-    braceKey.cancel();
-    braceKey = BindingRoute.hold(this, KineticsDeclarations.HEAVY_FRAME, (PlayerRef p) -> refresh(p, true),
-        (PlayerRef p) -> refresh(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    braceKey.cancel();
-    braceKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (BindingRoute.vanilla(e.player(), KineticsDeclarations.HEAVY_FRAME)) {
-      refresh(e.player(), e.isSneaking());
-    }
+    refresh(e.player(), e.isSneaking());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (p.ticksLived() % CHECK_TICKS == 0 && KineticsHeavyFrame.holdsBrace(p)) {
+    if (p.ticksLived() % CHECK_TICKS == 0 && p.isSneaking()) {
       refresh(p, true);
     }
   }

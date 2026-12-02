@@ -48,6 +48,17 @@ final class AxesHitCues {
             }
         });
         cues.cue("chop_climb", 1, (CueKit k) -> {
+            int steps = Math.max(1, k.integer("steps", 3));
+            if (k.age() >= steps) {
+                return;
+            }
+            double rise = (k.age() + 1.0D) / steps;
+            Vec3 cut = k.vector("base", k.anchor()).add(0.0D, k.number("height", 1.0D) * rise, 0.0D);
+            k.disc(k.block(k.id("block", Id.minecraft("oak_log"))), cut, Vec3.UP, 0.55D, k.count(6), 0.1D, 0.04D);
+            k.scatter(k.brush("adapt:woodchip", "minecraft:crit"), cut, k.count(2), 0.3D, 0.05D);
+            if (k.every(2)) {
+                k.sound(Id.minecraft("item.axe.strip"), cut, 0.6D, 0.9D + 0.5D * rise);
+            }
         });
         cues.cue("trophy", 17, (CueKit k) -> {
             if (k.at(0)) {

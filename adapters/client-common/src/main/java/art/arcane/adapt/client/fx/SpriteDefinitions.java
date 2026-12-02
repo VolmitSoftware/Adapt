@@ -75,7 +75,7 @@ public final class SpriteDefinitions {
         }
         JsonArray size = particle.has("size") ? particle.getAsJsonArray("size") : null;
         String motion = particle.has("motion") ? particle.get("motion").getAsString() : "drift";
-        float cap = motion.equals("decal") ? MAX_DECAL_SIZE : MAX_SIZE;
+        float cap = cap(motion);
         float start = Math.min(cap, size != null && size.size() > 0 ? size.get(0).getAsFloat() : 0.2F);
         float end = Math.min(cap, size != null && size.size() > 1 ? size.get(1).getAsFloat() : start);
         return new Definition(set.getAsJsonObject().get("first").getAsInt(), set.getAsJsonObject().get("count").getAsInt(),
@@ -83,6 +83,25 @@ public final class SpriteDefinitions {
                 particle.has("lifetime") ? Math.max(1, particle.get("lifetime").getAsInt()) : 20, start, end,
                 particle.has("tint") && !particle.get("tint").isJsonNull() ? particle.get("tint").getAsString() : "none",
                 particle.has("emissive") && particle.get("emissive").getAsBoolean());
+    }
+
+    /** The largest half-width a sprite of {@code motion} reaches. */
+    static float cap(String motion) {
+        return motion.equals("decal") || oriented(motion) ? MAX_DECAL_SIZE : MAX_SIZE;
+    }
+
+    /** Whether {@code motion} lays the sprite in the world along its spawn velocity instead of facing the camera. */
+    static boolean oriented(String motion) {
+        return motion.equals("flat") || motion.equals("streak");
+    }
+
+    /**
+     * Opacity of an oriented sprite {@code progress} (0 to 1) through its life: in over the first quarter, out over the
+     * last, so one laid every three quarters of a lifetime holds a steady look.
+     */
+    static float fade(float progress) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, progress));
+        return Math.min(1.0F, Math.min(clamped, 1.0F - clamped) * 4.0F);
     }
 
     private static Definition load(Id particle) {

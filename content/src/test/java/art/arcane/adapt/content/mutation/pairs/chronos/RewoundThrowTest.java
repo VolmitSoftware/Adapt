@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeEntity;
@@ -53,7 +54,7 @@ class RewoundThrowTest {
     throwAndLand(10.5D);
     assertThat(bench.player.hasCooldown(IRON_AXE)).isTrue();
 
-    assertThat(rewind().isCancelled()).isTrue();
+    assertThat(rewind().useItem()).isEqualTo(UseResult.DENY);
 
     assertThat(bench.player.hasCooldown(IRON_AXE)).isFalse();
   }
@@ -64,7 +65,7 @@ class RewoundThrowTest {
     bench.upgrade("axes", Worldsplitter.class, 1);
     throwAndLand(20.5D);
 
-    assertThat(rewind().isCancelled()).isFalse();
+    assertThat(rewind().useItem()).isEqualTo(UseResult.DEFAULT);
 
     assertThat(bench.player.hasCooldown(IRON_AXE)).isTrue();
   }
@@ -73,7 +74,7 @@ class RewoundThrowTest {
   void withoutAThrowTheClockClickIsLeftAlone() {
     bench.ability("chronos", "axes", AbilitySlot.FIRST, 3);
 
-    assertThat(rewind().isCancelled()).isFalse();
+    assertThat(rewind().useItem()).isEqualTo(UseResult.DEFAULT);
   }
 
   private void throwAndLand(double x) {

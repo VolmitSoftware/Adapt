@@ -11,7 +11,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -22,7 +21,6 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.golem.GolemHandle;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -43,8 +41,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
   private static final int CHIP_FLIGHT_TICKS = 10;
-  private Subscription key = Subscription.NONE;
-
   public ChiselFeed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
   }
@@ -60,22 +56,10 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player, player.targetBlock(5)));
-  }
-
-  @Override
-  public void unregister() {
-    key.cancel();
-    key = Subscription.NONE;
-    super.unregister();
-  }
-
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_BLOCK
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }

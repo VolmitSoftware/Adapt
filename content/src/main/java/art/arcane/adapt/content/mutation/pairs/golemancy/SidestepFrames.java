@@ -136,7 +136,7 @@ public final class SidestepFrames extends PairAbility<SidestepFrames.Config> {
     long delay = Math.max(0L, dodge.ticks() - getConfig().leadTicks);
     AdaptApi.scheduler().runEntity(golem, () -> {
       golem.setVelocity(golem.velocity().add(away.multiply(getConfig().nudge * getConfig().slideBoost)));
-      cue(golem.location(), FxCue.of(GolemancyDeclarations.CUE_SKID), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+      cue(golem.location(), new FxCue(GolemancyDeclarations.CUE_SKID, FxArgs.builder().vector("direction", away).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
           (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 6, 0.4D));
     }, delay);
     return Outcome.INSTANT;

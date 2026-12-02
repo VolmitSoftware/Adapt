@@ -8,6 +8,7 @@ import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -95,6 +96,6 @@ class ArrowStopTest {
   private boolean freeze() {
     bench.player.holding(new FakeItem(RecallKitBench.CLOCK, 1));
     bench.player.setSneaking(true);
-    return clicks.click(InteractAction.RIGHT_CLICK_AIR).isCancelled();
+    return clicks.click(InteractAction.RIGHT_CLICK_AIR).useItem() == UseResult.DENY;
   }
 }

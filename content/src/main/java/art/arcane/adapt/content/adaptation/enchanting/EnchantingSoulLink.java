@@ -33,13 +33,11 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -65,7 +63,6 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   public static final Id ID = Id.adapt("enchanting/soul_link");
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingsoullink.confirmation"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<EnchantingPreferences.Reserve> XP_RESERVE = EnchantingPreferences.reserve("xp-reserve", Text.key("adapt.enchanting.preferences.enchantingsoullink.xp-reserve"));
-
 
   private final EnchantingSoulVault vault = new EnchantingSoulVault(this, new EnchantingSoulVault.Feedback() {
     @Override
@@ -100,8 +97,6 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
     }
   });
 
-  private Subscription linkKey = Subscription.NONE;
-
   public EnchantingSoulLink() {
     super(ID);
     registerConfiguration(Config.class);
@@ -122,7 +117,6 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
     registerMilestone("challenge_enchanting_soul_10", "enchanting.soul-link.items-saved", 10, 400);
     registerMilestone("challenge_enchanting_soul_100", "enchanting.soul-link.items-saved", 100, 1200);
   }
-
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
@@ -154,9 +148,6 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.SOUL_LINK_ITEM)) {
-      return;
-    }
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND) {
       return;
     }
@@ -177,13 +168,6 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
 
     if (link(p, block, getActiveLevel(p))) {
       e.setCancelled(true);
-    }
-  }
-
-  private void pressed(PlayerRef p) {
-    BlockRef block = p.targetBlock(5);
-    if (block != null && block.type().equals(EnchantingSoulVault.ANVIL)) {
-      link(p, block, getActiveInteractLevel(p, block.location()));
     }
   }
 
@@ -235,15 +219,7 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    linkKey.cancel();
-    linkKey = BindingRoute.on(this, EnchantingDeclarations.SOUL_LINK_ITEM, this::pressed);
-  }
-
-  @Override
   public void unregister() {
-    linkKey.cancel();
-    linkKey = Subscription.NONE;
     vault.clear();
     super.unregister();
   }

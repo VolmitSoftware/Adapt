@@ -135,6 +135,7 @@ public final class HerbalismHarvest {
       release(p, b, items);
     }
 
+    Id crop = b.type();
     if (seedConsumed) {
       b.setState(commitData.with("age", "0"), true);
     } else {
@@ -142,7 +143,7 @@ public final class HerbalismHarvest {
     }
     listener.harvested(p, seedConsumed);
 
-    HerbalismReplant.harvestFx(owner, p, b, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
+    HerbalismReplant.harvestFx(owner, p, b, crop, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
     return true;
   }
 

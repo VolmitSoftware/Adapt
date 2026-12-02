@@ -222,7 +222,7 @@ lore1 = "Share of the treasure chance"
 name = "Shovel Sowing"
 description = "Till dirt or grass with the shovel on your hotbar, which pays the durability, and plant the seeds."
 usage = "Sneak + sow seeds on dirt or grass."
-lore1 = "Tiles sown per click"
+lore1 = "Tiles sown per use"
 
 [mutated.signature.herbalism.excavation.third]
 name = "Soft Ground Footing"

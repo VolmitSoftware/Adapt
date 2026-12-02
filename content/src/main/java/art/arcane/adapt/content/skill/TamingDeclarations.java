@@ -12,7 +12,6 @@ import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.taming.MountKernels;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -132,18 +131,12 @@ public final class TamingDeclarations {
   public static final Id LAYER_RIBBON = LayerLook.declare(layer("blade_ribbon"), LayerLook.pips(0xC9A8FF));
   public static final Id LAYER_BRACED = LayerLook.declare(layer("braced"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
   public static final Id LAYER_CRACK = LayerLook.declare(layer("armor_crack"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_BREATH_SPENT = LayerLook.declare(layer("breath_spent"), LayerLook.pips(0x8A8F99));
   public static final Id LAYER_GUARDED = LayerLook.declare(layer("guarded_crouch"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
 
   public static final Id BIND_CHARGE = Id.adapt("taming/charge");
-  public static final Id BIND_STEED = Id.adapt("taming/steed");
   public static final Binding CHARGE = Binding.builder(BIND_CHARGE, VanillaAction.SPRINT).category(SKILL)
       .gesture(Gesture.PRESS).owner(Id.adapt("tame/mounted_tactics")).build();
-  public static final Binding STEED = Binding.builder(BIND_STEED, VanillaAction.JUMP).category(SKILL)
-      .gesture(Gesture.PRESS).owner(BindingOwners.pair("taming", "golemancy", AbilitySlot.SECOND)).build();
-  public static final Binding RECALL = Binding.builder(Id.adapt("taming/recall"), VanillaAction.USE).category(SKILL)
-      .gesture(Gesture.PRESS).owner(Id.adapt("tame/beast_recall")).build();
-  public static final Binding COMMAND = Binding.builder(Id.adapt("taming/command"), VanillaAction.ATTACK)
-      .category(SKILL).gesture(Gesture.PRESS).owner(Id.adapt("tame/alphas_command")).build();
 
   public static final Id KERNEL_MOUNT = Id.adapt("taming/mount");
   public static final Id KERNEL_STEED = Id.adapt("taming/iron_steed");
@@ -183,11 +176,8 @@ public final class TamingDeclarations {
     declarations.sound(new SoundDefinition(SOUND_WHISTLE, Id.minecraft("item.goat_horn.sound.0")));
     declarations.sound(new SoundDefinition(SOUND_RECALL, Id.minecraft("entity.enderman.teleport")));
     declarations.binding(CHARGE);
-    declarations.binding(STEED);
-    declarations.binding(RECALL);
-    declarations.binding(COMMAND);
     declarations.motion(KERNEL_MOUNT, MotionAbility.mounted(MountKernels.mount(BIND_CHARGE)));
-    declarations.motion(KERNEL_STEED, MotionAbility.mounted(MountKernels.steed(BIND_STEED)));
+    declarations.motion(KERNEL_STEED, MotionAbility.mounted(MountKernels.steed()));
     declarations.motion(KERNEL_RUSH, MountKernels.killRush());
     declarations.motion(KERNEL_SWIM, MotionAbility.mounted(MountKernels.seaLegs()));
     declarations.motion(KERNEL_HOOVES, MotionAbility.mounted(MountKernels.sureHooves()));

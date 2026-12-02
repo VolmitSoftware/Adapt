@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Kinetics leading Brewing, first ability: Swiftness counts toward Charge Lance, and Jump Boost adds height to smashes. */
 public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
@@ -75,7 +76,7 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
           * byLevel(getConfig().swiftnessShareByLevel, use.level());
       double bonus = KineticsChargeLance.chargeBonus(extraSpeed, 0D, getConfig().speedFactor, getConfig().bonusCap);
       hit.setDamage(hit.damage() * (1D + bonus));
-      burst(p, hit.entity().location().add(0D, hit.entity().height() * 0.5D, 0D), SWIFT);
+      burst(p, hit.entity().location().add(0D, hit.entity().height() * 0.5D, 0D), SWIFT, p.location().direction().withY(0D));
       return Outcome.INSTANT;
     }
     EffectInstance jump = p.effect(JUMP_BOOST);
@@ -83,12 +84,13 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
       return Outcome.MISSED;
     }
     p.setFallDistance((float) (p.fallDistance() + ((jump.amplifier() + 1) * byLevel(getConfig().blocksPerJumpLevelByLevel, use.level()))));
-    burst(p, p.location().add(0D, 0.2D, 0D), LEAPING);
+    burst(p, p.location().add(0D, 0.2D, 0D), LEAPING, Vec3.UP);
     return Outcome.INSTANT;
   }
 
-  private void burst(PlayerRef p, Loc at, Rgb tint) {
-    cue(at, new FxCue(CUE_BURST, KineticsKit.args(this).color("tint", tint).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+  private void burst(PlayerRef p, Loc at, Rgb tint, Vec3 direction) {
+    cue(at, new FxCue(CUE_BURST, KineticsKit.args(this).color("tint", tint).vector("direction", direction).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> { });
   }
 

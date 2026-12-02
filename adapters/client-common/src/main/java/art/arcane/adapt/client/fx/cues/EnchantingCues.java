@@ -270,8 +270,6 @@ public final class EnchantingCues {
                 k.sound("minecraft:block.beacon.power_select", 0.4D, 1.6D);
             }
         });
-        cues.cue("chain_shimmer", 1, (CueKit k) -> {
-        });
         cues.cue("soul_mark", 10, (CueKit k) -> {
             Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
             if (k.during(0, 5)) {
@@ -426,8 +424,6 @@ public final class EnchantingCues {
                 k.sound("minecraft:entity.wind_charge.wind_burst", 0.4D, 1.6D);
             }
         });
-        cues.cue("spring_pips", 1, (CueKit k) -> {
-        });
         cues.cue("glyph_trail", 1, (CueKit k) -> {
             if (!k.every(3)) {
                 return;
@@ -436,8 +432,6 @@ public final class EnchantingCues {
             Vec3 side = CueKit.side(axis).multiply(0.12D);
             Vec3 twisted = side.multiply(Math.cos(k.age() * 0.9D)).add(axis.cross(side).multiply(Math.sin(k.age() * 0.9D)));
             k.point(glyph(k).tint(k.color("tint", GLYPH_BLUE)), k.anchor().add(twisted), k.motion().multiply(-0.15D));
-        });
-        cues.cue("orb_glow", 1, (CueKit k) -> {
         });
         cues.cue("orb_bank", 5, (CueKit k) -> {
             if (k.at(0)) {

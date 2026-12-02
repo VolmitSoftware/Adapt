@@ -117,7 +117,7 @@ lore2 = "Share of speed bonus to golems"
 
 [mutated.signature.kinetics.golemancy.second]
 name = "Golem Anchor"
-description = "Heavy Frame draws on your golems. With one beside you, sneaking with a mace or spear makes you immovable."
+description = "Heavy Frame draws on your golems. With one beside you, bracing with a mace or spear makes you immovable."
 lore1 = "Golem reach (blocks)"
 lore2 = "Knockback resistance"
 
@@ -158,7 +158,7 @@ lore2 = "Most arrows"
 
 [mutated.signature.kinetics.ranged.third]
 name = "Braced Draw"
-description = "Sneaking with Heavy Frame braces your aim. Heavy Draw's speed penalty shrinks while you hold still."
+description = "Bracing in Heavy Frame steadies your aim. Heavy Draw's speed penalty shrinks while you hold still."
 lore1 = "Penalty cut"
 
 [mutated.signature.kinetics.tragoul.first]
@@ -307,7 +307,7 @@ lore1 = "Deferral multiplier"
 [mutated.signature.kinetics.chronos.third]
 name = "Recoiled Charge"
 description = "After a Charge Lance hit, you can return to where the charge began and run the same line again."
-usage = "Click a clock"
+usage = "Right-click a clock"
 lore1 = "Recall window"
 
 [mutated.signature.kinetics.enchanting.first]

@@ -24,11 +24,7 @@ public final class AgilityMotionIds {
   public static final Id BIND_SUPER_JUMP = Id.adapt("agility/super_jump");
   public static final Id BIND_AIR_DASH = Id.adapt("agility/air_dash");
   public static final Id BIND_SLIDE = Id.adapt("agility/slide");
-  public static final Id BIND_VAULT = Id.adapt("agility/vault");
-  public static final Id BIND_KIP_UP = Id.adapt("agility/kip_up");
   public static final Id BIND_ROLL = Id.adapt("agility/roll");
-  public static final Id BIND_AIR_JUMP = Id.adapt("agility/air_jump");
-  public static final Id BIND_GRAPPLE = Id.adapt("agility/grapple");
 
   public static final Id CUE_WALL_LATCH = Id.adapt("agility/wall_latch");
   public static final Id CUE_WALL_KICK = Id.adapt("agility/wall_kick");

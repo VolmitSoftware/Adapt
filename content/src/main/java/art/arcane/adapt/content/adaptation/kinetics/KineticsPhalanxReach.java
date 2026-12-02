@@ -13,11 +13,13 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -55,12 +57,27 @@ public class KineticsPhalanxReach extends SimpleAdaptation<KineticsPhalanxReach.
     PlayerRef p = e.player();
     ItemRef held = p.inventory().item(e.newSlot());
     reconcileWith(p, held);
-    int level = getActiveLevel(p);
-    if (shouldApplyReach(level, ItemKinds.isSpear(held))) {
-      cue(p, new FxCue(KineticsMotionIds.CUE_REACH_ARC, FxArgs.builder().number("reach", getReach(level)).build()),
-          FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          });
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerAnimationEvent e) {
+    PlayerRef p = e.player();
+    if (e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
+        || !ItemKinds.isSpear(p.inventory().mainHand())) {
+      return;
     }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    double range = p.attributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+    FxArgs.Builder args = FxArgs.builder().number("reach", getReach(level));
+    if (Double.isFinite(range)) {
+      args.number("range", range);
+    }
+    cue(p, new FxCue(KineticsMotionIds.CUE_REACH_ARC, args.build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> {
+        });
   }
 
   private void reconcile(PlayerRef p) {

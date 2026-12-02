@@ -33,14 +33,11 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.golem.item.GolemItems;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -73,9 +70,6 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
   static final double MAX_RANDOM_SKILL_XP = 10_000D;
 
   private final Cooldowns cooldowns = cooldowns();
-  /** Relic appraisal's pairs and upgrade, run around its own appraisal on the binding. */
-  public static final PressChain PRESSES = new PressChain();
-  private Subscription appraiseKey = Subscription.NONE;
 
   public DiscoveryRelicAppraiser() {
     super(ID);
@@ -119,18 +113,6 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
   @Handle(priority = EventPriority.LOWEST, ignoreCancelled = true)
   public void on(BlockDropItemEvent e) {
     RelicAppraisal.restorePlaced(e);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    appraiseKey = BindingRoute.on(DiscoveryDeclarations.APPRAISE, (PlayerRef p) -> PRESSES.reaches(p, this),
-        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> appraise(pressed, null)));
-  }
-
-  @Override
-  public void unregister() {
-    appraiseKey.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST)

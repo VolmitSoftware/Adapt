@@ -65,6 +65,13 @@ class CustomItemTest {
   }
 
   @Test
+  void durabilityDefaultsToTheBaseItemsAndRejectsNone() {
+    assertThat(CustomItem.builder(STONE, AMETHYST).build().maxDamage()).isZero();
+    assertThat(CustomItem.builder(STONE, AMETHYST).maxDamage(1200).build().maxDamage()).isEqualTo(1200);
+    assertThatThrownBy(() -> CustomItem.builder(STONE, AMETHYST).maxDamage(0)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void fixedAndPerStackUsesExcludeEachOther() {
     assertThatThrownBy(() -> CustomItem.builder(STONE, AMETHYST).allow(VanillaUse.USE)
         .allowPerStack((ItemRef stack) -> Set.of())).isInstanceOf(IllegalStateException.class);

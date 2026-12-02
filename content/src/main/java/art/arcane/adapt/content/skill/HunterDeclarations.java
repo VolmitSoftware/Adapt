@@ -25,7 +25,7 @@ public final class HunterDeclarations {
       HunterFidelity.CUE_BLOOD_IN_THE_WATER, HunterFidelity.CUE_CORNERED_QUARRY, HunterFidelity.CUE_PEARL_SNARE,
       HunterFidelity.CUE_REFLEX_SWIG, HunterFidelity.CUE_SWARM_CALL, HunterFidelity.CUE_TROPHY_TREATS,
       HunterFidelity.CUE_CALLED_SHOT, HunterFidelity.CUE_PACK_HUNT, HunterFidelity.CUE_ADRENALINE_PULSE,
-      HunterFidelity.CUE_VEIL, HunterFidelity.CUE_LUCK_CHARM, HunterFidelity.CUE_STRENGTH, HunterFidelity.CUE_FRENZY,
+      HunterFidelity.CUE_VEIL, HunterFidelity.CUE_STRENGTH, HunterFidelity.CUE_FRENZY,
       HunterFidelity.CUE_FOCUS_LOCK, HunterFidelity.CUE_APEX_KILL, HunterFidelity.CUE_DROP_CATCH,
       HunterFidelity.CUE_ADRENALINE_KILL, HunterFidelity.CUE_BIG_GAME_FALL, HunterFidelity.CUE_DROP_HAUL,
       HunterFidelity.CUE_PRECISE_MARK, HunterFidelity.CUE_HEAD_TROPHY, HunterFidelity.CUE_SNARE_SET,

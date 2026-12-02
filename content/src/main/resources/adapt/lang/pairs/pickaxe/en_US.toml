@@ -2,7 +2,8 @@
 
 [mutated.signature.pickaxe.architect.second]
 name = "Chalked Bore"
-description = "Sneak and mine stone or deepslate that lies on your chalk guide (the markers a Chalk Wand from Master Builder draws), with the wand in your off hand or hotbar. Earthshaker bores along the guide, breaking the rock on it as one passage, curves included. Each block costs pickaxe durability."
+description = "Earthshaker bores along your chalk guide (the markers a Chalk Wand from Master Builder draws) while the wand is in your off hand or hotbar, breaking the stone or deepslate on it as one passage, curves included. Each block costs pickaxe durability."
+usage = "Sneak and mine stone on your chalk guide"
 lore1 = "Guide blocks per bore"
 lore2 = "Durability per block"
 
@@ -39,13 +40,14 @@ lore1 = "Extra share of each hit delayed"
 
 [mutated.signature.pickaxe.chronos.third]
 name = "Lasting Survey"
-description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines the ores around you for longer, and the spot is remembered for a few minutes. Walk back to where you scanned and those outlines show again, with no new scan or cost."
+description = "Passive: each Quarry Sense scan also outlines the ores around you for longer, and the spot is remembered for a few minutes. Walk back to where you scanned and those outlines show again, with no new scan or cost."
 lore1 = "Outline time"
 lore2 = "Scanned spot remembered for"
 
 [mutated.signature.pickaxe.enchanting.first]
 name = "Book Bound Pick"
-description = "Passive: carry an enchanted book of Fortune or Silk Touch, and ore you mine with a pickaxe that has neither enchantment borrows it. Sneak while mining to get the ore block itself as with Silk Touch, or mine normally for Fortune's extra drops. The book is never used up."
+description = "Passive: carry an enchanted book of Fortune or Silk Touch, and ore you mine with a pickaxe that has neither enchantment borrows it. The book is never used up."
+usage = "Sneak while mining for Silk Touch, or mine normally for Fortune"
 lore1 = "Highest Fortune level lent"
 
 [mutated.signature.pickaxe.enchanting.second]
@@ -60,7 +62,8 @@ lore1 = "Extra experience"
 
 [mutated.signature.pickaxe.kinetics.first]
 name = "Drop Shaft"
-description = "Break the block under your feet with a pickaxe, without sneaking, and you keep digging as you drop: each block below you breaks as you reach it. Most of the fall damage is taken away, and the shaft stops at the hardest blocks such as obsidian and never opens into water or lava."
+description = "Break the block under your feet with a pickaxe and you keep digging as you drop: each block below you breaks as you reach it. Most of the fall damage is taken away, and the shaft stops at the hardest blocks such as obsidian and never opens into water or lava."
+usage = "Mine the block under your feet without sneaking"
 lore1 = "Blocks broken below the first"
 
 [mutated.signature.pickaxe.kinetics.second]
@@ -81,7 +84,8 @@ lore2 = "Shard reach"
 
 [mutated.signature.pickaxe.ranged.second]
 name = "Chisel Shot"
-description = "While you hold Motherlode, right-click the air with a pickaxe while aiming at an ore beyond arm's reach, and a stone chip flies out to chisel it. Each shot costs pickaxe durability and may knock a piece of ore loose where it sits, and the ore block stays in place."
+description = "While you hold Motherlode, a stone chip flies from your pickaxe to chisel an ore beyond arm's reach. Each shot costs pickaxe durability and may knock a piece of ore loose where it sits, and the ore block stays in place."
+usage = "Right-click the air with a pickaxe, aiming at a far ore"
 lore1 = "Extra chisel reach"
 
 [mutated.signature.pickaxe.ranged.third]
@@ -139,18 +143,21 @@ lore2 = "Most Resistance levels spent"
 
 [mutated.signature.pickaxe.agility.first]
 name = "Chimney Climb"
-description = "Cling to the side of a shaft (sneak in the air beside a wall) while you hold Skyrunner, and mine the block just above your head with a pickaxe to be lifted a block. Keep mining upward to climb the shaft, up to a few lifts per climb."
+description = "Cling to the side of a shaft while you hold Skyrunner, and mine the block just above your head with a pickaxe to be lifted a block. Keep mining upward to climb the shaft, up to a few lifts per climb."
+usage = "Sneak in the air beside a wall, then mine the block above you"
 lore1 = "Lifts per climb"
 
 [mutated.signature.pickaxe.agility.second]
 name = "Ore Rush"
-description = "Passive: with Slipstream, each ore Motherlode breaks along a vein (the connected ores after the one you mine) banks some running speed. Start sprinting within a few seconds to spend it all at once: more ore means a faster and longer burst."
+description = "Passive: with Slipstream, each ore Motherlode breaks along a vein (the connected ores after the one you mine) banks some running speed for one burst: more ore means a faster and longer burst."
+usage = "Start sprinting within a few seconds of a vein"
 lore1 = "Speed steps banked per ore"
 lore2 = "Most speed steps banked"
 
 [mutated.signature.pickaxe.agility.third]
 name = "Seam Leap"
-description = "Right-click with a pickaxe while aiming at an ore a few blocks away, beyond arm's reach, to be pulled up to it, as long as you hold Motherlode and Skyrunner. You get Slow Falling for a moment on the way, so you can mine a high seam without building up."
+description = "Pulls you up to an ore a few blocks beyond arm's reach, as long as you hold Motherlode and Skyrunner. You get Slow Falling for a moment on the way, so you can mine a high seam without building up."
+usage = "Right-click with a pickaxe, aiming at a far ore"
 lore1 = "Leap reach"
 
 [mutated.signature.pickaxe.excavation.first]
@@ -160,7 +167,8 @@ lore1 = "Share of shovel speed"
 
 [mutated.signature.pickaxe.excavation.second]
 name = "Clay Vein"
-description = "While you hold Motherlode, sneak and mine clay or gravel with a pickaxe to break the connected blocks of the same kind too, with their drops sent to your inventory. Each block costs pickaxe durability."
+description = "While you hold Motherlode, Veinminer chains through clay and gravel too, with their drops sent to your inventory. Each block costs pickaxe durability."
+usage = "Sneak and mine clay or gravel with a pickaxe"
 lore1 = "Most blocks per chain"
 
 [mutated.signature.pickaxe.excavation.third]
@@ -191,7 +199,7 @@ lore1 = "Each cut kept dry for"
 
 [mutated.signature.pickaxe.seaborne.second]
 name = "Salvage Scan"
-description = "Passive: a Quarry Sense scan (sneak and right-click with an iron or better pickaxe) made while you are in water also outlines the chests and barrels around you in gold, such as those in shipwrecks and ruins."
+description = "Passive: a Quarry Sense scan made while you are in water also outlines the chests and barrels around you in gold, such as those in shipwrecks and ruins."
 lore1 = "Most containers outlined"
 
 [mutated.signature.pickaxe.seaborne.third]
@@ -201,13 +209,15 @@ lore1 = "Lava blocks quenched per block"
 
 [mutated.signature.pickaxe.axes.first]
 name = "Bark Chisel"
-description = "While you hold Motherlode, right-click a log with a pickaxe to chip a plank and a stick off it while the log stays in place, a few chips per log. With Bark Hide, every few chips also give you a little absorption, up to a cap."
+description = "While you hold Motherlode, Ore Chisel works on logs: each chip takes a plank and a stick while the log stays in place, a few chips per log. With Bark Hide, every few chips also give you a little absorption, up to a cap."
+usage = "Right-click a log with a pickaxe"
 lore1 = "Chips per log"
 lore2 = "Chips per half heart of absorption"
 
 [mutated.signature.pickaxe.axes.second]
 name = "Mineshaft Bore"
-description = "While you hold Earthshaker, sneak and mine stone, planks or a fence with a pickaxe to also clear the planks and fences in the face around that block, and rails and cobwebs too from level 2, so an old mineshaft opens as you dig. What it clears goes to your inventory."
+description = "While you hold Earthshaker, Tunnel Bore also clears the planks and fences in the face around the block you mine, and rails and cobwebs too from level 2, so an old mineshaft opens as you dig. What it clears goes to your inventory."
+usage = "Sneak and mine stone, planks or a fence with a pickaxe"
 lore1 = "Block kinds cleared"
 
 [mutated.signature.pickaxe.axes.third]
@@ -218,7 +228,7 @@ lore2 = "Other pests struck"
 
 [mutated.signature.pickaxe.discovery.first]
 name = "Seam Survey"
-description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines budding amethyst nearby, so you can find geodes. From level 2 it outlines spawners and mineshafts too, and from level 3 every other structure around you."
+description = "Passive: each Quarry Sense scan also outlines budding amethyst nearby, so you can find geodes. From level 2 it outlines spawners and mineshafts too, and from level 3 every other structure around you."
 lore1 = "Share of the survey radius"
 
 [mutated.signature.pickaxe.discovery.second]
@@ -228,7 +238,8 @@ lore1 = "Experience multiplier"
 
 [mutated.signature.pickaxe.discovery.third]
 name = "Assay Chisel"
-description = "While you hold Motherlode, right-click an ore with a pickaxe to read its vein: the connected ore of that kind glows for you for a while, and your action bar shows how many blocks the vein has."
+description = "While you hold Motherlode, Ore Chisel reads an ore's vein: the connected ore of that kind glows for you for a while, and your action bar shows how many blocks the vein has."
+usage = "Right-click an ore with a pickaxe"
 lore1 = "Vein glows for"
 lore2 = "Most vein blocks read"
 count = "{count} blocks in this vein"
@@ -241,7 +252,8 @@ lore2 = "Extra ingot chance multiplier"
 
 [mutated.signature.pickaxe.golemancy.second]
 name = "Chisel Feed"
-description = "While you hold Motherlode, right-click iron or copper ore with a pickaxe while one of your golems nearby is hurt, and the chips you knock off mend that golem. Each chip costs pickaxe durability, and the ore stays in place."
+description = "While you hold Motherlode and one of your golems nearby is hurt, the chips Ore Chisel knocks off iron or copper ore mend that golem. Each chip costs pickaxe durability, and the ore stays in place."
+usage = "Right-click iron or copper ore with a pickaxe"
 lore1 = "Golem range"
 lore2 = "Health mended per chip"
 
@@ -257,17 +269,19 @@ lore1 = "Replant chance"
 
 [mutated.signature.pickaxe.herbalism.second]
 name = "Lush Sense"
-description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines moss, rooted dirt, azalea, hanging roots and spore blossoms nearby in green, so you can tell where a lush cave lies."
+description = "Passive: each Quarry Sense scan also outlines moss, rooted dirt, azalea, hanging roots and spore blossoms nearby in green, so you can tell where a lush cave lies."
 lore1 = "Share of the survey radius"
 
 [mutated.signature.pickaxe.herbalism.third]
 name = "Fungus Vein"
-description = "While you hold Motherlode, sneak and mine part of a huge mushroom or nether fungus tree with a pickaxe to break the connected caps, stems, wart blocks and shroomlights too, with the drops sent to your inventory. Each block costs pickaxe durability."
+description = "While you hold Motherlode, Veinminer chains through huge mushrooms and nether fungus trees: their caps, stems, wart blocks and shroomlights, with the drops sent to your inventory. Each block costs pickaxe durability."
+usage = "Sneak and mine a huge mushroom or fungus tree with a pickaxe"
 lore1 = "Most blocks per chain"
 
 [mutated.signature.pickaxe.nether.first]
 name = "Molten Bore"
-description = "Passive: with Netherrack Mason, your pickaxe mines netherrack, basalt and blackstone faster. While you hold Earthshaker, sneak and mine those blocks to bore out the face around them too, and from level 2 lava sources the bore opens turn to obsidian."
+description = "Passive: with Netherrack Mason, your pickaxe mines netherrack, basalt and blackstone faster. While you hold Earthshaker, Tunnel Bore bores those blocks too, and from level 2 lava sources the bore opens turn to obsidian."
+usage = "Sneak and mine netherrack, basalt or blackstone"
 lore1 = "Share of Netherrack Mason's speed"
 lore2 = "Opened lava sources cooled"
 
@@ -283,12 +297,14 @@ lore1 = "Fire Resistance lasts"
 
 [mutated.signature.pickaxe.stealth.first]
 name = "Muffled Pick"
-description = "Passive: while you sneak with a pickaxe in hand, sculk sensors and shriekers may not hear the blocks you break, with a better chance at each level, so you can mine through an ancient city without waking the Warden."
+description = "Passive: sculk sensors and shriekers may not hear the blocks you break with a pickaxe, with a better chance at each level, so you can mine through an ancient city without waking the Warden."
+usage = "Sneak with a pickaxe in hand"
 lore1 = "Chance sculk misses a break"
 
 [mutated.signature.pickaxe.stealth.second]
 name = "Cave Ambush"
-description = "While you hold Death Mark, sneak and hit a mob with a pickaxe before it targets you for an ambush strike that deals extra damage, more at each level."
+description = "While you hold Death Mark, a pickaxe hit on a mob that has not targeted you yet is an ambush strike that deals extra damage, more at each level."
+usage = "Sneak and hit a mob with a pickaxe before it targets you"
 lore1 = "Pierce bonus, in armor points"
 
 [mutated.signature.pickaxe.stealth.third]

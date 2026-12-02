@@ -1,10 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,7 +33,6 @@ import java.util.UUID;
 public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config> {
   private static final List<Id> STONES = List.of(Id.minecraft("cobblestone"), Id.minecraft("cobbled_deepslate"));
   private final Map<UUID, Integer> laid = playerState();
-  private Subscription resetKey = Subscription.NONE;
 
   public CobbleFoundation(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone"));
@@ -47,21 +43,9 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    resetKey = BindingRoute.on(this, ArchitectDeclarations.BIND_FOUNDATION, (PlayerRef player) -> laid.remove(player.uuid()));
-  }
-
-  @Override
-  public void unregister() {
-    resetKey.cancel();
-    resetKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
+    if (e.isSneaking()) {
       laid.remove(e.player().uuid());
     }
   }

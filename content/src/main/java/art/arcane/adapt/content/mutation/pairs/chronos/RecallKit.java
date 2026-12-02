@@ -13,8 +13,10 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -114,6 +116,14 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
   /** The player holds a plain clock in either hand. */
   public static boolean holdsClock(PlayerRef player) {
     return isClock(player.inventory().mainHand()) || isClock(player.inventory().offHand());
+  }
+
+  /**
+   * A clock click another ability already took. Every clock ability returns on this, denies the use when it fires
+   * and leaves it open when it does not, so one click fires one of them.
+   */
+  public static boolean clickTaken(PlayerInteractEvent e) {
+    return e.isUseDenied() || e.useItem() == UseResult.DENY;
   }
 
   private static boolean isClock(ItemRef item) {

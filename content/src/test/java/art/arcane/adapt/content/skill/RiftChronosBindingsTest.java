@@ -2,18 +2,15 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
+import art.arcane.adapt.api.input.KeyDefault;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosInstantRecall;
 import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
-import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
-import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
-import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftDescent;
-import art.arcane.adapt.content.adaptation.rift.RiftEnderchest;
 import art.arcane.adapt.content.adaptation.rift.RiftInflatedPocketDimension;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
@@ -28,11 +25,15 @@ class RiftChronosBindingsTest {
   @Test
   void chronosBindingsFollowTheKeysTheirGesturesUseToday() {
     assertFollows(ChronosDeclarations.TRIGGER, VanillaAction.SWAP_HANDS, Gesture.PRESS);
-    assertFollows(ChronosDeclarations.RECALL, VanillaAction.USE, Gesture.PRESS);
     assertFollows(ChronosDeclarations.POCKET_WATCH, VanillaAction.SNEAK, Gesture.HOLD);
-    assertFollows(ChronosDeclarations.STASIS_SHARD, VanillaAction.USE, Gesture.PRESS);
-    assertFollows(ChronosDeclarations.CLOCK, VanillaAction.USE, Gesture.PRESS);
     assertFollows(ChronosDeclarations.PEARL_STASIS, VanillaAction.SWAP_HANDS, Gesture.PRESS);
+  }
+
+  @Test
+  void instantRecallHasItsOwnDefaultKey() {
+    assertThat(ChronosDeclarations.RECALL.follows()).isNull();
+    assertThat(ChronosDeclarations.RECALL.key()).isEqualTo(KeyDefault.of("key.keyboard.r"));
+    assertThat(ChronosDeclarations.RECALL.gesture()).isEqualTo(Gesture.PRESS);
   }
 
   @Test
@@ -41,17 +42,15 @@ class RiftChronosBindingsTest {
     assertFollows(RiftDeclarations.DESCENT, VanillaAction.SNEAK, Gesture.PRESS);
     assertFollows(RiftDeclarations.MAGNET, VanillaAction.SNEAK, Gesture.HOLD);
     assertFollows(RiftDeclarations.POCKET_REALM, VanillaAction.ATTACK, Gesture.PRESS);
-    assertFollows(RiftDeclarations.ENDER_CHEST, VanillaAction.ATTACK, Gesture.PRESS);
     assertFollows(RiftDeclarations.POCKET_STORE, VanillaAction.DROP, Gesture.PRESS);
   }
 
   @Test
   void everyBindingIsListedUnderItsSkillWithItsOwnId() {
     List<Binding> chronos = List.of(ChronosDeclarations.TRIGGER, ChronosDeclarations.RECALL,
-        ChronosDeclarations.POCKET_WATCH, ChronosDeclarations.STASIS_SHARD, ChronosDeclarations.CLOCK,
-        ChronosDeclarations.PEARL_STASIS);
+        ChronosDeclarations.POCKET_WATCH, ChronosDeclarations.PEARL_STASIS);
     List<Binding> rift = List.of(RiftDeclarations.BLINK, RiftDeclarations.DESCENT, RiftDeclarations.MAGNET,
-        RiftDeclarations.POCKET_REALM, RiftDeclarations.ENDER_CHEST, RiftDeclarations.POCKET_STORE);
+        RiftDeclarations.POCKET_REALM, RiftDeclarations.POCKET_STORE);
     assertThat(chronos).allMatch((Binding binding) -> binding.category().equals(ChronosDeclarations.SKILL)
         && binding.id().path().startsWith("chronos/"));
     assertThat(rift).allMatch((Binding binding) -> binding.category().equals(RiftDeclarations.SKILL)
@@ -64,12 +63,9 @@ class RiftChronosBindingsTest {
   void everyBindingNamesTheAbilitiesItActivates() {
     assertThat(ChronosDeclarations.TRIGGER.owners()).contains(ChronosRewind.ID, SecondChance.ID,
         BindingOwners.pair("chronos", "architect", AbilitySlot.FIRST), BindingOwners.pair("chronos", "herbalism", AbilitySlot.FIRST));
-    assertThat(ChronosDeclarations.RECALL.owners()).contains(ChronosInstantRecall.ID,
-        BindingOwners.pair("chronos", "hunter", AbilitySlot.FIRST));
+    assertThat(ChronosDeclarations.RECALL.owners()).containsExactly(ChronosInstantRecall.ID);
     assertThat(ChronosDeclarations.POCKET_WATCH.owners()).contains(ChronosPocketWatch.ID,
         BindingOwners.pair("chronos", "rift", AbilitySlot.THIRD));
-    assertThat(ChronosDeclarations.STASIS_SHARD.owners()).containsExactly(ChronosStasisField.ID, FrozenMoment.ID);
-    assertThat(ChronosDeclarations.CLOCK.owners()).contains(TimeLord.ID, BindingOwners.pair("chronos", "ranged", AbilitySlot.FIRST));
     assertThat(ChronosDeclarations.PEARL_STASIS.owners()).containsExactly(BindingOwners.pair("chronos", "rift", AbilitySlot.SECOND));
     assertThat(RiftDeclarations.BLINK.owners()).containsExactly(RiftBlink.ID);
     assertThat(RiftDeclarations.DESCENT.owners()).contains(RiftDescent.ID, Voidborn.ID,
@@ -77,7 +73,6 @@ class RiftChronosBindingsTest {
     assertThat(RiftDeclarations.MAGNET.owners()).contains(RiftVoidMagnet.ID, PocketRealm.ID,
         BindingOwners.pair("rift", "enchanting", AbilitySlot.THIRD));
     assertThat(RiftDeclarations.POCKET_REALM.owners()).containsExactly(PocketRealm.ID);
-    assertThat(RiftDeclarations.ENDER_CHEST.owners()).containsExactly(RiftEnderchest.ID);
     assertThat(RiftDeclarations.POCKET_STORE.owners()).containsExactly(RiftInflatedPocketDimension.ID);
   }
 

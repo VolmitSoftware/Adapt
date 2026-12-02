@@ -39,7 +39,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -140,10 +139,9 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     NetherLavaWalk.forget(e.player().uuid());
   }
 
-  /** Whether the player holds the drop-through key: the binding with the client mod, else sneak. */
+  /** Whether the player is sinking through held lava: sneaking. */
   public static boolean dropping(PlayerRef p) {
-    return BindingRoute.vanilla(p, NetherDeclarations.Bindings.LAVA_DROP) ? p.isSneaking()
-        : BindingRoute.down(p, NetherDeclarations.Bindings.LAVA_DROP);
+    return p.isSneaking();
   }
 
   /** Lava held solid under the owner: walked at normal speed, hunger charged per block, a crust under each step. */

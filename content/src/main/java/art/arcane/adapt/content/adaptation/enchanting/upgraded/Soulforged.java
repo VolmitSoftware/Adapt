@@ -11,7 +11,6 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -23,7 +22,6 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -86,9 +84,6 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   private static final Id ENCHANTING_TABLE = Id.minecraft("enchanting_table");
 
-  private Subscription linkKey = Subscription.NONE;
-  private Subscription ascendKey = Subscription.NONE;
-
   public Soulforged() {
     super(ID);
     registerConfiguration(Config.class);
@@ -109,19 +104,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    linkKey.cancel();
-    ascendKey.cancel();
-    linkKey = BindingRoute.on(this, EnchantingDeclarations.SOUL_LINK_ITEM, this::linkPressed);
-    ascendKey = BindingRoute.on(this, EnchantingDeclarations.ASCEND, this::ascendPressed);
-  }
-
-  @Override
   public void unregister() {
-    linkKey.cancel();
-    ascendKey.cancel();
-    linkKey = Subscription.NONE;
-    ascendKey = Subscription.NONE;
     vault.clear();
     EnchantingAscension.unhook();
     super.unregister();
@@ -131,13 +114,12 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     if (e.action() == InteractAction.LEFT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND) {
-      if (BindingRoute.vanilla(e.player(), EnchantingDeclarations.ASCEND) && e.player().isSneaking() && ascend(e.player(), e.clickedBlock(), getActiveLevel(e.player()))) {
+      if (e.player().isSneaking() && ascend(e.player(), e.clickedBlock(), getActiveLevel(e.player()))) {
         e.setCancelled(true);
       }
       return;
     }
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND
-        || !BindingRoute.vanilla(e.player(), EnchantingDeclarations.SOUL_LINK_ITEM)) {
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND) {
       return;
     }
 
@@ -149,20 +131,6 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
     if (link(p, block, getActiveLevel(p))) {
       e.setCancelled(true);
-    }
-  }
-
-  private void linkPressed(PlayerRef p) {
-    BlockRef block = p.targetBlock(5);
-    if (block != null && block.type().equals(EnchantingSoulVault.ANVIL)) {
-      link(p, block, getActiveInteractLevel(p, block.location()));
-    }
-  }
-
-  private void ascendPressed(PlayerRef p) {
-    BlockRef block = p.targetBlock(5);
-    if (block != null) {
-      ascend(p, block, getActiveInteractLevel(p, block.location()));
     }
   }
 

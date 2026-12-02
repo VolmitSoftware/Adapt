@@ -8,6 +8,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -71,7 +72,9 @@ public final class PinningSunder extends PairAbility<PinningSunder.Config> {
       LayerPort.current().show(target, LayerSpec.of(LAYER_NOTCHES).value(byLevel(getConfig().maxStacksByLevel, use.level()))
           .forTicks((int) getConfig().sunderTicks));
     }
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_NOTCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_NOTCH, KineticsKit.args(this)
+        .vector("direction", target.location().position().subtract(use.player().location().position()).withY(0D)).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }

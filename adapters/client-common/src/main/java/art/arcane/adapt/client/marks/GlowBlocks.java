@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -31,13 +32,24 @@ import java.util.Set;
  * BOX and GHOST marks as client-only block displays wearing the vanilla glow outline in the mark's colour, so a marked
  * block reads as the block itself glowing through walls. A cell that holds a block shows that block; any other box is a
  * pane of glass stretched over it. A box that names a block state is a solid copy of that block with no outline.
+ *
+ * <p>An outlined block grows out of its centre as its glow comes up, holds, and shrinks back as the glow dims when its
+ * mark ends. One standing in for a block of the world leaves the same way while that block is gone and comes back with
+ * it. A mark that moves or changes under the same key swaps at once, with no shrink or regrow.
  */
 public final class GlowBlocks {
     private static final int FULL_BRIGHT = (15 << 4) | (15 << 20);
     private static final float INFLATE = 0.01F;
     private static final int FIRST_ID = -0x2F000000;
+    static final int EASE_IN_TICKS = 6;
+    static final int EASE_OUT_TICKS = 10;
+    private static final long MILLIS_PER_TICK = 50L;
+    private static final float DIMMEST = 0.25F;
+    private static final float SEED = 0.001F;
+    private static final int KEPT_MISSING_TICKS = 1;
     private static final Map<String, Shown> SHOWN = new HashMap<>();
-    private static final Map<Integer, Integer> OUTLINES = new HashMap<>();
+    private static final List<Shown> LEAVING = new ArrayList<>();
+    private static final Map<Integer, Shown> OUTLINES = new HashMap<>();
     private static ClientLevel level;
     private static int nextId = FIRST_ID;
 
@@ -48,7 +60,27 @@ public final class GlowBlocks {
     record Spec(double x, double y, double z, double sizeX, double sizeY, double sizeZ, int color, String state) {
     }
 
-    private record Shown(Spec spec, int entityId) {
+    /** One glow block: its entity, whether it copies a block of the world, and where it is in its life. */
+    private static final class Shown {
+        private final Spec spec;
+        private final Display.BlockDisplay display;
+        private final boolean worldBlock;
+        private long shownAt = System.currentTimeMillis();
+        private long leftAt;
+        private int age;
+        private int leaving = -1;
+        private int missing;
+        private boolean gone;
+
+        private Shown(Spec spec, Display.BlockDisplay display, boolean worldBlock) {
+            this.spec = spec;
+            this.display = display;
+            this.worldBlock = worldBlock;
+        }
+
+        private boolean outlined() {
+            return spec.color() != MarkClient.NO_OUTLINE;
+        }
     }
 
     /** The glow block one BOX or GHOST mark asks for; null for every other kind or a box with no volume. */
@@ -90,10 +122,35 @@ public final class GlowBlocks {
         return color == FxFrame.NO_COLOR ? 0xFFFFFF : color & 0xFFFFFF;
     }
 
-    /** The RGB glow of a client glow block with this entity id, or {@link MarkClient#NO_OUTLINE}. */
+    /** The RGB glow of a client glow block with this entity id right now, or {@link MarkClient#NO_OUTLINE}. */
     static int outline(int entityId) {
-        Integer color = OUTLINES.get(entityId);
-        return color == null ? MarkClient.NO_OUTLINE : color;
+        Shown shown = OUTLINES.get(entityId);
+        if (shown == null) {
+            return MarkClient.NO_OUTLINE;
+        }
+        long now = System.currentTimeMillis();
+        return glow(shown.spec.color(), strength(now - shown.shownAt, shown.leftAt == 0L ? -1L : now - shown.leftAt));
+    }
+
+    /**
+     * How far up a glow is, 0 to 1: eased in over {@link #EASE_IN_TICKS} from when it was shown and out over
+     * {@link #EASE_OUT_TICKS} from when it left; {@code sinceLeft} is negative while it holds.
+     */
+    static float strength(long sinceShown, long sinceLeft) {
+        float in = Math.max(0.0F, Math.min(1.0F, sinceShown / (float) (EASE_IN_TICKS * MILLIS_PER_TICK)));
+        float out = sinceLeft < 0L ? 1.0F
+                : 1.0F - Math.max(0.0F, Math.min(1.0F, sinceLeft / (float) (EASE_OUT_TICKS * MILLIS_PER_TICK)));
+        float linear = Math.min(in, out);
+        return linear * linear * (3.0F - 2.0F * linear);
+    }
+
+    /** {@code color} dimmed toward a quarter of itself as {@code strength} falls to 0. */
+    static int glow(int color, float strength) {
+        float share = DIMMEST + (1.0F - DIMMEST) * Math.max(0.0F, Math.min(1.0F, strength));
+        int red = Math.round(((color >> 16) & 0xFF) * share);
+        int green = Math.round(((color >> 8) & 0xFF) * share);
+        int blue = Math.round((color & 0xFF) * share);
+        return (red << 16) | (green << 8) | blue;
     }
 
     /** Matches the shown glow blocks to the marks now visible, once a client tick. */
@@ -101,6 +158,7 @@ public final class GlowBlocks {
         ClientLevel current = Minecraft.getInstance().level;
         if (current != level) {
             SHOWN.clear();
+            LEAVING.clear();
             OUTLINES.clear();
             level = current;
         }
@@ -113,29 +171,103 @@ public final class GlowBlocks {
             if (spec == null) {
                 continue;
             }
-            String key = mark.frame().channel() + '\u0000' + mark.frame().key();
+            String key = mark.frame().channel() + '|' + mark.frame().key();
             wanted.add(key);
             Shown shown = SHOWN.get(key);
-            if (shown != null && shown.spec().equals(spec) && current.getEntity(shown.entityId()) != null) {
+            if (shown == null) {
+                SHOWN.put(key, spawn(current, spec, null));
                 continue;
             }
-            if (shown != null) {
+            shown.missing = 0;
+            if (!shown.spec.equals(spec)) {
                 remove(current, shown);
-            }
-            int id = spawn(current, spec);
-            SHOWN.put(key, new Shown(spec, id));
-            if (spec.color() != MarkClient.NO_OUTLINE) {
-                OUTLINES.put(id, spec.color());
+                SHOWN.put(key, spawn(current, spec, shown));
+            } else if (shown.gone ? shown.worldBlock && cell(current, spec) == Cell.BLOCK
+                    : current.getEntity(shown.display.getId()) == null) {
+                remove(current, shown);
+                SHOWN.put(key, spawn(current, spec, null));
             }
         }
         Iterator<Map.Entry<String, Shown>> iterator = SHOWN.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, Shown> entry = iterator.next();
-            if (!wanted.contains(entry.getKey())) {
-                remove(current, entry.getValue());
-                iterator.remove();
+            Shown shown = entry.getValue();
+            if (wanted.contains(entry.getKey())) {
+                advance(current, shown);
+                continue;
+            }
+            if (shown.outlined() && !shown.gone && shown.missing++ < KEPT_MISSING_TICKS) {
+                advance(current, shown);
+                continue;
+            }
+            iterator.remove();
+            if (shown.gone) {
+                continue;
+            }
+            if (shown.outlined()) {
+                leave(shown);
+                LEAVING.add(shown);
+            } else {
+                remove(current, shown);
             }
         }
+        LEAVING.removeIf((Shown shown) -> {
+            advance(current, shown);
+            return shown.gone;
+        });
+    }
+
+    private enum Cell {
+        UNKNOWN, EMPTY, BLOCK
+    }
+
+    /** What the cell a spec starts in holds; unknown while its chunk is not on this client. */
+    private static Cell cell(ClientLevel current, Spec spec) {
+        BlockPos at = BlockPos.containing(spec.x(), spec.y(), spec.z());
+        if (!current.hasChunk(at.getX() >> 4, at.getZ() >> 4)) {
+            return Cell.UNKNOWN;
+        }
+        return current.getBlockState(at).isAir() ? Cell.EMPTY : Cell.BLOCK;
+    }
+
+    /** One tick of a glow block's life: it grows in, leaves once the block it copies is gone, and ends after shrinking. */
+    private static void advance(ClientLevel current, Shown shown) {
+        if (shown.gone || !shown.outlined()) {
+            return;
+        }
+        shown.age++;
+        if (shown.age == 2) {
+            resize(shown, 1.0F, EASE_IN_TICKS);
+        }
+        if (shown.leaving < 0 && shown.worldBlock && shown.age > 2 && cell(current, shown.spec) == Cell.EMPTY) {
+            leave(shown);
+        }
+        if (shown.leaving >= 0 && ++shown.leaving > EASE_OUT_TICKS) {
+            remove(current, shown);
+        }
+    }
+
+    private static void leave(Shown shown) {
+        if (shown.leaving >= 0) {
+            return;
+        }
+        shown.leaving = 0;
+        shown.leftAt = System.currentTimeMillis();
+        resize(shown, SEED, EASE_OUT_TICKS);
+    }
+
+    /** Moves the block toward {@code share} of its size about its centre over {@code ticks}. */
+    private static void resize(Shown shown, float share, int ticks) {
+        Spec spec = shown.spec;
+        float x = (float) spec.sizeX() + 2.0F * INFLATE;
+        float y = (float) spec.sizeY() + 2.0F * INFLATE;
+        float z = (float) spec.sizeZ() + 2.0F * INFLATE;
+        SynchedEntityData data = shown.display.getEntityData();
+        data.set(DisplayDataAccess.adapt$translation(), new Vector3f(x * (1.0F - share) * 0.5F - INFLATE,
+                y * (1.0F - share) * 0.5F - INFLATE, z * (1.0F - share) * 0.5F - INFLATE));
+        data.set(DisplayDataAccess.adapt$scale(), new Vector3f(x * share, y * share, z * share));
+        data.set(DisplayDataAccess.adapt$interpolationDuration(), ticks);
+        data.set(DisplayDataAccess.adapt$interpolationDelay(), 0, true);
     }
 
     /** Drops every glow block, as when the client leaves a server or changes world. */
@@ -145,19 +277,29 @@ public final class GlowBlocks {
             for (Shown shown : SHOWN.values()) {
                 remove(current, shown);
             }
+            for (Shown shown : LEAVING) {
+                remove(current, shown);
+            }
         }
         SHOWN.clear();
+        LEAVING.clear();
         OUTLINES.clear();
     }
 
     private static void remove(ClientLevel current, Shown shown) {
-        OUTLINES.remove(shown.entityId());
-        if (current.getEntity(shown.entityId()) != null) {
-            current.removeEntity(shown.entityId(), Entity.RemovalReason.DISCARDED);
+        shown.gone = true;
+        int id = shown.display.getId();
+        OUTLINES.remove(id);
+        if (current.getEntity(id) != null) {
+            current.removeEntity(id, Entity.RemovalReason.DISCARDED);
         }
     }
 
-    private static int spawn(ClientLevel current, Spec spec) {
+    /**
+     * Adds the glow block for {@code spec}. With no {@code replaced} an outlined one starts as a seed and grows in; one
+     * that takes over a live key from {@code replaced} stands at full size at once and keeps that block's glow.
+     */
+    private static Shown spawn(ClientLevel current, Spec spec, Shown replaced) {
         Display.BlockDisplay display = new Display.BlockDisplay(FeatureEntityTypes.blockDisplay(), current);
         int id = nextId--;
         if (nextId > FIRST_ID || nextId < FIRST_ID - 0x00FFFFFF) {
@@ -165,17 +307,27 @@ public final class GlowBlocks {
         }
         display.setId(id);
         display.setPos(spec.x(), spec.y(), spec.z());
+        BlockState state = block(current, spec);
+        Shown shown = new Shown(spec, display, spec.state().isEmpty() && unitCell(spec)
+                && cell(current, spec) == Cell.BLOCK);
         SynchedEntityData data = display.getEntityData();
-        data.set(BlockDisplayDataAccess.adapt$blockState(), block(current, spec));
-        data.set(DisplayDataAccess.adapt$translation(), new Vector3f(-INFLATE, -INFLATE, -INFLATE));
-        data.set(DisplayDataAccess.adapt$scale(), new Vector3f((float) spec.sizeX() + 2.0F * INFLATE,
-                (float) spec.sizeY() + 2.0F * INFLATE, (float) spec.sizeZ() + 2.0F * INFLATE));
+        data.set(BlockDisplayDataAccess.adapt$blockState(), state);
         data.set(DisplayDataAccess.adapt$brightness(), FULL_BRIGHT);
-        if (spec.color() != MarkClient.NO_OUTLINE) {
+        if (shown.outlined()) {
             data.set(DisplayDataAccess.adapt$glowColor(), spec.color());
+            if (replaced != null && replaced.outlined() && replaced.leaving < 0) {
+                shown.shownAt = replaced.shownAt;
+                shown.age = Math.max(2, replaced.age);
+                resize(shown, 1.0F, 0);
+            } else {
+                resize(shown, SEED, 0);
+            }
+            OUTLINES.put(id, shown);
+        } else {
+            resize(shown, 1.0F, 0);
         }
         LevelEntities.add(current, display);
-        return id;
+        return shown;
     }
 
     private static BlockState block(ClientLevel current, Spec spec) {

@@ -117,12 +117,8 @@ public final class SwordsDeclarations {
   public static final Id LAYER_SHIELD_ARROW = LayerLook.declare(Id.adapt("swords/shield_arrow"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
 
   /** Bindings. Each follows a vanilla action, so a player who rebinds nothing keeps today's keys. */
-  public static final Binding BIND_LUNGE = follows("lunge", VanillaAction.ATTACK, Id.adapt("sword/lunge_strike"));
-  public static final Binding BIND_DUAL_WIELD = follows("dual_wield", VanillaAction.ATTACK, Id.adapt("sword/dual_wield"));
   public static final Binding BIND_KILLING_STEP = follows("killing_step", VanillaAction.SNEAK,
       BindingOwners.pair("swords", "rift", AbilitySlot.SECOND));
-  public static final Binding BIND_STONECUTTER_HONE = follows("stonecutter_hone", VanillaAction.USE,
-      BindingOwners.pair("swords", "architect", AbilitySlot.THIRD));
 
   /** Movement kernels. */
   public static final Id KERNEL_LUNGE = kernel("lunge");
@@ -160,10 +156,8 @@ public final class SwordsDeclarations {
         CUE_CHALLENGE)) {
       declarations.cue(cue, CueSource.renderer());
     }
-    for (Binding binding : List.of(BIND_LUNGE, BIND_DUAL_WIELD, BIND_KILLING_STEP, BIND_STONECUTTER_HONE)) {
-      declarations.binding(binding);
-    }
-    declarations.motion(KERNEL_LUNGE, SwordsKernels.lunge(BIND_LUNGE.id(), 0.8D, 0.18D, 7, CUE_LUNGE));
+    declarations.binding(BIND_KILLING_STEP);
+    declarations.motion(KERNEL_LUNGE, SwordsKernels.lunge(0.8D, 0.18D, 7, CUE_LUNGE));
     declarations.motion(KERNEL_VERDICT, SwordsKernels.queued(CUE_VERDICT));
     declarations.motion(KERNEL_LUNGE_PUSH, SwordsKernels.queued(CUE_LUNGE));
     declarations.motion(KERNEL_SKY_DUEL, SwordsKernels.queued(CUE_SKY_DUEL));

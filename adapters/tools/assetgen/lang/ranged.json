@@ -1,9 +1,5 @@
 {
   "en_us": {
-    "key.adapt.ranged.lunge_shot": "Lunge Shot",
-    "key.adapt.ranged.recoil_hop": "Recoil Hop",
-    "key.adapt.ranged.kick_shot": "Kick Shot",
-    "key.adapt.ranged.air_draw": "Air Draw",
     "key.adapt.ranged.trajectory_sight": "Trajectory Sight",
     "key.categories.adapt.ranged": "Adapt: Ranged",
     "effect.adapt.sinking": "Sinking",
@@ -19,6 +15,10 @@
     "item.adapt.ranged.tool.quiver": "Quiver",
     "item.adapt.ranged.tool.snare_arrow": "Snare Arrow",
     "item.adapt.ranged.tool.ricochet_arrow": "Ricochet Arrow",
-    "item.adapt.bound_snowball": "Web Snare"
+    "item.adapt.bound_snowball": "Web Snare",
+    "item.adapt.ranged.tool.quiver.desc": "Stores and recovers your arrows",
+    "item.adapt.ranged.tool.snare_arrow.desc": "Cages what it hits in webs",
+    "item.adapt.ranged.tool.ricochet_arrow.desc": "Bounces on to further targets",
+    "item.adapt.bound_snowball.desc": "Leaves a web trap where it lands"
   }
 }

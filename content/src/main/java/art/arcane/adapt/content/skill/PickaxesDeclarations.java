@@ -8,11 +8,7 @@ import art.arcane.adapt.api.declare.CustomEffect;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.declare.SoundDefinition;
-import art.arcane.adapt.api.input.Binding;
-import art.arcane.adapt.api.input.Gesture;
-import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.axe.AxeKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -25,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 
-/** What Pickaxes declares: its bindings, kernels, cues, sounds, palette and registered things. */
+/** What Pickaxes declares: its kernels, cues, sounds, palette and registered things. */
 public final class PickaxesDeclarations {
   /** Cues drawn by coded renderers on the client instead of from cue data. */
   private static final Set<Id> CODED = new LinkedHashSet<>();
@@ -136,59 +132,14 @@ public final class PickaxesDeclarations {
   public static final Id LAYER_STONE_PLATES = LayerLook.declare(Id.adapt("pickaxe/stone_plates"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0).withCount());
   public static final Id LAYER_SLUNG_SHIELD = LayerLook.declare(Id.adapt("pickaxe/slung_shield"), LayerLook.item(LayerLook.Anchor.BACK));
 
-  public static final Id BIND_SEAM_LEAP = Id.adapt("pickaxe/seam_leap");
-  public static final Id BIND_ORE_RUSH = Id.adapt("pickaxe/ore_rush");
-
-  public static final Id KERNEL_SEAM_LEAP = Id.adapt("pickaxe/seam_leap");
   public static final Id KERNEL_ORE_RUSH = Id.adapt("pickaxe/ore_rush");
   public static final Id KERNEL_DROP_SHAFT = Id.adapt("pickaxe/drop_shaft");
 
-  private static final MotionAbility SEAM_LEAP = AxeKernels.pull(BIND_SEAM_LEAP);
-  private static final MotionAbility ORE_RUSH = AxeKernels.sprintBurst(BIND_ORE_RUSH);
+  private static final MotionAbility ORE_RUSH = AxeKernels.sprintBurst();
   private static final MotionAbility DROP_SHAFT = AxeKernels.cushion();
 
   private PickaxesDeclarations() {
   }
-
-  /** Key bindings; each follows a vanilla action or a default key until the player rebinds it. */
-  public static final class Bindings {
-    public static final Binding SEAM_LEAP = Binding.builder(BIND_SEAM_LEAP, VanillaAction.USE).category(SKILL)
-        .owner(BindingOwners.pair("pickaxe", "agility", AbilitySlot.THIRD)).build();
-    public static final Binding ORE_RUSH = Binding.builder(BIND_ORE_RUSH, VanillaAction.SPRINT).category(SKILL)
-        .owner(BindingOwners.pair("pickaxe", "agility", AbilitySlot.SECOND)).build();
-    public static final Binding CHISEL = Binding.builder(coded("chisel"), VanillaAction.USE).category(SKILL)
-        .owner(coded("chisel"))
-        .owner(BindingOwners.pair("pickaxe", "ranged", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "axes", AbilitySlot.FIRST))
-        .owner(BindingOwners.pair("pickaxe", "discovery", AbilitySlot.THIRD))
-        .owner(BindingOwners.pair("pickaxe", "golemancy", AbilitySlot.SECOND))
-        .build();
-    public static final Binding QUARRY_SENSE = Binding.builder(Id.adapt("pickaxe/quarry_sense"), VanillaAction.USE)
-        .category(SKILL)
-        .owner(Id.adapt("pickaxe/quarry_sense"))
-        .owner(BindingOwners.pair("pickaxe", "chronos", AbilitySlot.THIRD))
-        .owner(BindingOwners.pair("pickaxe", "herbalism", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "seaborne", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "discovery", AbilitySlot.FIRST))
-        .build();
-    public static final Binding MINING_STANCE = Binding.builder(Id.adapt("pickaxe/mining_stance"), VanillaAction.SNEAK)
-        .category(SKILL).gesture(Gesture.HOLD)
-        .owner(Id.adapt("pickaxe/veinminer"))
-        .owner(Id.adapt("pickaxe/tunnel_bore"))
-        .owner(Id.adapt("pickaxe/silk_spawner"))
-        .owner(Id.adapt("pickaxe/upgrade/motherlode"))
-        .owner(BindingOwners.pair("pickaxe", "architect", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "excavation", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "axes", AbilitySlot.SECOND))
-        .owner(BindingOwners.pair("pickaxe", "herbalism", AbilitySlot.THIRD))
-        .owner(BindingOwners.pair("pickaxe", "nether", AbilitySlot.FIRST))
-        .owner(BindingOwners.pair("pickaxe", "enchanting", AbilitySlot.FIRST))
-        .build();
-
-    private Bindings() {
-    }
-  }
-
 
   /** A cue of this skill drawn by a coded renderer. */
   private static Id coded(String name) {
@@ -219,12 +170,6 @@ public final class PickaxesDeclarations {
       declared.add(cue);
     }
 
-    for (Binding binding : List.of(Bindings.SEAM_LEAP, Bindings.ORE_RUSH, Bindings.CHISEL,
-        Bindings.QUARRY_SENSE, Bindings.MINING_STANCE)) {
-      declarations.binding(binding);
-    }
-
-    declarations.motion(KERNEL_SEAM_LEAP, SEAM_LEAP);
     declarations.motion(KERNEL_ORE_RUSH, ORE_RUSH);
     declarations.motion(KERNEL_DROP_SHAFT, DROP_SHAFT);
 

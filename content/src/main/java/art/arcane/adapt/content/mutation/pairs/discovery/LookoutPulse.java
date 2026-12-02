@@ -4,7 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -32,7 +31,6 @@ import java.util.List;
  * marks more than one structure.
  */
 public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final Id LINE_BLOCK = Id.minecraft("yellow_stained_glass");
   private static final Rgb LINE_COLOR = new Rgb(255, 200, 60);
@@ -59,11 +57,6 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
       return;
     }
     fire(player, null, player.location(), false);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -118,7 +111,6 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
 
   @Override
   public void unregister() {
-    pulseHook.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }

@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.motion.ImpulseSpec;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -18,14 +17,10 @@ import java.util.List;
 
 /** Excavation's predicted movement kernels and the pure orderings its waves use. */
 public final class ExcavationMotion {
-  public static final Id BURROW_BINDING = Id.adapt("excavation/burrow");
-  public static final Id EARTH_MOVER_BINDING = Id.adapt("excavation/earth_mover");
-  public static final Id SHAFT_SPRING_BINDING = Id.adapt("excavation/shaft_spring");
   public static final Id ENDER_RISE_BINDING = Id.adapt("excavation/ender_rise");
 
   public static final Id BURROW_DESCENT = Id.adapt("excavation/burrow_descent");
   public static final Id SHAFT_SPRING = Id.adapt("excavation/shaft_spring");
-  public static final Id GROUND_HEAVE = Id.adapt("excavation/ground_heave");
   public static final Id DIGGING_STRIDE = Id.adapt("excavation/digging_stride");
   public static final Id DIVE_BURROW = Id.adapt("excavation/dive_burrow");
   public static final Id ENDER_RISE = Id.adapt("excavation/ender_rise");
@@ -57,17 +52,13 @@ public final class ExcavationMotion {
                                               MotionTuning tuning) -> {
     MotionState aged = state.aged();
     if (aged.charges() <= 0 || MotionKernels.takeoffRise(body) < 0.0D
-        || !(input.pressed(VanillaAction.JUMP) || input.pressed(SHAFT_SPRING_BINDING))) {
+        || !input.pressed(VanillaAction.JUMP)) {
       return MotionResult.pass(aged);
     }
     double lift = launchSpeed(tuning.scalar("height", 3D));
     Vec3 velocity = body.velocity().withY(lift);
     return MotionResult.act(aged, velocity).spending(1);
   };
-
-  /** Earth Mover at the player's feet launches them up and along the look. */
-  public static final MotionAbility HEAVE = MotionKernels.impulseOnInput(
-      new ImpulseSpec(EARTH_MOVER_BINDING, 0.9D, 0.75D, ImpulseSpec.Where.GROUND, 40, 1, null));
 
   /** A sprint dig keeps the run: one charged burst along the horizontal look. */
   public static final MotionAbility STRIDE = (MotionBody body, MotionInput input, MotionState state,

@@ -23,6 +23,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -60,6 +62,16 @@ public class BloodBond extends SkillUpgrade<BloodBond.Config> {
     statLore(v, Format.pc(getSharePercent(level), 0), 1);
     statLore(v, Format.pc(getInterceptChance(level), 0), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getSaveCooldownMillis(level), 1), 3);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    lastStand.reshow(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    lastStand.reshow(e.player());
   }
 
   @Handle(priority = EventPriority.LOWEST)

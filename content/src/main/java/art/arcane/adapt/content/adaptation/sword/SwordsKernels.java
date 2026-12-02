@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -30,14 +31,13 @@ public final class SwordsKernels {
   }
 
   /**
-   * A sprinting attack lunge: on a press of {@code trigger} while sprinting, adds {@code speed} along the horizontal
-   * look and {@code lift} upward to the body's velocity.
+   * A sprinting attack lunge: on a press of Attack while sprinting, adds {@code speed} along the horizontal look and
+   * {@code lift} upward to the body's velocity.
    */
-  public static MotionAbility lunge(Id trigger, double speed, double lift, int cooldownTicks, @Nullable Id cue) {
-    Objects.requireNonNull(trigger, "trigger");
+  public static MotionAbility lunge(double speed, double lift, int cooldownTicks, @Nullable Id cue) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      if (!input.pressed(trigger) || !body.sprinting() || aged.cooldownTicks() > 0
+      if (!input.pressed(VanillaAction.ATTACK) || !body.sprinting() || aged.cooldownTicks() > 0
           || (tuning.scalar(AIRBORNE, 0D) >= 1D && body.onGround())) {
         return MotionResult.pass(aged);
       }

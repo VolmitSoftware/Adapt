@@ -278,8 +278,8 @@ public final class AxesCues {
             }
         });
         cues.cue("hatchet_rope", 1, (CueKit k) -> {
-            Vec3 axe = k.at(k.number("x", 0.0D), k.number("y", 0.0D), k.number("z", 0.0D));
             Vec3 hand = k.at(0.0D, 1.2D, 0.0D);
+            Vec3 axe = k.vector("axe", hand);
             double sag = Math.min(1.0D, hand.subtract(axe).lengthSquared() / 64.0D) * 0.6D;
             int points = 10;
             for (int index = 0; index <= points; index++) {

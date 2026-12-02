@@ -18,6 +18,8 @@ final class OverseerFeedback {
   private static final float CHIME_VOLUME = 0.8F;
   private static final float CYCLE_VOLUME = 0.4F;
   private static final float CYCLE_PITCH = 1.6F;
+  private static final float REFUSED_VOLUME = 0.3F;
+  private static final float REFUSED_PITCH = 0.6F;
   private static final double PULSE_RADIUS = 0.8D;
   private static final int PULSE_POINTS = 12;
   private static final double PULSE_LIFT = 0.5D;
@@ -27,6 +29,10 @@ final class OverseerFeedback {
 
   static void cycled(Adaptation<?> source, PlayerRef owner) {
     Fx.now(source, owner, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).only(owner).sound(Sounds.UI_BUTTON_CLICK, CYCLE_VOLUME, CYCLE_PITCH);
+  }
+
+  static void refused(Adaptation<?> source, PlayerRef owner) {
+    Fx.now(source, owner, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).only(owner).sound(Sounds.UI_BUTTON_CLICK, REFUSED_VOLUME, REFUSED_PITCH);
   }
 
   static void sent(Adaptation<?> source, PlayerRef owner, GolemSignal signal) {

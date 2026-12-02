@@ -2,10 +2,10 @@ package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
+import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +17,12 @@ class GuardKernelsTest {
 
   @Test
   void bashArmsInSprintJumpAndLungesOnLanding() {
-    MotionAbility bash = GuardKernels.bashLunge(BlockingDeclarations.BIND_BASH);
+    MotionAbility bash = GuardKernels.bashLunge();
     FakeMotion.Body body = FakeMotion.body();
     body.onGround = false;
     body.sprinting = true;
     FakeMotion.Input input = FakeMotion.input();
-    input.bindingsPressed.add(BlockingDeclarations.BIND_BASH);
+    input.pressed.add(VanillaAction.ATTACK);
     input.look = new Vec3(1.0D, -0.5D, 0.0D);
 
     MotionResult armed = bash.step(body, input, MotionState.IDLE, TUNING);
@@ -40,8 +40,8 @@ class GuardKernelsTest {
   }
 
   @Test
-  void bashNeedsTheKeyAndASprint() {
-    MotionAbility bash = GuardKernels.bashLunge(BlockingDeclarations.BIND_BASH);
+  void bashNeedsAnAttackAndASprint() {
+    MotionAbility bash = GuardKernels.bashLunge();
     FakeMotion.Body body = FakeMotion.body();
     body.onGround = false;
     MotionResult walking = bash.step(body, FakeMotion.input(), MotionState.IDLE, TUNING);
@@ -50,7 +50,7 @@ class GuardKernelsTest {
 
   @Test
   void lungeFadesOutAndReturnsToIdle() {
-    MotionAbility bash = GuardKernels.bashLunge(BlockingDeclarations.BIND_BASH);
+    MotionAbility bash = GuardKernels.bashLunge();
     FakeMotion.Body body = FakeMotion.body();
     MotionState state = new MotionState(0, 20, GuardKernels.LUNGING, 0, new Vec3(0.0D, 0.0D, 1.0D));
     double last = Double.MAX_VALUE;
@@ -63,6 +63,44 @@ class GuardKernelsTest {
     MotionResult done = bash.step(body, FakeMotion.input(), state, TUNING);
     assertThat(done.acted()).isFalse();
     assertThat(done.state().phase()).isEqualTo(GuardKernels.IDLE);
+  }
+
+  @Test
+  void wingJumpReportsAJumpInTheAirButNotATakeoff() {
+    MotionAbility wings = GuardKernels.wingJump();
+    FakeMotion.Body body = FakeMotion.body();
+    FakeMotion.Input jump = FakeMotion.input();
+    jump.pressed.add(VanillaAction.JUMP);
+    MotionResult takeoff = wings.step(body, jump, MotionState.IDLE, TUNING);
+
+    body.onGround = false;
+    body.velocity = new Vec3(0.1D, -0.4D, 0.0D);
+    MotionResult offLedge = wings.step(body, jump, MotionState.IDLE, TUNING);
+    MotionState state = offLedge.state();
+    for (int tick = 0; tick < GuardKernels.AIRBORNE_TICKS; tick++) {
+      state = wings.step(body, FakeMotion.input(), state, TUNING).state();
+    }
+    MotionResult pressed = wings.step(body, jump, state, TUNING);
+
+    assertThat(takeoff.acted()).isFalse();
+    assertThat(offLedge.acted()).isFalse();
+    assertThat(pressed.acted()).isTrue();
+    assertThat(pressed.velocity()).isEqualTo(body.velocity);
+    assertThat(wings.step(body, jump, pressed.state(), TUNING).acted()).isFalse();
+  }
+
+  @Test
+  void wingJumpIgnoresASwimmingJump() {
+    MotionAbility wings = GuardKernels.wingJump();
+    FakeMotion.Body body = FakeMotion.body();
+    body.onGround = false;
+    body.velocity = new Vec3(0.0D, -0.1D, 0.0D);
+    body.fluid = MotionBody.Fluid.WATER;
+    FakeMotion.Input jump = FakeMotion.input();
+    jump.pressed.add(VanillaAction.JUMP);
+    MotionState state = new MotionState(0, 0, GuardKernels.ARMED, 10, Vec3.ZERO);
+
+    assertThat(wings.step(body, jump, state, TUNING).acted()).isFalse();
   }
 
   @Test

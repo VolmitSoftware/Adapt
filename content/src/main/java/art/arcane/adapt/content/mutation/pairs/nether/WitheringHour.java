@@ -94,7 +94,7 @@ public final class WitheringHour extends PairAbility<WitheringHour.Config> {
         .lifetimeTicks(ticks)
         .owner(thrower)
         .tickScale(getConfig().fieldTickScale)
-        .args(FxArgs.builder().id("look", NetherDeclarations.Cues.WITHERING_HOUR).build())
+        .args(FxArgs.builder().id("look", NetherDeclarations.Cues.WITHERING_HOUR).integer("ticks", ticks).build())
         .onEnter((Field field, EntityRef entered) -> {
           if (entered.has(EntityTrait.ARROW)) {
             TimePort.current().scale(entered, 0D, ticks);

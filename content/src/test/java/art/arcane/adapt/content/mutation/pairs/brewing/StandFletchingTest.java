@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -68,6 +69,21 @@ class StandFletchingTest {
     click(stand, 32);
 
     assertThat(bench.count(Id.minecraft("tipped_arrow"))).isEqualTo(16);
+  }
+
+  @Test
+  void theSneakClickTipsWhereBindingsReachTheServer() {
+    FakeBindings.install();
+    try {
+      bench.ability("brewing", "ranged", AbilitySlot.FIRST, 1);
+      BlockRef stand = stand();
+
+      click(stand, 20);
+
+      assertThat(bench.count(Id.minecraft("tipped_arrow"))).isEqualTo(8);
+    } finally {
+      FakeBindings.uninstall();
+    }
   }
 
   @Test

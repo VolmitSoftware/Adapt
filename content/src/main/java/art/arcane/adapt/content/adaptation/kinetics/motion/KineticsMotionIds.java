@@ -14,9 +14,6 @@ public final class KineticsMotionIds {
   public static final Id KERNEL_LUNGE = Id.adapt("kinetics/lunge");
   public static final Id KERNEL_CHARGE_REPORT = Id.adapt("kinetics/charge_report");
 
-  public static final Id BIND_MOON_JUMP = Id.adapt("kinetics/moon_jump");
-  public static final Id BIND_SKATE_BRAKE = Id.adapt("kinetics/skate_brake");
-
   public static final Id CUE_MOON_HOP = Id.adapt("kinetics/moon_hop");
   public static final Id CUE_BOUNCE = Id.adapt("kinetics/bounce");
   public static final Id CUE_CUSHION = Id.adapt("kinetics/cushion");
@@ -40,6 +37,7 @@ public final class KineticsMotionIds {
   public static final Id CUE_MOMENTUM_BANK = Id.adapt("kinetics/momentum_bank");
   public static final Id CUE_IMPACT = Id.adapt("kinetics/impact");
   public static final Id CUE_GLINT = Id.adapt("kinetics/glint");
+  public static final Id CUE_RIPOSTE = Id.adapt("kinetics/riposte");
   public static final Id CUE_MOUNT_SURGE = Id.adapt("kinetics/mount_surge");
 
   public static final Id LAYER_SHRED = LayerLook.declare(Id.adapt("kinetics/shred"), LayerLook.crack(LayerLook.Anchor.CHEST));

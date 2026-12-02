@@ -33,13 +33,11 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
@@ -52,8 +50,6 @@ import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeRules;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeWeavingPolicy;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -64,7 +60,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockHit;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -72,7 +68,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> implements NodeWeavingPolicy {
-  private Subscription weaveKey = Subscription.NONE;
 
   public static final Id ID = Id.adapt("golem/node_weaving");
   static final String BLANK_NODE_RECIPE = "golemancy-blank-node";
@@ -100,7 +95,6 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
 
   @Override
   public void unregister() {
-    weaveKey.cancel();
     NodeBehaviors.unregister(NodeType.DEPOSIT, deposits);
     GolemancyRuntime.clearNodeWeaving(this);
     super.unregister();
@@ -108,7 +102,6 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
 
   @Override
   protected void onRuntimeActivated() {
-    weaveKey = BindingRoute.on(this, GolemancyDeclarations.NODE_WEAVING, this::pressed);
     NodeBehaviors.register(NodeType.DEPOSIT, deposits);
   }
 
@@ -180,8 +173,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef anchor = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || anchor == null || !player.isSneaking() || onPlinth(anchor)
-        || !BindingRoute.vanilla(player, GolemancyDeclarations.NODE_WEAVING)) {
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || anchor == null || !player.isSneaking() || onPlinth(anchor)) {
       return;
     }
     if (e.hand() != Hand.MAIN_HAND) {
@@ -197,15 +189,6 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
     }
     e.setCancelled(true);
     place(player, anchor, face, type.get());
-  }
-
-  private void pressed(PlayerRef player) {
-    BlockHit hit = Aim.block(player);
-    Optional<NodeType> type = GolemItems.nodeTypeOf(player.inventory().mainHand());
-    if (hit != null && type.isPresent() && !onPlinth(hit.block()) && NodeRecord.isNodeFace(hit.face())
-        && getActiveLevel(player) > 0) {
-      place(player, hit.block(), hit.face(), type.get());
-    }
   }
 
   static int nodeCap(Config config, int level) {
@@ -239,7 +222,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
     Loc at = anchor.location().add(0.5D + face.dx() * FEEDBACK_FACE_DISTANCE,
         0.5D + face.dy() * FEEDBACK_FACE_DISTANCE, 0.5D + face.dz() * FEEDBACK_FACE_DISTANCE);
     rewardFirstNode(player, type, at);
-    AdaptApi.scheduler().runEntity(player, () -> confirmPlacement(player, at, type));
+    AdaptApi.scheduler().runEntity(player, () -> confirmPlacement(player, at, face, type));
   }
 
   void rewardFirstNode(PlayerRef player, NodeType type, Loc at) {
@@ -259,8 +242,9 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
     return GolemancyRuntime.plinths().map(plinths -> plinths.isPlinthBlock(block)).orElse(false);
   }
 
-  private void confirmPlacement(PlayerRef player, Loc at, NodeType type) {
-    cue(at, new FxCue(Id.adapt("golemancy/node_place"), FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+  private void confirmPlacement(PlayerRef player, Loc at, BlockFace face, NodeType type) {
+    cue(at, new FxCue(Id.adapt("golemancy/node_place"), FxArgs.builder()
+            .vector("normal", new Vec3(face.dx(), face.dy(), face.dz())).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter
             .burst(Particles.END_ROD, 8, 0.2D)
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.4F));

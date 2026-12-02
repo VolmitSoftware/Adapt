@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -42,7 +41,6 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -66,7 +64,6 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
   public static final Id ID = Id.adapt("pickaxe/chisel");
-  private Subscription chiselKey = Subscription.NONE;
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final Id MENDING = Id.minecraft("mending");
 
@@ -86,8 +83,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, PickaxePreferences.REQUIRE_SNEAK, PickaxePreferences.RESERVE),
-        PickaxePreferences.REQUIRE_SNEAK);
+    return List.of(CommonPreferences.ENABLED, PickaxePreferences.REQUIRE_SNEAK, PickaxePreferences.RESERVE);
   }
 
   @Override
@@ -112,28 +108,6 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     return (int) (getConfig().damagePerBlockBase + (getConfig().damageFactorInverseMultiplier * ((1D - levelPercent))));
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    chiselKey = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef p) -> pressed(p));
-  }
-
-  @Override
-  public void unregister() {
-    chiselKey.cancel();
-    chiselKey = Subscription.NONE;
-    super.unregister();
-  }
-
-  private void pressed(PlayerRef p) {
-    if (!p.isOnline() || !ready(p)) {
-      return;
-    }
-    BlockRef target = p.targetBlock(5);
-    if (target != null) {
-      chisel(p, target);
-    }
-  }
-
   private boolean ready(PlayerRef p) {
     if (!ItemKinds.isPickaxe(p.inventory().mainHand()) || !hasActiveAdaptation(p)
         || !preference(p, PickaxePreferences.RESERVE).permits(p.inventory().mainHand(), getDamagePerBlock(getLevelPercent(p)))) {
@@ -146,9 +120,6 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL)) {
-      return;
-    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;
@@ -163,7 +134,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     }
 
     PlayerRef p = e.player();
-    if ((BindingRoute.inputOn(this, p, PickaxePreferences.REQUIRE_SNEAK) && !p.isSneaking()) || !ready(p)) {
+    if ((preference(p, PickaxePreferences.REQUIRE_SNEAK) == CommonPreferences.Toggle.ON && !p.isSneaking()) || !ready(p)) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {

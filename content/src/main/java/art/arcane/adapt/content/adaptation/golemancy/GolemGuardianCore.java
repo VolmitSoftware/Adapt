@@ -339,7 +339,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     }
     stances.put(golem.uuid(), now);
     double yaw = Math.toDegrees(Math.atan2(threat.location().z() - golem.location().z(), threat.location().x() - golem.location().x()));
-    cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).build()), FxPriority.COMBAT,
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).number("height", golem.height()).build()), FxPriority.COMBAT,
         FxKind.AESTHETIC, null, (FxEmitter ignored) -> {
         });
   }

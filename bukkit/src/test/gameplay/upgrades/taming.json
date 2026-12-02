@@ -20,7 +20,7 @@
       "class": "BloodBond",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/upgraded/BloodBond.java",
       "fuses": ["adapt:tame/shared_pain", "adapt:tame/guardian_instinct", "adapt:tame/last_breath"],
-      "triggers": ["EntityDamageEvent", "EntityDamageByEntityEvent"]
+      "triggers": ["EntityDamageEvent", "EntityDamageByEntityEvent", "PlayerChangedWorldEvent", "PlayerJoinEvent"]
     }
   ]
 }

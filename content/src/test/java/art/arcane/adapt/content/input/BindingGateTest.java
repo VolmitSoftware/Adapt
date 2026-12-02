@@ -1,17 +1,22 @@
 package art.arcane.adapt.content.input;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.mutation.pairs.pickaxe.ChiselShot;
 import art.arcane.adapt.content.mutation.pairs.pickaxe.StoneSplinters;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +30,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** A binding press runs an ability only for a player who may use that ability now. */
 class BindingGateTest {
+  private static final Binding GATE = Binding.builder(Id.adapt("pickaxe/gate_test"), VanillaAction.USE)
+      .category(Id.adapt("pickaxe")).owner(PickaxeChisel.ID)
+      .owner(Signature.id(new MutationSlot(new SkillPair(Id.adapt("pickaxe"), Id.adapt("ranged")), AbilitySlot.SECOND)))
+      .build();
+
   @TempDir
   Path data;
 
@@ -35,7 +45,7 @@ class BindingGateTest {
   @BeforeEach
   void start() {
     keys = FakeBindings.install();
-    keys.rebind(PickaxesDeclarations.Bindings.CHISEL);
+    keys.rebind(GATE);
     bench = new SignatureBench(data, List.of(SkillPickaxes.class, SkillRanged.class));
   }
 
@@ -48,7 +58,7 @@ class BindingGateTest {
   @Test
   void anUnlearnedAdaptationIgnoresItsKeyAndALearnedOneFires() {
     PickaxeChisel chisel = chisel();
-    Subscription key = BindingRoute.on(chisel, PickaxesDeclarations.Bindings.CHISEL, this::count);
+    Subscription key = BindingRoute.on(chisel, GATE, this::count);
 
     press();
     assertThat(fired).hasValue(0);
@@ -63,7 +73,7 @@ class BindingGateTest {
   void aMutationAbilityFiresOnlyOnceItsSlotIsLearned() {
     bench.kit.mutate("pickaxe", "ranged");
     ChiselShot shot = bench.handler("pickaxe", "ranged", AbilitySlot.SECOND, ChiselShot.class);
-    Subscription key = BindingRoute.on(shot, PickaxesDeclarations.Bindings.CHISEL, this::count);
+    Subscription key = BindingRoute.on(shot, GATE, this::count);
 
     press();
     assertThat(fired).hasValue(0);
@@ -78,7 +88,7 @@ class BindingGateTest {
   void aSignatureFiresOnlyWithItsOwnSlot() {
     bench.ability("pickaxe", "ranged", AbilitySlot.SECOND, 1);
     StoneSplinters first = bench.handler("pickaxe", "ranged", AbilitySlot.FIRST, StoneSplinters.class);
-    Subscription key = BindingRoute.on(first, PickaxesDeclarations.Bindings.CHISEL, this::count);
+    Subscription key = BindingRoute.on(first, GATE, this::count);
 
     press();
 
@@ -88,7 +98,7 @@ class BindingGateTest {
 
   @Test
   void aSharedListenerNeedsOneOfTheBindingsOwners() {
-    Subscription key = BindingRoute.on(PickaxesDeclarations.Bindings.CHISEL, this::count);
+    Subscription key = BindingRoute.on(GATE, this::count);
 
     press();
     assertThat(fired).hasValue(0);
@@ -103,7 +113,7 @@ class BindingGateTest {
   void aHoldStartsAndEndsOnlyForAPermittedPress() {
     PickaxeChisel chisel = chisel();
     AtomicInteger ended = new AtomicInteger();
-    Subscription key = BindingRoute.hold(chisel, PickaxesDeclarations.Bindings.CHISEL, this::count,
+    Subscription key = BindingRoute.hold(chisel, GATE, this::count,
         (PlayerRef player) -> ended.incrementAndGet());
 
     press();
@@ -148,9 +158,9 @@ class BindingGateTest {
   }
 
   private void press() {
-    keys.press(bench.player, PickaxesDeclarations.Bindings.CHISEL);
+    keys.press(bench.player, GATE);
     bench.advance(2);
-    keys.release(bench.player, PickaxesDeclarations.Bindings.CHISEL);
+    keys.release(bench.player, GATE);
     bench.advance(1);
   }
 

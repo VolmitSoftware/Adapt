@@ -5,7 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,7 +12,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -33,7 +31,6 @@ import art.arcane.adapt.platform.value.Vec3;
  * arrow toward the structure and leaves a long marker line pointing at it.
  */
 public final class PulseFlare extends PairAbility<PulseFlare.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final Id ARROW = Id.minecraft("arrow");
   private static final Id LINE_BLOCK = Id.minecraft("red_stained_glass");
@@ -76,16 +73,6 @@ public final class PulseFlare extends PairAbility<PulseFlare.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    Subscription before = DiscoveryCartographerPulse.PRESSES.before(this, this::beforePulse);
-    Subscription after = DiscoveryCartographerPulse.PRESSES.after(this, this::afterPulse);
-    pulseHook = () -> {
-      before.cancel();
-      after.cancel();
-    };
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     pulses.forget(e.player().uuid());
@@ -122,7 +109,6 @@ public final class PulseFlare extends PairAbility<PulseFlare.Config> {
 
   @Override
   public void unregister() {
-    pulseHook.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }

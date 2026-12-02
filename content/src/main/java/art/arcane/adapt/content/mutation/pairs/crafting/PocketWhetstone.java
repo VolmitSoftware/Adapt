@@ -3,10 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -38,7 +35,6 @@ import art.arcane.adapt.content.skill.SwordsDeclarations;
  */
 public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
-  private Subscription honeKey = Subscription.NONE;
 
   public PocketWhetstone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
@@ -49,30 +45,18 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    honeKey = BindingRoute.on(this, CraftingDeclarations.BIND_POCKET_WHETSTONE, (PlayerRef p) -> hone(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    honeKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick()
-        || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_POCKET_WHETSTONE)) {
+    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick()) {
       return;
     }
-    if (hone(e.player(), true)) {
+    if (hone(e.player())) {
       e.setCancelled(true);
     }
   }
 
-  private boolean hone(PlayerRef player, boolean gesture) {
-    if ((gesture && !player.isSneaking()) || !player.inventory().mainHand().type().path().endsWith("_sword")
+  private boolean hone(PlayerRef player) {
+    if (!player.isSneaking() || !player.inventory().mainHand().type().path().endsWith("_sword")
         || !GRINDSTONE.equals(player.inventory().offHand().type()) || getActiveLevel(player) <= 0) {
       return false;
     }

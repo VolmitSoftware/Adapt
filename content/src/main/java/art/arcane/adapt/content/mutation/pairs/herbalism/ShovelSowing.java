@@ -11,18 +11,14 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,7 +28,6 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,8 +38,6 @@ import java.util.Set;
  * your hotbar, which pays the durability, and plants the seeds.
  */
 public final class ShovelSowing extends PairAbility<ShovelSowing.Config> {
-  private Subscription sowHook = Subscription.NONE;
-
   private static final Set<Id> TILLABLE = Set.of(Id.minecraft("dirt"), Id.minecraft("grass_block"),
       Id.minecraft("coarse_dirt"), Id.minecraft("rooted_dirt"));
   private static final Id FARMLAND = Id.minecraft("farmland");
@@ -60,26 +53,12 @@ public final class ShovelSowing extends PairAbility<ShovelSowing.Config> {
     statLore(v, byLevel(getConfig().tilesByLevel, level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    sowHook = HerbalismSeedSower.PRESSES.takeover(this, (PlayerRef player) -> {
-      BlockHit hit = Aim.block(player);
-      return hit != null && sow(player, hit.block());
-    });
-  }
-
-  @Override
-  public void unregister() {
-    sowHook.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef clicked = e.clickedBlock();
     if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND && clicked != null
-        && player.isSneaking() && BindingRoute.vanilla(player, HerbalismDeclarations.SEED_SOWER) && sow(player, clicked)) {
+        && player.isSneaking() && sow(player, clicked)) {
       e.setCancelled(true);
     }
   }

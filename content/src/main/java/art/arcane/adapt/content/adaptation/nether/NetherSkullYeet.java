@@ -36,12 +36,10 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -70,7 +68,6 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
   private final NetherSkullToss toss = new NetherSkullToss(this)
       .sparing(() -> getConfig().isIgnorePassiveMobs())
       .onKill((PlayerRef thrower, LivingRef dead) -> withAdaptedPlayer(thrower, () -> skullKill(thrower, dead)));
-  private Subscription tossKey = Subscription.NONE;
 
   public NetherSkullYeet() {
     super(ID);
@@ -101,7 +98,7 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK), SNEAK);
+    return List.of(CommonPreferences.ENABLED, SNEAK);
   }
 
   @Override
@@ -118,34 +115,11 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     return cooldownSeconds(getConfig().getBaseCooldown(), getConfig().getLevelCooldown(), getLevel(p));
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    tossKey = BindingRoute.on(this, NetherDeclarations.Bindings.SKULL_TOSS, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    tossKey.cancel();
-    tossKey = Subscription.NONE;
-    super.unregister();
-  }
-
-  private void pressed(PlayerRef p) {
-    withAdaptedPlayer(p, () -> {
-      if (toss.press(p, getCooldownSeconds(p) * 1000L, 100)) {
-        addStat(p, "nether.skull-yeet.skulls-thrown", 1);
-      }
-    });
-  }
-
   @ReceiveCancelledEvents
   @Handle(ignoreCancelled = false)
   public void onRightClick(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, NetherDeclarations.Bindings.SKULL_TOSS)) {
-      return;
-    }
-    if (BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()) {
+    if (preferenceEnabled(p, SNEAK) && !p.isSneaking()) {
       return;
     }
     withAdaptedPlayer(p, () -> {

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -60,7 +61,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> {
   public static final Id ID = Id.adapt("golem/copper_frame");
@@ -240,15 +241,17 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     if (!GolemancyRules.unlocked(ownerLevel(handle), config.overdriveLevel) || !allowsOverdrive(handle.owner())) {
       return;
     }
-    AtomicBoolean claimed = new AtomicBoolean();
+    AtomicReference<CopperFrameRules.Overdrive> claimed = new AtomicReference<>();
     overdrives.compute(handle.id(), (id, current) -> {
       CopperFrameRules.Overdrive next = CopperFrameRules.overdrive(current, now, config.overdriveSeconds, config.overdriveCooldownSeconds);
-      claimed.set(next != null);
+      claimed.set(next);
       return next == null ? current : next;
     });
-    if (claimed.get()) {
+    CopperFrameRules.Overdrive started = claimed.get();
+    if (started != null) {
       boost(golem, overdriveSeconds(config) * TICKS_PER_SECOND);
       GolemLoans.landed(this, handle.owner());
+      HudStatus.cooldown(handle.owner(), this, now, started.readyAt() - now);
     }
   }
 

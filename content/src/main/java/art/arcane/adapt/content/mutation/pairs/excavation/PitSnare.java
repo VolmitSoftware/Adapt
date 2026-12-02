@@ -20,6 +20,7 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,6 +45,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * cell a few times a second until it springs or closes.
  */
 public final class PitSnare extends PairAbility<PitSnare.Config> {
+  private static final Id GLOWING = Id.minecraft("glowing");
   private static final Rgb BLOOD = new Rgb(170, 20, 20);
   private final Map<UUID, AtomicInteger> open = new ConcurrentHashMap<>();
 
@@ -89,8 +91,7 @@ public final class PitSnare extends PairAbility<PitSnare.Config> {
           ChronosRoot.root(caught, hold, 6);
         }
         if (!ExcavationFidelity.outline(getId().toString(), player, caught, BLOOD, getConfig().trailTicks)) {
-          caught.setGlowing(true);
-          AdaptApi.scheduler().runEntity(caught, () -> caught.setGlowing(false), getConfig().trailTicks);
+          caught.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0).withParticles(false));
         }
         spring(pit, hold);
         ExcavationFidelity.cue(this, pit.center(), "pit_snare", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,

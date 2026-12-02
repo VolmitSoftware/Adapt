@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.adaptation.seaborrne.upgraded;
 
-import art.arcane.adapt.content.input.FakeBindings;
-import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -26,19 +24,17 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Maelstrom's surge on a client that reports its binding. */
-class MaelstromSurgeKeyTest {
+/** Maelstrom's surge rides the trident swing. */
+class MaelstromSurgeTest {
   @TempDir
   Path data;
 
   private TestPlatform platform;
   private FakePlayer player;
   private TestAdapt adapt;
-  private FakeBindings keys;
 
   @BeforeEach
   void start() {
-    keys = FakeBindings.install();
     platform = TestPlatform.builder(data).build();
     player = platform.player("Diver", 0.5D, 40D, 0.5D);
     adapt = TestAdapt.start(platform, List.of(SkillSeaborne.class, SkillSwords.class));
@@ -63,30 +59,19 @@ class MaelstromSurgeKeyTest {
   @AfterEach
   void stop() {
     adapt.close();
-    FakeBindings.uninstall();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
 
   @Test
-  void onTheAttackKeyTheSwingStillSurgesAndThePressAddsNothing() {
-    keys.press(player, SeaborneDeclarations.Bindings.MAELSTROM_SURGE);
-    platform.scheduler().advance(1);
-    assertThat(player.velocity()).isEqualTo(Vec3.ZERO);
-
+  void aTridentSwingUnderwaterSurges() {
     adapt.post(new PlayerAnimationEvent(player, PlayerAnimationEvent.Animation.ARM_SWING));
     assertThat(player.velocity().lengthSquared()).isGreaterThan(0D);
   }
 
   @Test
-  void reboundTheKeySurgesEvenFacingABlockAndTheSwingDoesNot() {
-    keys.rebind(SeaborneDeclarations.Bindings.MAELSTROM_SURGE);
+  void aSwingAtABlockInReachDoesNotSurge() {
     platform.world().set(0, 41, 3, "stone");
-
     adapt.post(new PlayerAnimationEvent(player, PlayerAnimationEvent.Animation.ARM_SWING));
     assertThat(player.velocity()).isEqualTo(Vec3.ZERO);
-
-    keys.press(player, SeaborneDeclarations.Bindings.MAELSTROM_SURGE);
-    platform.scheduler().advance(1);
-    assertThat(player.velocity().lengthSquared()).isGreaterThan(0D);
   }
 }

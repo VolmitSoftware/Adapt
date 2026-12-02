@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -19,7 +20,7 @@ final class KineticsPairCuesA {
         cues.cue("braced_recoil", 1, KineticsPairCuesA::bracedRecoil);
         cues.cue("bramble_grow", 11, KineticsPairCuesA::brambleGrow);
         cues.cue("bramble_wither", 1, KineticsPairCuesA::brambleWither);
-        cues.cue("brewed_burst", 1, KineticsPairCuesA::brewedBurst);
+        cues.cue("brewed_burst", 7, KineticsPairCuesA::brewedBurst);
         cues.cue("burning_lance", 1, KineticsPairCuesA::burningLance);
         cues.cue("carried_fall", 1, KineticsPairCuesA::carriedFall);
         cues.cue("charge_echo", 20, KineticsPairCuesA::chargeEcho);
@@ -27,18 +28,18 @@ final class KineticsPairCuesA {
         cues.cue("coil_unwind", 9, KineticsPairCuesA::coilUnwind);
         cues.cue("crater_smash", 1, KineticsPairCuesA::craterSmash);
         cues.cue("debt_tick", 1, KineticsPairCuesA::debtTick);
-        cues.cue("depth_charge", 12, KineticsPairCuesA::depthCharge);
+        cues.cue("depth_charge", 14, KineticsPairCuesA::depthCharge);
         cues.cue("depth_dive", 1, KineticsPairCuesA::depthDive);
         cues.cue("desperate_zone", 7, KineticsPairCuesA::desperateZone);
         cues.cue("driven_in", 6, KineticsPairCuesA::drivenIn);
         cues.cue("driven_shafts", 3, KineticsPairCuesA::drivenShafts);
-        cues.cue("fire_transfer", 1, KineticsPairCuesA::fireTransfer);
+        cues.cue("fire_transfer", 9, KineticsPairCuesA::fireTransfer);
         cues.cue("golem_anchor", 1, KineticsPairCuesA::golemAnchor);
         cues.cue("golem_charge", 1, KineticsPairCuesA::golemCharge);
         cues.cue("golem_land", 1, KineticsPairCuesA::golemLand);
         cues.cue("golem_launch", 1, KineticsPairCuesA::golemLaunch);
         cues.cue("guard_stack", 1, KineticsPairCuesA::guardStack);
-        cues.cue("hot_ripple", 7, KineticsPairCuesA::hotRipple);
+        cues.cue("hot_ripple", 9, KineticsPairCuesA::hotRipple);
         cues.cue("hunting_mark", 1, KineticsPairCuesA::huntingMark);
         cues.cue("kicked_dust", 40, KineticsPairCuesA::kickedDust);
         cues.cue("lance_drain", 10, KineticsPairCuesA::lanceDrain);
@@ -108,11 +109,35 @@ final class KineticsPairCuesA {
         }
     }
 
+    /**
+     * Brewed Impact: the potion winds out of the blow as a two-strand corkscrew along {@code direction}, up from the
+     * feet for a smash or through the target for a lance hit, and flicks open at its end.
+     */
     private static void brewedBurst(CueKit k) {
         Rgb tint = k.color("tint", new Rgb(150, 100, 220));
+        Vec3 given = k.vector("direction", Vec3.UP);
+        Vec3 axis = given.lengthSquared() > 1.0E-6D ? given.normalize() : Vec3.UP;
+        Vec3 first = CueKit.side(axis);
+        Vec3 second = axis.cross(first).normalize();
+        CueKit.Brush fume = k.dust(tint, 1.2F);
+        if (k.age() <= 5) {
+            int steps = k.count(3);
+            for (int strand = 0; strand < 2; strand++) {
+                for (int step = 0; step < steps; step++) {
+                    double t = (k.age() + (double) step / steps) / 6.0D;
+                    double angle = strand * Math.PI + Math.PI * 3.0D * t;
+                    double radius = 0.45D * (1.0D - 0.6D * t);
+                    Vec3 spoke = first.multiply(Math.cos(angle) * radius).add(second.multiply(Math.sin(angle) * radius));
+                    k.point(fume, k.anchor().add(axis.multiply(1.4D * t)).add(spoke), axis.multiply(0.02D));
+                }
+            }
+        }
         if (k.at(0)) {
-            k.sphere(k.dust(tint, 1.4F), k.anchor(), 0.2D, 20, 0.25D, false);
-            k.sound("minecraft:entity.splash_potion.break", 0.6D, 1.2D);
+            k.sound("minecraft:block.brewing_stand.brew", 0.5D, 1.5D);
+        }
+        if (k.at(6)) {
+            k.disc(fume, k.anchor().add(axis.multiply(1.4D)), axis, 0.15D, 8, 0.12D, 0.04D);
+            k.sound("minecraft:entity.splash_potion.break", 0.5D, 1.3D);
         }
     }
 
@@ -176,15 +201,32 @@ final class KineticsPairCuesA {
         }
     }
 
+    /**
+     * Depth Charge: three shock rings open one after another through the water at the diver's depth, each dragging a
+     * wall of bubbles, the blast point boils upward, and where the surface is near a crown of spray breaks on it.
+     */
     private static void depthCharge(CueKit k) {
         double radius = k.number("radius", 3.0D);
+        double surface = k.number("surface", -1.0D);
+        CueKit.Brush bubble = k.brush("bubble_stream", "minecraft:bubble");
         if (k.at(0)) {
             k.sound("minecraft:entity.generic.explode", 0.5D, 0.6D);
             k.sound("minecraft:block.bubble_column.upwards_inside", 0.8D, 0.8D);
         }
-        if (k.during(2, 12) && k.every(2)) {
-            double reach = radius * CueMotifs.easeOut(k.age() / 12.0D);
-            k.sphere(k.brush("minecraft:bubble_pop"), k.anchor(), reach, (int) Math.min(24, 8 + radius * 3), 0.0D, false);
+        if (k.age() <= 8 && k.every(4)) {
+            double reach = radius * (0.4D + 0.3D * (k.age() / 4));
+            int points = (int) Math.min(64.0D, 8.0D + reach * 18.0D);
+            k.ring(k.brush("tide_glint"), k.at(0.0D, 0.2D, 0.0D), reach, points, 0.0D, 0.0D);
+            k.ring(bubble, k.at(0.0D, 0.1D, 0.0D), reach, points / 2, 0.02D, 0.12D);
+        }
+        if (k.age() <= 6) {
+            k.cone(bubble, k.anchor(), Vec3.UP, 18.0D, 4, 0.15D, 0.4D);
+        }
+        if (surface >= 0.0D && k.at((int) Math.min(12.0D, 2.0D + surface * 1.5D))) {
+            Vec3 top = k.at(0.0D, surface + 0.05D, 0.0D);
+            k.ring(k.brush("tide_glint"), top, radius * 0.5D, (int) Math.min(48.0D, 8.0D + radius * 9.0D), 0.0D, 0.0D);
+            k.ring(k.brush("minecraft:splash"), top, radius * 0.3D, 14, 0.08D, 0.3D);
+            k.sound(Id.minecraft("entity.generic.splash"), top, 0.6D, 0.8D);
         }
     }
 
@@ -232,10 +274,43 @@ final class KineticsPairCuesA {
         }
     }
 
+    /**
+     * Burning Lance's fire transfer: embers and sparks run a low arc from the spear hand to the target over four ticks
+     * with a lick of flame at their head, then climb the target in a coil as it catches.
+     */
     private static void fireTransfer(CueKit k) {
+        Vec3 target = k.anchor();
+        Vec3 hand = target.add(offset(k, 0.0D));
+        Vec3 span = target.subtract(hand);
+        Vec3 through = span.lengthSquared() > 1.0E-6D ? span.normalize() : k.heading();
+        double bow = 0.35D * Math.min(1.0D, span.length() / 2.0D);
         if (k.at(0)) {
-            k.sphere(k.brush("minecraft:flame"), k.anchor(), 0.2D, 18, 0.18D, false);
             k.sound("minecraft:item.firecharge.use", 0.6D, 1.1D);
+        }
+        if (k.age() <= 3) {
+            int steps = k.count(6);
+            for (int step = 0; step < steps; step++) {
+                double t = (k.age() + (double) step / steps) / 4.0D;
+                Vec3 spot = hand.add(span.multiply(t)).add(0.0D, Math.sin(Math.PI * t) * bow, 0.0D);
+                k.point(k.brush("ember"), spot, new Vec3(k.gauss(0.01D), 0.02D, k.gauss(0.01D)));
+                k.point(k.brush("forge_spark"), spot, through.multiply(0.06D).add(k.gauss(0.02D), 0.04D, k.gauss(0.02D)));
+                if (step == steps - 1) {
+                    k.point(k.brush("minecraft:flame"), spot, Vec3.ZERO);
+                }
+            }
+        }
+        if (k.at(4)) {
+            k.cone(k.brush("forge_spark"), target, through.add(0.0D, 0.3D, 0.0D), 35.0D, 10, 0.15D, 0.35D);
+            k.sound("minecraft:entity.blaze.shoot", 0.3D, 1.5D);
+        }
+        if (k.during(4, 8)) {
+            double climb = (k.age() - 4) / 4.0D;
+            Vec3 foot = target.add(0.0D, -0.6D + climb, 0.0D);
+            k.spiral(k.brush("ember"), foot, Vec3.UP, 0.42D, 0.25D, 0.4D, 5, k.age() * 80.0D, 0.05D, 0.0D);
+            k.spiral(k.brush("forge_spark"), foot, Vec3.UP, 0.42D, 0.25D, 0.4D, 4, k.age() * 80.0D + 180.0D, 0.08D, 0.02D);
+            if (k.every(2)) {
+                k.spiral(k.brush("minecraft:flame"), foot, Vec3.UP, 0.42D, 0.25D, 0.4D, 1, k.age() * 80.0D + 90.0D, 0.03D, 0.0D);
+            }
         }
     }
 
@@ -276,12 +351,28 @@ final class KineticsPairCuesA {
         }
     }
 
+    /**
+     * Hot Landing: the slam scorches a star into the floor, then a thin front of skipping sparks runs out along the
+     * ground to where the fire ring lights, a few flames riding its edge and embers rising behind it.
+     */
     private static void hotRipple(CueKit k) {
+        double radius = Math.max(1.0D, k.number("radius", 3.0D));
+        Vec3 floor = k.anchor();
         if (k.at(0)) {
-            k.cone(k.brush("minecraft:flame"), k.at(0.0D, -0.5D, 0.0D), Vec3.UP, 30.0D, 10, 0.05D, 0.15D);
+            CueMotifs.star(k, k.dust(SCORCH, 1.5F), floor.add(0.0D, -0.07D, 0.0D), Vec3.UP, 7, Math.min(radius, 1.6D), 5);
             k.sound("minecraft:item.firecharge.use", 0.8D, 0.7D);
         }
-        if (k.at(6)) {
+        if (k.during(1, 8)) {
+            double reach = radius * CueMotifs.easeOut(k.age() / 8.0D);
+            int points = (int) Math.min(48.0D, 10.0D + reach * 8.0D);
+            k.ring(k.brush("forge_spark"), floor, reach, points, 0.1D, 0.1D);
+            k.ring(k.brush("ember"), floor, reach * 0.9D, points / 2, 0.0D, 0.04D);
+            if (k.every(2)) {
+                k.ring(k.brush("minecraft:flame"), floor, reach, 5, 0.0D, 0.02D);
+            }
+        }
+        if (k.at(8)) {
+            k.ring(k.brush("brimstone"), floor, radius, (int) Math.min(12.0D, 3.0D + radius * 1.5D), 0.0D, 0.03D);
             k.sound("minecraft:block.fire.ambient", 0.6D, 1.0D);
         }
     }

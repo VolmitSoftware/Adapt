@@ -10,14 +10,11 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
-import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
 import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -40,7 +37,6 @@ import java.util.List;
  * experience and breaks it into its materials, as Deconstruction would.
  */
 public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config> {
-  private Subscription appraiseHook = Subscription.NONE;
 
   static final DataKey<Byte> FOUND = DataKey.adapt("found_in_structure", DataCodecs.BYTE);
 
@@ -83,17 +79,6 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    appraiseHook = DiscoveryRelicAppraiser.PRESSES.before(this, (PlayerRef player) -> salvage(player, PressChain.PRESSED));
-  }
-
-  @Override
-  public void unregister() {
-    appraiseHook.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     if (RelicAppraisal.isAppraisalClick(e)) {
@@ -101,7 +86,7 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
     }
   }
 
-  private void salvage(PlayerRef player, Object context) {
+  private void salvage(PlayerRef player, PlayerInteractEvent context) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -117,16 +102,14 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
     CraftingDeconstruction deconstruction = PairAbility.owned(CraftingDeconstruction.ID, CraftingDeconstruction.class);
     PlayerRef player = use.player();
     ItemRef hand = player.inventory().mainHand();
-    if ((e == null && context(PressChain.Pressed.class) == null) || deconstruction == null) {
+    if (e == null || deconstruction == null) {
       return Outcome.MISSED;
     }
     List<ItemRef> offerings = deconstruction.getDeconstructionOfferings(hand);
     if (offerings.isEmpty()) {
       return Outcome.MISSED;
     }
-    if (e != null) {
-      e.setCancelled(true);
-    }
+    e.setCancelled(true);
     player.inventory().setMainHand(AdaptApi.platform().host().items().empty());
     double share = materialShare(use.level());
     for (ItemRef offering : offerings) {

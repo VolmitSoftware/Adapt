@@ -89,6 +89,24 @@ class DetectionHudTest {
     }
 
     @Test
+    void wedgeTowardACornerCoversEachPointOnce() {
+        for (double bearing = -180.0D; bearing < 180.0D; bearing += 5.0D) {
+            RecordingDraw draw = new RecordingDraw();
+            DetectionHud.wedge(draw, bearing, 1.0F);
+            int[] covered = new int[draw.width() * draw.height()];
+            for (String call : draw.calls()) {
+                String[] parts = call.split(" ")[1].split(",");
+                for (int y = Integer.parseInt(parts[1]); y < Integer.parseInt(parts[3]); y++) {
+                    for (int x = Integer.parseInt(parts[0]); x < Integer.parseInt(parts[2]); x++) {
+                        covered[y * draw.width() + x]++;
+                        assertEquals(1, covered[y * draw.width() + x], "bearing " + bearing + " at " + x + "," + y);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void eyeShutDrawsLidAndLashesAndOpenDrawsAnIris() {
         RecordingDraw shut = new RecordingDraw();
         DetectionHud.eye(shut, 100, 100, 0.0F, 1.0F);

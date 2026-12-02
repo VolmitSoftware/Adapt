@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -37,8 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * higher up. From level 2 each lands with a Windburst that throws the mobs around it.
  */
 public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
-  private Subscription waveHook = Subscription.NONE;
-
   private static final int MAX_TRACKED = 256;
   private final Launches launches = new Launches();
   private final Map<UUID, Fall> falling = new ConcurrentHashMap<>();
@@ -54,17 +51,6 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(byLevel(getConfig().fallMultiplierByLevel, level), 2), 1);
     statLore(v, level >= getConfig().burstLevel ? Format.f(getConfig().burstRadius, 1) : "0", 2);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveHook = launches.follow(this);
-  }
-
-  @Override
-  public void unregister() {
-    waveHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.motion.MotionKernels;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
@@ -85,8 +85,8 @@ class TragoulFidelityTest {
 
   @Test
   void flightResponsePushesEachJumpOffTheGroundAlongTheLook() {
-    MotionResult result = MotionKernels.impulseOnInput(TragOulDeclarations.flightResponse()).step(
-        new KernelBodies.Body(true), new KernelBodies.Input(TragOulDeclarations.BIND_FLIGHT_RESPONSE),
+    MotionResult result = TragOulDeclarations.flightResponse().step(
+        new KernelBodies.Body(true), new KernelBodies.Input(VanillaAction.JUMP),
         MotionState.IDLE, new MotionTuning(1, Map.of("speed", 0.6D)));
 
     assertThat(result.acted()).isTrue();

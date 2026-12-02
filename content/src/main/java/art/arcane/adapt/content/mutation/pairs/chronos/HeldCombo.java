@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,9 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -43,7 +40,6 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   private static final long REFRESH_TICKS = 4L;
   private static final String HUD_KEY = "held_combo";
   private final Map<UUID, Long> holds = new ConcurrentHashMap<>();
-  private Subscription bound = Subscription.NONE;
 
   public HeldCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_boots"));
@@ -54,21 +50,13 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
     statLore(v, Format.duration(byLevel(getConfig().heldMillisByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
-  }
-
-  @Override
-  public void unregister() {
-    bound.cancel();
-    super.unregister();
-  }
-
+  /**
+   * Runs last of the clock pairs, after Arrow Stop (LOW) and Rewound Throw (NORMAL), on a click neither took.
+   */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() != InteractAction.PHYSICAL && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
+    if (e.action() != InteractAction.PHYSICAL && e.action() != InteractAction.RIGHT_CLICK_BLOCK && !RecallKit.clickTaken(e)
         && player.isSneaking() && RecallKit.holdsClock(player)
         && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
@@ -78,12 +66,6 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     holds.remove(e.player().uuid());
-  }
-
-  private void bound(PlayerRef player) {
-    if (getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false);
-    }
   }
 
   @Override

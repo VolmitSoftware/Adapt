@@ -20,7 +20,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -76,7 +75,7 @@ public final class MoltenBore extends PairAbility<MoltenBore.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (BonusBreaks.isActive(player) || !stance(player) || !NETHER_STONE.contains(e.block().type())
+    if (BonusBreaks.isActive(player) || !player.isSneaking() || !NETHER_STONE.contains(e.block().type())
         || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
         || PickaxeSignals.active(PickaxeSignals.TUNNEL_BORE, player) == null) {
       return;
@@ -135,9 +134,5 @@ public final class MoltenBore extends PairAbility<MoltenBore.Config> {
     double masonSpeed = 0.5D;
     @ConfigDoc(value = "Level from which lava sources a bore opens cool to obsidian.", impact = "Lower values cool lava sooner.")
     int coolingLevel = 2;
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

@@ -19,7 +19,6 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -94,7 +93,6 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -175,7 +173,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private static final Id[] SHIELD_POOL = {Id.minecraft("shield")};
   private static final String PERMANENT = "∞";
   private static final long REROLL_GESTURE_MILLIS = 250L;
-  private static final double SERVANT_REACH = 5.0D;
+  private static final long ENTITY_CLICK_MILLIS = 250L;
+  private static final long REFUSE_MILLIS = 1000L;
+  private static final Map<UUID, Long> ENTITY_CLICKS = new ConcurrentHashMap<>();
   private static final int FOLLOW_UP_DELAY_TICKS = 11;
   private static final String ROLE_HEALTH = "role-health";
   private static final String ROLE_ATTACK = "role-attack";
@@ -199,8 +199,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private final Map<UUID, Threat> threats = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantThornsCooldowns = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantCurseCooldowns = new ConcurrentHashMap<>();
-  private Subscription raiseKey = Subscription.NONE;
   private final Map<UUID, Long> rerolls = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> refusals = new ConcurrentHashMap<>();
   private volatile PerkRefs perkRefs;
   private final ServiceRegistration minionKind = Minions.register(MINION_KIND);
 
@@ -287,30 +287,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + Text.key("adapt.tragoul.skeletal_servant.lore1").resolve());
-    statLore(v, getServantCap(level), 5);
+    statLore(v, getServantCap(level), 4);
     ServantLifetime lifetime = lifetime(level, getDurationTicks(level));
-    statLore(v, lifetime.permanent() ? PERMANENT : Format.duration(lifetime.ticks() * 50D, 1), 2);
+    statLore(v, lifetime.permanent() ? PERMANENT : Format.duration(lifetime.ticks() * 50D, 1), 1);
     if (lifetime.damageBonus() > 0D) {
-      statLore(v, Format.pc(lifetime.damageBonus(), 0), 6);
+      statLore(v, Format.pc(lifetime.damageBonus(), 0), 5);
     }
-    statLore(v, TextFormat.YELLOW, "* ", getBoneCost(level), 3);
-    statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 4);
+    statLore(v, TextFormat.YELLOW, "* ", getBoneCost(level), 2);
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 3);
     if (getConfig().healthCostEnabled && getConfig().healthCostPerMinion > 0) {
-      statLore(v, TextFormat.RED, "* ", Format.f(getConfig().healthCostPerMinion, 1), 7);
+      statLore(v, TextFormat.RED, "* ", Format.f(getConfig().healthCostPerMinion, 1), 6);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    raiseKey.cancel();
-    raiseKey = BindingRoute.on(this, TragOulDeclarations.BIND_RAISE, this::raisePressed);
   }
 
   @Override
   public void unregister() {
-    raiseKey.cancel();
-    raiseKey = Subscription.NONE;
     super.unregister();
     minionKind.withdraw();
   }
@@ -387,6 +378,35 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     return trackedServant || Minions.sameOwner(servant, target);
   }
 
+  /**
+   * Whether a right-click with bones raises or rearms for this player: any click where bindings reach the server,
+   * since bones have no use of their own there, and a sneaking click otherwise.
+   */
+  private static boolean raiseStance(PlayerRef player) {
+    return BindingRoute.bound() || player.isSneaking();
+  }
+
+  /**
+   * Whether this click raises a servant by hand: a main-hand right-click with bones in the air or on a block, in the
+   * raise stance. A plain click on a block with its own use keeps that use, and a click that targeted a creature
+   * never raises.
+   */
+  public static boolean raiseClick(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    InteractAction action = e.action();
+    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK
+        || e.hand() != Hand.MAIN_HAND || e.item() == null || e.item().isEmpty() || !BONE.equals(e.item().type())
+        || !raiseStance(p)) {
+      return false;
+    }
+    if (action == InteractAction.RIGHT_CLICK_BLOCK && !p.isSneaking() && e.clickedBlock() != null
+        && AdaptApi.platform().host().items().isInteractable(e.clickedBlock().type())) {
+      return false;
+    }
+    Long clicked = ENTITY_CLICKS.get(p.uuid());
+    return clicked == null || System.currentTimeMillis() - clicked >= ENTITY_CLICK_MILLIS;
+  }
+
   public static boolean allowsSummonInteraction(PlayerInteractEvent event) {
     if (event.useItem() == UseResult.DENY) {
       return false;
@@ -398,16 +418,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking()) {
-      return;
-    }
-
-    InteractAction action = e.action();
-    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK) {
-      return;
-    }
-
-    if (e.hand() != Hand.MAIN_HAND || e.item() == null || e.item().isEmpty() || !BONE.equals(e.item().type())) {
+    if (!raiseClick(e)) {
       return;
     }
 
@@ -416,25 +427,6 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         summon(p);
       }
     });
-  }
-
-  private void raisePressed(PlayerRef p) {
-    withAdaptedPlayer(p, () -> {
-      MobRef servant = lookedServant(p);
-      if (servant != null) {
-        reroll(p, servant);
-      } else {
-        summon(p);
-      }
-    });
-  }
-
-
-  private @Nullable MobRef lookedServant(PlayerRef p) {
-    Loc eye = p.eyeLocation();
-    RayHit hit = p.world().rayTraceEntityHit(eye.position(), eye.direction(), SERVANT_REACH, 0.3D,
-        (EntityRef entity) -> entity instanceof MobRef mob && p.uuid().equals(servantOwnersByEntity.get(mob)));
-    return hit != null && hit.entity() instanceof MobRef servant ? servant : null;
   }
 
   private void summon(PlayerRef p) {
@@ -449,7 +441,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     UUID id = p.uuid();
     stances.put(id, preference(p, TragoulPreferences.STANCE));
     if (!cooldowns.isReady(id, getCooldownMillis(level))) {
-      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.8F, FxKind.FUNCTIONAL, p);
+      refuse(p, 0.8F);
       return;
     }
 
@@ -459,21 +451,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     int room = cap - ServantFrame.legion(id);
     if (room <= 0 || (list.size() >= room
         && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
-      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.2F, FxKind.FUNCTIONAL, p);
+      refuse(p, 1.2F);
       return;
     }
 
     int boneCost = getBoneCost(level);
     if (p.gameMode() != GameMode.CREATIVE) {
       if (!p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
+        refuse(p, 0.6F);
         return;
       }
       if (!payItemCost(p, "summon", bone(1), boneCost, () -> {
         p.inventory().removeSimilar(bone(1), boneCost);
         return true;
       })) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
+        refuse(p, 0.6F);
         return;
       }
     }
@@ -503,6 +495,16 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
     addStat(p, "tragoul.skeletal-servant.servants-summoned", 1);
     xp(p, getConfig().xpPerSummon);
+  }
+
+  /** The refusal click, at most once a second so a held right-click does not repeat it every use tick. */
+  private void refuse(PlayerRef p, float pitch) {
+    long now = System.currentTimeMillis();
+    Long last = refusals.get(p.uuid());
+    if (last == null || now - last >= REFUSE_MILLIS) {
+      refusals.put(p.uuid(), now);
+      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
+    }
   }
 
   /** An upgrade that raises servants by hand in place of this adaptation's own summon. */
@@ -841,7 +843,10 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    dismissPack(e.player().uuid());
+    UUID id = e.player().uuid();
+    ENTITY_CLICKS.remove(id);
+    refusals.remove(id);
+    dismissPack(id);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -854,11 +859,14 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     dismissPack(e.player().uuid());
   }
 
-  /** Sneak-right-clicking one of your servants with a bone moves its loadout slot to the next role and rearms it. */
+  /** Right-clicking one of your servants with a bone (sneaking where bindings do not reach) moves its loadout slot to the next role and rearms it. */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking() || e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef servant)
+    if (e.hand() == Hand.MAIN_HAND && BONE.equals(p.inventory().mainHand().type())) {
+      ENTITY_CLICKS.put(p.uuid(), System.currentTimeMillis());
+    }
+    if (!raiseStance(p) || e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef servant)
         || !BONE.equals(p.inventory().mainHand().type()) || !p.uuid().equals(servantOwnersByEntity.get(servant))) {
       return;
     }

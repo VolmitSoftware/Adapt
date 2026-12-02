@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -36,7 +34,6 @@ import java.util.List;
  */
 public final class FarElevator extends PairAbility<FarElevator.Config> {
   private final PlacedBlocks elevators = new PlacedBlocks(2);
-  private Subscription descendKey = Subscription.NONE;
 
   public FarElevator(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
@@ -56,21 +53,9 @@ public final class FarElevator extends PairAbility<FarElevator.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_ELEVATOR_DOWN)) {
+    if (e.isSneaking()) {
       descend(e.player());
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    descendKey = BindingRoute.on(this, ArchitectDeclarations.BIND_ELEVATOR_DOWN, this::descend);
-  }
-
-  @Override
-  public void unregister() {
-    descendKey.cancel();
-    descendKey = Subscription.NONE;
-    super.unregister();
   }
 
   private void descend(PlayerRef player) {

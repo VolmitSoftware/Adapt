@@ -9,7 +9,11 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -84,22 +88,37 @@ public class Unmaker extends SkillUpgrade<Unmaker.Config> {
       return false;
     }
     int level = getActiveLevel(p);
-    if (level <= 0 || !cooldowns.isReady(p.uuid(), getCooldownMillis(level))) {
+    if (level <= 0) {
       return false;
+    }
+    if (!cooldowns.isReady(p.uuid(), getCooldownMillis(level))) {
+      return refused(p, gesture);
     }
 
     int blocks = compaction.compact(p);
-    if (blocks > 0) {
-      cooldowns.mark(p.uuid(), getCooldownMillis(level));
-      addStat(p, "crafting.unmaker.blocks-compacted", blocks);
-      cue(p, MutationCue.WORK);
-      cue(p.location().add(0, 1, 0), new FxCue(CraftingDeclarations.CUE_COMPACT, FxArgs.builder().integer("blocks", blocks)
-              .vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
-          (FxEmitter unused) -> {
-          });
-      return true;
+    if (blocks <= 0) {
+      return refused(p, gesture);
     }
-    return false;
+    long cooldown = getCooldownMillis(level);
+    cooldowns.mark(p.uuid(), cooldown);
+    HudStatus.cooldown(p, this, cooldown);
+    addStat(p, "crafting.unmaker.blocks-compacted", blocks);
+    cue(p, MutationCue.WORK);
+    cue(p.location().add(0, 1, 0), new FxCue(CraftingDeclarations.CUE_COMPACT, FxArgs.builder().integer("blocks", blocks)
+            .vector("direction", p.location().direction()).flag("hand", true).build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, Math.min(12, 3 + blocks), 0, 0.2D, 0, 0.25D, 0.15D)
+            .sound(Sounds.BLOCK_STONE_PLACE, 0.4F, 1.2F));
+    return true;
+  }
+
+  /** A refused press of the Compact key fizzles; the shared sneak + swap gesture stays silent and passes through. */
+  private boolean refused(PlayerRef p, boolean gesture) {
+    if (gesture) {
+      return false;
+    }
+    FxPresets.failFizzle(this, p);
+    return true;
   }
 
   long getCooldownMillis(int level) {

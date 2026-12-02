@@ -9,7 +9,6 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -23,9 +22,9 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -46,7 +45,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Stasis Field, Time Bomb and Aberrant Touch fused: sneak-using an amethyst shard throws it, and where it lands a stasis
+ * Stasis Field, Time Bomb and Aberrant Touch fused: using an amethyst shard throws it, and where it lands a stasis
  * field opens; your melee hits on anything inside the field root it.
  */
 public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
@@ -61,7 +60,6 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
-  private Subscription bound = Subscription.NONE;
   public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L));
 
@@ -83,13 +81,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.STASIS_SHARD, this::bound);
-  }
-
-  @Override
   public void unregister() {
-    bound.cancel();
     stasis.shutdown();
     armedThrows.clear();
     rootReadyAt.clear();
@@ -141,7 +133,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     PlayerRef p = e.player();
     Hand hand = e.hand();
     if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
-        || hand == null || !BindingRoute.vanilla(p, ChronosDeclarations.STASIS_SHARD) || !p.isSneaking()) {
+        || hand == null || !BindingRoute.bound() && !p.isSneaking() || ChronosStasisField.opensBlock(e)) {
       return;
     }
     ItemRef held = p.inventory().hand(hand);
@@ -150,49 +142,38 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
       return;
     }
 
-    e.setCancelled(true);
-    toss(p, level, () -> {
+    if (toss(p, level, () -> {
       held.setAmount(held.amount() - 1);
       p.inventory().setHand(hand, held);
       return true;
-    });
+    })) {
+      e.setCancelled(true);
+    }
   }
 
-  /** The binding on its own key: the shard thrown comes from anywhere in the inventory. */
-  private void bound(PlayerRef p) {
-    int level = getActiveLevel(p);
-    if (level <= 0) {
-      return;
-    }
-    ItemRef shard = AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1);
-    if (!p.inventory().containsAtLeast(shard, 1)) {
-      ChronosSoundFX.playClockReject(this, p);
-      return;
-    }
-    toss(p, level, () -> p.inventory().removeSimilar(shard, 1) > 0);
-  }
-
-  private void toss(PlayerRef p, int level, AbilityDefaultCost takeShard) {
+  /** Whether the shard was thrown. */
+  private boolean toss(PlayerRef p, int level, AbilityDefaultCost takeShard) {
     long cooldownMillis = getConfig().throwCooldownMillis;
     if (!stasis.isAccepting() || !throwCooldowns.isReady(p.uuid(), cooldownMillis)
         || nextFieldAt.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis()) {
       ChronosSoundFX.playClockReject(this, p);
-      return;
+      return false;
     }
     if (!payItemCost(p, "shard", AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, takeShard)) {
-      return;
+      return false;
     }
 
     throwCooldowns.mark(p.uuid(), cooldownMillis);
     if (ThrownPort.current().available()) {
       throwShard(p, level);
       ChronosSoundFX.playTimeBombArm(this, p);
-      return;
+      return true;
     }
     ProjectileRef thrown = p.launchProjectile(SNOWBALL, (ProjectileRef projectile) -> projectile.setItem(
         AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1)));
     armedThrows.arm(thrown.uuid(), p.uuid(), level, System.currentTimeMillis());
     ChronosSoundFX.playTimeBombArm(this, p);
+    return true;
   }
 
   @Handle(priority = EventPriority.HIGHEST)

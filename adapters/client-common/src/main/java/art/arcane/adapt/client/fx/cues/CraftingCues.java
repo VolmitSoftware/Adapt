@@ -201,12 +201,17 @@ public final class CraftingCues {
         }
     }
 
-    /** Stacks stream from the player into the table top, which presses and pushes the blocks up. */
+    /**
+     * Stacks stream from the player into the table top, which presses and pushes the blocks up; with {@code hand} set
+     * (Unmaker, no table) they press together just in front of the hands instead.
+     */
     private static void compact(CueKit k) {
         int blocks = Math.max(1, Math.min(12, k.integer("blocks", 4)));
         boolean charnel = k.flag("charnel");
+        boolean hand = k.flag("hand");
         Vec3 fallbackTable = k.heading().multiply(1.0D).add(0.0D, -0.5D, 0.0D);
-        Vec3 table = k.anchor().add(k.vector("table", fallbackTable));
+        Vec3 table = hand ? k.anchor().add(k.heading().multiply(0.55D)).add(0.0D, 0.2D, 0.0D)
+                : k.anchor().add(k.vector("table", fallbackTable));
         Rgb tint = charnel ? BONE : STONE;
         if (k.during(0, 5)) {
             CueKit.Brush bit = charnel && k.age() % 2 == 1 ? k.brush("adapt:blood_mote", "minecraft:crit")
@@ -221,7 +226,10 @@ public final class CraftingCues {
         if (k.at(6)) {
             k.sound("minecraft:block.piston.contract", 0.4D, 1.2D);
         }
-        if (k.at(7)) {
+        if (k.at(7) && hand) {
+            k.sound("minecraft:block.stone.place", 0.4D, 1.1D);
+        }
+        if (k.at(7) && !hand) {
             k.ring(charnel ? k.brush("adapt:bone_dust", "minecraft:white_ash") : k.brush("adapt:crafting/bit", "minecraft:crit").tint(tint),
                     table, 0.2D, 6, 0.08D, 0.02D);
             k.sound(charnel ? "minecraft:block.bone_block.place" : "minecraft:block.stone.place", 0.6D, 0.7D);

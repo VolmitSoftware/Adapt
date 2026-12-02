@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -12,9 +11,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SkullSeek extends PairAbility<SkullSeek.Config> {
   private static final Rgb SOUL_OUTLINE = Rgb.of(0x5FD3E0);
   private final Map<UUID, Study> studies = new ConcurrentHashMap<>();
-  private Subscription studyKey = Subscription.NONE;
 
   public SkullSeek(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
@@ -63,28 +59,8 @@ public final class SkullSeek extends PairAbility<SkullSeek.Config> {
     statLore(v, Format.duration(byLevel(getConfig().studyMillisByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    studyKey = BindingRoute.on(this, NetherDeclarations.Bindings.SKULL_STUDY, (PlayerRef player) -> {
-      LivingRef target = getActiveLevel(player) > 0 ? sighted(player) : null;
-      if (target != null) {
-        studies.put(player.uuid(), new Study(target, System.currentTimeMillis()));
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    studyKey.cancel();
-    studyKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEntityEvent e) {
-    if (!BindingRoute.vanilla(e.player(), NetherDeclarations.Bindings.SKULL_STUDY)) {
-      return;
-    }
     if (e.clicked() instanceof LivingRef living && !(living instanceof PlayerRef) && getActiveLevel(e.player()) > 0) {
       studies.put(e.player().uuid(), new Study(living, System.currentTimeMillis()));
     }

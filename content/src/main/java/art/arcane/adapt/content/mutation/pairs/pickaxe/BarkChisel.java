@@ -14,13 +14,11 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -49,8 +47,6 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
   private static final int MAX_TRACKED_LOGS = 512;
   private final Map<Long, Integer> chipped = new LinkedHashMap<>(64, 0.75F, true);
 
-  private Subscription key = Subscription.NONE;
-
   public BarkChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
   }
@@ -66,21 +62,9 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player, player.targetBlock(5)));
-  }
-
-  @Override
-  public void unregister() {
-    key.cancel();
-    key = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_BLOCK
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }

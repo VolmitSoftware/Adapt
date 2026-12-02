@@ -7,10 +7,10 @@
     "effect.adapt.spirit": "Spirit",
     "block.adapt.bone_wall": "Bone Wall",
     "block.adapt.shallow_grave": "Shallow Grave",
-    "key.adapt.tragoul.flight_response": "Flight Response",
-    "key.adapt.tragoul.raise_servants": "Raise Servants",
     "subtitles.adapt.tragoul.thorns": "Bone spikes crack",
     "subtitles.adapt.tragoul.drain": "Blood drains",
-    "subtitles.adapt.tragoul.heartbeat": "Heart thumps"
+    "subtitles.adapt.tragoul.heartbeat": "Heart thumps",
+    "item.adapt.blood_globe.desc": "Grants a buff when picked up",
+    "item.adapt.bone_globe.desc": "Grants a buff when picked up"
   }
 }

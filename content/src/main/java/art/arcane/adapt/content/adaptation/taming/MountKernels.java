@@ -55,12 +55,12 @@ public final class MountKernels {
     };
   }
 
-  /** Iron Steed: the ridden golem walks where the rider looks and hops on the steed key. */
-  public static MotionAbility steed(Id hop) {
+  /** Iron Steed: the ridden golem walks where the rider looks and hops on Jump. */
+  public static MotionAbility steed() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double up = body.velocity().y();
-      if (body.onGround() && input.pressed(hop)) {
+      if (body.onGround() && input.pressed(VanillaAction.JUMP)) {
         up = tuning.scalar("hop", 0.42D);
       }
       if (input.forward() <= 0.0F) {

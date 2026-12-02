@@ -10,13 +10,11 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -32,8 +30,6 @@ import org.jetbrains.annotations.Nullable;
  * bursting harmlessly short of you.
  */
 public final class GhastSplitter extends PairAbility<GhastSplitter.Config> {
-  private Subscription splitKey = Subscription.NONE;
-
   public GhastSplitter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
   }
@@ -43,26 +39,10 @@ public final class GhastSplitter extends PairAbility<GhastSplitter.Config> {
     statLore(v, Format.f(byLevel(getConfig().rangeByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    splitKey = BindingRoute.on(this, NetherDeclarations.Bindings.FIREBALL_SPLIT, (PlayerRef player) -> {
-      if (ItemKinds.isAxe(player.inventory().mainHand())) {
-        split(player);
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    splitKey.cancel();
-    splitKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerAnimationEvent e) {
     PlayerRef player = e.player();
-    if (!BindingRoute.vanilla(player, NetherDeclarations.Bindings.FIREBALL_SPLIT) || e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
+    if (e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
         || !ItemKinds.isAxe(player.inventory().mainHand())) {
       return;
     }

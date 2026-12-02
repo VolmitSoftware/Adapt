@@ -343,7 +343,7 @@ lore2 = "Roof within (blocks)"
 
 [mutated.signature.stealth.chronos.first]
 name = "Still Shadows"
-description = "While Shadowmeld hides you, mobs near you move slower. At level 3 projectiles near you hang in the air until you break it."
+description = "While Shadowmeld hides you, mobs near you move slower. At level 3 projectiles near you hang in the air for a while."
 lore1 = "Aura reach (blocks)"
 lore2 = "Mobs slowed by"
 

@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -76,6 +78,20 @@ class ShruggedWitherTest {
     NetherBench.disable(Id.adapt("nether/wither_resist"));
     nether.bench.adapt.post(new EntityDamageEvent(nether.bench.player, DamageCause.WITHER, Id.minecraft("wither"), 1D,
         FinalDamage.IDENTITY));
+    FakeLiving zombie = nether.zombie(4D, 0.5D);
+
+    strike(zombie);
+
+    assertThat(zombie.hasEffect(WITHER)).isFalse();
+  }
+
+  @Test
+  void dyingDropsTheCharge() {
+    nether.learn(AbilitySlot.THIRD, 3, ShruggedWither.class);
+    nether.bench.platform.host().effect(WITHER, EffectCategory.HARMFUL, false);
+    shrug();
+    nether.bench.adapt.post(new PlayerDeathEvent(nether.bench.player, null, null, null, DamageCause.WITHER,
+        new ArrayList<>(), 0, false, false, 0, 0, 0));
     FakeLiving zombie = nether.zombie(4D, 0.5D);
 
     strike(zombie);

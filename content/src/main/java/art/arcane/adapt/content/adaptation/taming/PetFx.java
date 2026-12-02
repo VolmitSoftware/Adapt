@@ -97,6 +97,11 @@ public final class PetFx {
     return GuardFx.layer(creature, LayerSpec.of(TamingDeclarations.LAYER_COLLAR).tint(tint));
   }
 
+  /** A dim pip over a pet Last Breath already saved, for its owner alone, while that pet's save recharges. */
+  public static boolean breathSpent(EntityRef pet, PlayerRef owner, int ticks) {
+    return GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_BREATH_SPENT).value(1).forTicks(ticks).onlyFor(owner));
+  }
+
   /** A marker over the pet for its owner alone; {@code role} picks the marker. */
   public static boolean role(EntityRef pet, PlayerRef owner, int role, int ticks) {
     return GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_ROLE).value(role).forTicks(ticks).onlyFor(owner));

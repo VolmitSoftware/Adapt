@@ -121,7 +121,6 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.duration(getConfig().snapshotWindowMillis, 1), 1);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(level), 1), 2);
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.rewind.lore3").resolve());
     if (getConfig().hungerCost > 0) {
       statLore(v, TextFormat.RED, "* ", getConfig().hungerCost, Text.key("adapt.chronos.rewind.lore_cost_hunger"));
     }

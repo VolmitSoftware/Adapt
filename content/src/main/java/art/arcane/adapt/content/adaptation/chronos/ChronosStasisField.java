@@ -39,7 +39,6 @@ import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -47,7 +46,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -87,7 +85,6 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
 
   private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
-  private Subscription bound = Subscription.NONE;
   private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(
       getConfig().removeProjectilesOnExpire, getConfig().slownessAmplifier, getConfig().jumpLockAmplifier,
       getConfig().effectRefreshTicks, getConfig().pulseIntervalMillis, getConfig().outlineParticleCount,
@@ -116,13 +113,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.STASIS_SHARD, this::bound);
-  }
-
-  @Override
   public void unregister() {
-    bound.cancel();
     stasis.shutdown();
     cooldowns.clear();
     super.unregister();
@@ -130,7 +121,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, OFFHAND), OFFHAND);
+    return List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, OFFHAND);
   }
 
   @Override
@@ -138,7 +129,6 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Format.duration(getDurationMillis(level), 1), 2);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(), 1), 3);
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.stasis_field.lore4").resolve());
     if (getConfig().consumeShard) {
       v.addLore(TextFormat.RED + "* " + Text.key("adapt.chronos.stasis_field.lore_cost_shard").resolve());
     }
@@ -165,7 +155,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     }
 
     PlayerRef player = e.player();
-    if (!BindingRoute.vanilla(player, ChronosDeclarations.STASIS_SHARD) || !player.isSneaking()) {
+    // The shard has no vanilla use to protect, so modded casts on a plain right-click; Bukkit keeps its sneak.
+    if (!BindingRoute.bound() && !player.isSneaking() || opensBlock(e)) {
       return;
     }
     Hand hand = e.hand();
@@ -177,7 +168,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         ? player.inventory().offHand()
         : player.inventory().mainHand();
     if (!held.type().equals(AMETHYST_SHARD)
-        || BindingRoute.inputOn(this, player, OFFHAND) && hand != Hand.OFF_HAND) {
+        || preference(player, OFFHAND) == CommonPreferences.Toggle.ON && hand != Hand.OFF_HAND) {
       return;
     }
 
@@ -185,31 +176,25 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     if (context == null) {
       return;
     }
-    e.setCancelled(true);
-    deploy(player, context.level(), () -> {
+    if (deploy(player, context.level(), () -> {
       held.setAmount(held.amount() - 1);
       player.inventory().setHand(hand, held);
       return true;
-    });
+    })) {
+      e.setCancelled(true);
+    }
   }
 
-  /** The binding on its own key: the shard is only the cost and comes from anywhere in the inventory. */
-  private void bound(PlayerRef player) {
-    Adaptation.BlockActionContext context = resolveInteractContext(player, player.location());
-    if (context == null) {
-      return;
-    }
-    ItemRef shard = AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1);
-    if (getConfig().consumeShard && !player.inventory().containsAtLeast(shard, 1)) {
-      playReject(player);
-      return;
-    }
-    deploy(player, context.level(), () -> player.inventory().removeSimilar(shard, 1) > 0);
+  /** A plain right-click on a chest, door, button or the like keeps its vanilla use; only a sneak casts there. */
+  public static boolean opensBlock(PlayerInteractEvent e) {
+    return e.action() == InteractAction.RIGHT_CLICK_BLOCK && !e.player().isSneaking() && e.clickedBlock() != null
+        && AdaptApi.platform().host().items().isInteractable(e.clickedBlock().type());
   }
 
-  private void deploy(PlayerRef player, int level, AbilityDefaultCost takeShard) {
+  /** Whether the field opened. */
+  private boolean deploy(PlayerRef player, int level, AbilityDefaultCost takeShard) {
     if (!stasis.isAccepting()) {
-      return;
+      return false;
     }
 
     long now = System.currentTimeMillis();
@@ -220,7 +205,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
       // carry the sweep without blocking anything a player could otherwise do.
       ItemCooldowns.pushMaterial(player, AMETHYST_SHARD, until - now);
       playReject(player);
-      return;
+      return false;
     }
     cooldowns.remove(ownerId, until);
 
@@ -231,19 +216,20 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
       if (stasis.isAccepting()) {
         playReject(player);
       }
-      return;
+      return false;
     }
 
     if (getConfig().consumeShard && !payItemCost(player, "shard",
         AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, takeShard)) {
       stasis.retire(bubble);
-      return;
+      return false;
     }
     long cooldownMillis = getCooldownMillis();
     cooldowns.put(ownerId, now + cooldownMillis);
     HudStatus.cooldown(ownerId, this, now, cooldownMillis);
     ItemCooldowns.pushMaterial(player, AMETHYST_SHARD, cooldownMillis);
     emitDeploy(player, bubble, level);
+    return true;
   }
 
   @Override

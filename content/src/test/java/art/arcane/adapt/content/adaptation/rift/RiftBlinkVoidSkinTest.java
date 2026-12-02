@@ -85,15 +85,14 @@ class RiftBlinkVoidSkinTest {
   }
 
   @Test
-  void pearlReboundDescriptionExplainsItsCompleteBehavior() {
+  void pearlReboundDescriptionNamesTheBounceSteerAndDamageCut() {
     TextValue value = (TextValue) BuiltInText.catalog().require("adapt.rift.pearl_rebound.description").englishValue();
 
     assertThat(value.template())
-        .containsIgnoringCase("plain")
+        .containsIgnoringCase("ender pearl")
         .containsIgnoringCase("bounces once")
-        .containsIgnoringCase("where you aim")
-        .containsIgnoringCase("where it lands next")
-        .containsIgnoringCase("hurt you less");
+        .containsIgnoringCase("toward your crosshair")
+        .containsIgnoringCase("damage is reduced");
   }
 
   @Test

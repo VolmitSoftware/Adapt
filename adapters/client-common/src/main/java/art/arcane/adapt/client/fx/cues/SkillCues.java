@@ -36,6 +36,10 @@ public final class SkillCues {
         TamingCues.register(new CueSet("taming"));
         TragOulCues.register(new CueSet("tragoul"));
         UnarmedCues.register(new CueSet("unarmed"));
+        ChronosStateCues.register(new CueSet("chronos"));
+        DiscoveryFindCues.register(new CueSet("discovery"));
+        ExcavationDigCues.register(new CueSet("excavation"));
+        RiftMomentCues.register(new CueSet("rift"));
         FieldLookCues.register();
     }
 }

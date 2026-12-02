@@ -41,6 +41,7 @@ class CooldownReportingTest {
   private static final String TARGET = "keyed by the target, not the player";
   private static final String MINION = "a golem's or pet's own timer, not the player's ability";
   private static final String OTHER = "a cooldown on another entity's or a vanilla item's use, not this ability";
+  private static final String PER_PET = "kept per pet and shown as a marker over that pet, not a player-wide wait";
   private static final Map<String, String> EXEMPT = new LinkedHashMap<>();
 
   static {
@@ -48,6 +49,8 @@ class CooldownReportingTest {
     exempt("adaptation/blocking/BlockingShieldbearersResolve.java#minCooldownTicks", OTHER);
     exempt("adaptation/chronos/ChronosAberrantTouch.java#cooldownMillis", DEBOUNCE);
     exempt("adaptation/chronos/ChronosDejaVu.java#fxCooldownMillis", DEBOUNCE);
+    exempt("adaptation/chronos/ChronosSnapKernel.java#cooldown",
+        "a client motion kernel's re-arm guard; the ability that starts the snap reports its cooldown");
     exempt("adaptation/crafting/CraftingXP.java#cooldownMillis", "an xp award throttle");
     exempt("adaptation/discovery/DiscoveryInsight.java#xpCooldownMs", "an xp award throttle");
     exempt("adaptation/golemancy/FrostFrameRules.java#cooldownUntil", TARGET);
@@ -62,6 +65,9 @@ class CooldownReportingTest {
     exempt("adaptation/stealth/StealthSpeed.java#autoStepCooldownMs", DEBOUNCE);
     exempt("adaptation/stealth/StealthSpeed.java#cooldown", DEBOUNCE);
     exempt("adaptation/taming/TamingHealthRegeneration.java#nextCooldownPrune", "map housekeeping");
+    exempt("adaptation/taming/TamingLastBreath.java#cooldownMillisBase", PER_PET);
+    exempt("adaptation/taming/TamingLastBreath.java#cooldownMillisFactor", PER_PET);
+    exempt("adaptation/taming/TamingLastBreath.java#minCooldownMillis", PER_PET);
     exempt("adaptation/unarmed/UnarmedDisarm.java#targetCooldownMillis", TARGET);
     exempt("mutation/pairs/axes/BoardCatch.java#cooldownCutByLevel", OTHER);
     exempt("mutation/pairs/axes/FlaskAxe.java#extraCooldownMillisByLevel", OTHER);

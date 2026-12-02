@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -34,7 +31,6 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 /** Crafting leading Chronos, first ability: taking apart a piece you crafted a moment ago gives back nearly all of it. */
 public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
   private static final DataKey<Long> CRAFTED_AT = DataKey.adapt("crafted_at", DataCodecs.LONG);
-  private Subscription salvageKey = Subscription.NONE;
 
   public UndoTheCraft(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hopper"));
@@ -63,29 +59,18 @@ public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
     e.setResult(stamped);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    salvageKey = CraftingDeconstruction.PRESSES.takeover(this, (PlayerRef p) -> salvage(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    salvageKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
+    if (e.hand() == Hand.OFF_HAND) {
       return;
     }
-    if (salvage(e.player(), true)) {
+    if (salvage(e.player())) {
       e.setCancelled(true);
     }
   }
 
-  private boolean salvage(PlayerRef player, boolean gesture) {
-    if ((gesture && !player.isSneaking()) || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
+  private boolean salvage(PlayerRef player) {
+    if (!player.isSneaking() || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
         || getActiveLevel(player) <= 0) {
       return false;
     }

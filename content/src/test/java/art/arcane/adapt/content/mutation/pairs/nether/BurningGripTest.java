@@ -1,9 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
-import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
@@ -28,39 +26,7 @@ class BurningGripTest {
 
   @AfterEach
   void stop() {
-    FakeBindings.uninstall();
     nether.close();
-  }
-
-  @Test
-  void aReboundGripKeyBurnsWithoutSneaking() {
-    FakeBindings keys = FakeBindings.install();
-    keys.rebind(NetherDeclarations.Bindings.BURNING_GRIP);
-    nether.learn(AbilitySlot.SECOND, 1, BurningGrip.class);
-    FakeLiving zombie = nether.zombie(1.5D, 1.5D);
-    keys.press(nether.bench.player, NetherDeclarations.Bindings.BURNING_GRIP);
-    grab(zombie);
-    nether.bench.player.setSneaking(false);
-
-    nether.bench.advance(21);
-
-    assertThat(zombie.fireTicks()).isPositive();
-    assertThat(zombie.damageTaken()).isGreaterThanOrEqualTo(1D);
-  }
-
-  @Test
-  void releasingAReboundGripKeyStopsTheBurnWhileStillSneaking() {
-    FakeBindings keys = FakeBindings.install();
-    keys.rebind(NetherDeclarations.Bindings.BURNING_GRIP);
-    nether.learn(AbilitySlot.SECOND, 3, BurningGrip.class);
-    FakeLiving zombie = nether.zombie(1.5D, 1.5D);
-    keys.press(nether.bench.player, NetherDeclarations.Bindings.BURNING_GRIP);
-    grab(zombie);
-    keys.release(nether.bench.player, NetherDeclarations.Bindings.BURNING_GRIP);
-
-    nether.bench.advance(21);
-
-    assertThat(zombie.damageTaken()).isZero();
   }
 
   @Test

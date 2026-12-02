@@ -22,7 +22,7 @@ class CueKitTest {
     private record Drawn(ParticleSpec spec, Vec3 at, Vec3 velocity) {
     }
 
-    private static final class Recorder implements CueKit.Sink {
+    private static class Recorder implements CueKit.Sink {
         private final List<Drawn> drawn = new ArrayList<>();
         private final List<Id> sounds = new ArrayList<>();
         private double density = 1.0D;
@@ -79,6 +79,51 @@ class CueKitTest {
 
     private static CueKit kit(Recorder sink, int age, int lifetime, boolean attached, FxArgs args) {
         return new CueKit(sink, age, lifetime, attached, new Vec3(10, 64, 10), args, 7, Id.adapt("agility"), new Random(3));
+    }
+
+    @Test
+    void loopIsHeldOnTheFollowedEntityAtTheAnchor() {
+        List<String> held = new ArrayList<>();
+        Recorder sink = new Recorder() {
+            @Override
+            public void loop(Id sound, int entityId, Vec3 at, float volume, float pitch) {
+                held.add(sound + " " + entityId + " " + at + " " + volume + " " + pitch);
+            }
+        };
+        CueKit kit = kit(sink, 3, 10, true, FxArgs.EMPTY);
+        kit.loop("adapt:kinetics.wind_loop", 0.5D, 1.25D);
+
+        assertEquals(List.of(Id.adapt("kinetics.wind_loop") + " 7 " + kit.anchor() + " 0.5 1.25"), held);
+    }
+
+    @Test
+    void loopVolumeEasesToItsTargetWithoutOvershoot() {
+        float volume = 0.0F;
+        int ticks = 0;
+        while (volume < 0.5F && ticks < 100) {
+            float next = LoopSounds.eased(volume, 0.5F);
+            assertTrue(next > volume && next <= 0.5F);
+            volume = next;
+            ticks++;
+        }
+        assertEquals(0.5F, volume, 1.0E-6F);
+        assertTrue(ticks > 4, "fades in over several ticks");
+        int fade = 0;
+        while (volume > 0.0F && fade < 100) {
+            float next = LoopSounds.eased(volume, 0.0F);
+            assertTrue(next < volume && next >= 0.0F);
+            volume = next;
+            fade++;
+        }
+        assertEquals(0.0F, volume, 1.0E-6F);
+        assertTrue(fade > 6, "fades out over several ticks");
+    }
+
+    @Test
+    void loopThatNeverPlayedIsStartedAgainOnlyAfterItsChance() {
+        assertFalse(LoopSounds.lapsed(105, 100));
+        assertTrue(LoopSounds.lapsed(100 + LoopSounds.RESTART_TICKS, 100));
+        assertTrue(LoopSounds.lapsed(3, 100), "a tick count that started over");
     }
 
     @Test
@@ -223,5 +268,25 @@ class CueKitTest {
         assertEquals(0.5D, kit.progress(), 1.0E-9D);
         kit.sound("agility.roll", 1.0D, 1.0D);
         assertEquals(Id.adapt("agility.roll"), sink.sounds.get(0));
+    }
+
+    @Test
+    void laidSpritesCarryTheirFacingAndFallbacksStayAtRest() {
+        Recorder sink = new Recorder();
+        CueKit kit = kit(sink, 0, 1, false, FxArgs.EMPTY);
+        CueKit.Brush sprite = kit.brush("adapt:gust", "minecraft:cloud");
+        CueKit.Brush fallback = kit.brush("adapt:missing", "minecraft:cloud");
+        Vec3 at = new Vec3(1.0D, 2.0D, 3.0D);
+
+        kit.lay(sprite, at, new Vec3(0.0D, 4.0D, 0.0D));
+        kit.streak(sprite, at, new Vec3(3.0D, 0.0D, 0.0D));
+        kit.lay(fallback, at, Vec3.UP);
+        kit.streak(fallback, at, new Vec3(3.0D, 0.0D, 0.0D));
+
+        assertEquals(Vec3.UP, sink.drawn.get(0).velocity());
+        assertEquals(new Vec3(1.0D, 0.0D, 0.0D), sink.drawn.get(1).velocity());
+        assertEquals(Vec3.ZERO, sink.drawn.get(2).velocity());
+        assertEquals(Vec3.ZERO, sink.drawn.get(3).velocity());
+        assertEquals(at, sink.drawn.get(3).at());
     }
 }

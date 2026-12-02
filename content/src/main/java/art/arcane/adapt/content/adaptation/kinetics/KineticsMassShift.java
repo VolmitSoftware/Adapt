@@ -95,7 +95,6 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     statLore(v, Format.f(getPocketScale(level), 2), 2);
     statLore(v, Format.pc(FORM_COMBAT_SCALAR, 0), 3);
     statLore(v, TextFormat.RED, "- ", Format.pc(FORM_COMBAT_SCALAR, 0), 4);
-    v.addLore(TextFormat.YELLOW + "* " + TextFormat.GRAY + Text.key("adapt.kinetics.mass_shift.lore5").resolve());
   }
 
   @Override

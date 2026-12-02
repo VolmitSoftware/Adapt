@@ -56,7 +56,8 @@ class GiveCatalogTest {
       GolemItemKind.SHATTERED_CORE);
   /** Definitions with no useful stack outside play, and why. */
   private static final Map<Id, String> NOT_GIVEN = Map.of(
-      Id.adapt("crafting/tool/prefab_crate"), "packs a Mason's Template pattern and its blocks");
+      Id.adapt("crafting/tool/prefab_crate"), "packs a Mason's Template pattern and its blocks",
+      Id.adapt("mixed_splash"), "holds the effects of the splash potions a brewing stand mixed into it");
   /** Items a handler builds in play rather than a recipe or a registered item definition. */
   private static final Set<String> MADE_IN_PLAY = Set.of(
       "mutated/crafting/adapt/unarmed/hand_wraps",

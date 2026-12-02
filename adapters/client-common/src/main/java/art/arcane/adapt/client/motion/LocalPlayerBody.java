@@ -162,7 +162,7 @@ final class LocalPlayerBody implements MotionBody {
             }
         }
         if (result.noCollideTicks() > 0) {
-            PhaseTable.CLIENT.open(player.getUUID(), result.noCollideTicks());
+            PhaseTable.CLIENT.open(player.getUUID(), result.noCollideTicks(), PhaseTable.sinkFloor(player.getY(), result));
         }
         Vec3 velocity = result.velocity();
         if (velocity != null) {

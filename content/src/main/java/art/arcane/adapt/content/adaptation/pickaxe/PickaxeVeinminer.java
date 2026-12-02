@@ -39,9 +39,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -90,9 +88,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + Text.key("adapt.pickaxe.vein_miner.lore1").resolve());
     statLore(v, TextFormat.GREEN, "", level + getConfig().baseRange, 2);
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.pickaxe.vein_miner.lore3").resolve());
   }
 
   private int getRadius(int lvl) {
@@ -107,7 +103,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
 
     PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
-    if (!preference(p, PickaxePreferences.TRIGGER).accepts(stance(p)) || !ItemKinds.isPickaxe(tool)) {
+    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isPickaxe(tool)) {
       return;
     }
 
@@ -267,9 +263,5 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
       costFactor = 0.7;
       initialCost = 6;
     }
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

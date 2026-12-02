@@ -297,14 +297,14 @@ public final class AgilityKernels {
   }
 
   /**
-   * Vault: a press of the binding on the ground with a fence, wall or one-block ledge just ahead clears it in one move,
+   * Vault: a press of Jump on the ground with a fence, wall or one-block ledge just ahead clears it in one move,
    * forward and up, with no hop arc for the server to correct.
    */
-  public static MotionAbility vault(Id binding) {
+  public static MotionAbility vault() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double rise = MotionKernels.takeoffRise(body);
-      if (!input.pressed(binding) || rise < 0.0D || aged.cooldownTicks() > 0 || input.forward() <= 0.0F) {
+      if (!input.pressed(VanillaAction.JUMP) || rise < 0.0D || aged.cooldownTicks() > 0 || input.forward() <= 0.0F) {
         return MotionResult.pass(aged);
       }
       Vec3 aim = flat(input.look());
@@ -361,13 +361,13 @@ public final class AgilityKernels {
   }
 
   /**
-   * Kip-Up: the server arms one charge when the player is hit; a press of the binding on the ground inside the window
+   * Kip-Up: the server arms one charge when the player is hit; a press of Jump on the ground inside the window
    * springs up and forward on that tick.
    */
-  public static MotionAbility kipUp(Id binding) {
+  public static MotionAbility kipUp() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      if (!input.pressed(binding) || MotionKernels.takeoffRise(body) < 0.0D || aged.charges() < 1
+      if (!input.pressed(VanillaAction.JUMP) || MotionKernels.takeoffRise(body) < 0.0D || aged.charges() < 1
           || aged.cooldownTicks() > 0) {
         return MotionResult.pass(aged);
       }
@@ -458,10 +458,10 @@ public final class AgilityKernels {
     };
   }
 
-  /** Skyrunner's air jump: a press of the binding in the air jumps again and keeps the horizontal momentum. */
-  static Optional<MotionResult> airJump(Id binding, MotionBody body, MotionInput input, MotionState aged,
+  /** Skyrunner's air jump: a press of Jump in the air jumps again and keeps the horizontal momentum. */
+  static Optional<MotionResult> airJump(MotionBody body, MotionInput input, MotionState aged,
                                         MotionTuning tuning) {
-    if (body.onGround() || !input.pressed(binding) || aged.charges() < 1 || aged.cooldownTicks() > 0) {
+    if (body.onGround() || !input.pressed(VanillaAction.JUMP) || aged.charges() < 1 || aged.cooldownTicks() > 0) {
       return Optional.empty();
     }
     Vec3 velocity = body.velocity().withY(tuning.scalar("airJump", 0.5D));
@@ -474,7 +474,7 @@ public final class AgilityKernels {
    * Skyrunner: wall jump on its binding, air jump on Jump and dash on Attack, all from one pool of charges the server
    * refills on landing.
    */
-  public static MotionAbility skyrunner(Id wallBinding, Id jumpBinding, Id dashBinding) {
+  public static MotionAbility skyrunner(Id wallBinding, Id dashBinding) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       Optional<MotionResult> wall = wallStep(wallBinding, body, input, aged, tuning);
@@ -485,7 +485,7 @@ public final class AgilityKernels {
       if (body.onGround()) {
         return MotionResult.pass(free);
       }
-      Optional<MotionResult> jumped = airJump(jumpBinding, body, input, free, tuning);
+      Optional<MotionResult> jumped = airJump(body, input, free, tuning);
       if (jumped.isPresent()) {
         return jumped.get();
       }
@@ -494,16 +494,16 @@ public final class AgilityKernels {
   }
 
   /**
-   * Grappling Line: a press of the binding throws a line along the look up to {@code range} blocks; when it bites,
+   * Grappling Line: a press of Use with the line in hand throws a line along the look up to {@code range} blocks; when it bites,
    * the player swings around the bite point on a line that only ever shortens, reels in while Jump is held, and lets
-   * go with the momentum of the swing when the binding is released.
+   * go with the momentum of the swing when Use is released.
    */
-  public static MotionAbility grapple(Id binding) {
+  public static MotionAbility grapple() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       if (aged.phase() == SWINGING) {
         Vec3 anchor = aged.memory();
-        if (!input.down(binding) || aged.phaseTicks() > (int) tuning.scalar("maxTicks", 200.0D)) {
+        if (!input.down(VanillaAction.USE) || aged.phaseTicks() > (int) tuning.scalar("maxTicks", 200.0D)) {
           FxCue cue = new FxCue(AgilityMotionIds.CUE_GRAPPLE_RELEASE, FxArgs.builder().vector("anchor", anchor).build());
           return MotionResult.act(aged.enter(IDLE, Vec3.ZERO).withCooldown((int) tuning.scalar("cooldown", 20.0D)),
               body.velocity()).withCue(cue);
@@ -511,7 +511,7 @@ public final class AgilityKernels {
         return MotionResult.act(aged, swing(body.position().add(0.0D, body.height() * 0.5D, 0.0D), anchor,
             body.velocity(), input.down(VanillaAction.JUMP), tuning));
       }
-      if (!input.pressed(binding) || aged.cooldownTicks() > 0 || aged.charges() < 1) {
+      if (!input.pressed(VanillaAction.USE) || aged.cooldownTicks() > 0 || aged.charges() < 1) {
         return MotionResult.pass(aged);
       }
       Optional<Vec3> bite = cast(body, input.look(), tuning.scalar("range", 24.0D));

@@ -10,6 +10,8 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.nether.NetherAshGuard;
@@ -68,6 +70,11 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("magma_block"));
     setInterval(1000);
+  }
+
+  @Override
+  protected List<PlayerPreference<?>> upgradePreferences() {
+    return List.of(CommonPreferences.ENABLED, NetherLavaWalker.SNEAK_DROP);
   }
 
   @Override
@@ -167,7 +174,8 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
         "speed", getConfig().waterSwimSpeed * getSwimShare(level), "sprint", getConfig().sprintSwimFactor,
         "buoyancy", getConfig().lavaBuoyancy)));
     boolean nether = p.world().environment() == Environment.NETHER;
-    boolean walk = nether && NetherLavaStride.canStride(p) && !NetherLavaWalker.dropping(p) && !NetherLavaSwim.eyesInLava(p);
+    boolean walk = nether && NetherLavaStride.canStride(p) && !(preferenceEnabled(p, NetherLavaWalker.SNEAK_DROP) && NetherLavaWalker.dropping(p))
+        && !NetherLavaSwim.eyesInLava(p);
     if (!NetherLavaWalk.hold(p, SURFACE, walk) || !NetherLavaWalk.walking(p, SURFACE) || to == null) {
       return;
     }

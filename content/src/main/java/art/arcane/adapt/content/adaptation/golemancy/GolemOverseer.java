@@ -242,6 +242,9 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
     }
     long now = clock.getAsLong();
     if (!signalCooldowns.tryClaim(owner, now, config.signalCooldownMillis)) {
+      if (chimes(player)) {
+        OverseerFeedback.refused(this, player);
+      }
       return;
     }
     DyeColor channel = OverseerRules.crookChannel(level, config.channelFilterLevel, GolemItems.crookChannel(player.inventory().mainHand()));

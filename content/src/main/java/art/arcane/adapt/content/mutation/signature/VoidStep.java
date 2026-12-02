@@ -14,7 +14,6 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
@@ -24,8 +23,6 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,7 +36,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
@@ -49,15 +45,12 @@ import java.util.function.Predicate;
 
 /**
  * Stealth leading Rift, first ability: soon after a blink, an empty-handed right-click on a
- * creature that cannot see you Shadow Steps behind it without a Smoke Pellet, at your Phantom Decoy's range and under
- * Shadow Step's own cooldown; and Phase Step blinks leave no particles while no mob hunts you.
+ * creature that cannot see you Shadow Steps behind it without a Smoke Pellet, under Shadow Step's own cooldown; and Phase Step blinks leave no particles while no mob hunts you.
  */
 public final class VoidStep extends Signature<VoidStep.Config> {
   private static final Rgb VOID_WISP = new Rgb(92, 70, 150);
-  private static final double AIM_RANGE = 16.0D;
   private final Map<UUID, Long> blinkedAt = new ConcurrentHashMap<>();
   private final Predicate<PlayerRef> quietBlink = this::unhunted;
-  private Subscription stepKey = Subscription.NONE;
 
   public VoidStep(MutationSlot slot) {
     super(slot);
@@ -69,7 +62,6 @@ public final class VoidStep extends Signature<VoidStep.Config> {
 
   @Override
   public void unregister() {
-    stepKey.cancel();
     PhaseStep.stopQuiet(quietBlink);
     super.unregister();
   }
@@ -95,27 +87,12 @@ public final class VoidStep extends Signature<VoidStep.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
-    if (e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef target)
-        || !BindingRoute.vanilla(player, StealthDeclarations.SHADOW_STEP)) {
+    if (e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef target)) {
       return;
     }
     ItemRef held = player.inventory().mainHand();
     if ((held == null || held.isEmpty() || held.type().isAir()) && step(player, target)) {
       e.setCancelled(true);
-    }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    stepKey = BindingRoute.on(this, StealthDeclarations.SHADOW_STEP, this::aimed);
-  }
-
-  private void aimed(PlayerRef player) {
-    Loc eye = player.eyeLocation();
-    EntityRef target = player.world().rayTraceEntity(eye.position(), eye.direction(), AIM_RANGE, 0.3D,
-        (EntityRef entity) -> entity instanceof MobRef);
-    if (target instanceof MobRef mob) {
-      step(player, mob);
     }
   }
 

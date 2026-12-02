@@ -28,7 +28,7 @@ public final class KineticsDeclarations {
       KineticsMotionIds.CUE_SPRING, KineticsMotionIds.CUE_REACH_ARC, KineticsMotionIds.CUE_CHARGE,
       KineticsMotionIds.CUE_LUNGE, KineticsMotionIds.CUE_HOOF_IMPACT, KineticsMotionIds.CUE_DEAD_ZONE,
       KineticsMotionIds.CUE_COMET, KineticsMotionIds.CUE_MOMENTUM_BANK, KineticsMotionIds.CUE_IMPACT,
-      KineticsMotionIds.CUE_GLINT, KineticsMotionIds.CUE_CONDUCTOR_SURGE);
+      KineticsMotionIds.CUE_GLINT, KineticsMotionIds.CUE_RIPOSTE, KineticsMotionIds.CUE_CONDUCTOR_SURGE);
 
   /** The pair abilities' own cues, each a coded cue under {@code kinetics/}. */
   private static final List<String> PAIR_CUES = List.of(
@@ -39,16 +39,11 @@ public final class KineticsDeclarations {
       "lance_drain", "lance_rally", "long_arm", "lunge_bore", "lunge_shade", "makers_mark", "mapped_skate",
       "mount_surge", "pack_brace", "pack_land", "pack_launch", "phase_lunge", "pinned_stride", "quake_shell",
       "quiver_quake", "rune_shatter", "running_edge", "running_wound", "sandbag_brace", "scrap_smash", "seed_land",
-      "seeding_smash", "seeding_sprout", "seismic_echo", "seismic_ping", "shadow_drop", "shield_comet",
+      "seeding_smash", "seeding_sprout", "seismic_echo", "shadow_drop", "shield_comet",
       "shield_glance", "shrapnel", "small_fists", "spear_chisel", "splitting_smash", "stepping_hop", "stone_frame",
       "sunder_notch", "sweep_lunge", "thunder_smash", "timber_quake", "time_pin", "time_shatter", "tipped_spear",
       "titan_hurl", "wall_plant_smash", "wall_scuff", "wall_shove", "water_skim");
 
-  public static final Binding MOON_JUMP = bind(KineticsMotionIds.BIND_MOON_JUMP, VanillaAction.JUMP, Gesture.PRESS,
-      Id.adapt("kinetics/moon_jump"),
-      Id.adapt("kinetics/upgrade/featherweight"));
-  public static final Binding SKATE_BRAKE = bind(KineticsMotionIds.BIND_SKATE_BRAKE, VanillaAction.SNEAK, Gesture.HOLD,
-      Id.adapt("kinetics/surface_skate"));
   /** Mass Shift's form change, and Comet's in its place. */
   public static final Binding MASS_SHIFT = bind(Id.adapt("kinetics/mass_shift"), VanillaAction.SWAP_HANDS,
       Gesture.PRESS,
@@ -62,20 +57,10 @@ public final class KineticsDeclarations {
   public static final Binding TERMINAL_TOGGLE = bind(Id.adapt("kinetics/terminal_toggle"), VanillaAction.SNEAK,
       Gesture.PRESS,
       Id.adapt("kinetics/terminal_toggle"));
-  public static final Binding HEAVY_FRAME = bind(Id.adapt("kinetics/heavy_frame"), VanillaAction.SNEAK, Gesture.HOLD,
-      Id.adapt("kinetics/heavy_frame"),
-      BindingOwners.pair("kinetics", "golemancy", AbilitySlot.SECOND),
-      BindingOwners.pair("kinetics", "pickaxe", AbilitySlot.SECOND));
   public static final Binding STEPPING_HOP = bind(Id.adapt("kinetics/stepping_hop"), VanillaAction.SNEAK, Gesture.HOLD,
       BindingOwners.pair("kinetics", "architect", AbilitySlot.SECOND));
-  public static final Binding RECOILED_CHARGE = bind(Id.adapt("kinetics/recoiled_charge"), VanillaAction.USE,
-      Gesture.PRESS,
-      BindingOwners.pair("kinetics", "chronos", AbilitySlot.THIRD));
-  public static final Binding AIR_CATCH = bind(Id.adapt("kinetics/air_catch"), VanillaAction.ATTACK, Gesture.PRESS,
-      BindingOwners.pair("kinetics", "unarmed", AbilitySlot.THIRD));
 
-  private static final List<Binding> BINDINGS = List.of(MOON_JUMP, SKATE_BRAKE, MASS_SHIFT, METEOR_DIVE,
-      TERMINAL_TOGGLE, HEAVY_FRAME, STEPPING_HOP, RECOILED_CHARGE, AIR_CATCH);
+  private static final List<Binding> BINDINGS = List.of(MASS_SHIFT, METEOR_DIVE, TERMINAL_TOGGLE, STEPPING_HOP);
 
   private KineticsDeclarations() {
   }
@@ -84,8 +69,8 @@ public final class KineticsDeclarations {
     for (Binding binding : BINDINGS) {
       declarations.binding(binding);
     }
-    declarations.motion(KineticsMotionIds.KERNEL_MOON_HOP, KineticsKernels.moonHop(KineticsMotionIds.BIND_MOON_JUMP));
-    declarations.motion(KineticsMotionIds.KERNEL_SKATE, KineticsKernels.skate(KineticsMotionIds.BIND_SKATE_BRAKE));
+    declarations.motion(KineticsMotionIds.KERNEL_MOON_HOP, KineticsKernels.moonHop());
+    declarations.motion(KineticsMotionIds.KERNEL_SKATE, KineticsKernels.skate());
     declarations.motion(KineticsMotionIds.KERNEL_METEOR, KineticsKernels.meteor());
     declarations.motion(KineticsMotionIds.KERNEL_LUNGE, KineticsKernels.lunge());
     declarations.motion(KineticsMotionIds.KERNEL_CHARGE_REPORT, KineticsKernels.chargeReport());

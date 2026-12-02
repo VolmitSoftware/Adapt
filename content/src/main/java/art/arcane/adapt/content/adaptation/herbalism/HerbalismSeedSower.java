@@ -34,16 +34,12 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.PressChain;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -57,14 +53,11 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Config> {
   public static final Id ID = Id.adapt("herbalism/seed_sower");
-  /** Seed Sower's pairs, which may sow in its place on the binding. */
-  public static final PressChain PRESSES = new PressChain();
   private static final Rgb LIME = new Rgb(0, 255, 0);
   public static final Id AIR = Id.minecraft("air");
   public static final Id NETHER_WART = Id.minecraft("nether_wart");
@@ -74,7 +67,6 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
   public static final PlayerPreference<CommonPreferences.Scale> RADIUS = CommonPreferences.scale("radius", Text.key("adapt.herbalism.preferences.herbalismseedsower.radius"));
   public static final PlayerPreference<CommonPreferences.Toggle> RESERVE = CommonPreferences.toggle("seed-reserve", Text.key("adapt.herbalism.preferences.herbalismseedsower.seed-reserve"), CommonPreferences.Toggle.OFF);
   private final HerbalismSowing sowing = new HerbalismSowing(this);
-  private Subscription sowKey = Subscription.NONE;
 
   public HerbalismSeedSower() {
     super(ID);
@@ -110,17 +102,6 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(factor) * 50D, 1), 3);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    sowKey = BindingRoute.on(HerbalismDeclarations.SEED_SOWER, (PlayerRef p) -> PRESSES.reaches(p, this), this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    sowKey.cancel();
-    super.unregister();
-  }
-
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
@@ -133,17 +114,13 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(p)) {
       return;
     }
-    if (!p.isSneaking() || !BindingRoute.vanilla(p, HerbalismDeclarations.SEED_SOWER)) {
+    if (!p.isSneaking()) {
       return;
     }
     sow(p, e);
   }
 
-  private void pressed(PlayerRef p) {
-    PRESSES.run(this, p, (PlayerRef pressed) -> sow(pressed, null));
-  }
-
-  private void sow(PlayerRef p, @Nullable PlayerInteractEvent e) {
+  private void sow(PlayerRef p, PlayerInteractEvent e) {
     if (!hasActiveAdaptation(p)) {
       return;
     }
@@ -159,9 +136,9 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
       return;
     }
 
-    boolean vetoed = e != null && (e.clickedBlock() != null
+    boolean vetoed = e.clickedBlock() != null
         ? e.useBlock() == UseResult.DENY
-        : e.useItem() == UseResult.DENY);
+        : e.useItem() == UseResult.DENY;
     if (vetoed) {
       if (p.hasCooldown(seedType)) {
         e.setCancelled(true);
@@ -173,7 +150,7 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
       return;
     }
 
-    BlockRef origin = e == null ? null : e.clickedBlock();
+    BlockRef origin = e.clickedBlock();
     if (origin == null) {
       if (AdaptApi.scheduler().isRegionized()) {
         return;
@@ -195,9 +172,7 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
       return;
     }
 
-    if (e != null) {
-      e.setCancelled(true);
-    }
+    e.setCancelled(true);
     int cooldownTicks = getCooldownTicks(getLevelPercent(level));
     p.setCooldown(seedType, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
@@ -236,7 +211,6 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
   private int getCooldownTicks(double factor) {
     return Math.max(2, (int) Math.round(getConfig().cooldownTicksBase - (factor * getConfig().cooldownTicksReduction)));
   }
-
 
   /** The crop a seed item plants, or null when it plants nothing. */
   public static Id cropType(Id seedType) {

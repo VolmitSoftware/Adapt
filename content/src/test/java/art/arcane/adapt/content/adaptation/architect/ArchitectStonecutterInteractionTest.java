@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect;
 
-import art.arcane.adapt.testkit.TestContent;
-import art.arcane.adapt.AdaptTestBase;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -13,8 +13,13 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.nio.file.Path;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -25,11 +30,25 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class ArchitectStonecutterInteractionTest extends AdaptTestBase {
+class ArchitectStonecutterInteractionTest {
+    @TempDir
+    Path data;
+
+    private SignatureBench bench;
+
+    @AfterEach
+    void stop() {
+        if (bench != null) {
+            bench.close();
+        }
+    }
+
     @ParameterizedTest
     @CsvSource({"true,false,false,true", "true,false,true,true", "false,true,false,true", "false,true,true,false", "false,false,false,false", "false,false,true,false"})
     void carriedStonecutterUsesStorageAndOffhandAccordingToConfiguredRequirement(boolean offhand, boolean storage, boolean required, boolean permitted) {
-        ArchitectStonecutterSavant adaptation = spy(TestContent.adaptation(Id.adapt("architect"), ArchitectStonecutterSavant::new));
+        bench = new SignatureBench(data, List.of(SkillArchitect.class));
+        ArchitectStonecutterSavant adaptation = spy((ArchitectStonecutterSavant) bench.registry.getSkill("architect")
+            .getAdaptations().stream().filter(ArchitectStonecutterSavant.class::isInstance).findFirst().orElseThrow());
         adaptation.getConfig().requireOffhand = required;
         PlayerRef player = mock(PlayerRef.class);
         PlayerInventoryRef inventory = mock(PlayerInventoryRef.class);
@@ -44,7 +63,6 @@ class ArchitectStonecutterInteractionTest extends AdaptTestBase {
         when(carried.type()).thenReturn(offhand ? Id.minecraft("stonecutter") : Id.minecraft("air"));
         when(inventory.offHand()).thenReturn(carried);
         when(inventory.contains(Id.minecraft("stonecutter"), 1)).thenReturn(storage);
-        doReturn(false).when(adaptation).preferenceEnabled(player, ArchitectStonecutterSavant.OFFHAND);
         doReturn(null).when(adaptation).resolveInteractContext(eq(player), any(Loc.class), any());
         PlayerInteractEvent event = new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null,
             null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT);

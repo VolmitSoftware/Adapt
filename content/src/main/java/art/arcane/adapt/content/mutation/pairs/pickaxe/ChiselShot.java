@@ -12,7 +12,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,7 +22,6 @@ import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -44,8 +42,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class ChiselShot extends PairAbility<ChiselShot.Config> {
   static final double ARM_REACH = 5D;
 
-  private Subscription key = Subscription.NONE;
-
   public ChiselShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
   }
@@ -60,22 +56,10 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player));
-  }
-
-  @Override
-  public void unregister() {
-    key.cancel();
-    key = Subscription.NONE;
-    super.unregister();
-  }
-
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_AIR
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }

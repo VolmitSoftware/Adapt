@@ -7,7 +7,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,11 +15,9 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectChalkFill;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,8 +35,6 @@ import art.arcane.adapt.platform.world.WorldRef;
  * carry instead of around you, so a long row or a curved bed is planted in one go.
  */
 public final class RowSowing extends PairAbility<RowSowing.Config> {
-  private Subscription sowHook = Subscription.NONE;
-
   private static final Id FARMLAND = Id.minecraft("farmland");
   private static final Id SOUL_SAND = Id.minecraft("soul_sand");
   private static final Rgb GUIDE = new Rgb(120, 200, 90);
@@ -53,23 +48,11 @@ public final class RowSowing extends PairAbility<RowSowing.Config> {
     statLore(v, byLevel(getConfig().tilesByLevel, level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    sowHook = HerbalismSeedSower.PRESSES.takeover(this, this::sow);
-  }
-
-  @Override
-  public void unregister() {
-    sowHook.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if ((e.action() == InteractAction.RIGHT_CLICK_BLOCK || e.action() == InteractAction.RIGHT_CLICK_AIR)
-        && e.hand() == Hand.MAIN_HAND && player.isSneaking()
-        && BindingRoute.vanilla(player, HerbalismDeclarations.SEED_SOWER) && sow(player)) {
+        && e.hand() == Hand.MAIN_HAND && player.isSneaking() && sow(player)) {
       e.setCancelled(true);
     }
   }

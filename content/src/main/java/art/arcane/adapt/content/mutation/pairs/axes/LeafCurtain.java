@@ -16,9 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -46,7 +44,7 @@ public final class LeafCurtain extends PairAbility<LeafCurtain.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
-    if (e.protectionProbe() || !(BindingRoute.vanilla(player, AxesDeclarations.Bindings.VEINMINE) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.VEINMINE)) || !ItemKinds.isLeaves(e.block().type())
+    if (e.protectionProbe() || !player.isSneaking() || !ItemKinds.isLeaves(e.block().type())
         || !ItemKinds.isAxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
       return;
     }

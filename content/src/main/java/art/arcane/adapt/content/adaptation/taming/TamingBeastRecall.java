@@ -32,13 +32,11 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -54,7 +52,6 @@ import java.util.List;
 public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config> {
   public static final Id ID = Id.adapt("tame/beast_recall");
   private static final Id LEAD = Id.minecraft("lead");
-  private Subscription recallKey = Subscription.NONE;
   private final TameRecall recall = new TameRecall(this, playerState(), (PlayerRef p) -> {
     xp(p, getConfig().xpOnRecall);
     addStat(p, "taming.beast-recall.recalls", 1);
@@ -104,24 +101,10 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
     }
 
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, TamingDeclarations.RECALL)) {
-      return;
-    }
     int level = getActiveLevel(p, PlayerRef::isSneaking);
     if (level > 0 && LEAD.equals(p.inventory().mainHand().type()) && recall(p, level)) {
       e.setCancelled(true);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    recallKey = BindingRoute.on(this, TamingDeclarations.RECALL, (PlayerRef p) -> recall(p, getActiveLevel(p)));
-  }
-
-  @Override
-  public void unregister() {
-    recallKey.cancel();
-    super.unregister();
   }
 
   private boolean recall(PlayerRef p, int level) {

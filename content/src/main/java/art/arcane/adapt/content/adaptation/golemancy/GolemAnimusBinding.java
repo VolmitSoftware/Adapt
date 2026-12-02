@@ -38,7 +38,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -48,7 +47,6 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -65,7 +63,6 @@ import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.OwnerBoundDrop;
 import art.arcane.adapt.content.golem.reveal.GolemLabelPolicy;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
 import art.arcane.adapt.platform.EngineFeature;
@@ -97,7 +94,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Config> implements GolemLabelPolicy {
-  private Subscription bindKey = Subscription.NONE;
 
   public static final Id ID = Id.adapt("golem/animus_binding");
   static final String CROOK_RECIPE = "golemancy-crook";
@@ -158,11 +154,6 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     return preference(owner, GolemancyPreferences.STATUS_LABELS) == GolemancyPreferences.Labels.HIDDEN;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bindKey = BindingRoute.on(this, GolemancyDeclarations.ANIMUS_BINDING, this::pressed);
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
@@ -172,18 +163,11 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       }
       return;
     }
-    if (!player.isSneaking() || !(e.clicked() instanceof MobRef golem)
-        || !BindingRoute.vanilla(player, GolemancyDeclarations.ANIMUS_BINDING)) {
+    if (!player.isSneaking() || !(e.clicked() instanceof MobRef golem)) {
       return;
     }
     if (bind(player, golem)) {
       e.setCancelled(true);
-    }
-  }
-
-  private void pressed(PlayerRef player) {
-    if (Aim.entity(player) instanceof MobRef golem) {
-      bind(player, golem);
     }
   }
 
@@ -222,7 +206,6 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
 
   @Override
   public void unregister() {
-    bindKey.cancel();
     for (BindingRitual ritual : List.copyOf(ritualsByGolem.values())) {
       if (settle(ritual)) {
         onGolemThread(ritual, () -> fail(ritual));
@@ -298,7 +281,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       return;
     }
     int ticks = ritualTicks(getConfig(), level);
-    BindingRitual ritual = new BindingRitual(target, ticks, now, takeCore(owner));
+    ItemRef core = takeCore(owner);
+    BindingRitual ritual = new BindingRitual(target, ticks, now, core);
     ritualsByOwner.put(owner.uuid(), ritual);
     ritualsByGolem.put(golem.uuid(), ritual);
     HudStatus.duration(owner.uuid(), this, now, ticks * 50L);
@@ -308,7 +292,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
         .entity("from", owner.uuid()).build()), FxKind.AESTHETIC, owner);
     if (ribbon != null && ribbon.active()) {
       AdaptApi.scheduler().runEntity(golem, ribbon::end, ticks, ribbon::end);
-      FlyInPort.current().fly(owner.inventory().mainHand().copyWithAmount(1), owner.eyeLocation(), golem,
+      FlyInPort.current().fly(core.copyWithAmount(1), owner.eyeLocation(), golem,
           new FlyInSpec(1, Math.max(4, ticks / 2), 0.4D, null));
     } else {
       FxTimeline timeline = ritualTimeline(target, ticks);

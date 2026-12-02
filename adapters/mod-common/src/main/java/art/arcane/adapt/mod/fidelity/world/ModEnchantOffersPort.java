@@ -70,12 +70,19 @@ public final class ModEnchantOffersPort implements EnchantOffersPort {
         return true;
     }
 
-    /** Every clue of each offer to a client that draws world UI, for the row tooltips. */
+    /**
+     * Every clue of each offer to a client that draws world UI, for the row tooltips; rows without an offer are sent
+     * empty so a previous item's clues do not linger.
+     */
     private static void sendClues(PlayerRef player, List<EnchantOffer> offers) {
         if (!WorldUiViewers.draws(player)) {
             return;
         }
+        boolean[] filled = new boolean[SLOTS];
         for (EnchantOffer offer : offers) {
+            if (offer.slot() >= 0 && offer.slot() < SLOTS) {
+                filled[offer.slot()] = true;
+            }
             List<Id> enchantments = new ArrayList<>(offer.clues().size());
             List<Integer> levels = new ArrayList<>(offer.clues().size());
             List<Id> icons = new ArrayList<>(offer.clues().size());
@@ -88,6 +95,12 @@ public final class ModEnchantOffersPort implements EnchantOffersPort {
             }
             FidelityChannels.send(player.uuid(), new FxFrame.EnchantClues(offer.slot(), enchantments, levels,
                     anyIcon ? icons : List.of()), FxPriority.GAMEPLAY);
+        }
+        for (int slot = 0; slot < SLOTS; slot++) {
+            if (!filled[slot]) {
+                FidelityChannels.send(player.uuid(), new FxFrame.EnchantClues(slot, List.of(), List.of(), List.of()),
+                        FxPriority.GAMEPLAY);
+            }
         }
     }
 

@@ -60,7 +60,7 @@ lore2 = "Durability per block"
 [mutated.signature.architect.pickaxe.second]
 name = "Cobble Foundation"
 description = "Magic Foundation lays cobblestone or cobbled deepslate from your inventory before its glass, a real floor that costs none of its budget."
-lore1 = "Stone blocks per sneak"
+lore1 = "Stone blocks per footing"
 
 [mutated.signature.architect.pickaxe.third]
 name = "Kiln Eraser"
@@ -85,7 +85,8 @@ lore1 = "Widest circle, blocks across"
 
 [mutated.signature.architect.brewing.first]
 name = "Tinctured Mortar"
-description = "Sneak-place blocks with a splash or lingering potion in your off hand and the brew sets into them. Each creature standing on one gets its effect."
+description = "Blocks you build with a splash or lingering potion in your off hand take in the brew. Each creature standing on one gets its effect."
+usage = "Sneak-place blocks with a splash or lingering potion in your off hand"
 lore1 = "Blocks per potion"
 lore2 = "Block keeps the brew for"
 
@@ -102,7 +103,8 @@ lore2 = "Faster brewing"
 
 [mutated.signature.architect.golemancy.first]
 name = "Mason's Golem"
-description = "Build a frost, iron or copper golem from blocks you placed and it wakes bound to you. A golem you built takes less damage and is repaired by right clicking it with its body block."
+description = "Build a frost, iron or copper golem from blocks you placed and it wakes bound to you. A golem you built takes less damage and is repaired with its body block."
+usage = "Right-click your golem with its body block to repair it"
 lore1 = "Less damage taken"
 lore2 = "Health per block"
 
@@ -189,7 +191,8 @@ lore1 = "Plant groups kept"
 
 [mutated.signature.architect.rift.first]
 name = "Far Elevator"
-description = "Your two newest Elevators that do not share a column link, however far apart, and sneaking on one blinks you to the other, keeping your facing."
+description = "Your two newest Elevators that do not share a column link, however far apart, and one blinks you to the other, keeping your facing."
+usage = "Sneak on a linked Elevator"
 lore1 = "Farthest apart, in blocks"
 
 [mutated.signature.architect.rift.second]
@@ -206,7 +209,8 @@ lore2 = "Blocks per pearl"
 
 [mutated.signature.architect.unarmed.first]
 name = "Knuckle Eraser"
-description = "Blocks you placed recently break in one sneaking punch without a tool and go back to your inventory, and clearing them builds Combo Chain stacks."
+description = "Blocks you placed recently break in one bare-hand hit and go back to your inventory, and clearing them builds Combo Chain stacks."
+usage = "Sneak and punch a block you placed recently"
 lore1 = "Blocks per stack"
 lore2 = "Most stacks"
 
@@ -234,7 +238,8 @@ lore1 = "Oldest placement returned"
 
 [mutated.signature.architect.hunter.first]
 name = "Pitfall Scaffolds"
-description = "Scaffolds you sneak-place give way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
+description = "Your scaffolds give way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
+usage = "Sneak-place scaffolding"
 lore1 = "Mob held for"
 lore2 = "Armed scaffolds at once"
 
@@ -255,7 +260,8 @@ lore1 = "Most water blocks pumped"
 
 [mutated.signature.architect.seaborne.second]
 name = "Breathing Scaffold"
-description = "A scaffold you sneak-place underwater holds a pocket of air. Swimming next to one refills your air a little at a time."
+description = "A scaffold placed underwater holds a pocket of air. Swimming next to one refills your air a little at a time."
+usage = "Sneak-place scaffolding underwater"
 lore1 = "Bubbles a second"
 lore2 = "Pockets at once"
 
@@ -300,7 +306,8 @@ lore2 = "Braced for"
 
 [mutated.signature.architect.stealth.first]
 name = "Hide Wall"
-description = "A block you sneak-place between yourself and a mob hunting you breaks its sight: it loses you, and your first hit on it lands as from hiding."
+description = "A block set between you and a mob hunting you breaks its sight: it loses you, and your first hit on it lands as from hiding."
+usage = "Sneak-place a block between you and a mob hunting you"
 lore1 = "Hidden for"
 
 [mutated.signature.architect.stealth.second]
@@ -326,7 +333,8 @@ lore1 = "Extra damage"
 
 [mutated.signature.architect.axes.third]
 name = "Timber Brace"
-description = "Logs you sneak-place over open air grow your Bark Hide, one stack of absorption for every few logs."
+description = "Logs you build over open air grow your Bark Hide, one stack of absorption for every few logs."
+usage = "Sneak-place logs over open air"
 lore1 = "Logs per stack"
 
 [mutated.signature.architect.enchanting.first]
@@ -348,7 +356,7 @@ lore2 = "Efficiency needed"
 [mutated.signature.architect.nether.first]
 name = "Lava Footing"
 description = "Magic Foundation over lava lays smooth basalt drawn from the lava itself, and you never catch fire standing on it. It melts back after you step off."
-lore1 = "Basalt blocks per sneak"
+lore1 = "Basalt blocks per footing"
 
 [mutated.signature.architect.nether.second]
 name = "Magma Brick"
@@ -369,7 +377,8 @@ lore2 = "Shatter radius"
 
 [mutated.signature.architect.swords.second]
 name = "High Ground"
-description = "From a pillar you sneak-placed, your sword hits on mobs below you land as falling cyclone swings, hitting harder and cutting the mobs around."
+description = "From a pillar you built, your sword hits on mobs below you land as falling cyclone swings, hitting harder and cutting the mobs around."
+usage = "Sneak-place a pillar, then strike mobs below"
 lore1 = "Damage from above"
 
 [mutated.signature.architect.swords.third]

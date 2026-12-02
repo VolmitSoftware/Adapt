@@ -7,11 +7,8 @@ import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.declare.ParticleDefinition;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.mutation.pairs.golemancy.PocketRiderKernel;
@@ -23,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** What Golemancy declares: its bindings, kernels, cues, sounds, palette and registered things. */
+/** What Golemancy declares: its kernels, cues, sounds, palette and registered things. */
 public final class GolemancyDeclarations {
   public static final Id SKILL = Id.adapt("golemancy");
 
@@ -33,6 +30,10 @@ public final class GolemancyDeclarations {
       ParticleDefinition.Motion.ORBIT, 30, 0.16F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
   public static final ParticleDefinition GEAR_SPARK = new ParticleDefinition(Id.adapt("gear_spark"), "golemancy_spark",
       ParticleDefinition.Motion.SPARK, 10, 0.08F, 0.02F, ParticleDefinition.Tint.SKILL, true, Particles.CRIT);
+  public static final ParticleDefinition WARD_PLATE = new ParticleDefinition(Id.adapt("ward_plate"), "glyph",
+      ParticleDefinition.Motion.DRIFT, 26, 0.22F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
+  public static final ParticleDefinition FROST_SPLINTER = new ParticleDefinition(Id.adapt("frost_splinter"), "frost_splinter",
+      ParticleDefinition.Motion.SPARK, 14, 0.13F, 0.07F, ParticleDefinition.Tint.NONE, false, Particles.SNOWFLAKE);
 
   public static final Id CUE_BIND = cue("bind");
   public static final Id CUE_COLOSSUS = cue("colossus");
@@ -42,9 +43,7 @@ public final class GolemancyDeclarations {
   public static final Id CUE_COMMAND = cue("command");
   public static final Id CUE_STASIS = cue("stasis");
   public static final Id CUE_WAKE = cue("wake");
-  public static final Id CUE_INFUSION = cue("infusion");
   public static final Id CUE_FROST_SHARD = cue("frost_shard");
-  public static final Id CUE_MASTERWORK = cue("masterwork");
   public static final Id CUE_SHIELD_FLASH = cue("shield_flash");
   public static final Id CUE_BELL = cue("bell");
   public static final Id CUE_VOID_RIPPLE = cue("void_ripple");
@@ -128,21 +127,6 @@ public final class GolemancyDeclarations {
   public static final Id KERNEL_SPRINGBOARD = Id.adapt("golemancy/springboard");
   public static final Id KERNEL_POCKET_RIDER = Id.adapt("golemancy/pocket_steer");
 
-  public static final Binding ANIMUS_BINDING = bind("animus_binding", VanillaAction.USE,
-      Id.adapt("golem/animus_binding"));
-  public static final Binding OVERSEER_SIGNAL = bind("overseer_signal", VanillaAction.ATTACK,
-      Id.adapt("golem/overseer"));
-  public static final Binding OVERSEER_CYCLE = bind("overseer_cycle", VanillaAction.ATTACK, Id.adapt("golem/overseer"));
-  public static final Binding ROSTER = bind("roster", VanillaAction.USE, Id.adapt("golem/overseer"));
-  public static final Binding NODE_WEAVING = bind("node_weaving", VanillaAction.USE, Id.adapt("golem/node_weaving"));
-  public static final Binding REBUILD = bind("rebuild", VanillaAction.USE, Id.adapt("golem/mending"));
-  public static final Binding DEMOLITION = bind("demolition", VanillaAction.USE, BindingOwners.pair("golemancy", "architect", AbilitySlot.SECOND));
-  public static final Binding BREWED_RUNE = bind("brewed_rune", VanillaAction.USE, BindingOwners.pair("golemancy", "brewing", AbilitySlot.THIRD));
-  public static final Binding BOOKBOUND_RUNES = bind("bookbound_runes", VanillaAction.USE,
-      BindingOwners.pair("golemancy", "enchanting", AbilitySlot.SECOND));
-  public static final Binding POCKET_RIDER = bind("pocket_rider", VanillaAction.JUMP,
-      BindingOwners.pair("golemancy", "kinetics", AbilitySlot.THIRD));
-
   /** States: {@code type} is the node type ordinal, {@code face} the face it sits on, {@code channel} 0 or a dye plus one. */
   public static final CustomBlock.Definition<CustomBlock.Plain> WORK_NODE = CustomBlock.builder(AdaptIds.Blocks.WORK_NODE,
           Id.minecraft("stone_button"))
@@ -177,6 +161,8 @@ public final class GolemancyDeclarations {
     declarations.particle(ANIMUS);
     declarations.particle(RUNE_GLYPH);
     declarations.particle(GEAR_SPARK);
+    declarations.particle(FROST_SPLINTER);
+    declarations.particle(WARD_PLATE);
     declarations.palette(new SkillPalette(SKILL, List.of(
         swap(Particles.END_ROD, ANIMUS.spec()),
         swap(Particles.WAX_ON, ANIMUS.spec()),
@@ -193,14 +179,10 @@ public final class GolemancyDeclarations {
     for (CustomItem.Definition<CustomItem.Plain> item : GolemItems.items()) {
       declarations.item(item);
     }
-    for (Binding binding : List.of(ANIMUS_BINDING, OVERSEER_SIGNAL, OVERSEER_CYCLE, ROSTER, NODE_WEAVING, REBUILD,
-        DEMOLITION, BREWED_RUNE, BOOKBOUND_RUNES, POCKET_RIDER)) {
-      declarations.binding(binding);
-    }
     declarations.motion(KERNEL_SPRINGBOARD, new SpringboardKernel());
-    declarations.motion(KERNEL_POCKET_RIDER, MotionAbility.mounted(new PocketRiderKernel(POCKET_RIDER.id())));
+    declarations.motion(KERNEL_POCKET_RIDER, MotionAbility.mounted(new PocketRiderKernel()));
     for (Id data : List.of(CUE_BIND, CUE_COLOSSUS, CUE_GUARD_STANCE, CUE_WORK, CUE_MEND, CUE_COMMAND, CUE_STASIS, CUE_WAKE,
-        CUE_INFUSION, CUE_FROST_SHARD, CUE_MASTERWORK, CUE_SHIELD_FLASH, CUE_BELL, CUE_VOID_RIPPLE, CUE_SINK,
+        CUE_FROST_SHARD, CUE_SHIELD_FLASH, CUE_BELL, CUE_VOID_RIPPLE, CUE_SINK,
         CUE_SHADOW_STEP, CUE_THREAD, CUE_SQUASH, CUE_PAGE_FOLD, CUE_BONE_LEGION, CUE_KENNEL, CUE_CHOP, CUE_FROST_SHATTER)) {
       declarations.cue(data, CueSource.renderer());
     }
@@ -241,13 +223,5 @@ public final class GolemancyDeclarations {
 
   private static SkillPalette.Swap swap(ParticleSpec vanilla, ParticleSpec particle) {
     return new SkillPalette.Swap(vanilla.type(), particle.type(), (Rgb) null);
-  }
-
-  private static Binding bind(String name, VanillaAction action, Id... owners) {
-    Binding.Builder builder = Binding.builder(Id.adapt("golemancy/" + name), action).category(SKILL);
-    for (Id owner : owners) {
-      builder.owner(owner);
-    }
-    return builder.build();
   }
 }

@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
-import art.arcane.adapt.content.skill.KineticsDeclarations;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -56,7 +53,6 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
 
   private final Map<UUID, Boolean> latched = playerState();
   private final Map<UUID, Boolean> planted = playerState();
-  private Subscription braceKey = Subscription.NONE;
 
   public KineticsHeavyFrame() {
     super(ID);
@@ -86,32 +82,14 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    super.onRuntimeActivated();
-    braceKey.cancel();
-    braceKey = BindingRoute.hold(this, KineticsDeclarations.HEAVY_FRAME, (PlayerRef p) -> brace(p, true),
-        (PlayerRef p) -> brace(p, false));
-  }
-
-  @Override
   public void unregister() {
-    braceKey.cancel();
-    braceKey = Subscription.NONE;
     planted.clear();
     super.unregister();
   }
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    if (BindingRoute.vanilla(e.player(), KineticsDeclarations.HEAVY_FRAME)) {
-      brace(e.player(), e.isSneaking());
-    }
-  }
-
-  /** Whether the player holds the brace: sneak while the binding follows it, else the binding on its own key. */
-  public static boolean holdsBrace(PlayerRef p) {
-    return BindingRoute.vanilla(p, KineticsDeclarations.HEAVY_FRAME) ? p.isSneaking()
-        : BindingRoute.down(p, KineticsDeclarations.HEAVY_FRAME);
+    brace(e.player(), e.isSneaking());
   }
 
   private void brace(PlayerRef p, boolean down) {
@@ -186,7 +164,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
   }
 
   private boolean stanceArmed(PlayerRef player) {
-    return preference(player, CONTROL) == Control.HOLD ? holdsBrace(player) : latched.containsKey(player.uuid());
+    return preference(player, CONTROL) == Control.HOLD ? player.isSneaking() : latched.containsKey(player.uuid());
   }
 
   private void reconcile(PlayerRef p) {

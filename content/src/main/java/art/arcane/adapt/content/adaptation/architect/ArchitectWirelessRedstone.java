@@ -505,9 +505,9 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   /**
-   * Drives the bound block itself, or the redstone components touching it when
-   * the block has no powered state of its own. No block is ever placed or
-   * swapped; only block data flips for the pulse window.
+   * Sends a real redstone signal into the bound block where the platform has one; otherwise drives the bound block
+   * itself, or the redstone components touching it when the block has no powered state of its own. No block is ever
+   * placed or swapped; only block data flips for the pulse window.
    */
   private void beginPulse(PlayerRef player, PulseBinding binding) {
     if (!isRuntimeRegistered()
@@ -521,6 +521,18 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     WorldRef world = binding.target().world();
     BlockRef targetBlock = world.blockAt(binding.target());
+    RedstonePort redstone = RedstonePort.current();
+    if (redstone.available()) {
+      BlockRef source = feedsThroughFace(targetBlock.state()) ? targetBlock.relative(binding.face()) : targetBlock;
+      if (authorizeBlock(player, targetBlock)
+          && redstone.pulse(source, MAX_POWER, ArchitectRedstonePulse.PULSE_TICKS)) {
+        acceptPulse(player, binding.target());
+      } else {
+        rejectPulse(player);
+      }
+      return;
+    }
+
     List<ArchitectRedstonePulse.Snapshot> snapshots = planPulse(targetBlock, binding.face());
     if (snapshots.isEmpty()) {
       rejectPulse(player);
@@ -528,11 +540,6 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
     if (!authorizeSnapshots(player, world, snapshots)) {
       rejectPulse(player);
-      return;
-    }
-    RedstonePort redstone = RedstonePort.current();
-    if (redstone.available() && redstone.pulse(targetBlock, MAX_POWER, ArchitectRedstonePulse.PULSE_TICKS)) {
-      acceptPulse(player, binding.target());
       return;
     }
 
@@ -567,15 +574,17 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   private boolean authorizeSnapshots(PlayerRef player, WorldRef world,
                                      List<ArchitectRedstonePulse.Snapshot> snapshots) {
     for (ArchitectRedstonePulse.Snapshot snapshot : snapshots) {
-      BlockRef block = world.blockAt(snapshot.x(), snapshot.y(), snapshot.z());
-      Loc location = block.location();
-      if (!canInteract(player, location)
-          || !canBlockPlace(player, location)
-          || !ProtectionProbes.attemptBlockUse(player, block)) {
+      if (!authorizeBlock(player, world.blockAt(snapshot.x(), snapshot.y(), snapshot.z()))) {
         return false;
       }
     }
     return true;
+  }
+
+  private boolean authorizeBlock(PlayerRef player, BlockRef block) {
+    Loc location = block.location();
+    return canInteract(player, location) && canBlockPlace(player, location)
+        && ProtectionProbes.attemptBlockUse(player, block);
   }
 
   private List<ArchitectRedstonePulse.Snapshot> planPulse(BlockRef block, BlockFace face) {
@@ -733,6 +742,23 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
 
     return data.property(POWER) != null || data.property(POWERED) != null;
+  }
+
+  /**
+   * A real signal powers what touches its source, never the source itself, so the bound block is fed from the cell on
+   * its bound face, as a redstone block placed there would: a lamp, bulb, door or wire reacts, and a solid block passes
+   * the power on to what touches it. A bound lever, button, plate or other signal source sends it from where it stands.
+   */
+  static boolean feedsThroughFace(BlockStateRef state) {
+    return state != null && !isSignalSource(state.type());
+  }
+
+  private static boolean isSignalSource(Id type) {
+    String path = type.path();
+    return path.equals("lever") || path.endsWith("_button") || path.endsWith("pressure_plate")
+        || path.equals("tripwire_hook") || path.equals("observer") || path.equals("target")
+        || path.startsWith("daylight_detector") || path.equals("lightning_rod") || path.endsWith("sculk_sensor")
+        || (path.startsWith("redstone_") && path.endsWith("torch"));
   }
 
   /**

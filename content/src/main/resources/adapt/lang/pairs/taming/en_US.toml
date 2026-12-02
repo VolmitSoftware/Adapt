@@ -94,7 +94,8 @@ lore1 = "Root time"
 
 [mutated.signature.taming.brewing.first]
 name = "Dosed Bite"
-description = "Use a potion on your pet to feed it. A harmful potion rides its next bites onto what it attacks, and a helpful one stays on the pet for a few minutes."
+description = "Your pet drinks a potion you give it. A harmful potion rides its next bites onto what it attacks, and a helpful one stays on the pet for a few minutes."
+usage = "Right-click your pet with a potion"
 lore1 = "Dosed bites"
 lore2 = "Helpful potion time"
 

@@ -9,6 +9,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +28,10 @@ public final class DiscoveryHud {
     private static final long NOTES_MILLIS = 4200L;
     private static final long SLIDE_MILLIS = 280L;
     private static final long SKETCH_MILLIS = 900L;
+    private static final long PIN_FADE_MILLIS = 200L;
+    /** How far apart pins past the same end of the compass sit, nearest outermost. */
+    private static final int EDGE_STEP = 5;
+    private static final String NO_SKETCH = "minecraft:book";
     private static final int INK = 0x1E2433;
     private static final int INK_BLUE = 0x2B3A67;
     private static final int PAPER = 0xE9DFC4;
@@ -58,7 +64,14 @@ public final class DiscoveryHud {
     private record Notes(Id species, double bonus, boolean doubled, long start) {
     }
 
-    private record Pin(double bearing, double distance, long until) {
+    private record Pin(double bearing, double distance, long start, long until) {
+        /** 0 to 1 over the fade in, 1 while held, back to 0 over the fade out before {@code until}. */
+        double shown(long now) {
+            double in = Math.min(1.0D, (now - start) / (double) PIN_FADE_MILLIS);
+            double out = Math.min(1.0D, (until - now) / (double) PIN_FADE_MILLIS);
+            double t = Math.max(0.0D, Math.min(in, out));
+            return t * t * (3.0D - 2.0D * t);
+        }
     }
 
     private DiscoveryHud() {
@@ -107,8 +120,11 @@ public final class DiscoveryHud {
 
     static synchronized void compass(FxArgs args) {
         String key = args.text("key", "structure");
-        long until = System.currentTimeMillis() + Math.max(1, args.integer("ticks", 50)) * 50L;
-        PINS.put(key, new Pin(args.number("bearing", 0.0D), args.number("distance", 0.0D), until));
+        long now = System.currentTimeMillis();
+        long until = now + Math.max(1, args.integer("ticks", 50)) * 50L;
+        Pin was = PINS.get(key);
+        long start = was != null && was.until() > now ? was.start() : now;
+        PINS.put(key, new Pin(args.number("bearing", 0.0D), args.number("distance", 0.0D), start, until));
     }
 
     /** Draws whatever is showing; the HUD layer calls it every frame. */
@@ -178,7 +194,8 @@ public final class DiscoveryHud {
         int reveal = (int) Math.round(16 * sketch);
         if (reveal > 0) {
             draw.pushScissor(left + 3, top + 3 + 16 - reveal, left + 19, top + 19);
-            draw.item(shown.species().namespace() + ":" + shown.species().path() + "_spawn_egg", null, left + 3, top + 3);
+            String egg = shown.species().namespace() + ":" + shown.species().path() + "_spawn_egg";
+            draw.item(draw.hasItem(egg) ? egg : NO_SKETCH, null, left + 3, top + 3);
             draw.popScissor();
             draw.fill(left + 3, top + 3 + 16 - reveal, left + 19, top + 4 + 16 - reveal, argb(INK, 200));
         }
@@ -188,9 +205,9 @@ public final class DiscoveryHud {
             String bonus = shown.bonus() > 0.0D ? "+" + trim(shown.bonus() * 100.0D) + "%" : "";
             draw.text(bonus, left + 26, top + 18, argb(INK_BLUE, 255), false);
             int tick = left + 26 + draw.textWidth(bonus) + 4;
-            draw.text("✓", tick, top + 18, argb(0x2E8B3A, 255), false);
+            draw.text("•", tick, top + 18, argb(0x2E8B3A, 255), false);
             if (shown.doubled()) {
-                draw.text("✓", tick + 6, top + 18, argb(0x2E8B3A, 255), false);
+                draw.text("•", tick + 6, top + 18, argb(0x2E8B3A, 255), false);
             }
         }
     }
@@ -262,26 +279,47 @@ public final class DiscoveryHud {
         }
         int center = draw.width() / 2;
         int half = compassHalf(draw.width());
-        int rows = Math.min(COMPASS_ROWS, PINS.size());
+        List<Pin> pins = nearest(PINS.values());
+        int rows = pins.size();
         int height = 11 + rows * 9;
         int top = clearTop(center - half, half * 2, height, TOP, draw.height() / 2 - height, AVOIDED,
                 occupied.applyAsInt(AVOIDED));
-        draw.fill(center - half, top, center + half, top + 9, 0x90101420);
-        draw.fill(center, top - 2, center + 1, top, argb(PAPER, 200));
-        double yaw = player.getYRot();
-        List<Pin> pins = new ArrayList<>(PINS.values());
-        int row = 0;
+        double bar = 0.0D;
         for (Pin pin : pins) {
+            bar = Math.max(bar, pin.shown(now));
+        }
+        draw.fill(center - half, top, center + half, top + 9, argb(0x101420, (int) Math.round(0x90 * bar)));
+        draw.fill(center, top - 2, center + 1, top, argb(PAPER, (int) Math.round(200 * bar)));
+        double yaw = player.getYRot();
+        int leftEdge = 0;
+        int rightEdge = 0;
+        for (int row = 0; row < rows; row++) {
+            Pin pin = pins.get(row);
+            double shown = pin.shown(now);
             double relative = wrap(pin.bearing() - yaw);
             double clamped = Math.max(-COMPASS_SPAN, Math.min(COMPASS_SPAN, relative));
             int x = center + (int) Math.round(clamped / COMPASS_SPAN * half);
-            int color = Math.abs(relative) > COMPASS_SPAN ? argb(0x9DB3D9, 200) : argb(CYAN, 255);
+            if (relative > COMPASS_SPAN) {
+                x -= EDGE_STEP * rightEdge++;
+            } else if (relative < -COMPASS_SPAN) {
+                x += EDGE_STEP * leftEdge++;
+            }
+            int color = Math.abs(relative) > COMPASS_SPAN ? argb(0x9DB3D9, (int) Math.round(200 * shown))
+                    : argb(CYAN, (int) Math.round(255 * shown));
             draw.fill(x - 1, top + 1, x + 2, top + 8, color);
-            String distance = Math.round(pin.distance()) + "m";
-            draw.centeredText(distance, x, top + 11 + row * 9, argb(PAPER, 230), true);
-            row = (row + 1) % COMPASS_ROWS;
+            if (shown > 0.1D) {
+                String distance = Math.round(pin.distance()) + "m";
+                draw.centeredText(distance, x, top + 11 + row * 9, argb(PAPER, (int) Math.round(230 * shown)), true);
+            }
         }
         return top + height + NOTES_GAP;
+    }
+
+    /** The {@link #COMPASS_ROWS} nearest pins, nearest first, one label row each. */
+    private static List<Pin> nearest(Collection<Pin> all) {
+        List<Pin> pins = new ArrayList<>(all);
+        pins.sort(Comparator.comparingDouble(Pin::distance));
+        return pins.size() > COMPASS_ROWS ? new ArrayList<>(pins.subList(0, COMPASS_ROWS)) : pins;
     }
 
     /** Half the compass width on a {@code screenWidth} wide screen: full size, or narrower to clear the toasts. */

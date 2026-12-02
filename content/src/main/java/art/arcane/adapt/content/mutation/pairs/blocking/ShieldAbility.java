@@ -32,7 +32,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 import java.util.function.ToDoubleBiFunction;
 
 /**
@@ -58,7 +57,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   private final Map<UUID, Before> defenders = playerState();
   private final Map<UUID, Long> strikers = playerState();
   private final Map<UUID, Long> allies = playerState();
-  private final Consumer<PlayerRef> pressed = this::recordRaise;
 
   protected ShieldAbility(MutationSlot slot, Class<C> config, Id icon, Hook hook, Hook... more) {
     super(slot, config, icon);
@@ -136,9 +134,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     InteractAction action = e.action();
     PlayerRef p = e.player();
     if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
-      if (hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER)) {
-        GuardRaise.listen(this, pressed);
-      }
       recordRaise(p);
     }
   }

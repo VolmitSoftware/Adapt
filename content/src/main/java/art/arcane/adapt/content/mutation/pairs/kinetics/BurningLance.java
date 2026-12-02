@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -23,6 +24,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -81,8 +84,11 @@ public final class BurningLance extends PairAbility<BurningLance.Config> {
       return Outcome.MISSED;
     }
     target.setFireTicks(Math.max(target.fireTicks(), byLevel(getConfig().burnTicksByLevel, use.level())));
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FLARE, this), FxPriority.COMBAT,
-        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
+    Loc chest = target.location().add(0D, target.height() * 0.5D, 0D);
+    Vec3 hand = use.player().eyeLocation().position().add(use.player().location().direction().multiply(0.8D))
+        .add(0D, -0.4D, 0D).subtract(chest.position());
+    cue(chest, new FxCue(CUE_FLARE, KineticsKit.args(this).number("dx", hand.x()).number("dy", hand.y())
+        .number("dz", hand.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     if (KineticsKit.learned(NetherMagmaSkin.ID, use.player()) > 0) {
       e.setDamage(e.damage() * (1D + getConfig().magmaBonus));
     }

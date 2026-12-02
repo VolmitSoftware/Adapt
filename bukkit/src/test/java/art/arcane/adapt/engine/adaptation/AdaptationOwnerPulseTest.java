@@ -115,6 +115,22 @@ class AdaptationOwnerPulseTest {
   }
 
   @Test
+  void oneAdaptationKeepsEveryPulseItRegisters() {
+    int initialRegistrations = AdaptationOwnerPulse.registrationCount();
+    SimpleAdaptation<?> owner = adaptation("pulse-two-cadences");
+
+    AdaptationOwnerPulse.Registration slow = AdaptationOwnerPulse.register(owner, () -> 1_000L, player -> {
+    });
+    AdaptationOwnerPulse.Registration fast = AdaptationOwnerPulse.register(owner, () -> 500L, player -> {
+    });
+    assertThat(AdaptationOwnerPulse.registrationCount()).isEqualTo(initialRegistrations + 2);
+
+    slow.unregister();
+    fast.unregister();
+    assertThat(AdaptationOwnerPulse.registrationCount()).isEqualTo(initialRegistrations);
+  }
+
+  @Test
   void failedReplacementRetainsThePreviousRegistration() {
     int initialRegistrations = AdaptationOwnerPulse.registrationCount();
     SimpleAdaptation<?> previous = adaptation("pulse-failed-replacement");

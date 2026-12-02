@@ -24,7 +24,6 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -211,7 +210,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
    */
   private int spawnerLevel(PlayerRef player, BlockRef block, BlockStateRef state) {
     ItemRef tool = player.inventory().mainHand();
-    if (!stance(player) || BonusBreaks.isActive(player) || !ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)
+    if (!player.isSneaking() || BonusBreaks.isActive(player) || !ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)
         || tool.enchantments().containsKey(SILK_TOUCH)) {
       return 0;
     }
@@ -319,9 +318,5 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     int spawnerDurability = 200;
     @ConfigDoc(value = "Level from which a kept spawner names its mob and can be placed only where the placer may build.", impact = "Higher values keep the label and placement rule for higher levels.")
     int spawnerDisplayLevel = 3;
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

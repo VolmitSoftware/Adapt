@@ -7,6 +7,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -100,7 +101,9 @@ public final class ScrapSmash extends PairAbility<ScrapSmash.Config> {
         target.world().dropItemNaturally(at, part.copyWithAmount(amount));
       }
     }
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_SCRAP, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SCRAP, KineticsKit.args(this)
+        .vector("direction", target.location().position().subtract(use.player().location().position()).withY(0D))
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 8, 0.4D)
         .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 0.9F));
     return Outcome.INSTANT;

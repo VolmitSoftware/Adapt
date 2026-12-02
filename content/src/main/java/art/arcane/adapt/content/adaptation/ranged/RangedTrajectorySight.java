@@ -403,7 +403,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     FxArgs.Builder args = FxArgs.builder()
         .integer("level", getActiveLevel(player))
         .number("force", forceLevel > 0 ? force.getSpeed(force.getLevelPercent(forceLevel)) : 0.0D)
-        .number("heavy", heavyLevel > 0 ? heavy.getVelocityFactor(heavyLevel) : 1.0D);
+        .number("heavy", heavyLevel > 0 ? heavy.getVelocityFactor(heavyLevel) : 1.0D)
+        .flag("impact", preferenceEnabled(player, RangedPreferences.IMPACT));
     PreviewContext context = resolvePreviewContext(player);
     if (context != null && !context.item().type().equals(BOW) && !context.item().type().equals(CROSSBOW)) {
       Id thrown = context.item().type();

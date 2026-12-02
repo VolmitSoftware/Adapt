@@ -52,6 +52,21 @@ public final class CueKit {
          */
         boolean firstPersonActor(int entityId, Vec3 anchor);
 
+        /**
+         * Whether {@code particle} is a sprite laid in the world along its spawn velocity; a fallback particle is not,
+         * and would fly off along it.
+         */
+        default boolean oriented(Id particle) {
+            return particle.namespace().equals(Id.ADAPT) && known(particle);
+        }
+
+        /**
+         * Keeps one looping copy of {@code sound} on the entity for another tick, easing to the volume and pitch; it fades
+         * out once no cue holds it. Silent by default.
+         */
+        default void loop(Id sound, int entityId, Vec3 at, float volume, float pitch) {
+        }
+
         /** {@code spec} in {@code skill}'s colour when it is a sprite that takes the skill tint; unchanged by default. */
         default ParticleSpec tinted(Id skill, ParticleSpec spec) {
             return spec;
@@ -97,6 +112,17 @@ public final class CueKit {
         @Override
         public boolean firstPersonActor(int entityId, Vec3 anchor) {
             return ClientFx.firstPersonActor(entityId, anchor);
+        }
+
+        @Override
+        public boolean oriented(Id particle) {
+            SpriteDefinitions.Definition definition = SpriteDefinitions.definition(particle);
+            return definition != null && SpriteDefinitions.oriented(definition.motion());
+        }
+
+        @Override
+        public void loop(Id sound, int entityId, Vec3 at, float volume, float pitch) {
+            LoopSounds.hold(sound, entityId, at, volume, pitch);
         }
 
         @Override
@@ -454,6 +480,27 @@ public final class CueKit {
         }
     }
 
+    /** Whether {@code brush} draws a sprite this client lays in the world, not a fallback particle. */
+    public boolean oriented(Brush brush) {
+        return sink.oriented(brush.spec().type());
+    }
+
+    /**
+     * One flat sprite lying at {@code at} in the plane that faces {@code normal}, for a brush whose particle has the
+     * {@code flat} motion. A fallback particle is drawn at rest instead.
+     */
+    public void lay(Brush brush, Vec3 at, Vec3 normal) {
+        point(brush, at, oriented(brush) ? unit(normal, Vec3.UP) : Vec3.ZERO);
+    }
+
+    /**
+     * One streak sprite centred on {@code at} with its length along {@code along}, for a brush whose particle has the
+     * {@code streak} motion. A fallback particle is drawn at rest instead.
+     */
+    public void streak(Brush brush, Vec3 at, Vec3 along) {
+        point(brush, at, oriented(brush) ? unit(along, FORWARD) : Vec3.ZERO);
+    }
+
     /** Plays {@code sound} at the anchor. */
     public void sound(String sound, double volume, double pitch) {
         sound(Id.parseAdapt(sound), anchor, volume, pitch);
@@ -461,6 +508,15 @@ public final class CueKit {
 
     public void sound(Id sound, Vec3 at, double volume, double pitch) {
         sink.sound(sound, at, (float) volume, (float) pitch);
+    }
+
+    /**
+     * Holds a looping {@code sound} on the cue's entity for this tick. Call it every tick the sound should last: it fades
+     * in to the volume, follows changes of volume and pitch, and fades out when the calls stop. One copy plays per
+     * entity and sound, so a cue that takes over from another on the same entity carries the loop on.
+     */
+    public void loop(String sound, double volume, double pitch) {
+        sink.loop(Id.parseAdapt(sound), entityId, anchor, (float) volume, (float) pitch);
     }
 
     /** {@code vector} with its height dropped. */

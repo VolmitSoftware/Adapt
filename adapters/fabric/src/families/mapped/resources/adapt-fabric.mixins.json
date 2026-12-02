@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "art.arcane.adapt.fabric.client.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RegisteredShieldMixin",
+    "RegisteredShieldMobMixin"
+  ],
   "client": [
     "GuiScreenEffectsMixin",
     "KeyMappingShiftMixin",

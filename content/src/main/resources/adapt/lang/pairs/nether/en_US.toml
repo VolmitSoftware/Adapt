@@ -143,60 +143,64 @@ lore2 = "Fire damage per charge"
 
 [mutated.signature.nether.unarmed.second]
 name = "Burning Grip"
-description = "While you are on fire, sneak and punch a mob or player with no tool in either hand (the same input that grabs with Seismic Throw) to set it burning. It then takes fire damage every second while you keep sneaking close to it, for a few seconds at most."
+description = "While you are on fire, a mob or player you grab with your bare hands catches fire and takes fire damage every second you keep hold of it, for a few seconds at most."
+usage = "While on fire, sneak and punch with no tool in either hand; keep sneaking to hold on"
 lore1 = "Fire damage per second held"
 
 [mutated.signature.nether.agility.second]
 name = "Skull Launch"
-description = "While you are in midair, look steeply down and throw a wither skull with Wither King (right-click with a wither skeleton skull): instead of flying, it bursts under you and flings you forward the way you face. Your fall distance resets with the launch."
+description = "A wither skull you throw with Wither King in midair while looking steeply down bursts under you instead of flying and flings you forward the way you face. Your fall distance resets with the launch."
+usage = "In midair, look down and right-click with a wither skeleton skull"
 lore1 = "Launch distance"
 
 [mutated.signature.nether.excavation.first]
 name = "Blasting Skull"
-description = "Passive: when a wither skull you throw with Wither King (right-click with a wither skeleton skull) hits a block, it digs out a 3 by 3 pocket of netherrack and soft ground such as dirt, sand and gravel. The blocks go to your inventory."
+description = "Passive: when a wither skull you throw with Wither King hits a block, it digs out a 3 by 3 pocket of netherrack and soft ground such as dirt, sand and gravel. The blocks go to your inventory."
 lore1 = "Pocket depth"
 
 [mutated.signature.nether.hunter.first]
 name = "Trailing Skull"
-description = "Passive: a wither skull you throw with Wither King (right-click with a wither skeleton skull) homes in on the last mob you left at half health or lower, if it is close enough. Mobs your skulls kill can drop trophies such as bones, leather or gunpowder, and some drop their head."
+description = "Passive: a wither skull you throw with Wither King homes in on the last mob you left at half health or lower, if it is close enough. Mobs your skulls kill can drop trophies such as bones, leather or gunpowder, and some drop their head."
 lore1 = "Seek range"
 lore2 = "Trophy chance"
 
 [mutated.signature.nether.discovery.third]
 name = "Skull Seek"
-description = "Passive: a wither skull you throw with Wither King (right-click with a wither skeleton skull) curves gently toward the mob in your sights, or, with none there, toward the last mob you right-clicked a few seconds before."
-lore1 = "Right-clicked mob kept for"
+description = "Passive: a wither skull you throw with Wither King curves gently toward the mob in your sights, or, with none there, toward the last mob you marked a few seconds before."
+usage = "Right-click a mob to mark it"
+lore1 = "Marked mob kept for"
 
 [mutated.signature.nether.swords.second]
 name = "Skull Opener"
-description = "Passive: when a wither skull you throw with Wither King (right-click with a wither skeleton skull) hits a mob, the mob cannot regain health for a few seconds. Your next sword hit on it in that time deals extra damage."
+description = "Passive: when a wither skull you throw with Wither King hits a mob, the mob cannot regain health for a few seconds. Your next sword hit on it in that time deals extra damage."
 lore1 = "No-healing window"
 lore2 = "Follow-up sword hit damage"
 
 [mutated.signature.nether.pickaxe.second]
 name = "Skull Blast"
-description = "Passive: when a wither skull you throw with Wither King (right-click with a wither skeleton skull) hits a block, it breaks the stone, Nether stone and iron, gold or copper ore around that spot. The blocks go to your inventory, with the ore smelted into ingots."
+description = "Passive: when a wither skull you throw with Wither King hits a block, it breaks the stone, Nether stone and iron, gold or copper ore around that spot. The blocks go to your inventory, with the ore smelted into ingots."
 lore1 = "Blast radius"
 
 [mutated.signature.nether.ranged.second]
 name = "Sighted Skull"
-description = "Start sneaking with a wither skeleton skull in your main hand to see a line, shown only to you, where a thrown skull would fly. Skulls you throw with Wither King (right-click with the skull) also fly faster."
+description = "Shows you, and only you, the path a wither skull would fly before you throw it. Skulls you throw with Wither King also fly faster."
+usage = "Sneak with a wither skeleton skull in your main hand"
 lore1 = "Skull speed"
 
 [mutated.signature.nether.tragoul.first]
 name = "Skull Siphon"
-description = "Passive: damage from a wither skull you throw with Wither King (right-click with a wither skeleton skull) heals you for a share of it, and any excess fills your blood reservoir (Crimson Tide's store of overhealing). At the top level, a skull kill bursts and damages hostile mobs around it."
+description = "Passive: damage from a wither skull you throw with Wither King heals you for a share of it, and any excess fills your blood reservoir (Crimson Tide's store of overhealing). At the top level, a skull kill bursts and damages hostile mobs around it."
 lore1 = "Of skull damage drunk"
 
 [mutated.signature.nether.brewing.second]
 name = "Skull Flask"
-description = "Hold a lingering potion in your off hand and throw a wither skull with Wither King (right-click with a wither skeleton skull) to use the potion: where the skull hits, a cloud gives its effects to everything inside for a few seconds. Harmful effects reach only others, helpful ones only you."
+description = "A lingering potion in your off hand rides on the wither skulls you throw with Wither King: where the skull hits, a cloud gives its effects to everything inside for a few seconds. Harmful effects reach only others, helpful ones only you."
 lore1 = "Cloud radius"
 lore2 = "Of the potion's duration"
 
 [mutated.signature.nether.chronos.first]
 name = "Withering Hour"
-description = "Passive: where a wither skull you throw with Wither King (right-click with a wither skeleton skull) hits, it leaves a field that lasts a few seconds. Mobs inside are slowed hard and get Wither, and arrows that fly into it stop in midair. Players are not affected."
+description = "Passive: where a wither skull you throw with Wither King hits, it leaves a field that lasts a few seconds. Mobs inside are slowed hard and get Wither, and arrows that fly into it stop in midair. Players are not affected."
 lore1 = "Field time"
 lore2 = "Field radius"
 
@@ -218,7 +222,8 @@ lore1 = "Hidden for"
 
 [mutated.signature.nether.axes.third]
 name = "Ghast Splitter"
-description = "Swing an axe (left-click) while a ghast fireball is close to you to destroy it in midair, so it never explodes."
+description = "Your axe swing destroys a ghast fireball close to you in midair, so it never explodes."
+usage = "Swing an axe at a nearby ghast fireball"
 lore1 = "Split range"
 
 [mutated.signature.nether.taming.third]
@@ -301,18 +306,18 @@ lore2 = "Serves for"
 
 [mutated.signature.nether.herbalism.first]
 name = "Fungal Diet"
-description = "Passive: each Nether plant you eat with Crimson Feast (right-click a fungus, roots, sprouts or vines to eat it) gives you extra food and Fire Resistance for a few seconds, in any world."
+description = "Passive: each Nether plant you eat with Crimson Feast gives you extra food and Fire Resistance for a few seconds, in any world."
 lore1 = "Fire Resistance per plant"
 
 [mutated.signature.nether.agility.third]
 name = "Fungus Runner"
-description = "Passive: after you eat a Nether plant with Crimson Feast (right-click a fungus, roots, sprouts or vines to eat it), for a while sprinting in the Nether costs no hunger, and you sprint faster on netherrack, basalt, soul sand and soul soil."
+description = "Passive: after you eat a Nether plant with Crimson Feast, for a while sprinting in the Nether costs no hunger, and you sprint faster on netherrack, basalt, soul sand and soul soil."
 lore1 = "Time after each plant meal"
 lore2 = "Speed on Nether stone"
 
 [mutated.signature.nether.rift.second]
 name = "Warped Step"
-description = "Eat a warped fungus with Crimson Feast (right-click it) to blink forward the way you face, to the farthest safe spot on solid ground before a wall."
+description = "A warped fungus you eat with Crimson Feast blinks you forward the way you face, to the farthest safe spot on solid ground before a wall."
 lore1 = "Blink distance"
 
 [mutated.signature.nether.taming.second]

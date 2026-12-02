@@ -29,6 +29,13 @@ public final class RangedCues {
 
     private static void flight(CueSet cues) {
         cues.cue("force_wake", 1, (CueKit k) -> {
+            Vec3 back = unit(k.motion(), Vec3.ZERO).multiply(-1.0D);
+            if (back.lengthSquared() < 1.0E-6D || !k.every(2)) {
+                return;
+            }
+            double length = Math.min(2.5D, k.number("length", 1.5D));
+            k.line(k.brush("adapt:arrow_wake", "minecraft:cloud"), k.anchor(), k.anchor().add(back.multiply(length)),
+                    3, Vec3.ZERO);
         });
         cues.cue("stormshot", 1, (CueKit k) -> {
             Vec3 back = unit(k.motion(), Vec3.ZERO).multiply(-1.0D);
@@ -91,9 +98,12 @@ public final class RangedCues {
                 k.sound("minecraft:entity.skeleton.shoot", 0.6D, 1.3D);
             }
         });
-        cues.cue("trajectory_sight", 1, (CueKit k) -> AimArc.show(
-                k.number("speed", FULL_DRAW_SPEED * k.number("heavy", 1.0D) * (1.0D + k.number("force", 0.0D))),
-                k.number("drag", ARROW_DRAG), k.number("gravity", ARROW_GRAVITY)));
+        cues.cue("trajectory_sight", 1, (CueKit k) -> {
+            double thrown = k.number("speed", -1.0D);
+            double arrow = FULL_DRAW_SPEED * k.number("heavy", 1.0D) * (1.0D + k.number("force", 0.0D));
+            AimArc.show(thrown < 0.0D ? arrow : thrown, k.number("drag", ARROW_DRAG),
+                    k.number("gravity", ARROW_GRAVITY), thrown < 0.0D, k.flag("impact"));
+        });
     }
 
     private static void impacts(CueSet cues) {

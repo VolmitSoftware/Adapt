@@ -27,7 +27,6 @@ public final class EnchantingDeclarations {
   public static final Id CUE_ECHO_FLARE = cue("echo_flare");
   public static final Id CUE_BLOOD_OFFER = cue("blood_offer");
   public static final Id CUE_SPRING_DASH = GrindstoneDash.CUE;
-  public static final Id CUE_SPRING_PIPS = cue("spring_pips");
   public static final Id CUE_RUNED_REFORGE = cue("runed_reforge");
   public static final Id CUE_SOUL_RIFT = cue("soul_rift");
   public static final Id CUE_GLYPH_BURN = cue("glyph_burn");
@@ -43,13 +42,11 @@ public final class EnchantingDeclarations {
   public static final Id CUE_AGED_TICK = cue("aged_tick");
   public static final Id CUE_SHATTER = cue("shatter");
   public static final Id CUE_FEATHER_LAND = cue("feather_land");
-  public static final Id CUE_CHAIN_SHIMMER = cue("chain_shimmer");
   public static final Id CUE_GEAR_GLYPHS = cue("gear_glyphs");
   public static final Id CUE_THORN_BURST = cue("thorn_burst");
   public static final Id CUE_RUNE_PULSE = cue("rune_pulse");
   public static final Id CUE_RUNE_STAGE = cue("rune_stage");
   public static final Id CUE_SHARD_GATHER = cue("shard_gather");
-  public static final Id CUE_ORB_GLOW = cue("orb_glow");
   public static final Id CUE_SOUL_MARK = cue("soul_mark");
   public static final Id CUE_SOUL_SAVED = cue("soul_saved");
   public static final Id CUE_ATTUNE_COMMIT = cue("attune_commit");
@@ -94,20 +91,10 @@ public final class EnchantingDeclarations {
   public static final Id BIND_GRINDSTONE_SPRING = GrindstoneDash.BINDING;
   public static final Binding GRINDSTONE_SPRING = bind(BIND_GRINDSTONE_SPRING, VanillaAction.ATTACK,
       BindingOwners.pair("enchanting", "agility", AbilitySlot.SECOND));
-  public static final Binding REROLL = bind(Id.adapt("enchanting/reroll"), VanillaAction.USE,
-      Id.adapt("enchanting/offer_reroll"), Id.adapt("enchanting/upgrade/fate_weaver"));
-  public static final Binding SOUL_LINK_ITEM = bind(Id.adapt("enchanting/soul_link"), VanillaAction.USE,
-      Id.adapt("enchanting/soul_link"), Id.adapt("enchanting/upgrade/soulforged"));
-  public static final Binding ASCEND = bind(Id.adapt("enchanting/ascend"), VanillaAction.ATTACK,
-      Id.adapt("enchanting/upgrade/soulforged"));
   public static final Binding TOME_SPLIT = bind(Id.adapt("enchanting/tome_split"), VanillaAction.DROP,
       Id.adapt("enchanting/tome_rebinding"));
   public static final Binding HAND_SPLIT = bind(Id.adapt("enchanting/hand_split"), VanillaAction.DROP,
       Id.adapt("enchanting/upgrade/arcane_hand"));
-  public static final Binding FATE_GLIMPSE = bind(Id.adapt("enchanting/fate_glimpse"), VanillaAction.USE,
-      BindingOwners.pair("enchanting", "chronos", AbilitySlot.SECOND));
-  public static final Binding KNUCKLE_SCRIPT = bind(Id.adapt("enchanting/knuckle_script"), VanillaAction.USE,
-      BindingOwners.pair("enchanting", "unarmed", AbilitySlot.FIRST));
 
   public static final ItemComponent.Definition<String> SOUL_LINK =
       ItemComponent.of(AdaptIds.Components.SOUL_LINK, DataCodecs.STRING);
@@ -136,10 +123,10 @@ public final class EnchantingDeclarations {
   public static void declare(Declarations declarations) {
     declarations.item(RunedReforge.RunedBook.ITEM);
     for (Id id : List.of(CUE_QUICK_ENCHANT, CUE_REROLL, CUE_ATTUNE, CUE_GLYPH_STREAM, CUE_ECHO_FLARE, CUE_BLOOD_OFFER,
-        CUE_SPRING_DASH, CUE_SPRING_PIPS, CUE_RUNED_REFORGE, CUE_SOUL_RIFT, CUE_GLYPH_BURN,
+        CUE_SPRING_DASH, CUE_RUNED_REFORGE, CUE_SOUL_RIFT, CUE_GLYPH_BURN,
         CUE_PAGE_FLARE, CUE_GLYPH_TRAIL, CUE_FEED, CUE_LAPIS_POP, CUE_XP_SWIRL, CUE_GRIND_GATHER,
-        CUE_REBIND, CUE_SIPHON, CUE_INFUSION, CUE_AGED_TICK, CUE_SHATTER, CUE_FEATHER_LAND, CUE_CHAIN_SHIMMER,
-        CUE_GEAR_GLYPHS, CUE_THORN_BURST, CUE_RUNE_PULSE, CUE_RUNE_STAGE, CUE_SHARD_GATHER, CUE_ORB_GLOW)) {
+        CUE_REBIND, CUE_SIPHON, CUE_INFUSION, CUE_AGED_TICK, CUE_SHATTER, CUE_FEATHER_LAND,
+        CUE_GEAR_GLYPHS, CUE_THORN_BURST, CUE_RUNE_PULSE, CUE_RUNE_STAGE, CUE_SHARD_GATHER)) {
       declarations.cue(id, CueSource.renderer());
     }
     for (Id id : List.of(CUE_SOUL_MARK, CUE_SOUL_SAVED, CUE_ATTUNE_COMMIT, CUE_ECHO_CHARGE, CUE_PAGE_SETTLE,
@@ -160,8 +147,7 @@ public final class EnchantingDeclarations {
     declarations.component(RELIC);
     declarations.component(BOUND_TOOLS);
     declarations.component(LANDING_STAMP);
-    for (Binding binding : List.of(GRINDSTONE_SPRING, REROLL, SOUL_LINK_ITEM, ASCEND, TOME_SPLIT, HAND_SPLIT,
-        FATE_GLIMPSE, KNUCKLE_SCRIPT)) {
+    for (Binding binding : List.of(GRINDSTONE_SPRING, TOME_SPLIT, HAND_SPLIT)) {
       declarations.binding(binding);
     }
     declarations.motion(KERNEL_GRINDSTONE_SPRING, GrindstoneDash.kernel());

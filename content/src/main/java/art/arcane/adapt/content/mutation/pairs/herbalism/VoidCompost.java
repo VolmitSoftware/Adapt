@@ -11,7 +11,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -28,8 +27,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 /** Herbalism leading Rift, second ability: a Compost Cascade also draws compostable items from your ender chest. */
 public final class VoidCompost extends PairAbility<VoidCompost.Config> {
-  private Subscription cascadeHook = Subscription.NONE;
-
   private static final Id BONE_MEAL = Id.minecraft("bone_meal");
 
   public VoidCompost(MutationSlot slot) {
@@ -44,22 +41,6 @@ public final class VoidCompost extends PairAbility<VoidCompost.Config> {
   @Override
   public boolean paysOut() {
     return true;
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
-      BlockRef composter = HerbalismG4Parts.pressTarget(player);
-      if (composter != null && getActiveLevel(player) > 0) {
-        fire(player, null, composter.center(), false, composter);
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    cascadeHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)

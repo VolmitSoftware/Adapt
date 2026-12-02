@@ -8,12 +8,11 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
@@ -22,7 +21,6 @@ import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -30,8 +28,9 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -52,23 +51,50 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
 
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
-  private final Map<UUID, List<EntityRef>> held = new ConcurrentHashMap<>();
+  private final Map<UUID, List<Hold>> held = new ConcurrentHashMap<>();
+  private final Map<UUID, Set<UUID>> spent = new ConcurrentHashMap<>();
   private final Set<UUID> stilling = ConcurrentHashMap.newKeySet();
+  private final Set<UUID> ringed = ConcurrentHashMap.newKeySet();
 
   public StillShadows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    setInterval(250);
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
-    statLore(v, Format.pc((byLevel(getConfig().slownessAmplifierByLevel, level) + 1) * 0.15D, 0), 2);
+    statLore(v, Format.pc(slowedShare(byLevel(getConfig().slownessAmplifierByLevel, level),
+        TimePort.current().entitiesAvailable()), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    if (!player.isSneaking()) {
+  /** How much slower a mob moves: time scaled to 1/(2+amplifier) where time can be scaled, else Slowness at 15% a step. */
+  static double slowedShare(int amplifier, boolean timeScaled) {
+    return timeScaled ? 1D - 1D / (2D + amplifier) : (amplifier + 1) * 0.15D;
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null && player.isOnline()) {
+        AdaptApi.scheduler().runEntity(player, () -> pulse(player));
+      }
+    }
+  }
+
+  private void pulse(PlayerRef player) {
+    if (player.isDead() || !player.isSneaking()) {
+      release(player);
+      return;
+    }
+    int level = getActiveLevel(player);
+    if (level <= 0 || !StealthKit.melded(player)) {
       release(player);
       return;
     }
@@ -78,11 +104,6 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
       return;
     }
     nextPulse.put(player.uuid(), now + getConfig().pulseMillis);
-    int level = getActiveLevel(player);
-    if (level <= 0 || !StealthKit.melded(player)) {
-      release(player);
-      return;
-    }
     if (stilling.add(player.uuid())) {
       fire(player, null, player.location(), false);
     } else {
@@ -95,6 +116,16 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     if (!e.isSneaking()) {
       release(e.player());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    release(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerTeleportEvent e) {
+    release(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -133,59 +164,87 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
       }
     }
     if (freeze && (!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().ownsArea(player.location(), radius, radius))) {
-      List<EntityRef> hanging = held.computeIfAbsent(player.uuid(), (UUID id) -> new CopyOnWriteArrayList<>());
+      long now = System.currentTimeMillis();
+      List<Hold> hanging = held.computeIfAbsent(player.uuid(), (UUID id) -> new CopyOnWriteArrayList<>());
+      Set<UUID> done = spent.computeIfAbsent(player.uuid(), (UUID id) -> ConcurrentHashMap.newKeySet());
+      for (Hold hold : hanging) {
+        if (hold.until() <= now || !hold.entity().isValid()) {
+          hanging.remove(hold);
+          done.add(hold.entity().uuid());
+          letGo(hold.entity());
+        }
+      }
       for (EntityRef entity : player.world().entitiesIn(player.boundingBox().expand(radius),
           (EntityRef candidate) -> candidate instanceof ProjectileRef)) {
         if (hanging.size() >= getConfig().maxProjectiles) {
           break;
         }
-        if (!hanging.contains(entity) && !((ProjectileRef) entity).isInBlock()) {
+        if (!holding(hanging, entity) && !done.contains(entity.uuid()) && !((ProjectileRef) entity).isInBlock()) {
           if (!UnarmedFx.timeScale(entity, 0D, getConfig().slownessTicks)) {
             entity.setVelocity(Vec3.ZERO);
             entity.setGravity(false);
           }
-          hanging.add(entity);
+          hanging.add(new Hold(entity, now + getConfig().maxHoldMillis));
         }
       }
     }
-    if (slowed == 0 && !held.containsKey(player.uuid())) {
+    List<Hold> hanging = held.get(player.uuid());
+    if (slowed == 0 && (hanging == null || hanging.isEmpty())) {
       return false;
     }
-    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("stasis_dome")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D));
+    Field open = domes.get(player.uuid());
+    if ((open == null || !open.active()) && ringed.add(player.uuid())) {
+      fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          .ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D);
+    }
     return true;
+  }
+
+  private static boolean holding(List<Hold> hanging, EntityRef entity) {
+    for (Hold hold : hanging) {
+      if (hold.entity().uuid().equals(entity.uuid())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static void letGo(EntityRef projectile) {
+    if (projectile.isValid()) {
+      TimePort.current().clear(projectile);
+      projectile.setGravity(true);
+    }
   }
 
   private void release(PlayerRef player) {
     stilling.remove(player.uuid());
+    ringed.remove(player.uuid());
     Field dome = domes.remove(player.uuid());
     if (dome != null) {
       dome.close();
     }
-    List<EntityRef> hanging = held.remove(player.uuid());
+    spent.remove(player.uuid());
+    List<Hold> hanging = held.remove(player.uuid());
     if (hanging == null) {
       return;
     }
-    for (EntityRef projectile : hanging) {
-      if (projectile.isValid()) {
-        TimePort.current().clear(projectile);
-        projectile.setGravity(true);
-      }
+    for (Hold hold : hanging) {
+      letGo(hold.entity());
     }
   }
 
   @Override
   public void unregister() {
-    for (List<EntityRef> hanging : held.values()) {
-      for (EntityRef projectile : hanging) {
-        if (projectile.isValid()) {
-          projectile.setGravity(true);
-        }
+    for (List<Hold> hanging : held.values()) {
+      for (Hold hold : hanging) {
+        letGo(hold.entity());
       }
     }
     held.clear();
+    spent.clear();
     nextPulse.clear();
     stilling.clear();
+    ringed.clear();
     super.unregister();
   }
 
@@ -193,7 +252,7 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach in blocks of the slowing aura at levels 1, 2 and 3.", impact = "Higher values slow more mobs.")
     double[] radiusByLevel = {4D, 6D, 8D};
-    @ConfigDoc(value = "Slowness amplifier at levels 1, 2 and 3; each step slows by 15%.", impact = "Higher values slow mobs more.")
+    @ConfigDoc(value = "Slowness amplifier at levels 1, 2 and 3; mobs run at 1/(2 + amplifier) speed where time can be scaled, else each step slows by 15%.", impact = "Higher values slow mobs more.")
     int[] slownessAmplifierByLevel = {0, 1, 2};
     @ConfigDoc(value = "Level from which projectiles near you hang in the air.", impact = "Lower values unlock it sooner.")
     int projectilesFromLevel = 3;
@@ -205,5 +264,10 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     int maxEntities = 32;
     @ConfigDoc(value = "Most projectiles held at once.", impact = "Bounds the projectiles kept hanging.")
     int maxProjectiles = 16;
+    @ConfigDoc(value = "Longest a projectile hangs before it falls, in milliseconds.", impact = "Higher values keep projectiles still longer.")
+    long maxHoldMillis = 10_000L;
+  }
+
+  private record Hold(EntityRef entity, long until) {
   }
 }

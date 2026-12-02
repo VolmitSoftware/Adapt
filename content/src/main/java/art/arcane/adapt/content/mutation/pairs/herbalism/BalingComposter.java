@@ -10,16 +10,13 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -41,8 +38,6 @@ import java.util.Map;
  * inventory is baled: nine wheat into a hay bale, nine melon slices into a melon, nine dried kelp into a block.
  */
 public final class BalingComposter extends PairAbility<BalingComposter.Config> {
-  private Subscription cascadeHook = Subscription.NONE;
-
   private static final Id COMPOSTER = Id.minecraft("composter");
   private static final int PER_BLOCK = 9;
   private static final int SLOTS = 36;
@@ -61,27 +56,11 @@ public final class BalingComposter extends PairAbility<BalingComposter.Config> {
     statLore(v, Format.f(byLevel(getConfig().pullRadiusByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
-      BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
-      if (composter != null) {
-        compost(player, composter);
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    cascadeHook.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef composter = e.clickedBlock();
-    if (composter != null && player.isSneaking() && BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+    if (composter != null && player.isSneaking()) {
       compost(player, composter);
     }
   }

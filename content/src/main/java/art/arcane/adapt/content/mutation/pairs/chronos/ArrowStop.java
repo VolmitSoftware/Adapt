@@ -12,7 +12,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -26,9 +25,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedShots;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -48,7 +45,6 @@ import org.jetbrains.annotations.Nullable;
  * pierce and Hunter's Web snare.
  */
 public final class ArrowStop extends PairAbility<ArrowStop.Config> {
-  private Subscription bound = Subscription.NONE;
   private static final Id CUE = Id.adapt("chronos/arrow_stop");
 
   private static final long HOLD_TICKS = 2L;
@@ -67,30 +63,16 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     statLore(v, Format.duration(byLevel(getConfig().frozenTicksByLevel, level) * 50D, 0), 2);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
-  }
-
-  @Override
-  public void unregister() {
-    bound.cancel();
-    super.unregister();
-  }
-
-  @Handle(priority = EventPriority.HIGH)
+  /**
+   * Arrow Stop takes a sneak + right-click in the air first, and only when it freezes a shot: it runs at LOW,
+   * before Rewound Throw (NORMAL) and Held Combo (HIGH), which skip a click an earlier one took.
+   */
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() == InteractAction.RIGHT_CLICK_AIR && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
-        && player.isSneaking() && RecallKit.holdsClock(player)
+    if (e.action() == InteractAction.RIGHT_CLICK_AIR && !RecallKit.clickTaken(e) && player.isSneaking() && RecallKit.holdsClock(player)
         && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
-    }
-  }
-
-  private void bound(PlayerRef player) {
-    if (getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false);
     }
   }
 

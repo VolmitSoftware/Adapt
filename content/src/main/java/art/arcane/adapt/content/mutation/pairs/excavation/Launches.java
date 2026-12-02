@@ -1,12 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.ability.AbilityDamage;
-import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -43,10 +39,10 @@ final class Launches {
       return false;
     }
     PlayerRef player = e.player();
-    return player.isSneaking() && sets(player) && BindingRoute.vanilla(player, ExcavationDeclarations.EARTH_MOVER);
+    return player.isSneaking() && sets(player);
   }
 
-  /** Whether Earth Mover's binding, pressed now, sends a wave for {@code player}. */
+  /** Whether a sneak right-click now sends an Earth Mover wave for {@code player}. */
   static boolean sets(PlayerRef player) {
     return ItemKinds.isShovel(player.inventory().mainHand())
         && Digging.level(ExcavationEarthMover.ID, ExcavationEarthMover.class, player) > 0;
@@ -57,15 +53,6 @@ final class Launches {
     if (clicked(e)) {
       open(e.player());
     }
-  }
-
-  /** Opens a wave on each press of Earth Mover's binding by a player {@code owner} may act for. */
-  Subscription follow(Adaptation<?> owner) {
-    return ExcavationEarthMover.PRESSES.before(owner, (PlayerRef player) -> {
-      if (sets(player)) {
-        open(player);
-      }
-    });
   }
 
   private void open(PlayerRef player) {

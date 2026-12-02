@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
@@ -10,9 +9,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Binding;
-import art.arcane.adapt.api.input.KeyEdge;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.projectile.ThrownHit;
@@ -29,7 +25,6 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -254,14 +249,5 @@ public final class GuardFx {
     port.grant(player, kernel, MotionTuning.ofLevel(level));
     port.charge(player, kernel, 1, 0);
     return true;
-  }
-
-  /** Listens for presses of {@code binding} by players {@code owner} may act for. */
-  public static Subscription onPress(Adaptation<?> owner, Binding binding, Consumer<PlayerRef> pressed) {
-    return BindingRoute.edges(owner, binding, (PlayerRef player, KeyEdge edge) -> {
-      if (edge == KeyEdge.PRESS) {
-        pressed.accept(player);
-      }
-    });
   }
 }

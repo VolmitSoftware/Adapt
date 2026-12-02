@@ -71,7 +71,8 @@ lore1 = "Faster draw"
 
 [mutated.signature.chronos.rift.third]
 name = "Void Watch"
-description = "Fall below the world while sneaking and Pocket Watch blinks you back to the last solid block you stood on."
+description = "Fall below the world during a Pocket Watch drift and it blinks you back to the last solid block you stood on."
+usage = "Hold sneak as you fall below the world."
 lore1 = "Time between blinks"
 
 [mutated.signature.chronos.agility.first]
@@ -230,7 +231,7 @@ lore1 = "Largest mob, times your size"
 [mutated.signature.chronos.hunter.first]
 name = "Back to the Wound"
 description = "Pull a mob on a live Stalker's Trail back to where you first struck it, once per trail. Its health stays as it is."
-usage = "Click a clock while a blood trail is live."
+usage = "Click with a clock while a blood trail is live."
 lore1 = "Reach in blocks"
 
 [mutated.signature.chronos.agility.second]
@@ -252,13 +253,13 @@ lore2 = "Broken enchanted items returned"
 [mutated.signature.chronos.unarmed.first]
 name = "Held Combo"
 description = "Stop your Unbroken Combo's clock: the stacks hold with no grace timer."
-usage = "Sneak + click a clock."
+usage = "Sneak + left-click, or sneak + right-click air, with a clock."
 lore1 = "Combo held for"
 
 [mutated.signature.chronos.axes.first]
 name = "Rewound Throw"
 description = "Rewind your last thrown axe: its cooldown clears and an axe lying where it fell returns to your hand."
-usage = "Sneak + click a clock."
+usage = "Sneak + left-click, or sneak + right-click air, with a clock."
 lore1 = "Reach to where the axe landed"
 
 [mutated.signature.chronos.ranged.first]
@@ -313,7 +314,8 @@ lore1 = "Potion strength"
 
 [mutated.signature.chronos.rift.second]
 name = "Pearl Stasis"
-description = "Press the Pearl Stasis key to stop every ender pearl you have in flight. They hang in the air, then fly on as they were. Press it again to let them go early."
+description = "Stop every ender pearl you have in flight. They hang in the air, then fly on as they were. Use it again to let them go early."
+usage = "Swap hands while one of your ender pearls is in flight."
 lore1 = "Longest pearl hold"
 
 [mutated.signature.chronos.seaborne.first]

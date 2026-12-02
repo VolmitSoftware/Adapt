@@ -41,8 +41,9 @@ public final class HudWidgets {
   public static final Id HEARTS = Id.adapt("hud/hearts");
 
   /**
-   * A ring of {@link #COUNT} slots around the crosshair showing {@link #ICON_ID}, the slot at {@link #VALUE} (index from
-   * 0) picked out in {@link #COLOR} with {@link #LABEL} under the ring.
+   * A ring of {@link #COUNT} slots around the crosshair, slot {@code i} showing {@link #ICON_ID}{@code i} (else
+   * {@link #ICON_ID}), the slot at {@link #VALUE} (index from 0) picked out in {@link #COLOR} with {@link #LABEL} under
+   * the ring.
    */
   public static final Id RADIAL = Id.adapt("hud/radial");
 

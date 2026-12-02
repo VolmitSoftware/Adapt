@@ -9,7 +9,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -17,8 +16,6 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -41,8 +38,6 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
   public static final Id ID = Id.adapt("enchanting/upgrade/fate_weaver");
 
   private final Cooldowns revealThrottle = cooldowns();
-
-  private Subscription rerollKey = Subscription.NONE;
 
   public FateWeaver() {
     super(ID);
@@ -86,24 +81,8 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     HudStatus.show(p, reveal.message());
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    rerollKey.cancel();
-    rerollKey = BindingRoute.on(this, EnchantingDeclarations.REROLL, (PlayerRef p) -> reroll(p, p.targetBlock(5)));
-  }
-
-  @Override
-  public void unregister() {
-    rerollKey.cancel();
-    rerollKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.REROLL)) {
-      return;
-    }
     InteractAction action = e.action();
     if ((action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) || e.hand() != Hand.MAIN_HAND) {
       return;

@@ -12,7 +12,6 @@ import java.util.function.Consumer;
 public final class DiscoveryCues {
     private static final Rgb INK = Rgb.of(0x1E2433);
     private static final Rgb GOLD = Rgb.of(0xE8C44A);
-    private static final Rgb XP_GREEN = Rgb.of(0x7BE05A);
     private static final Rgb PIN_RED = Rgb.of(0xC0392B);
 
     private DiscoveryCues() {
@@ -86,13 +85,16 @@ public final class DiscoveryCues {
         }
     }
 
-    /** A gold stamp ring at the hand as the relic is sealed. */
+    /** Gold glyphs close in to a seal at the hand, then the stamp settles into ink as the relic is sealed. */
     private static void appraise(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:item.book.page_turn", 0.6D, 1.3D);
         }
-        if (k.at(3)) {
-            k.ring(k.dust(GOLD, 1.0F), k.at(0, 1.0D, 0), 0.3D, 10, 0.0D, 0.0D);
+        if (k.during(0, 3)) {
+            k.ring(k.brush("adapt:glyph").tint(GOLD), k.at(0, 1.0D, 0), 0.6D - 0.1D * k.age(), k.count(6), 0.0D, 0.0D);
+        }
+        if (k.at(4)) {
+            k.ring(k.brush("adapt:map_ink"), k.at(0, 1.0D, 0), 0.25D, k.count(8), 0.0D, 0.0D);
             k.sound("minecraft:block.amethyst_block.chime", 0.6D, 1.5D);
         }
     }
@@ -119,11 +121,12 @@ public final class DiscoveryCues {
         k.sound("minecraft:item.brush.brushing.sand", 0.5D, 0.9D + 0.12D * stage);
     }
 
-    /** The heal line from the struck creature back to the player. */
+    /** The heal line draws itself from the struck creature back to the player, a quarter per tick. */
     private static void drawnLine(CueKit k) {
-        if (k.at(0) || k.at(2)) {
+        if (k.during(0, 3)) {
             Vec3 span = new Vec3(k.number("dx", 0), k.number("dy", 0), k.number("dz", 0));
-            k.line(k.dust(k.color("tint", INK), 0.8F), k.anchor(), k.anchor().add(span), 12, Vec3.ZERO);
+            Vec3 from = k.anchor().add(span.multiply(k.age() / 4.0D));
+            k.line(k.brush("adapt:thread").tint(k.color("tint", INK)), from, from.add(span.multiply(0.25D)), 4, Vec3.ZERO);
         }
     }
 
@@ -178,16 +181,22 @@ public final class DiscoveryCues {
         }
     }
 
-    /** The marked return spot, for its owner only: an ink stem with a red head. */
+    /**
+     * The marked return spot, for its owner only: an ink stem with a red clock head, redrawn well inside the sprites'
+     * lifetimes so it holds steady for the whole mark and fades as the last sprites run out.
+     */
     private static void mapPin(CueKit k) {
         if (!DiscoveryHud.forMe(k.args())) {
             return;
         }
-        if (k.every(20)) {
-            k.line(k.dust(INK, 0.8F), k.anchor(), k.at(0, 1.6D, 0), 6, Vec3.ZERO);
-            k.sphere(k.dust(PIN_RED, 1.3F), k.at(0, 1.75D, 0), 0.14D, 8, 0.0D, false);
+        if (k.every(10)) {
+            k.line(k.brush("adapt:map_ink"), k.at(0, 0.1D, 0), k.at(0, 1.5D, 0), 7, Vec3.ZERO);
+        }
+        if (k.every(4)) {
+            k.point(k.brush("adapt:clock_tick").tint(PIN_RED), k.at(0, 1.7D, 0), Vec3.ZERO);
         }
         if (k.at(0)) {
+            k.ring(k.brush("adapt:map_ink"), k.at(0, 0.05D, 0), 0.5D, k.count(10), 0.0D, 0.0D);
             k.sound("minecraft:item.lodestone_compass.lock", 0.6D, 1.2D);
         }
     }
@@ -207,15 +216,18 @@ public final class DiscoveryCues {
         }
     }
 
-    /** The XP shell flashes round the player and cracks off in glints; a tinted payment plays its sound alone. */
+    /** Glint rings rise round the player as the XP shell forms, then crack off; a tinted payment plays its sound alone. */
     private static void xpShield(CueKit k) {
         if (k.color("tint", null) != null) {
             sound(k, "minecraft:item.bottle.empty", 0.6D, 0.8D);
             return;
         }
         double radius = k.number("radius", 1.2D);
+        if (k.during(0, 4)) {
+            double rise = k.age() / 4.0D;
+            k.ring(k.brush("adapt:xp_glint"), k.at(0, 0.15D + 1.7D * rise, 0), radius * (1.0D - 0.35D * rise * rise), k.count(12), 0.0D, 0.0D);
+        }
         if (k.at(0)) {
-            k.sphere(k.dust(XP_GREEN, 0.8F), k.anchor(), radius, 20, 0.0D, true);
             k.sound("adapt:discovery.xp_shield", 0.7D, 1.2D);
         }
         if (k.at(5)) {

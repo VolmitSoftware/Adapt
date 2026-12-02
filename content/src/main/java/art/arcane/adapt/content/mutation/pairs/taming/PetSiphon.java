@@ -84,7 +84,9 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
       e.drops().add(book(enchants));
     }
     Loc corpse = e.entity().location().add(0, 1, 0);
-    GuardFx.cue(this, corpse, TamingDeclarations.CUE_GLYPH_LIFT, PetFx.span(corpse, e.entity().location().add(0, 0.2D, 0)),
+    LivingRef pet = PetEvents.killer(e);
+    Loc toward = pet != null ? pet.location().add(0, pet.height() * 0.6D, 0) : e.entity().location().add(0, 0.2D, 0);
+    GuardFx.cue(this, corpse, TamingDeclarations.CUE_GLYPH_LIFT, PetFx.span(corpse, toward),
         FxPriority.COMBAT, use.player(), (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 12, 0.5D));
     return Outcome.INSTANT;
   }

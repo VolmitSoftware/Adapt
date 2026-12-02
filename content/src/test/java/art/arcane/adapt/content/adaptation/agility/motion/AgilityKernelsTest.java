@@ -251,10 +251,9 @@ class AgilityKernelsTest {
 
   @Test
   void vaultClearsAFenceAndALedge() {
-    Id vault = AgilityMotionIds.BIND_VAULT;
-    MotionAbility kernel = AgilityKernels.vault(vault);
+    MotionAbility kernel = AgilityKernels.vault();
     KernelFakes.Body body = new KernelFakes.Body();
-    KernelFakes.Input input = new KernelFakes.Input().press(vault);
+    KernelFakes.Input input = new KernelFakes.Input().action(VanillaAction.JUMP);
     input.forward = 1.0F;
 
     body.solid = (Vec3 offset) -> offset.z() > 0.3D && offset.y() < 1.0D;
@@ -279,10 +278,9 @@ class AgilityKernelsTest {
 
   @Test
   void vaultFiresOnTheTickTheJumpPressLiftedTheBody() {
-    Id vault = AgilityMotionIds.BIND_VAULT;
-    MotionAbility kernel = AgilityKernels.vault(vault);
+    MotionAbility kernel = AgilityKernels.vault();
     KernelFakes.Body body = new KernelFakes.Body();
-    KernelFakes.Input input = new KernelFakes.Input().press(vault);
+    KernelFakes.Input input = new KernelFakes.Input().action(VanillaAction.JUMP);
     input.forward = 1.0F;
     double rise = 0.42D;
     body.onGround = false;
@@ -307,10 +305,9 @@ class AgilityKernelsTest {
 
   @Test
   void kipUpFiresOnlyWhenArmed() {
-    Id kip = AgilityMotionIds.BIND_KIP_UP;
-    MotionAbility kernel = AgilityKernels.kipUp(kip);
+    MotionAbility kernel = AgilityKernels.kipUp();
     KernelFakes.Body body = new KernelFakes.Body();
-    KernelFakes.Input input = new KernelFakes.Input().press(kip);
+    KernelFakes.Input input = new KernelFakes.Input().action(VanillaAction.JUMP);
 
     assertThat(kernel.step(body, input, MotionState.IDLE, TUNING).acted()).isFalse();
     MotionResult armed = kernel.step(body, input, charged(1), TUNING);
@@ -357,13 +354,12 @@ class AgilityKernelsTest {
 
   @Test
   void skyrunnerAirJumpsAndDashesFromOnePool() {
-    MotionAbility kernel = AgilityKernels.skyrunner(WALL, AgilityMotionIds.BIND_AIR_JUMP,
-        AgilityMotionIds.BIND_AIR_DASH);
+    MotionAbility kernel = AgilityKernels.skyrunner(WALL, AgilityMotionIds.BIND_AIR_DASH);
     KernelFakes.Body body = new KernelFakes.Body();
     body.onGround = false;
     body.velocity = new Vec3(0.2D, -0.3D, 0.0D);
 
-    MotionResult jumped = kernel.step(body, new KernelFakes.Input().press(AgilityMotionIds.BIND_AIR_JUMP),
+    MotionResult jumped = kernel.step(body, new KernelFakes.Input().action(VanillaAction.JUMP),
         charged(2), TUNING);
     assertThat(jumped.velocity().x()).isCloseTo(0.2D, within(1.0E-9D));
     assertThat(jumped.velocity().y()).isCloseTo(0.5D, within(1.0E-9D));
@@ -378,11 +374,10 @@ class AgilityKernelsTest {
 
   @Test
   void grappleBitesAndSwingsOnALineThatNeverStretches() {
-    Id line = AgilityMotionIds.BIND_GRAPPLE;
-    MotionAbility kernel = AgilityKernels.grapple(line);
+    MotionAbility kernel = AgilityKernels.grapple();
     KernelFakes.Body body = new KernelFakes.Body();
     body.solid = (Vec3 offset) -> offset.y() >= 6.0D;
-    KernelFakes.Input fire = new KernelFakes.Input().press(line);
+    KernelFakes.Input fire = new KernelFakes.Input().action(VanillaAction.USE);
     fire.look = new Vec3(0.0D, 1.0D, 0.0D);
 
     MotionResult bit = kernel.step(body, fire, charged(1), TUNING);
@@ -391,7 +386,7 @@ class AgilityKernelsTest {
 
     body.onGround = false;
     body.velocity = new Vec3(0.3D, -0.5D, 0.0D);
-    MotionResult swung = kernel.step(body, new KernelFakes.Input().hold(line), bit.state(), TUNING);
+    MotionResult swung = kernel.step(body, new KernelFakes.Input().action(VanillaAction.USE), bit.state(), TUNING);
     assertThat(swung.velocity().y()).isZero();
     assertThat(swung.velocity().x()).isCloseTo(0.3D, within(1.0E-9D));
 

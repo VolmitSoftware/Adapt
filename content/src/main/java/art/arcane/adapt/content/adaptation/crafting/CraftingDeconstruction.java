@@ -59,9 +59,6 @@ import java.util.Map;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.adaptation.PressChain;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
@@ -71,9 +68,6 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
   private static final Id SHEARS = Id.minecraft("shears");
   public static final PlayerPreference<CraftingPreferences.Category> MATERIALS = CraftingPreferences.categories("materials", Text.key("adapt.crafting.preferences.craftingdeconstruction.materials"));
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.crafting.preferences.craftingdeconstruction.confirmation"), CommonPreferences.Toggle.OFF);
-  /** Salvage pairs take the deconstruction key press ahead of the adaptation. */
-  public static final PressChain PRESSES = new PressChain();
-  private Subscription deconstructKey = Subscription.NONE;
 
   public CraftingDeconstruction() {
     super(ID);
@@ -87,7 +81,6 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     registerMilestone(deconstruction5k.key(), "crafting.deconstruction.items-deconstructed", 5000, 1000);
   }
 
-
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, MATERIALS, CONFIRM);
@@ -96,7 +89,6 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.crafting.deconstruction.lore1").resolve());
-    v.addLore(TextFormat.GREEN + Text.key("adapt.crafting.deconstruction.lore2").resolve());
   }
 
   public List<ItemRef> getDeconstructionOfferings(ItemRef forStuff) {
@@ -286,29 +278,15 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     return total;
   }
 
-
-
-  @Override
-  protected void onRuntimeActivated() {
-    deconstructKey = BindingRoute.on(CraftingDeclarations.BIND_DECONSTRUCTION, (PlayerRef p) -> PRESSES.reaches(p, this),
-        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> deconstruct(pressed, false)));
-  }
-
-  @Override
-  public void unregister() {
-    deconstructKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
+    if (e.hand() == Hand.OFF_HAND) {
       return;
     }
-    deconstruct(e.player(), true);
+    deconstruct(e.player());
   }
 
-  private void deconstruct(PlayerRef player, boolean gesture) {
+  private void deconstruct(PlayerRef player) {
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(player)) {
       return;
     }
@@ -317,7 +295,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       return;
     }
 
-    if ((gesture && !player.isSneaking()) || !mainHandItem.type().equals(SHEARS)) {
+    if (!player.isSneaking() || !mainHandItem.type().equals(SHEARS)) {
       return;
     }
 
@@ -450,7 +428,6 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
   private static ItemOps items() {
     return AdaptApi.platform().host().items();
   }
-
 
   @ConfigDescription("Deconstruct blocks and items into salvageable base components using shears.")
   protected static class Config extends AdaptationConfig {

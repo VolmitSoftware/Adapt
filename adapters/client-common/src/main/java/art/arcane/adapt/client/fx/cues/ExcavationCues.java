@@ -47,7 +47,7 @@ public final class ExcavationCues {
         cues.cue("shaft_spring", 3, ExcavationCues::shaftSpring);
         cues.cue("shield_foxhole", 2, ExcavationCues::shieldFoxhole);
         cues.cue("sinkhole", 4, ExcavationCues::sinkhole);
-        cues.cue("sonar", 40, ExcavationCues::sonar);
+        SpelunkerSonar.register(cues);
         cues.cue("spoil_merge", 2, (CueKit k) -> once(k, "minecraft:block.rooted_dirt.place", 0.4D, 1.4D));
         cues.cue("treasure", 7, ExcavationCues::treasure);
         cues.cue("unbroken_chime", 2, (CueKit k) -> once(k, "minecraft:block.note_block.chime", 0.4D, k.number("pitch", 1.0D)));
@@ -298,21 +298,6 @@ public final class ExcavationCues {
         }
         if (k.at(0)) {
             k.sound("minecraft:block.gravel.break", 0.6D, 0.6D);
-        }
-    }
-
-    /** A sonar shell sweeps out at scan speed in the ore colour, with a ping on release. */
-    private static void sonar(CueKit k) {
-        double radius = Math.max(1.0D, k.number("radius", 8.0D));
-        double speed = Math.max(0.1D, k.number("speed", 0.8D));
-        Rgb color = k.color("color", ORE);
-        double shell = (k.age() + 1) * speed;
-        if (shell <= radius && k.every(3)) {
-            k.ring(k.dust(color, 0.7F), k.at(0.0D, 0.08D, 0.0D), shell, Math.min(24, 8 + (int) (shell * 2.0D)), 0.0D, 0.0D);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:block.note_block.bell", 0.6D, 0.8D);
-            k.sound("minecraft:block.sculk_sensor.clicking", 0.4D, 1.4D);
         }
     }
 

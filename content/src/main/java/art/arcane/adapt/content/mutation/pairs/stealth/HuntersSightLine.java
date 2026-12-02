@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -7,6 +8,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -15,7 +17,7 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -39,6 +41,7 @@ public final class HuntersSightLine extends PairAbility<HuntersSightLine.Config>
 
   public HuntersSightLine(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spyglass"));
+    setInterval(100);
   }
 
   @Override
@@ -46,11 +49,26 @@ public final class HuntersSightLine extends PairAbility<HuntersSightLine.Config>
     statLore(v, Format.f(byLevel(getConfig().rangeByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null && player.isOnline() && (player.isSneaking() || glows.showing(player.uuid()))) {
+        AdaptApi.scheduler().runEntity(player, () -> refresh(player));
+      }
+    }
+  }
+
+  private void refresh(PlayerRef player) {
     if (!drawing(player)) {
-      glows.clear(player);
+      if (glows.showing(player.uuid())) {
+        glows.clear(player);
+      }
       return;
     }
     long now = System.currentTimeMillis();
@@ -72,6 +90,11 @@ public final class HuntersSightLine extends PairAbility<HuntersSightLine.Config>
     if (!e.isSneaking()) {
       glows.clear(e.player());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    glows.clear(e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -105,7 +128,7 @@ public final class HuntersSightLine extends PairAbility<HuntersSightLine.Config>
 
   private static boolean drawing(PlayerRef player) {
     ItemRef active = player.activeItem();
-    return player.isSneaking() && player.isHandRaised() && active != null && ItemKinds.isRanged(active);
+    return !player.isDead() && player.isSneaking() && player.isHandRaised() && active != null && ItemKinds.isRanged(active);
   }
 
   @Override

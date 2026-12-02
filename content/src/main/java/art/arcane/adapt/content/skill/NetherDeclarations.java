@@ -13,7 +13,6 @@ import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.nether.NetherKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -67,6 +66,7 @@ public final class NetherDeclarations {
     public static final Id CRATER_LIFT = coded("crater_lift");
     public static final Id SKULL_KILL = coded("skull_kill");
     public static final Id SKULL_DENIED = coded("skull_denied");
+    public static final Id SKULL_SIGHT = coded("skull_sight");
     public static final Id FUNGUS_BITE = coded("fungus_bite");
     public static final Id FIRE_WARD = coded("fire_ward");
     public static final Id LAVA_STRIDE = coded("lava_stride");
@@ -91,7 +91,6 @@ public final class NetherDeclarations {
     public static final Id MAGMA_SPATTER = id("magma_spatter");
     public static final Id RESCUE = id("rescue");
     public static final Id LAVA_SWIM = id("lava_swim");
-    public static final Id SOUL_CROWN = id("soul_crown");
     public static final Id ASH_CLOUD = id("ash_cloud");
     public static final Id RIFT_TEAR = id("rift_tear");
     public static final Id FLAME_SWEEP = id("flame_sweep");
@@ -146,26 +145,8 @@ public final class NetherDeclarations {
 
   /** Key bindings; each follows a vanilla action until the player rebinds it. */
   public static final class Bindings {
-    public static final Binding LAVA_DROP = Binding.builder(Id.adapt("nether/lava_drop"), VanillaAction.SNEAK)
-        .category(SKILL).gesture(Gesture.HOLD).owner(Id.adapt("nether/lava_walker"))
-        .owner(Id.adapt("nether/upgrade/hellwalker")).build();
-    public static final Binding SKULL_TOSS = Binding.builder(Id.adapt("nether/skull_toss"), VanillaAction.USE)
-        .category(SKILL).owner(Id.adapt("nether/skull_toss")).owner(Id.adapt("nether/upgrade/wither_king")).build();
     public static final Binding LAVA_SWIM = Binding.builder(Id.adapt("nether/lava_swim"), VanillaAction.SPRINT)
         .category(SKILL).gesture(Gesture.HOLD).owner(Id.adapt("nether/upgrade/hellwalker")).build();
-    public static final Binding LAVA_SKATE_JUMP = Binding.builder(Id.adapt("nether/lava_skate_jump"),
-        VanillaAction.JUMP).category(SKILL).owner(BindingOwners.pair("nether", "kinetics", AbilitySlot.FIRST)).build();
-    public static final Binding CRIMSON_FEAST = Binding.builder(Id.adapt("nether/crimson_feast"), VanillaAction.USE)
-        .category(SKILL).owner(Id.adapt("nether/crimson_feast")).owner(BindingOwners.pair("nether", "herbalism", AbilitySlot.FIRST))
-        .owner(BindingOwners.pair("nether", "agility", AbilitySlot.THIRD)).owner(BindingOwners.pair("nether", "rift", AbilitySlot.SECOND)).build();
-    public static final Binding SKULL_AIM = Binding.builder(Id.adapt("nether/skull_aim"), VanillaAction.SNEAK)
-        .category(SKILL).owner(BindingOwners.pair("nether", "ranged", AbilitySlot.SECOND)).build();
-    public static final Binding SKULL_STUDY = Binding.builder(Id.adapt("nether/skull_study"), VanillaAction.USE)
-        .category(SKILL).owner(BindingOwners.pair("nether", "discovery", AbilitySlot.THIRD)).build();
-    public static final Binding FIREBALL_SPLIT = Binding.builder(Id.adapt("nether/fireball_split"),
-        VanillaAction.ATTACK).category(SKILL).owner(BindingOwners.pair("nether", "axes", AbilitySlot.THIRD)).build();
-    public static final Binding BURNING_GRIP = Binding.builder(Id.adapt("nether/burning_grip"), VanillaAction.SNEAK)
-        .category(SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("nether", "unarmed", AbilitySlot.SECOND)).build();
 
     private Bindings() {
     }
@@ -220,22 +201,14 @@ public final class NetherDeclarations {
     declarations.effect(LAVA_SIGHT);
     declarations.sound(CRUST_STEP);
     declarations.sound(SKULL_WHISTLE);
-    declarations.binding(Bindings.LAVA_DROP);
-    declarations.binding(Bindings.SKULL_TOSS);
     declarations.binding(Bindings.LAVA_SWIM);
-    declarations.binding(Bindings.LAVA_SKATE_JUMP);
-    declarations.binding(Bindings.CRIMSON_FEAST);
-    declarations.binding(Bindings.SKULL_AIM);
-    declarations.binding(Bindings.SKULL_STUDY);
-    declarations.binding(Bindings.FIREBALL_SPLIT);
-    declarations.binding(Bindings.BURNING_GRIP);
     declarations.motion(Kernels.LAVA_SWIM, NetherKernels.lavaSwim(Bindings.LAVA_SWIM.id()));
-    declarations.motion(Kernels.LAVA_SKATE, NetherKernels.lavaSkate(Bindings.LAVA_SKATE_JUMP.id(), Cues.LAVA_SKATE));
+    declarations.motion(Kernels.LAVA_SKATE, NetherKernels.lavaSkate(Cues.LAVA_SKATE));
     declarations.motion(Kernels.GHAST_LAUNCH, NetherKernels.armedImpulse(Cues.GHAST_LAUNCH));
     declarations.motion(Kernels.SKULL_LAUNCH, NetherKernels.armedImpulse(Cues.SKULL_LAUNCH));
     declarations.motion(Kernels.WARPED_STEP, NetherKernels.blink(Cues.WARPED_STEP));
     for (Id cue : List.of(Cues.SKULL, Cues.SKULL_IMPACT, Cues.LAVA_STEP, Cues.SOUL_DOME, Cues.LEECH, Cues.SOUL_STEP,
-        Cues.MAGMA_SPATTER, Cues.RESCUE, Cues.LAVA_SWIM, Cues.SOUL_CROWN, Cues.ASH_CLOUD, Cues.RIFT_TEAR,
+        Cues.MAGMA_SPATTER, Cues.RESCUE, Cues.LAVA_SWIM, Cues.ASH_CLOUD, Cues.RIFT_TEAR,
         Cues.FLAME_SWEEP, Cues.CAUGHT_FIREBALL, Cues.GHAST_LAUNCH, Cues.FIREBALL_SPLIT, Cues.HELLFIRE_VOLLEY,
         Cues.LAVA_LEASH, Cues.LAVA_PLOW, Cues.LAVA_SKATE, Cues.SKULL_LAUNCH, Cues.SKULL_FLASK, Cues.SKULL_SIPHON,
         Cues.SMOLDER, Cues.STRIDER_CHARGE, Cues.STRIDER_GATE, Cues.WARPED_STEP, Cues.WITHERING_HOUR,

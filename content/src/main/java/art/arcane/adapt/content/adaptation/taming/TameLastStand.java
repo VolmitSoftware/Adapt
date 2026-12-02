@@ -3,7 +3,7 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +26,10 @@ public final class TameLastStand {
   private final Cooldowns saveCd;
   private final Consumer<PlayerRef> onSaved;
   private final Map<UUID, Long> protectedPets = new ConcurrentHashMap<>();
+  private final Map<UUID, Spent> spent = new ConcurrentHashMap<>();
+
+  private record Spent(UUID owner, long until) {
+  }
 
   /** {@code onSaved} runs on the owner's thread for every save, before the pet is teleported. */
   public TameLastStand(Adaptation<?> owner, Cooldowns saveCd, Consumer<PlayerRef> onSaved) {
@@ -82,7 +86,8 @@ public final class TameLastStand {
     }
 
     saveCd.mark(petId);
-    HudStatus.cooldown(player, owner, saveCooldownMillis);
+    spent.put(petId, new Spent(player.uuid(), System.currentTimeMillis() + saveCooldownMillis));
+    PetFx.breathSpent(living, player, (int) Math.min(Integer.MAX_VALUE, saveCooldownMillis / 50L));
     e.setDamage(0);
     e.setCancelled(true);
     living.setHealth(1.0);
@@ -177,5 +182,21 @@ public final class TameLastStand {
     BlockRef head = world.blockAt(location.add(0, 1, 0));
     BlockRef below = world.blockAt(location.add(0, -1, 0));
     return feet.isPassable() && head.isPassable() && below.isSolid();
+  }
+
+  /** Shows the spent marker again over the owner's pets still recharging, after a join or a dimension change. */
+  public void reshow(PlayerRef player) {
+    long now = System.currentTimeMillis();
+    spent.values().removeIf((Spent entry) -> entry.until() <= now);
+    for (Map.Entry<UUID, Spent> entry : spent.entrySet()) {
+      if (!entry.getValue().owner().equals(player.uuid())) {
+        continue;
+      }
+      EntityRef pet = AdaptApi.platform().host().entity(entry.getKey());
+      int ticks = (int) Math.min(Integer.MAX_VALUE, (entry.getValue().until() - now) / 50L);
+      if (pet != null && pet.isValid() && ticks > 0) {
+        AdaptApi.scheduler().runEntity(pet, () -> PetFx.breathSpent(pet, player, ticks));
+      }
+    }
   }
 }

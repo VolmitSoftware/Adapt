@@ -4,7 +4,7 @@ import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.content.adaptation.nether.upgraded.WitherKing;
+import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -30,7 +30,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class NetherSkullTossBindingTest {
+class NetherSkullTossUseTest {
   private static final Id WITHER_SKULL = Id.minecraft("wither_skull");
 
   @TempDir
@@ -69,13 +69,11 @@ class NetherSkullTossBindingTest {
   }
 
   @Test
-  void onTheDefaultKeyTheVanillaRightClickThrowsOnce() {
+  void aRightClickThrowsOneSkullWithBindingsReachingTheServer() {
     FakeItem skulls = FakeItem.of("wither_skeleton_skull");
     skulls.setAmount(3);
     player.holding(skulls);
 
-    keys.press(player, NetherDeclarations.Bindings.SKULL_TOSS);
-    platform.scheduler().advance(1);
     rightClick(skulls);
 
     assertThat(skullsInFlight()).isEqualTo(1L);
@@ -83,35 +81,19 @@ class NetherSkullTossBindingTest {
   }
 
   @Test
-  void theTossKeyBelongsToSkullTossAndWitherKing() {
-    assertThat(NetherDeclarations.Bindings.SKULL_TOSS.ownedBy(NetherSkullYeet.ID)).isTrue();
-    assertThat(NetherDeclarations.Bindings.SKULL_TOSS.ownedBy(WitherKing.ID)).isTrue();
-    assertThat(NetherDeclarations.Bindings.LAVA_DROP.ownedBy(NetherLavaWalker.ID)).isTrue();
-    assertThat(NetherDeclarations.Bindings.CRIMSON_FEAST.ownedBy(NetherCrimsonFeast.ID)).isTrue();
-  }
-
-  @Test
-  void aReboundKeyThrowsASkullFromTheInventory() {
-    keys.rebind(NetherDeclarations.Bindings.SKULL_TOSS);
+  void aSkullElsewhereInTheInventoryIsNotThrown() {
     player.inventory().addItem(FakeItem.of("wither_skeleton_skull"));
+    FakeItem bread = FakeItem.of("bread");
+    player.holding(bread);
 
-    keys.press(player, NetherDeclarations.Bindings.SKULL_TOSS);
-    platform.scheduler().advance(1);
-
-    assertThat(skullsInFlight()).isEqualTo(1L);
-    assertThat(player.inventory().contains(NetherSkullToss.WITHER_SKELETON_SKULL, 1)).isFalse();
-  }
-
-  @Test
-  void aReboundKeyLeavesTheVanillaRightClickAlone() {
-    keys.rebind(NetherDeclarations.Bindings.SKULL_TOSS);
-    FakeItem skulls = FakeItem.of("wither_skeleton_skull");
-    player.holding(skulls);
-
-    rightClick(skulls);
+    rightClick(bread);
 
     assertThat(skullsInFlight()).isZero();
-    assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
+  }
+
+  @Test
+  void netherKeepsOnlyTheSprintSwimBinding() {
+    assertThat(NetherDeclarations.Bindings.LAVA_SWIM.ownedBy(Hellwalker.ID)).isTrue();
   }
 
   private PlayerInteractEvent rightClick(FakeItem skulls) {

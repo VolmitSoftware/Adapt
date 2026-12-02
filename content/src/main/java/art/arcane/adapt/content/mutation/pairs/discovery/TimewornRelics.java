@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -35,7 +34,6 @@ import java.util.UUID;
  * more for rarer finds.
  */
 public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
-  private Subscription appraiseHook = Subscription.NONE;
 
   private final Map<UUID, Id> appraising = playerState();
 
@@ -46,22 +44,6 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(seconds(level) * 1000D, 0), 1);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    Subscription before = DiscoveryRelicAppraiser.PRESSES.before(this, this::beforeAppraisal);
-    Subscription after = DiscoveryRelicAppraiser.PRESSES.after(this, this::afterAppraisal);
-    appraiseHook = () -> {
-      before.cancel();
-      after.cancel();
-    };
-  }
-
-  @Override
-  public void unregister() {
-    appraiseHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.LOWEST)

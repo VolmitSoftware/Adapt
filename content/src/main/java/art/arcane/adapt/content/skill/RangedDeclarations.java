@@ -14,7 +14,6 @@ import art.arcane.adapt.api.declare.SoundDefinition;
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedKernels;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
@@ -77,22 +76,11 @@ public final class RangedDeclarations {
       declarations.cue(cue, CueSource.renderer());
     }
 
-    release(declarations, RangedFidelity.KERNEL_LUNGE_SHOT, Gesture.RELEASE, Id.adapt("ranged/lunge_shot"));
-    release(declarations, RangedFidelity.KERNEL_RECOIL_HOP, Gesture.RELEASE,
-        BindingOwners.pair("ranged", "kinetics", AbilitySlot.SECOND));
-    release(declarations, RangedFidelity.KERNEL_KICK_SHOT, Gesture.RELEASE,
-        BindingOwners.pair("ranged", "agility", AbilitySlot.SECOND));
-    release(declarations, RangedFidelity.KERNEL_AIR_DRAW, Gesture.HOLD,
-        BindingOwners.pair("ranged", "agility", AbilitySlot.FIRST));
     declarations.binding(BIND_TRAJECTORY_SIGHT);
-    declarations.motion(RangedFidelity.KERNEL_LUNGE_SHOT, RangedKernels.recoil(RangedFidelity.KERNEL_LUNGE_SHOT,
-        0.6D, 0.1D, false, 10, RangedFidelity.CUE_LUNGE_SHOT));
-    declarations.motion(RangedFidelity.KERNEL_KICK_SHOT, RangedKernels.recoil(RangedFidelity.KERNEL_KICK_SHOT,
-        0.7D, 0.35D, true, 10, RangedFidelity.CUE_KICK_SHOT));
-    declarations.motion(RangedFidelity.KERNEL_RECOIL_HOP, RangedKernels.hop(RangedFidelity.KERNEL_RECOIL_HOP,
-        0.9D, 0.8D, 20, RangedFidelity.CUE_RECOIL_HOP));
-    declarations.motion(RangedFidelity.KERNEL_AIR_DRAW, RangedKernels.airDraw(RangedFidelity.KERNEL_AIR_DRAW,
-        0.35D, 0.25D, 40));
+    declarations.motion(RangedFidelity.KERNEL_LUNGE_SHOT, RangedKernels.recoil(0.6D, 0.1D, false, 10, RangedFidelity.CUE_LUNGE_SHOT));
+    declarations.motion(RangedFidelity.KERNEL_KICK_SHOT, RangedKernels.recoil(0.7D, 0.35D, true, 10, RangedFidelity.CUE_KICK_SHOT));
+    declarations.motion(RangedFidelity.KERNEL_RECOIL_HOP, RangedKernels.hop(0.9D, 0.8D, 20, RangedFidelity.CUE_RECOIL_HOP));
+    declarations.motion(RangedFidelity.KERNEL_AIR_DRAW, RangedKernels.airDraw(0.35D, 0.25D, 40));
 
     declarations.palette(new SkillPalette(RangedFidelity.SKILL, List.of(
         swap("crit", "fletch", null),
@@ -104,11 +92,6 @@ public final class RangedDeclarations {
 
   private static void style(Declarations declarations, Id id, EntityKind kind, String fallback) {
     declarations.entityStyle(new EntityStyle(id, kind, Id.minecraft(fallback)));
-  }
-
-  private static void release(Declarations declarations, Id id, Gesture gesture, Id owner) {
-    declarations.binding(Binding.builder(id, VanillaAction.USE).category(RangedFidelity.SKILL).gesture(gesture)
-        .owner(owner).build());
   }
 
   private static SkillPalette.Swap swap(String vanilla, String particle, Rgb tint) {

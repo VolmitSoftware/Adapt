@@ -3,28 +3,26 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.world.TimePort;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.DiscoveryDeclarations;
+import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -33,6 +31,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,11 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Stasis Field holds time still.
  */
 public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
-  private Subscription stallKey = Subscription.NONE;
-
   private static final double LOOK_REACH = 16D;
 
   private final Map<Stall, Long> stalled = new ConcurrentHashMap<>();
+  private final Map<Stall, Field> fields = new ConcurrentHashMap<>();
 
   public StalledSpawner(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spawner"));
@@ -56,25 +54,21 @@ public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
     statLore(v, Format.duration(stallMillis(level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    stallKey = BindingRoute.on(this, DiscoveryDeclarations.STALLED_SPAWNER, (PlayerRef player) -> stall(player, PressChain.PRESSED));
-  }
-
+  /**
+   * A plain clock click at a spawner; a sneaking clock click on a block stays Time Lord's restore. A click at a spawner
+   * is always this ability's, so it is denied even while the stall is cooling down.
+   */
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick()
-        && FirstSightMark.CLOCK.equals(player.inventory().mainHand().type())
-        && BindingRoute.vanilla(player, DiscoveryDeclarations.STALLED_SPAWNER)) {
-      stall(player, e);
+    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || RecallKit.clickTaken(e) || player.isSneaking()
+        || !FirstSightMark.CLOCK.equals(player.inventory().mainHand().type())) {
+      return;
     }
-  }
-
-  private void stall(PlayerRef player, Object context) {
     BlockRef spawner = getActiveLevel(player) > 0 ? lookedSpawner(player) : null;
     if (spawner != null) {
-      fire(player, null, spawner.location(), false, context);
+      fire(player, null, spawner.location(), false, e);
+      e.setCancelled(true);
     }
   }
 
@@ -100,21 +94,37 @@ public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(BlockBreakEvent e) {
+    if (stalled.isEmpty() && fields.isEmpty()) {
+      return;
+    }
+    Loc at = e.block().location();
+    Stall stall = new Stall(at.world().uid(), at.blockX(), at.blockY(), at.blockZ());
+    stalled.remove(stall);
+    Field field = fields.remove(stall);
+    if (field != null) {
+      field.close();
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerInteractEvent e = context(PlayerInteractEvent.class);
     Loc at = use.at();
-    if ((e == null && context(PressChain.Pressed.class) == null) || at == null) {
+    if (e == null || at == null) {
       return Outcome.MISSED;
     }
-    if (e != null) {
-      e.setCancelled(true);
-    }
-    stalled.put(new Stall(at.world().uid(), at.blockX(), at.blockY(), at.blockZ()), System.currentTimeMillis() + stallMillis(use.level()));
+    Stall stall = new Stall(at.world().uid(), at.blockX(), at.blockY(), at.blockZ());
+    stalled.put(stall, System.currentTimeMillis() + stallMillis(use.level()));
     int ticks = (int) (stallMillis(use.level()) / 50L);
-    if (TimePort.current().accelerate(at.world().blockAt(at), 0D, ticks)) {
-      FieldPort.current().open(at.add(0.5D, 0.5D, 0.5D), FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, 0.8D)
+    if (FieldPort.current().available()) {
+      Optional<Field> field = FieldPort.current().open(at.add(0.5D, 0.5D, 0.5D), FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, 0.8D)
           .lifetimeTicks(ticks).owner(use.player()).args(FxArgs.builder().number("factor", 0D).integer("ticks", ticks).build()).build());
+      Field previous = field.isPresent() ? fields.put(stall, field.get()) : fields.remove(stall);
+      if (previous != null) {
+        previous.close();
+      }
     } else {
       fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.END_ROD, 12, 0.6D);
     }
@@ -123,8 +133,9 @@ public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
 
   @Override
   public void unregister() {
-    stallKey.cancel();
     stalled.clear();
+    fields.values().forEach(Field::close);
+    fields.clear();
     super.unregister();
   }
 

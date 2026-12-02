@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.skill.KineticsDeclarations;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldEnd;
@@ -51,7 +48,6 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
   private static final Vec3 HAND_OFFSET = new Vec3(0.0D, 1.1D, 0.9D);
   private final Map<UUID, Thrown> thrown = playerState();
   private final Map<UUID, Hold> held = playerState();
-  private Subscription catchKey = Subscription.NONE;
 
   public AirCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fishing_rod"));
@@ -81,23 +77,9 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    super.onRuntimeActivated();
-    catchKey.cancel();
-    catchKey = BindingRoute.on(this, KineticsDeclarations.AIR_CATCH, (PlayerRef p) -> grab(p));
-  }
-
-  @Override
-  public void unregister() {
-    catchKey.cancel();
-    catchKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.action() == InteractAction.LEFT_CLICK_AIR && BindingRoute.vanilla(e.player(), KineticsDeclarations.AIR_CATCH)) {
+    if (e.action() == InteractAction.LEFT_CLICK_AIR) {
       grab(e.player());
     }
   }

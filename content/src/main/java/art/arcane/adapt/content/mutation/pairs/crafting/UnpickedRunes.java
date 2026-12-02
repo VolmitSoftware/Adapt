@@ -2,10 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,7 +36,6 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 /** Crafting leading Enchanting, second ability: taking apart enchanted gear can give back one enchantment as a book. */
 public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
-  private Subscription salvageKey = Subscription.NONE;
 
   public UnpickedRunes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
@@ -55,29 +51,18 @@ public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    salvageKey = CraftingDeconstruction.PRESSES.takeover(this, (PlayerRef p) -> salvage(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    salvageKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
+    if (e.hand() == Hand.OFF_HAND) {
       return;
     }
-    if (salvage(e.player(), true)) {
+    if (salvage(e.player())) {
       e.setCancelled(true);
     }
   }
 
-  private boolean salvage(PlayerRef player, boolean gesture) {
-    if ((gesture && !player.isSneaking()) || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
+  private boolean salvage(PlayerRef player) {
+    if (!player.isSneaking() || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
         || getActiveLevel(player) <= 0) {
       return false;
     }

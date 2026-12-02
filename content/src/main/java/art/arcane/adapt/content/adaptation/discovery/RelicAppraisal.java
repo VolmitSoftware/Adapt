@@ -4,7 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -30,12 +29,12 @@ public final class RelicAppraisal {
   private RelicAppraisal() {
   }
 
-  /** A sneaking main-hand right click, the gesture that appraises the held relic while its binding follows Use. */
+  /** A sneaking main-hand right click, the gesture that appraises the held relic. */
   public static boolean isAppraisalClick(PlayerInteractEvent e) {
     InteractAction action = e.action();
     return e.hand() == Hand.MAIN_HAND
         && (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
-        && e.player().isSneaking() && BindingRoute.vanilla(e.player(), DiscoveryDeclarations.APPRAISE);
+        && e.player().isSneaking();
   }
 
   public static boolean isAppraised(ItemRef item) {

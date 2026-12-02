@@ -5,12 +5,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -22,11 +19,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Spots the servants a sneak-right-click with a bone raised, whether Skeletal Servant or Deathless raised them: the
+ * Spots the servants a right-click with a bone raised, whether Skeletal Servant or Deathless raised them: the
  * pack is read before the click is handled and again after it, and the servants that joined are the new ones.
  */
 final class ServantRaises {
-  private static final Id BONE = Id.minecraft("bone");
 
   private final Map<UUID, Snapshot> before = new ConcurrentHashMap<>();
 
@@ -49,8 +45,7 @@ final class ServantRaises {
 
   /** Whether the click is the gesture that raises a servant by hand. */
   static boolean raiseGesture(PlayerInteractEvent e) {
-    return e.player().isSneaking() && e.hand() == Hand.MAIN_HAND && e.item() != null && BONE.equals(e.item().type())
-        && (e.action() == InteractAction.RIGHT_CLICK_AIR || e.action() == InteractAction.RIGHT_CLICK_BLOCK);
+    return TragoulSkeletalServant.raiseClick(e);
   }
 
   void before(PlayerInteractEvent e) {

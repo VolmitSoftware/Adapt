@@ -81,6 +81,25 @@ class ArchitectWirelessRedstonePulseDataTest {
     assertThat(ArchitectWirelessRedstone.isRedstoneLightable(Id.minecraft("redstone_ore"))).isFalse();
   }
 
+  @Test
+  void aSignalPulseFeedsTheBoundBlockThroughItsFaceAndSourcesInPlace() {
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("redstone_lamp", Map.of("lit", "false")))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("oak_door", Map.of("open", "false", "powered", "false",
+        "half", "lower", "hinge", "left", "facing", "north")))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("note_block", Map.of("powered", "false",
+        "instrument", "harp", "note", "0")))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("redstone_wire", Map.of("power", "0")))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("lever", Map.of("powered", "false", "face", "wall",
+        "facing", "north")))).isFalse();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("stone_button", Map.of("powered", "false",
+        "face", "floor", "facing", "north")))).isFalse();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("copper_bulb", Map.of("lit", "false",
+        "powered", "false")))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("stone", Map.of()))).isTrue();
+    assertThat(ArchitectWirelessRedstone.feedsThroughFace(state("redstone_wall_torch", Map.of("lit", "true",
+        "facing", "north")))).isFalse();
+  }
+
   private static BlockStateRef state(String type, Map<String, String> properties) {
     return new FakeBlockState(Id.minecraft(type), properties);
   }

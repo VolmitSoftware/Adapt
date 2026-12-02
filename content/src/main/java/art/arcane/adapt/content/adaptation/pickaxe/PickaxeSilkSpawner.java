@@ -38,7 +38,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -88,7 +87,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
   @Handle(priority = EventPriority.HIGH)
   public void onBlockDropPrepare(BlockDropItemEvent event) {
     PlayerRef player = event.player();
-    if (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !stance(player)) {
+    if (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !player.isSneaking()) {
       return;
     }
     BlockRef block = event.block();
@@ -102,7 +101,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
     }
     int level = context.level();
     boolean silkTouch = tool.enchantments().containsKey(SILK_TOUCH);
-    if (!silkTouch && (level <= 1 || !stance(player))) {
+    if (!silkTouch && (level <= 1 || !player.isSneaking())) {
       return;
     }
 
@@ -206,9 +205,5 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
   }
 
   private record DropPlan(PlayerRef player, Loc dropLocation, Loc center, ItemEntityRef item) {
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.blocking.BlockingPhalanxCrafter;
 import art.arcane.adapt.content.adaptation.blocking.GuardKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -136,19 +137,7 @@ public final class BlockingDeclarations {
   public static final Id LAYER_BLEED = LayerLook.declare(layer("bleed_drip"), LayerLook.crack(LayerLook.Anchor.CHEST));
   public static final Id LAYER_SNARE = LayerLook.declare(layer("snare_rope"), LayerLook.tint(Id.minecraft("cobweb"), 0xE0FFFFFF));
 
-  public static final Id BIND_GUARD = Id.adapt("blocking/guard");
-  public static final Id BIND_BASH = Id.adapt("blocking/bash");
-  public static final Id BIND_GLIDE = Id.adapt("blocking/glide");
-  public static final Id BIND_THROW = Id.adapt("blocking/throw");
   public static final Id BIND_RUSH = Id.adapt("blocking/rush");
-  public static final Binding GUARD = bind(BIND_GUARD, VanillaAction.USE, Gesture.PRESS,
-      Id.adapt("blocking/perfect_guard"), Id.adapt("blocking/upgrade/mirror_guard"));
-  public static final Binding BASH = bind(BIND_BASH, VanillaAction.ATTACK, Gesture.PRESS,
-      Id.adapt("blocking/bulwark_bash"), Id.adapt("blocking/upgrade/tempered_aegis"));
-  public static final Binding GLIDE = bind(BIND_GLIDE, VanillaAction.JUMP, Gesture.PRESS,
-      Id.adapt("blocking/multiarmor"));
-  public static final Binding THROW = bind(BIND_THROW, VanillaAction.ATTACK, Gesture.PRESS,
-      BindingOwners.pair("blocking", "unarmed", AbilitySlot.FIRST));
   public static final Binding RUSH = bind(BIND_RUSH, VanillaAction.SNEAK, Gesture.PRESS,
       BindingOwners.pair("blocking", "agility", AbilitySlot.THIRD));
   public static final Binding PLANT = bind(Id.adapt("blocking/plant"), VanillaAction.SNEAK, Gesture.RELEASE,
@@ -162,6 +151,7 @@ public final class BlockingDeclarations {
   public static final Id KERNEL_RUSH = Id.adapt("blocking/rush_to_cover");
   public static final Id KERNEL_HOP = Id.adapt("blocking/shield_hop");
   public static final Id KERNEL_STRIDE = Id.adapt("blocking/guarded_stride");
+  public static final Id KERNEL_WING_JUMP = Id.adapt("blocking/wing_jump");
 
   public static final Id SOUND_PARRY = Id.adapt("blocking.parry_ring");
   public static final Id SOUND_FOLD = Id.adapt("blocking.armor_fold");
@@ -181,7 +171,8 @@ public final class BlockingDeclarations {
   public static final CustomItem.Definition<CustomItem.Plain> FIELD_SHIELD =
       CustomItem.builder(AdaptIds.Items.FIELD_SHIELD, Id.minecraft("shield")).build();
   public static final CustomItem.Definition<CustomItem.Plain> NETHERITE_SHIELD =
-      CustomItem.builder(AdaptIds.Items.NETHERITE_SHIELD, Id.minecraft("shield")).build();
+      CustomItem.builder(AdaptIds.Items.NETHERITE_SHIELD, Id.minecraft("shield"))
+          .maxDamage(BlockingPhalanxCrafter.NETHERITE_SHIELD_MAX_DURABILITY).build();
 
   private BlockingDeclarations() {
   }
@@ -213,15 +204,16 @@ public final class BlockingDeclarations {
     declarations.sound(new SoundDefinition(SOUND_FOLD, Id.minecraft("item.armor.equip_elytra")));
     declarations.sound(new SoundDefinition(SOUND_UNFOLD, Id.minecraft("item.armor.equip_elytra")));
     declarations.sound(new SoundDefinition(SOUND_CLANG, Id.minecraft("block.anvil.land")));
-    for (Binding binding : List.of(GUARD, BASH, GLIDE, THROW, RUSH, PLANT, SPLIT)) {
+    for (Binding binding : List.of(RUSH, PLANT, SPLIT)) {
       declarations.binding(binding);
     }
-    declarations.motion(KERNEL_BASH, GuardKernels.bashLunge(BIND_BASH));
+    declarations.motion(KERNEL_BASH, GuardKernels.bashLunge());
     declarations.motion(KERNEL_SLIP, GuardKernels.slip());
     declarations.motion(KERNEL_BLINK, GuardKernels.blink());
     declarations.motion(KERNEL_RUSH, GuardKernels.dash());
     declarations.motion(KERNEL_HOP, GuardKernels.springBack());
     declarations.motion(KERNEL_STRIDE, GuardKernels.stride());
+    declarations.motion(KERNEL_WING_JUMP, GuardKernels.wingJump());
     declarations.block(WARD_WALL);
     declarations.block(RAMPART_EARTH);
     declarations.item(MULTI_ARMOR);

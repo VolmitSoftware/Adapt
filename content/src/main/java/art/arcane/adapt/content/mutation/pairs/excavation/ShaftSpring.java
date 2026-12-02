@@ -9,16 +9,13 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -40,8 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * one block of lift for each block dug. The landing after the spring is cushioned, as Roll Landing does.
  */
 public final class ShaftSpring extends PairAbility<ShaftSpring.Config> {
-  private Subscription springKey = Subscription.NONE;
-
   private static final double GRAVITY = 0.08D;
   private final ShaftLog shafts = new ShaftLog();
   private final Map<UUID, Long> cushioned = new ConcurrentHashMap<>();
@@ -72,22 +67,9 @@ public final class ShaftSpring extends PairAbility<ShaftSpring.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    springKey = BindingRoute.on(this, ExcavationDeclarations.SHAFT_SPRING, this::spring);
-  }
-
-  @Override
-  public void unregister() {
-    springKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJumpEvent e) {
-    if (BindingRoute.vanilla(e.player(), ExcavationDeclarations.SHAFT_SPRING)) {
-      spring(e.player());
-    }
+    spring(e.player());
   }
 
   private void spring(PlayerRef player) {

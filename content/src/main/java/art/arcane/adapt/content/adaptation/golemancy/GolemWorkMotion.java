@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -22,7 +23,8 @@ final class GolemWorkMotion {
       return;
     }
     golem.golem().swingHand(Hand.MAIN_HAND);
-    Fx.cue(source, at, FxCue.of(GolemancyDeclarations.CUE_WORK), FxPriority.AMBIENT, FxKind.AESTHETIC, golem.owner(),
+    Fx.cue(source, at, new FxCue(GolemancyDeclarations.CUE_WORK, FxArgs.builder()
+            .vector("direction", at.position().subtract(golem.golem().location().position())).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, golem.owner(),
         (FxEmitter ignored) -> {
         });
   }

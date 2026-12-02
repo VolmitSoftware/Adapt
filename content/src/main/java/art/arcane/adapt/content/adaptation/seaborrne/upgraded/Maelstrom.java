@@ -23,7 +23,6 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneSurge;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridents;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -79,7 +78,6 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
   });
 
   private Subscription accepted = Subscription.NONE;
-  private Subscription surgeKey = Subscription.NONE;
 
   public Maelstrom() {
     super(ID);
@@ -99,15 +97,12 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     if (PredictedMotion.available()) {
       accepted = MotionLedger.port().onAct(SeaborneDeclarations.Kernels.HYDRO_JET, this::accepted);
     }
-    surgeKey = BindingRoute.on(this, SeaborneDeclarations.Bindings.MAELSTROM_SURGE, (PlayerRef player) -> surge(player, false));
   }
 
   @Override
   public void unregister() {
     accepted.cancel();
     accepted = Subscription.NONE;
-    surgeKey.cancel();
-    surgeKey = Subscription.NONE;
     super.unregister();
   }
 
@@ -177,16 +172,15 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerAnimationEvent e) {
-    if (e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
-        || !BindingRoute.vanilla(e.player(), SeaborneDeclarations.Bindings.MAELSTROM_SURGE)) {
+    if (e.animation() != PlayerAnimationEvent.Animation.ARM_SWING) {
       return;
     }
-    surge(e.player(), true);
+    surge(e.player());
   }
 
-  void surge(PlayerRef player, boolean swing) {
+  void surge(PlayerRef player) {
     if (!SeaborneTridents.TRIDENT.equals(player.inventory().mainHand().type()) || !SeaborneSurge.inWater(player)
-        || (swing && player.targetBlock(MINING_REACH) != null)) {
+        || player.targetBlock(MINING_REACH) != null) {
       return;
     }
     int level = getActiveLevel(player);

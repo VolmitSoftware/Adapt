@@ -61,7 +61,7 @@ class NetherKernelsTest {
 
   @Test
   void lavaSkateCarvesTowardTheLookAndJumps() {
-    MotionAbility skate = NetherKernels.lavaSkate(BINDING, CUE);
+    MotionAbility skate = NetherKernels.lavaSkate(CUE);
     MotionTuning tuning = new MotionTuning(1, Map.of("speed", 0.4D, "carve", 0.5D, "jumpLift", 0.7D));
 
     MotionResult carving = skate.step(body(MotionBody.Fluid.NONE, Vec3.ZERO, true, LAVA),
@@ -188,7 +188,7 @@ class NetherKernelsTest {
 
       @Override
       public boolean pressed(VanillaAction action) {
-        return false;
+        return pressed && action == VanillaAction.JUMP;
       }
 
       @Override

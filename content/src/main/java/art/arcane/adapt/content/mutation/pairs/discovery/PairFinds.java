@@ -11,9 +11,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,15 +39,11 @@ public final class PairFinds {
   private PairFinds() {
   }
 
-  /**
-   * Whether this is the sneaking right click with a compass in the main hand that sends a Cartographer Pulse while the
-   * pulse binding shares its vanilla key.
-   */
+  /** Whether this is the sneaking right click with a compass in the main hand that sends a Cartographer Pulse. */
   public static boolean pulseClick(PlayerInteractEvent e) {
     InteractAction action = e.action();
     return e.hand() == Hand.MAIN_HAND && (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
-        && e.player().isSneaking() && COMPASS.equals(e.player().inventory().mainHand().type())
-        && BindingRoute.vanilla(e.player(), DiscoveryDeclarations.CARTOGRAPHER_PULSE);
+        && e.player().isSneaking() && COMPASS.equals(e.player().inventory().mainHand().type());
   }
 
   /** Air blocks below the player's feet down to the first solid one, counting at most {@code max}. */

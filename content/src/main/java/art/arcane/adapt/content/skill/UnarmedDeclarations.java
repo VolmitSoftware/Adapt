@@ -35,12 +35,8 @@ public final class UnarmedDeclarations {
   public static final Binding GRAPPLE = Binding.builder(Id.adapt("unarmed/grapple"), KeyDefault.of("key.keyboard.g"))
       .category(SKILL).gesture(Gesture.HOLD).nameKey("adapt.key.grapple").owner(Id.adapt("unarmed/grapple"))
       .owner(Id.adapt("unarmed/upgrade/seismic_throw")).build();
-  public static final Binding GOLEM_TOSS = bind("golem_toss", VanillaAction.USE, Gesture.PRESS,
-      BindingOwners.pair("unarmed", "golemancy", AbilitySlot.THIRD));
   public static final Binding IRON_GUARD = bind("iron_guard", VanillaAction.USE, Gesture.HOLD,
       BindingOwners.pair("unarmed", "blocking", AbilitySlot.FIRST));
-  public static final Binding MEDITATE = bind("meditate", VanillaAction.SNEAK, Gesture.HOLD,
-      Id.adapt("unarmed/meditation"));
 
   public static final Id LUNGE = Id.adapt("unarmed/battering_lunge");
   public static final Id SLAM = Id.adapt("unarmed/falling_slam");
@@ -74,8 +70,7 @@ public final class UnarmedDeclarations {
   }
 
   public static void declare(Declarations declarations) {
-    for (Binding binding : List.of(BATTERING_ARM, CLAP, GRAPPLE, GOLEM_TOSS, IRON_GUARD,
-        MEDITATE)) {
+    for (Binding binding : List.of(BATTERING_ARM, CLAP, GRAPPLE, IRON_GUARD)) {
       declarations.binding(binding);
     }
     declarations.motion(LUNGE, UnarmedKernels.lunge(BATTERING_ARM.id()));

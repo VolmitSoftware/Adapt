@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 
 import java.io.BufferedReader;
@@ -206,11 +207,17 @@ final class ClientFx {
         return entity == null || entity.isRemoved() ? null : new Vec3(entity.getX(), entity.getY(), entity.getZ());
     }
 
-    /** How fast entity {@code entityId} moves now in blocks per tick, or null while the client has no such entity. */
+    /**
+     * How fast entity {@code entityId} moves now in blocks per tick, or null while the client has no such entity.
+     * Another player's velocity is not simulated on this client, so theirs is how far they moved over the last tick.
+     */
     static Vec3 entityMotion(int entityId) {
         Entity entity = entity(entityId);
         if (entity == null) {
             return null;
+        }
+        if (entity instanceof Player && entity != Minecraft.getInstance().player) {
+            return new Vec3(entity.getX() - entity.xo, entity.getY() - entity.yo, entity.getZ() - entity.zo);
         }
         net.minecraft.world.phys.Vec3 motion = entity.getDeltaMovement();
         return new Vec3(motion.x, motion.y, motion.z);

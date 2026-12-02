@@ -16,6 +16,5 @@ class SeaborneBindingOwnersTest {
     assertThat(SeaborneDeclarations.Bindings.HYDRO_JET.owners()).hasSize(11);
     assertThat(SeaborneDeclarations.Bindings.TIDE_DASH.ownedBy(SeaborneTidecaller.ID)).isTrue();
     assertThat(SeaborneDeclarations.Bindings.DOLPHIN_KICK.ownedBy(SeaborneSpeed.ID)).isTrue();
-    assertThat(SeaborneDeclarations.Bindings.MAELSTROM_SURGE.ownedBy(Maelstrom.ID)).isTrue();
   }
 }

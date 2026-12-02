@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.hud;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +47,16 @@ class AbilityWidgetTest {
                     assertTrue((width + 6) * more <= AbilityWidget.moreRoom(glyph) + 1e-9 || more == 0.5, where);
                 }
             }
+        }
+    }
+
+    @Test
+    void countTagNumberReadsOnItsPlateInBothTones() {
+        for (PageTone tone : PageTone.values()) {
+            int plate = PageTone.call(tone, AbilityWidget::countBacking);
+            int ink = PageTone.call(tone, HudPaint::ink);
+            double contrast = ToneRule.contrast(plate, ink);
+            assertTrue(contrast >= 4.5, tone + " count tag contrast " + contrast);
         }
     }
 }

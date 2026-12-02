@@ -4,10 +4,14 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.ui.RecordingDraw;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -113,6 +117,48 @@ class HudWidgetClientTest {
 
         assertEquals(4, draw.calls().stream().filter((String call) -> call.startsWith("fill")).count());
         assertEquals(5, draw.calls().stream().filter((String call) -> call.startsWith("outline")).count());
+    }
+
+    @Test
+    void radialDrawsEachSlotsOwnIconAndDimsTheUnpicked() {
+        RecordingDraw draw = new RecordingDraw();
+        HudWidgetClient.radial(draw, FxArgs.builder().integer(HudWidgets.COUNT, 3).integer(HudWidgets.VALUE, 0)
+                .id(HudWidgets.ICON_ID, Id.minecraft("potion")).id(HudWidgets.ICON_ID + 0, Id.minecraft("potion"))
+                .id(HudWidgets.ICON_ID + 1, Id.minecraft("splash_potion")).id(HudWidgets.ICON_ID + 2, Id.minecraft("lingering_potion"))
+                .build(), 0xFFE8A33D);
+
+        for (String item : List.of("minecraft:potion", "minecraft:splash_potion", "minecraft:lingering_potion")) {
+            assertEquals(1L, draw.calls().stream().filter((String call) -> call.startsWith("item " + item + " ")).count(), item);
+        }
+        assertEquals(2L, draw.calls().stream().filter((String call) -> call.startsWith("fill") && call.endsWith("8a101010")).count());
+    }
+
+    @Test
+    void pulsingIconFlashesItsColourOnceWithoutAWhitePlate() {
+        FxArgs args = FxArgs.builder().id(HudWidgets.ICON_ID, Id.minecraft("speed")).flag(HudWidgets.PULSE, true)
+                .color(HudWidgets.COLOR, Rgb.of(0x7A3FB0)).build();
+        RecordingDraw fresh = new RecordingDraw();
+        HudWidgetClient.icon(fresh, args, 0L, 0.0F, 0);
+        RecordingDraw later = new RecordingDraw();
+        HudWidgetClient.icon(later, args, 1_000L, 0.0F, 0);
+
+        assertTrue(fresh.calls().stream().anyMatch((String call) -> call.startsWith("outline")));
+        assertTrue(fresh.calls().stream().noneMatch((String call) -> call.startsWith("fill")));
+        assertTrue(later.calls().stream().noneMatch((String call) -> call.startsWith("outline")));
+    }
+
+    @Test
+    void pulsingEffectRingKeepsItsColourAndEasesItsAlpha() {
+        FxArgs args = FxArgs.builder().number(HudWidgets.VALUE, 1.0D).flag(HudWidgets.PULSE, true).build();
+        Set<Integer> alphas = new HashSet<>();
+        for (long now = 0L; now < 900L; now += 50L) {
+            RecordingDraw draw = new RecordingDraw();
+            HudWidgetClient.effectRing(draw, args, 0xFF64E1FF, now);
+            String color = draw.calls().get(0).split(" ")[2];
+            assertTrue(color.endsWith("64e1ff"), color);
+            alphas.add(Integer.parseUnsignedInt(color, 16) >>> 24);
+        }
+        assertTrue(alphas.size() > 4);
     }
 
     @Test

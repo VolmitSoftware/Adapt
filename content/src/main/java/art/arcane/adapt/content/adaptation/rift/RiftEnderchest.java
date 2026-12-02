@@ -32,13 +32,11 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -60,7 +58,7 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
           new PlayerPreference.Choice<>(Gesture.RIGHT_AIR, Text.key("adapt.riftenderchest.preferences.preference_gesture_right_air"), Id.minecraft("feather"), 1))).labelled(Text.key("adapt.riftenderchest.preferences.preference_gesture"));
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.riftenderchest.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
   private static final Id ENDER_CHEST = Id.minecraft("ender_chest");
-  private Subscription bound = Subscription.NONE;
+  private static final int COOLDOWN_TICKS = 100;
 
   public RiftEnderchest() {
     super(ID);
@@ -79,23 +77,12 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, GESTURE, SNEAK), GESTURE, SNEAK);
+    return List.of(CommonPreferences.ENABLED, GESTURE, SNEAK);
   }
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.chest.lore1").resolve());
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    bound = BindingRoute.on(this, RiftDeclarations.ENDER_CHEST, this::bound);
-  }
-
-  @Override
-  public void unregister() {
-    bound.cancel();
-    super.unregister();
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration(COOLDOWN_TICKS * 50D, 0), 1);
   }
 
   @Handle
@@ -110,24 +97,18 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
     }
 
     PlayerRef p = e.player();
-    Gesture gesture = BindingRoute.input(this, p, GESTURE);
+    Gesture gesture = preference(p, GESTURE);
     if ((preferenceEnabled(p, SNEAK) && !p.isSneaking())
         || (gesture == Gesture.LEFT && action == InteractAction.RIGHT_CLICK_AIR)
         || (gesture == Gesture.RIGHT_AIR && action != InteractAction.RIGHT_CLICK_AIR)) {
       return;
     }
     ItemRef hand = p.inventory().mainHand();
-    if (!hand.type().equals(ENDER_CHEST) || !BindingRoute.vanilla(p, RiftDeclarations.ENDER_CHEST)) {
+    if (!hand.type().equals(ENDER_CHEST)) {
       return;
     }
     if (hasActiveAdaptation(p) && !openChest(p)) {
       e.setCancelled(true);
-    }
-  }
-
-  private void bound(PlayerRef p) {
-    if (hasActiveAdaptation(p)) {
-      openChest(p);
     }
   }
 
@@ -141,8 +122,8 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
       return false;
     }
 
-    p.setCooldown(ENDER_CHEST, 100);
-    HudStatus.cooldown(p, this, 100 * 50L);
+    p.setCooldown(ENDER_CHEST, COOLDOWN_TICKS);
+    HudStatus.cooldown(p, this, COOLDOWN_TICKS * 50L);
     if (getActiveSiblingLevel(p, Id.adapt("rift/resist")) > 0) {
       RiftResist.riftResistStackAdd(this, p, 10, 2);
     }

@@ -5,16 +5,15 @@
     "item.adapt.netherite_shield": "Netherite Shield",
     "block.adapt.ward_wall": "Ward Wall",
     "block.adapt.rampart_earth": "Rampart Earth",
-    "key.adapt.blocking.guard": "Raise Guard",
-    "key.adapt.blocking.bash": "Shield Bash",
-    "key.adapt.blocking.glide": "Unfold Wings",
-    "key.adapt.blocking.throw": "Throw Held",
     "key.adapt.blocking.rush": "Rush to Cover",
     "key.adapt.blocking.plant": "Plant Living Wall",
     "key.adapt.blocking.split": "Split Multi-Armor",
     "subtitles.adapt.blocking.parry_ring": "Parry rings",
     "subtitles.adapt.blocking.armor_fold": "Wings fold",
     "subtitles.adapt.blocking.armor_unfold": "Wings unfold",
-    "subtitles.adapt.blocking.clang": "Shield clangs"
+    "subtitles.adapt.blocking.clang": "Shield clangs",
+    "item.adapt.multi_armor.desc": "A netherite chestplate that can carry an elytra",
+    "item.adapt.field_shield.desc": "A shield made without a smithing table",
+    "item.adapt.netherite_shield.desc": "A netherite-reinforced shield"
   }
 }

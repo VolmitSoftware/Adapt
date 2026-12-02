@@ -2,9 +2,6 @@
   "en_us": {
     "block.adapt.foundation": "Foundation",
     "block.adapt.elevator": "Elevator",
-    "key.adapt.architect.elevator_up": "Elevator Up",
-    "key.adapt.architect.elevator_down": "Elevator Down",
-    "key.adapt.architect.foundation": "Magic Foundation",
     "key.adapt.architect.placement": "Builder's Wand",
     "key.adapt.architect.scaffold": "Scaffolder",
     "key.adapt.architect.sneak_place": "Careful Placing",
@@ -35,6 +32,13 @@
     "item.adapt.chalk.straightedge": "Chalk Straightedge",
     "item.adapt.chalk.polyline": "Chalk Polyline Wand",
     "item.adapt.chalk.compass": "Chalk Circle Compass",
-    "item.adapt.chalk.arc_bow": "Chalk Arc Bow"
+    "item.adapt.chalk.arc_bow": "Chalk Arc Bow",
+    "item.adapt.elevator.desc": "Carries you to the next elevator above or below",
+    "item.adapt.architect.tool.masons_template.desc": "Copies a build and stamps it elsewhere",
+    "item.adapt.bound_redstone_torch.desc": "Powers its bound block from afar",
+    "item.adapt.chalk.straightedge.desc": "Draws straight chalk guides",
+    "item.adapt.chalk.polyline.desc": "Draws chalk guides through several points",
+    "item.adapt.chalk.compass.desc": "Draws chalk circles",
+    "item.adapt.chalk.arc_bow.desc": "Draws chalk arcs"
   }
 }

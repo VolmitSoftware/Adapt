@@ -26,6 +26,8 @@ public final class InsightPlate {
     public static final int GLYPH = 8;
     public static final int EFFECT = 9;
     public static final int CHIP_GAP = 5;
+    /** An effect's last ten seconds, shown by its underline shrinking away. */
+    private static final int ENDING_TICKS = 200;
 
     private final String name;
     private final String healthText;
@@ -178,15 +180,17 @@ public final class InsightPlate {
         String id = effectTexture(effect.effectId());
         UiTexture texture = id == null ? null : draw.sprites().texture(id);
         int ticks = state.remainingTicks(effect.durationTicks());
-        boolean ending = ticks >= 0 && ticks < 200 && (ticks / 5) % 2 == 0;
-        if (texture != null && solid && !ending) {
+        if (texture != null && solid) {
             draw.blit(texture, x, y, EFFECT, EFFECT, 0, 0, texture.width(), texture.height());
         } else if (texture == null) {
             draw.fill(x + 2, y + 2, x + EFFECT - 2, y + EFFECT - 2,
                     InsightColors.alpha(effect.harmful() ? InsightColors.HARMFUL : InsightColors.BENEFICIAL, alpha));
         }
-        if (effect.harmful()) {
-            draw.fill(x, y + EFFECT, x + EFFECT, y + EFFECT + 1, InsightColors.alpha(InsightColors.HARMFUL, alpha));
+        boolean ending = ticks >= 0 && ticks < ENDING_TICKS;
+        if (effect.harmful() || ending) {
+            int width = ending ? Math.max(1, Math.round(EFFECT * ticks / (float) ENDING_TICKS)) : EFFECT;
+            int color = effect.harmful() ? InsightColors.HARMFUL : InsightColors.DIM;
+            draw.fill(x, y + EFFECT, x + width, y + EFFECT + 1, InsightColors.alpha(color, alpha));
         }
     }
 

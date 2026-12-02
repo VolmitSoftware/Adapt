@@ -1,9 +1,14 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.AimArc;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+
+import java.util.UUID;
 
 /** Nether's coded cues. */
 public final class NetherCues {
@@ -17,6 +22,29 @@ public final class NetherCues {
     private static final int SKULL_TRAIL_DELAY = 3;
     /** How far ahead of the struck fireball the split fans out, clear of the striker's view. */
     private static final double SPLIT_AHEAD = 1.5D;
+    /** Ticks the launch cue runs: the burst on the first, the wake behind the flier after it. */
+    static final int LAUNCH_TICKS = 10;
+    /** Ticks after the burst that soul streaks are laid beside the path ahead. */
+    private static final int LAUNCH_STREAK_TICKS = 5;
+    /** How far to either side of the flight the streaks stand, clear of the flier's eyes. */
+    static final double LAUNCH_STREAK_CLEAR = 1.8D;
+    /** Ticks Withering Hour takes to open, and the last ticks over which its rim thins out. */
+    static final int HOUR_IN = 6;
+    static final int HOUR_OUT = 6;
+    /** Ticks before the field's end by which the look has stopped drawing, so its last motes go with the field. */
+    static final int HOUR_TAIL = 4;
+    /** Height of the clock face over the field's foot, clear of the block a skull struck. */
+    private static final double HOUR_FACE = 0.6D;
+    static final int HOUR_MARKS = 12;
+    /** Life of the mark sprite in ticks; the hand is redrawn once per life so one hand shows at a time. */
+    private static final int HOUR_MARK_LIFE = 10;
+    /** Ticks between redraws of one hour mark, under the mark's life so the face never blinks. */
+    private static final int HOUR_MARK_PERIOD = 8;
+    /** Ticks between redraws of one rib, the beads on it and how far up the rib they crawl each tick. */
+    private static final int HOUR_RIB_PERIOD = 3;
+    private static final int HOUR_BEADS = 6;
+    private static final double HOUR_CRAWL = 0.03D;
+    private static final Rgb HAND = new Rgb(190, 250, 255);
 
     private NetherCues() {
     }
@@ -56,13 +84,7 @@ public final class NetherCues {
                 k.ring(k.brush("adapt:ash_fall", "minecraft:ash"), k.anchor(), radius * (k.age() + 1) / 7.0D, 10, 0.02D, 0.02D);
             }
         });
-        cues.cue("skull_launch", 4, (CueKit k) -> {
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), new Vec3(0.0D, -1.0D, 0.0D), 50.0D, 10, 0.15D, 0.35D);
-                k.point(k.brush("minecraft:explosion"), k.anchor(), Vec3.ZERO);
-                k.sound("minecraft:entity.wither.shoot", 0.7D, 0.8D);
-            }
-        });
+        cues.cue("skull_launch", LAUNCH_TICKS, NetherCues::skullLaunch);
         cues.cue("skull_flask", 60, (CueKit k) -> {
             double strength = k.envelope(4, 10);
             double radius = FieldLookCues.radius(k);
@@ -89,20 +111,115 @@ public final class NetherCues {
                 k.sound("minecraft:particle.soul_escape", 0.6D, 1.3D);
             }
         });
-        cues.cue("withering_hour", 1, (CueKit k) -> {
-            double radius = FieldLookCues.radius(k);
-            if (k.every(6)) {
-                k.sphere(k.brush("adapt:soul_wisp", "minecraft:soul"), k.anchor(), radius, FieldLookCues.across(k, 4.0D, 10, 30), 0.0D, true);
-            }
-            if (k.every(2)) {
-                double hand = Math.toRadians(k.age() * 6.0D);
-                double top = Math.min(radius, 3.0D) + 0.3D;
-                k.line(k.brush("adapt:clock_tick", "minecraft:enchant"), k.at(0.0D, top, 0.0D),
-                        k.at(Math.cos(hand) * radius * 0.5D, top, Math.sin(hand) * radius * 0.5D), 4, Vec3.ZERO);
+        cues.cue("withering_hour", 1, NetherCues::witheringHour);
+        cues.cue("skull_sight", 1, (CueKit k) -> {
+            LocalPlayer self = Minecraft.getInstance().player;
+            UUID owner = k.args().entity("owner", null);
+            if (self != null && self.getUUID().equals(owner)) {
+                AimArc.show(k.number("speed", 1.1D), 1.0D, k.number("gravity", 0.01D), false, true);
             }
         });
-        cues.cue("soul_crown", 1, (CueKit k) -> {
-        });
+    }
+
+    /**
+     * Skull Launch: the skull bursts under the flier and the blast goes the other way. Bone shards and soul fire spray
+     * back and down from the feet and a ring of wither smoke opens square to the launch. A wake of soul fire and smoke
+     * thins out behind the flight, and soul streaks stand in the air to either side of where the flier looks, clear
+     * of the eyes, so the flier sees them rush past.
+     */
+    static void skullLaunch(CueKit k) {
+        CueKit.Brush soul = k.brush("adapt:soul_wisp", "minecraft:soul");
+        if (k.at(0)) {
+            Vec3 heading = CueKit.flat(k.look()).normalize();
+            Vec3 back = heading.multiply(-1.0D).add(0.0D, -0.7D, 0.0D);
+            Vec3 feet = k.at(0.0D, 0.2D, 0.0D);
+            k.cone(soul, feet, back, 26.0D, 30, 0.12D, 0.4D);
+            k.cone(k.brush("adapt:bone_shard", "minecraft:white_ash"), feet, back, 42.0D, 14, 0.18D, 0.45D);
+            k.disc(k.brush("adapt:shade", "minecraft:smoke"), k.at(0.0D, 0.7D, 0.0D), heading, 0.3D, 18, 0.14D, -0.05D);
+            k.sound("minecraft:entity.wither.shoot", 0.7D, 0.8D);
+            return;
+        }
+        Vec3 heading = k.heading();
+        Vec3 step = k.motion();
+        Vec3 wake = k.at(0.0D, 0.6D, 0.0D);
+        double fade = 1.0D - k.progress();
+        int wisps = k.count(10, fade);
+        for (int wisp = 0; wisp < wisps; wisp++) {
+            Vec3 at = wake.subtract(step.multiply((double) wisp / wisps)).add(k.gauss(0.15D), k.gauss(0.15D), k.gauss(0.15D));
+            k.point(soul, at, heading.multiply(-0.05D));
+        }
+        if (k.every(2)) {
+            k.point(k.brush("adapt:shade", "minecraft:smoke"), wake, heading.multiply(-0.05D));
+        }
+        if (k.age() <= LAUNCH_STREAK_TICKS) {
+            Vec3 side = CueKit.side(heading);
+            Vec3 ahead = k.at(0.0D, 1.5D, 0.0D).add(step.multiply(2.0D)).add(k.look().multiply(3.0D));
+            for (int flank = -1; flank <= 1; flank += 2) {
+                Vec3 from = ahead.add(side.multiply(flank * LAUNCH_STREAK_CLEAR)).add(0.0D, k.gauss(0.5D), 0.0D);
+                k.line(soul, from, from.add(step), 3, Vec3.ZERO);
+            }
+        }
+    }
+
+    /**
+     * Withering Hour: a dome of twelve ribs of wither ash over a clock face, one rib to the hour, with beads of ash
+     * crawling up each rib. Once the dome is open the hand goes round once in the field's {@code ticks} and each hour
+     * it has passed withers, mark and rib, so the dome empties clockwise while the rim keeps its edge. It opens over
+     * {@link #HOUR_IN} ticks, the rim thins over the last {@link #HOUR_OUT} and drawing stops {@link #HOUR_TAIL} ticks
+     * before the field ends.
+     */
+    static void witheringHour(CueKit k) {
+        double radius = FieldLookCues.radius(k);
+        int ticks = k.integer("ticks", 0);
+        int left = ticks > 0 ? ticks - HOUR_TAIL - k.age() : Integer.MAX_VALUE;
+        if (left <= 0) {
+            return;
+        }
+        double rise = Math.min(1.0D, (k.age() + 1.0D) / HOUR_IN);
+        double strength = Math.min(rise, Math.min(1.0D, (double) left / HOUR_OUT));
+        double sector = 360.0D / HOUR_MARKS;
+        double swept = ticks > 0 ? 360.0D * Math.max(0, k.age() - HOUR_IN) / Math.max(1, ticks - HOUR_TAIL - HOUR_IN) : -1.0D;
+        if (k.at(0)) {
+            k.ring(k.brush("adapt:soul_wisp", "minecraft:soul"), k.at(0.0D, HOUR_FACE, 0.0D), radius * 0.2D,
+                    FieldLookCues.across(k, 4.0D, 8, 16), radius * 0.08D, 0.0D);
+            k.sound("minecraft:particle.soul_escape", 0.8D, 0.6D);
+        }
+        int rim = k.count(FieldLookCues.across(k, 1.5D, 3, 5), strength);
+        for (int grain = 0; grain < rim; grain++) {
+            k.point(k.dust(SOUL, 0.5F), FieldLookCues.rim(k, radius, k.age() * 137.5D + grain * 360.0D / rim, HOUR_FACE), Vec3.ZERO);
+        }
+        CueKit.Brush mark = k.brush("adapt:clock_tick", "minecraft:enchant").tint(SOUL);
+        int ribs = k.count(HOUR_MARKS, rise);
+        double crawl = frac(k.age() * HOUR_CRAWL);
+        for (int hour = 0; hour < HOUR_MARKS; hour++) {
+            double degrees = hour * sector;
+            if (swept >= 0.0D && degrees + sector <= swept) {
+                continue;
+            }
+            if ((k.age() + hour) % HOUR_RIB_PERIOD == 0 && (hour * 5) % HOUR_MARKS < ribs) {
+                for (int bead = 0; bead < HOUR_BEADS; bead++) {
+                    k.point(k.dust(bead % 2 == 0 ? WITHER : SOUL, 0.7F), rib(k, radius, degrees, (bead + crawl) / HOUR_BEADS), Vec3.ZERO);
+                }
+            }
+            if (left > HOUR_MARK_LIFE - HOUR_TAIL && (k.age() + hour * 2) % HOUR_MARK_PERIOD == 0) {
+                k.point(mark, FieldLookCues.rim(k, radius * 0.8D, degrees, HOUR_FACE), Vec3.ZERO);
+            }
+        }
+        if (left > HOUR_MARK_LIFE - HOUR_TAIL && k.every(HOUR_MARK_LIFE)) {
+            double hand = swept < 0.0D ? k.age() * 6.0D : swept;
+            k.line(mark.tint(HAND), FieldLookCues.rim(k, radius * 0.12D, hand, HOUR_FACE + 0.05D),
+                    FieldLookCues.rim(k, radius * 0.66D, hand, HOUR_FACE + 0.05D), 5, Vec3.ZERO);
+        }
+    }
+
+    /** The point {@code along} (0 foot, 1 crown) the rib that rises from the rim at {@code degrees} to the dome's top. */
+    private static Vec3 rib(CueKit k, double reach, double degrees, double along) {
+        double up = Math.toRadians(90.0D * along);
+        return FieldLookCues.rim(k, Math.cos(up) * reach, degrees, HOUR_FACE + Math.sin(up) * (reach - HOUR_FACE));
+    }
+
+    private static double frac(double value) {
+        return value - Math.floor(value);
     }
 
     /** Lava: walking, swimming, plowing and spattering it. */

@@ -39,14 +39,12 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -81,7 +79,6 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
   public final Map<UUID, Boolean> medState = playerState();
   private final Set<UUID> activeSessions = ConcurrentHashMap.newKeySet();
   private final Set<UUID> capacityPlayers = ConcurrentHashMap.newKeySet();
-  private Subscription meditateKey = Subscription.NONE;
 
   public UnarmedMeditation() {
     super(ID);
@@ -138,9 +135,6 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (!BindingRoute.vanilla(e.player(), UnarmedDeclarations.MEDITATE)) {
-      return;
-    }
     if (!e.isSneaking()) {
       stopMeditation(e.player());
       return;
@@ -157,20 +151,13 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     removePlayerCapacity(e.player());
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    meditateKey = BindingRoute.hold(this, UnarmedDeclarations.MEDITATE, this::startMeditation, this::stopMeditation);
-  }
-
-  /** Whether the player holds the meditation stance: sneaking, or the meditation binding on a key of its own. */
+  /** Whether the player holds the meditation stance. */
   private static boolean holding(PlayerRef player) {
-    return BindingRoute.vanilla(player, UnarmedDeclarations.MEDITATE) ? player.isSneaking()
-        : BindingRoute.down(player, UnarmedDeclarations.MEDITATE);
+    return player.isSneaking();
   }
 
   @Override
   public void unregister() {
-    meditateKey.cancel();
     activeSessions.clear();
     lastPositions.clear();
     medState.clear();

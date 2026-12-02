@@ -4,13 +4,10 @@
     "entity.adapt.thrown_axe": "Thrown Axe",
     "entity.adapt.felled_tree": "Felled Tree",
     "key.adapt.axes.ground_smash": "Ground Smash",
-    "key.adapt.axes.hatchet_tether": "Hatchet Tether",
-    "key.adapt.axes.chop": "Chop",
-    "key.adapt.axes.veinmine": "Veinmine (hold)",
-    "key.adapt.axes.pollard_cut": "Pollard Cut",
     "key.category.adapt.axes": "Adapt: Axes",
     "subtitles.adapt.axes.trunk_crack": "Trunk cracks",
     "subtitles.adapt.axes.trunk_land": "Tree lands",
-    "subtitles.adapt.axes.whirl": "Axe whirls"
+    "subtitles.adapt.axes.whirl": "Axe whirls",
+    "item.adapt.sap_bottle.desc": "Fills with sap as you chop logs"
   }
 }

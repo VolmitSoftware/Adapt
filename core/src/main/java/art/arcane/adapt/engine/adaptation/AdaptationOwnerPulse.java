@@ -253,9 +253,10 @@ public final class AdaptationOwnerPulse extends TickedObject {
     }
   }
 
-  private void removeExistingRegistration(String adaptationName) {
+  /** Retires the pulses of an earlier instance of the same adaptation; one instance keeps all of its own pulses. */
+  private void removeExistingRegistration(Participant replacement) {
     for (Participant participant : participants) {
-      if (participant.hasAdaptationName(adaptationName)) {
+      if (replacement.replaces(participant)) {
         participant.deactivate();
         participants.remove(participant);
       }
@@ -319,7 +320,7 @@ public final class AdaptationOwnerPulse extends TickedObject {
         if (!registered || committed) {
           return;
         }
-        coordinator.removeExistingRegistration(adaptationName());
+        coordinator.removeExistingRegistration(participant);
         coordinator.participants.add(participant);
         committed = true;
       }
@@ -338,12 +339,8 @@ public final class AdaptationOwnerPulse extends TickedObject {
       }
     }
 
-    private boolean hasAdaptationName(String adaptationName) {
-      return participant.hasAdaptationName(adaptationName);
-    }
-
-    private String adaptationName() {
-      return participant.adaptation.getId().toString();
+    private boolean replaces(Registration other) {
+      return participant.replaces(other.participant);
     }
   }
 
@@ -400,7 +397,7 @@ public final class AdaptationOwnerPulse extends TickedObject {
       }
       for (int index = registrations.size() - 1; index >= 0; index--) {
         Registration existing = registrations.get(index);
-        if (existing.hasAdaptationName(registration.adaptationName())) {
+        if (registration.replaces(existing)) {
           registrations.remove(index);
           existing.rollback();
         }
@@ -505,8 +502,8 @@ public final class AdaptationOwnerPulse extends TickedObject {
       lastPulseByPlayer.remove(playerKey);
     }
 
-    private boolean hasAdaptationName(String adaptationName) {
-      return adaptation.getId().toString().equals(adaptationName);
+    private boolean replaces(Participant other) {
+      return other.adaptation != adaptation && other.adaptation.getId().equals(adaptation.getId());
     }
 
     private void deactivate() {

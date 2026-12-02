@@ -11,17 +11,13 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,7 +26,6 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,8 +34,6 @@ import org.jetbrains.annotations.Nullable;
  * the way Spore Bloom spreads mycelium on dirt.
  */
 public final class NyliumBloom extends PairAbility<NyliumBloom.Config> {
-  private Subscription bloomKey = Subscription.NONE;
-
   private static final Id NETHERRACK = Id.minecraft("netherrack");
   private static final Id CRIMSON_FUNGUS = Id.minecraft("crimson_fungus");
   private static final Id WARPED_FUNGUS = Id.minecraft("warped_fungus");
@@ -55,31 +48,13 @@ public final class NyliumBloom extends PairAbility<NyliumBloom.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    bloomKey = BindingRoute.on(this, HerbalismDeclarations.NYLIUM_BLOOM, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    bloomKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef clicked = e.clickedBlock();
     if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND && clicked != null
-        && player.isSneaking() && BindingRoute.vanilla(player, HerbalismDeclarations.NYLIUM_BLOOM) && bloom(player, clicked)) {
+        && player.isSneaking() && bloom(player, clicked)) {
       e.setCancelled(true);
-    }
-  }
-
-  private void pressed(PlayerRef player) {
-    BlockHit hit = Aim.block(player);
-    if (hit != null) {
-      bloom(player, hit.block());
     }
   }
 

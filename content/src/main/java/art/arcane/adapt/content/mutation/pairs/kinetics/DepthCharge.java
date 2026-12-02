@@ -37,6 +37,7 @@ import java.util.UUID;
 public final class DepthCharge extends PairAbility<DepthCharge.Config> {
   private static final Id CUE_DIVE = Id.adapt("kinetics/depth_dive");
   private static final Id CUE_CHARGE = Id.adapt("kinetics/depth_charge");
+  private static final int SURFACE_REACH = 8;
   private static final long DIVE_GAP_MILLIS = 1_000L;
   private final Map<UUID, Dive> dives = playerState();
 
@@ -116,8 +117,19 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
       return Outcome.MISSED;
     }
     ShockPort.current().shock(origin, new ShockSpec(radius, getConfig().force, 8, p));
-    cue(origin, new FxCue(CUE_CHARGE, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius * 0.7D, 20, 0.3D));
+    cue(origin, new FxCue(CUE_CHARGE, KineticsKit.args(this).number("radius", radius).number("surface", surface(origin))
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius * 0.7D, 20, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  /** How far above {@code origin} the water ends, or -1 when it runs deeper than the cue reaches. */
+  private static double surface(Loc origin) {
+    for (int up = 1; up <= SURFACE_REACH; up++) {
+      if (!origin.world().blockAt(origin.blockX(), origin.blockY() + up, origin.blockZ()).isLiquid()) {
+        return origin.blockY() + up - origin.y();
+      }
+    }
+    return -1D;
   }
 
   @ConfigDescription("Meteor Cadence dives through water at full speed, and a smash underwater throws everything in a wider burst.")

@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,9 +17,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,16 +33,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Discovery leading Rift, first ability: pick a structure kind with its binding (a sneaking left click of an ender eye
- * where bindings do not reach the server), then throw
- * the eye: it is used up and sets off toward the nearest structure of that kind.
+ * Discovery leading Rift, first ability: pick a structure kind with a sneaking left click of an ender eye, then throw the eye: it is used up and sets off toward the nearest structure of that kind.
  */
 public final class SeekersEye extends PairAbility<SeekersEye.Config> {
   private static final Id EYE = Id.minecraft("ender_eye");
   private static final List<Id> KINDS = DiscoveryStructures.SENSED;
 
   private final Map<UUID, Integer> kinds = playerState();
-  private Subscription cycleKey = Subscription.NONE;
 
   public SeekersEye(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_rod"));
@@ -56,17 +50,6 @@ public final class SeekersEye extends PairAbility<SeekersEye.Config> {
     statLore(v, reach(level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    cycleKey = BindingRoute.on(this, DiscoveryDeclarations.SEEKERS_EYE, this::cycle);
-  }
-
-  @Override
-  public void unregister() {
-    cycleKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
@@ -74,9 +57,7 @@ public final class SeekersEye extends PairAbility<SeekersEye.Config> {
       return;
     }
     if (player.isSneaking() && (e.action() == InteractAction.LEFT_CLICK_AIR || e.action() == InteractAction.LEFT_CLICK_BLOCK)) {
-      if (BindingRoute.vanilla(player, DiscoveryDeclarations.SEEKERS_EYE)) {
-        cycle(player);
-      }
+      cycle(player);
       return;
     }
     Integer kind = kinds.get(player.uuid());

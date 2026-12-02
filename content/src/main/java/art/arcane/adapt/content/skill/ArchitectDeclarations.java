@@ -54,16 +54,8 @@ public final class ArchitectDeclarations {
   public static final Id ELEVATOR_HUM = Id.adapt("architect.elevator_hum");
 
   public static final Id ELEVATOR_RIDE = Id.adapt("architect/elevator_ride");
-  public static final Id ELEVATOR_UP = Id.adapt("architect/elevator_up");
-  public static final Id ELEVATOR_DOWN = Id.adapt("architect/elevator_down");
   public static final Id BOUNCE_PAD = Id.adapt("architect/bounce_pad");
 
-  public static final Binding BIND_ELEVATOR_UP = bind(ELEVATOR_UP, VanillaAction.JUMP, Gesture.PRESS, Id.adapt("architect/elevator"));
-  public static final Binding BIND_ELEVATOR_DOWN = bind(ELEVATOR_DOWN, VanillaAction.SNEAK, Gesture.PRESS, Id.adapt("architect/elevator"),
-      BindingOwners.pair("architect", "rift", AbilitySlot.FIRST));
-  public static final Binding BIND_FOUNDATION = bind(Id.adapt("architect/foundation"), VanillaAction.SNEAK, Gesture.HOLD,
-      Id.adapt("architect/foundation"), BindingOwners.pair("architect", "pickaxe", AbilitySlot.SECOND), BindingOwners.pair("architect", "nether", AbilitySlot.FIRST),
-      BindingOwners.pair("architect", "tragoul", AbilitySlot.SECOND), BindingOwners.pair("architect", "enchanting", AbilitySlot.SECOND), BindingOwners.pair("architect", "swords", AbilitySlot.SECOND));
   public static final Binding BIND_PLACEMENT = bind(Id.adapt("architect/placement"), VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("architect/placement"), BindingOwners.pair("architect", "hunter", AbilitySlot.SECOND), BindingOwners.pair("architect", "pickaxe", AbilitySlot.FIRST),
       BindingOwners.pair("architect", "axes", AbilitySlot.FIRST), BindingOwners.pair("architect", "chronos", AbilitySlot.THIRD), BindingOwners.pair("architect", "herbalism", AbilitySlot.FIRST),
@@ -96,9 +88,9 @@ public final class ArchitectDeclarations {
       BindingOwners.pair("architect", "crafting", AbilitySlot.SECOND));
 
   /** Every binding the skill declares, in declaration order. */
-  public static final List<Binding> BINDINGS = List.of(BIND_ELEVATOR_UP, BIND_ELEVATOR_DOWN, BIND_FOUNDATION,
-      BIND_PLACEMENT, BIND_SCAFFOLD, BIND_SNEAK_PLACE, BIND_ROTATE, BIND_STONECUTTER, BIND_REMOTE_LINK, BIND_CHALK_CLEAR,
-      BIND_CHALK_FILL, BIND_WRECKING, BIND_TEMPLATE_ALT, BIND_TEMPLATE_MODE, BIND_ERASER, BIND_RECUT);
+  public static final List<Binding> BINDINGS = List.of(BIND_PLACEMENT, BIND_SCAFFOLD, BIND_SNEAK_PLACE, BIND_ROTATE,
+      BIND_STONECUTTER, BIND_REMOTE_LINK, BIND_CHALK_CLEAR, BIND_CHALK_FILL, BIND_WRECKING, BIND_TEMPLATE_ALT,
+      BIND_TEMPLATE_MODE, BIND_ERASER, BIND_RECUT);
 
   /** The skill's named cues. */
   public static final class Cues {
@@ -235,8 +227,7 @@ public final class ArchitectDeclarations {
     for (Binding binding : BINDINGS) {
       declarations.binding(binding);
     }
-    declarations.motion(ELEVATOR_RIDE, ArchitectKernels.elevatorRide(AdaptIds.Blocks.ELEVATOR, ELEVATOR_UP,
-        ELEVATOR_DOWN, 0.9D, 64));
+    declarations.motion(ELEVATOR_RIDE, ArchitectKernels.elevatorRide(AdaptIds.Blocks.ELEVATOR, 0.9D, 64));
     declarations.motion(BOUNCE_PAD, ArchitectKernels.bounceOn(AdaptIds.Blocks.FOUNDATION, 0.4D, 0.8D, 0.75D));
   }
 

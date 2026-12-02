@@ -1,6 +1,8 @@
 package art.arcane.adapt.assetgen;
 
 import art.arcane.adapt.api.declare.CueSource;
+import art.arcane.adapt.client.fx.CueRuntime;
+import art.arcane.adapt.client.fx.cues.SkillCues;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.platform.value.Id;
@@ -148,7 +150,7 @@ final class Verifier {
                 if (!index.has(sprite)) {
                     problems.add(path + " draws the sprite set " + sprite + ", which has no frames");
                 }
-                double cap = "decal".equals(definition.get("motion").getAsString()) ? MAX_DECAL_SIZE : MAX_SIZE;
+                double cap = List.of("decal", "flat", "streak").contains(definition.get("motion").getAsString()) ? MAX_DECAL_SIZE : MAX_SIZE;
                 for (JsonElement size : definition.getAsJsonArray("size")) {
                     if (size.getAsDouble() > cap) {
                         problems.add(path + " grows to " + size.getAsDouble() + ", past the " + cap + " size cap");
@@ -343,13 +345,17 @@ final class Verifier {
         }
     }
 
+    /** A data cue has its file and a renderer cue its coded renderer, so no declared cue plays as nothing. */
     private void cues() {
+        SkillCues.registerAll();
         Set<String> declared = new HashSet<>();
         for (Map.Entry<Id, CueSource> cue : canon.cues.entrySet()) {
             String path = "assets/" + cue.getKey().namespace() + "/adapt_fx/cues/" + cue.getKey().path() + ".json";
             declared.add(path);
             if (cue.getValue().kind() == CueSource.Kind.DATA) {
                 require(path, "data cue " + cue.getKey());
+            } else if (!CueRuntime.coded(cue.getKey())) {
+                problems.add("renderer cue " + cue.getKey() + " has no coded renderer, so a client plays nothing for it");
             }
         }
         for (String path : files.keySet()) {

@@ -4,11 +4,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -20,8 +15,6 @@ import art.arcane.adapt.content.adaptation.nether.NetherSkullYeet;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherHarvest;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherResist;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherWard;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -44,7 +37,6 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
   public static final Id ID = Id.adapt("nether/upgrade/wither_king");
 
   private final NetherSkullToss toss = new NetherSkullToss(this);
-  private Subscription tossKey = Subscription.NONE;
   private final NetherWitherWard ward = new NetherWitherWard(this, this::fx, cooldowns());
 
   public WitherKing() {
@@ -65,33 +57,10 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
     statLore(v, Format.pc(getSkullChance(level), 0), 3);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    tossKey = BindingRoute.on(this, NetherDeclarations.Bindings.SKULL_TOSS, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    tossKey.cancel();
-    tossKey = Subscription.NONE;
-    super.unregister();
-  }
-
-  private void pressed(PlayerRef p) {
-    withAdaptedPlayer(p, () -> {
-      if (toss.press(p, getSkullCooldownMillis(getLevel(p)), getConfig().xpPerSkull)) {
-        cue(p, MutationCue.FIGHT);
-      }
-    });
-  }
-
   @ReceiveCancelledEvents
   @Handle(ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, NetherDeclarations.Bindings.SKULL_TOSS)) {
-      return;
-    }
     if (preferenceEnabled(p, NetherSkullYeet.SNEAK) && !p.isSneaking()) {
       return;
     }
@@ -124,9 +93,6 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
       double chance = getShrugChance(level, NetherWitherWard.netheritePieces(p));
       if (NetherWitherResist.winsChanceRoll(chance, ThreadLocalRandom.current().nextDouble(100D))) {
         e.setCancelled(true);
-        cue(p, FxCue.of(NetherDeclarations.Cues.SOUL_CROWN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-            (FxEmitter fx) -> {
-            });
         if (ward.feedback(p, chance >= 100D)) {
           cue(p, MutationCue.BOON);
         }

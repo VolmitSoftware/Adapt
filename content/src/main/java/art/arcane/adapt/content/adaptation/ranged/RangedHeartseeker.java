@@ -180,7 +180,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + Text.key("adapt.ranged.heartseeker.lore1").resolve());
+    statLore(v, Format.f(getLockRange(), 0), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 2);
     v.addLore(TextFormat.GRAY + Text.key("adapt.ranged.heartseeker.lore3").resolve());
   }

@@ -16,7 +16,6 @@ import art.arcane.adapt.api.hold.HoldEnd;
 import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.hold.HoldSpec;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -24,7 +23,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -39,7 +37,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -54,10 +51,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class GolemToss extends PairAbility<GolemToss.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  private static final double REACH = 4.0D;
   private final Map<UUID, Long> tossed = new ConcurrentHashMap<>();
   private final Map<UUID, Hold> carried = new ConcurrentHashMap<>();
-  private Subscription tossKey = Subscription.NONE;
 
   public GolemToss(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("snowball"));
@@ -71,35 +66,15 @@ public final class GolemToss extends PairAbility<GolemToss.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
-    if (player.isSneaking() && BindingRoute.vanilla(player, UnarmedDeclarations.GOLEM_TOSS)) {
+    if (player.isSneaking()) {
       pickUp(player, e.clicked());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking() && BindingRoute.vanilla(e.player(), UnarmedDeclarations.GOLEM_TOSS)) {
+    if (!e.isSneaking()) {
       hurl(e.player());
-    }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    tossKey = BindingRoute.hold(this, UnarmedDeclarations.GOLEM_TOSS, this::aimed, this::hurl);
-  }
-
-  @Override
-  public void unregister() {
-    tossKey.cancel();
-    super.unregister();
-  }
-
-  private void aimed(PlayerRef player) {
-    Loc eye = player.eyeLocation();
-    EntityRef golem = player.world().rayTraceEntity(eye.position(), eye.direction(), REACH, 0.3D,
-        (EntityRef entity) -> UnarmedGolems.of(entity).isPresent());
-    if (golem != null) {
-      pickUp(player, golem);
     }
   }
 
@@ -141,16 +116,17 @@ public final class GolemToss extends PairAbility<GolemToss.Config> {
     }
     MobRef body = golem.entity();
     double damage = byLevel(getConfig().damageByLevel, use.level());
+    FxArgs kind = FxArgs.builder().text("body", golem.body().name()).build();
     if (HoldPort.current().available()) {
       Optional<Hold> hold = HoldPort.current().begin(player, body, HoldSpec.builder(Double.MAX_VALUE)
           .breakFree(HoldSpec.BreakFree.NEVER)
           .maxTicks(getConfig().maxFlightTicks * 4)
           .onEnd((HoldEnd end) -> tossed.put(body.uuid(), System.currentTimeMillis() + getConfig().safeMillis))
-          .onImpact((HoldImpact impact) -> AdaptApi.scheduler().runEntity(player, () -> struck(player, body, impact, damage)))
+          .onImpact((HoldImpact impact) -> AdaptApi.scheduler().runEntity(player, () -> struck(player, body, impact, damage, golem.body(), kind)))
           .build());
       if (hold.isPresent()) {
         carried.put(player.uuid(), hold.get());
-        UnarmedFx.cue(this, body, UnarmedDeclarations.cue("golem_toss"), FxArgs.builder().text("body", golem.body().name()).build(),
+        UnarmedFx.cue(this, body, UnarmedDeclarations.cue("golem_toss"), kind,
             player, (FxEmitter fx) -> {
             });
         return Outcome.INSTANT;
@@ -165,9 +141,7 @@ public final class GolemToss extends PairAbility<GolemToss.Config> {
         if (!creature.uuid().equals(body.uuid()) && UnarmedGolems.of(creature).isEmpty()) {
           AbilityDamage.deal(creature, damage, player);
           creature.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, 1));
-          cue(creature.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("golem_impact")), FxPriority.COMBAT,
-              FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-                  .particle(Particles.SNOWFLAKE, 10, 0.3D, 0.3D, 0.3D, 0.05D, 0D));
+          impactCue(player, creature, golem.body(), kind);
           return true;
         }
       }
@@ -176,15 +150,22 @@ public final class GolemToss extends PairAbility<GolemToss.Config> {
     return Outcome.INSTANT;
   }
 
-  private void struck(PlayerRef player, MobRef body, HoldImpact impact, double damage) {
+  private void struck(PlayerRef player, MobRef body, HoldImpact impact, double damage, GolemBody golem, FxArgs args) {
     if (!(impact.struck() instanceof LivingRef creature) || creature.uuid().equals(body.uuid())
         || UnarmedGolems.of(creature).isPresent() || !canDamageTarget(player, creature)) {
       return;
     }
     AbilityDamage.deal(creature, damage, player);
+    impactCue(player, creature, golem, args);
     if (!UnarmedFx.timeScale(creature, 0.5D, getConfig().slowTicks)) {
       creature.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, 1));
     }
+  }
+
+  private void impactCue(PlayerRef player, LivingRef creature, GolemBody body, FxArgs args) {
+    cue(creature.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("golem_impact"), args), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(body == GolemBody.COPPER ? Particles.WAX_OFF : Particles.SNOWFLAKE, 10, 0.3D, 0.3D, 0.3D, 0.05D, 0D));
   }
 
   @ConfigDescription("A sneaking bare-hand grab hurls your own copper or frost golem at the first creature in its path.")

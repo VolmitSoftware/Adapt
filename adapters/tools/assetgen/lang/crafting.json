@@ -1,12 +1,6 @@
 {
   "en_us": {
     "key.adapt.crafting.compact": "Compact",
-    "key.adapt.crafting.deconstruction": "Deconstruction",
-    "key.adapt.crafting.hewn_salvage": "Hewn Salvage",
-    "key.adapt.crafting.portable_station": "Portable Stations",
-    "key.adapt.crafting.pet_recall": "Pet Collar",
-    "key.adapt.crafting.pocket_whetstone": "Pocket Whetstone",
-    "key.adapt.crafting.walking_workshop": "Walking Workshop",
     "key.categories.adapt.crafting": "Adapt: Crafting",
     "item.adapt.chisel": "Chisel",
     "item.adapt.collar": "Pet Collar",
@@ -14,6 +8,13 @@
     "block.adapt.prefab_crate": "Prefab Crate",
     "sound.adapt.crafting.deconstruct": "Item comes apart",
     "item.adapt.crafting.tool.prefab_crate": "Prefab Crate",
-    "item.adapt.crafting.tool.artisans_ledger": "Artisan's Ledger"
+    "item.adapt.crafting.tool.artisans_ledger": "Artisan's Ledger",
+    "item.adapt.chisel.desc": "Chisels extra ore out of ore blocks",
+    "item.adapt.collar.desc": "Marks a pet so you can call it back",
+    "item.adapt.hand_wraps.desc": "Leather wraps for bare-handed fighting",
+    "item.adapt.prefab_crate.desc": "Holds a build ready to unfold",
+    "item.adapt.crafting.tool.prefab_crate.desc": "Holds a build ready to unfold",
+    "item.adapt.crafting.tool.artisans_ledger.desc": "Stores recipes and workstations to use anywhere",
+    "item.adapt.backpack.desc": "Stores whole stacks in a container of its own"
   }
 }

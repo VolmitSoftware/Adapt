@@ -26,7 +26,7 @@ class SwordsKernelsTest {
 
   @Test
   void lungeAddsHorizontalSurgeAndLiftOnSprintingPress() {
-    MotionAbility lunge = SwordsKernels.lunge(TRIGGER, 0.8D, 0.2D, 7, CUE);
+    MotionAbility lunge = SwordsKernels.lunge(0.8D, 0.2D, 7, CUE);
     MotionResult result = lunge.step(new Body(true, true, new Vec3(0.1D, 0D, 0D)), new Input(true, new Vec3(0D, -0.6D, 0.8D)),
         MotionState.IDLE, MotionTuning.ofLevel(1));
 
@@ -40,7 +40,7 @@ class SwordsKernelsTest {
 
   @Test
   void lungeWaitsForSprintPressAndCooldown() {
-    MotionAbility lunge = SwordsKernels.lunge(TRIGGER, 0.8D, 0.2D, 7, null);
+    MotionAbility lunge = SwordsKernels.lunge(0.8D, 0.2D, 7, null);
 
     assertThat(lunge.step(new Body(false, true, Vec3.ZERO), new Input(true, new Vec3(0D, 0D, 1D)), MotionState.IDLE,
         MotionTuning.ofLevel(1)).acted()).isFalse();
@@ -52,7 +52,7 @@ class SwordsKernelsTest {
 
   @Test
   void lungeTuningOverridesSpeedAndAirborneRule() {
-    MotionAbility lunge = SwordsKernels.lunge(TRIGGER, 0.8D, 0.2D, 7, null);
+    MotionAbility lunge = SwordsKernels.lunge(0.8D, 0.2D, 7, null);
     MotionTuning airborne = new MotionTuning(1, Map.of(SwordsKernels.AIRBORNE, 1D, SwordsKernels.SPEED, 0.5D));
 
     assertThat(lunge.step(new Body(true, true, Vec3.ZERO), new Input(true, new Vec3(1D, 0D, 0D)), MotionState.IDLE,
@@ -180,12 +180,12 @@ class SwordsKernelsTest {
   private record Input(boolean press, Vec3 look) implements MotionInput {
     @Override
     public boolean down(VanillaAction action) {
-      return false;
+      return press && action == VanillaAction.ATTACK;
     }
 
     @Override
     public boolean pressed(VanillaAction action) {
-      return false;
+      return press && action == VanillaAction.ATTACK;
     }
 
     @Override

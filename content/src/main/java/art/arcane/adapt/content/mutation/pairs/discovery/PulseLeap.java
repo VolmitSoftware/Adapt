@@ -9,7 +9,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -17,7 +16,6 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.CueTimelines;
-import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
@@ -40,7 +38,6 @@ import java.util.UUID;
  * holds you in a drifting hang, as Terminal Toggle's, until you land.
  */
 public final class PulseLeap extends PairAbility<PulseLeap.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final String SLOT = "hang";
   private final StatWatch pulses = new StatWatch();
@@ -88,22 +85,6 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
     if (!hanging.isEmpty() && player.isOnGround() && hanging.remove(player.uuid()) != null) {
       AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.GRAVITY);
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    Subscription before = DiscoveryCartographerPulse.PRESSES.before(this, this::beforePulse);
-    Subscription after = DiscoveryCartographerPulse.PRESSES.after(this, this::afterPulse);
-    pulseHook = () -> {
-      before.cancel();
-      after.cancel();
-    };
-  }
-
-  @Override
-  public void unregister() {
-    pulseHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)

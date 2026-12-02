@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -132,6 +133,9 @@ public final class DrownedRites extends ServantRaiseAbility<DrownedRites.Config>
     UUID ownerId = TragoulSkeletalServant.getServantOwnerId(servant);
     PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
     at.world().strikeLightningEffect(at.position());
+    if (owner != null) {
+      HudStatus.cooldown(owner, this, getConfig().lightningCooldownMillis);
+    }
     if (owner != null && canDamageTarget(owner, victim)) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {

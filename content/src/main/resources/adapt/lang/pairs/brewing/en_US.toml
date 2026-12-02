@@ -99,7 +99,7 @@ lore1 = "Longest carving time"
 
 [mutated.signature.brewing.pickaxe.first]
 name = "Prospector's Draught"
-description = "Drinking a potion you brewed starts a free Quarry Sense scan, and it repeats while the potion lasts. No pickaxe or sneak click needed."
+description = "Drinking a potion you brewed starts a free Quarry Sense scan, and it repeats while the potion lasts, with no pickaxe needed."
 lore1 = "Time between scans"
 lore2 = "Longest scanning time"
 
@@ -239,7 +239,7 @@ lore2 = "Roll Landing fall cut"
 [mutated.signature.brewing.agility.second]
 name = "Updraft Cloud"
 description = "A lingering Leaping cloud you brewed becomes a launch pad. A jump inside it gets your Super Jump lift with no sneak needed, and anyone in it takes no fall damage on the way back down into it."
-lore1 = "Share of Skyrunner's high jump"
+lore1 = "Share of Super Jump's lift"
 lore2 = "Pad lasts"
 
 [mutated.signature.brewing.agility.third]
@@ -250,7 +250,8 @@ lore2 = "Wait per target"
 
 [mutated.signature.brewing.crafting.first]
 name = "Batch Brewing"
-description = "Shift-click an ingredient into your stand and it brews more rounds in a row, as Bulk Artisan does for crafts: after each one the finished bottles go to your inventory and fresh bottles and ingredient come from it."
+description = "Your stand brews more rounds in a row, as Bulk Artisan does for crafts: after each one the finished bottles go to your inventory and fresh bottles and ingredient come from it."
+usage = "Shift-click an ingredient into your brewing stand"
 lore1 = "Extra rounds"
 
 [mutated.signature.brewing.crafting.second]

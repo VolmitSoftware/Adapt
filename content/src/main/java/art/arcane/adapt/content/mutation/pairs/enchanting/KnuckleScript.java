@@ -9,14 +9,11 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Binding;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -55,7 +52,6 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
   private static final List<Id> INKS = List.of(SHARPNESS, SMITE, FIRE_ASPECT, KNOCKBACK, LOOTING);
 
   private final Map<UUID, Ink> inked = new ConcurrentHashMap<>();
-  private Subscription scriptKey = Subscription.NONE;
 
   public KnuckleScript(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
@@ -66,24 +62,8 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     statLore(v, Format.duration(byLevel(getConfig().durationMillisByLevel, level), 0), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    scriptKey.cancel();
-    scriptKey = BindingRoute.on(this, EnchantingDeclarations.KNUCKLE_SCRIPT, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    scriptKey.cancel();
-    scriptKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.KNUCKLE_SCRIPT)) {
-      return;
-    }
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.hand() != Hand.MAIN_HAND || !player.isSneaking()
         || getActiveLevel(player) <= 0 || inks(player.inventory().mainHand()).isEmpty()) {
@@ -92,18 +72,11 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     fire(player, null, player.location(), false, e);
   }
 
-  private void pressed(PlayerRef player) {
-    if (getActiveLevel(player) <= 0 || inks(player.inventory().mainHand()).isEmpty()) {
-      return;
-    }
-    fire(player, null, player.location(), false, EnchantingDeclarations.KNUCKLE_SCRIPT);
-  }
-
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     Map<Id, Integer> inks = inks(player.inventory().mainHand());
-    if (inks.isEmpty() || (context(PlayerInteractEvent.class) == null && context(Binding.class) == null)) {
+    if (inks.isEmpty() || context(PlayerInteractEvent.class) == null) {
       return Outcome.MISSED;
     }
     ItemRef left = player.inventory().mainHand().copy();

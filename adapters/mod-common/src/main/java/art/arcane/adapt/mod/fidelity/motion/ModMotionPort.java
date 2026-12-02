@@ -193,7 +193,8 @@ public final class ModMotionPort implements MotionPort {
             ModRefs.player(player).setPos(arrival.x(), arrival.y(), arrival.z());
         }
         if (verdict.result().noCollideTicks() > 0) {
-            PhaseTable.SERVER.open(uuid, verdict.result().noCollideTicks());
+            PhaseTable.SERVER.open(uuid, verdict.result().noCollideTicks(),
+                PhaseTable.sinkFloor(frame.position().y(), verdict.result()));
         }
         if (kernel.mounted() && verdict.result().velocity() != null) {
             driveUnsteered(player, frame.velocity());

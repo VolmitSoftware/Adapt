@@ -1,12 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -15,7 +19,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,21 +26,33 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Nether leading Ranged, second ability: sneak with a wither skeleton skull in hand to see where a throw would fly,
- * as Trajectory Sight shows arrows, and Force Shot's speed carries into the skull you throw.
+ * as Trajectory Sight shows arrows, and Force Shot's speed carries into the skull you throw. The Adapt client draws
+ * the arc itself every frame from the live aim; elsewhere the server draws it once per sneak.
  */
 public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   private static final String PREVIEW = "nether/sighted_skull";
   private static final Rgb PREVIEW_COLOR = Rgb.of(0x5FD3E0);
   private static final int MAX_SEGMENTS = 40;
-  private Subscription aimKey = Subscription.NONE;
+  /** How often the server checks that a client-drawn sight should still show, in ticks. */
+  private static final int WATCH_TICKS = 2;
+  private final Map<UUID, FxAttach> sights = new ConcurrentHashMap<>();
 
   public SightedSkull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
@@ -54,30 +69,108 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    aimKey = BindingRoute.on(this, NetherDeclarations.Bindings.SKULL_AIM, (PlayerRef player) -> {
-      if (getActiveLevel(player) > 0 && player.inventory().contains(NetherSkullToss.WITHER_SKELETON_SKULL, 1)) {
-        preview(player);
-      }
-    });
-  }
-
-  @Override
   public void unregister() {
-    aimKey.cancel();
-    aimKey = Subscription.NONE;
+    sights.values().forEach(FxAttach::end);
+    sights.clear();
     super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!BindingRoute.vanilla(player, NetherDeclarations.Bindings.SKULL_AIM) || !e.isSneaking()
-        || !NetherSkullToss.WITHER_SKELETON_SKULL.equals(player.inventory().mainHand().type())
-        || getActiveLevel(player) <= 0) {
+    if (!e.isSneaking()) {
+      endSight(player);
+      return;
+    }
+    if (!holdsSkull(player) || getActiveLevel(player) <= 0 || clientSight(player)) {
       return;
     }
     preview(player);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    raiseLater(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    raiseLater(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityPickupItemEvent e) {
+    if (e.entity() instanceof PlayerRef player) {
+      raiseLater(player);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    endSight(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    endSight(e.player());
+  }
+
+  /** A skull brought to hand while already sneaking raises the client sight once the hand has changed. */
+  private void raiseLater(PlayerRef player) {
+    if (!player.isSneaking() || sights.containsKey(player.uuid()) || !NetherSkullToss.real()
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (player.isOnline() && player.isSneaking() && holdsSkull(player) && getActiveLevel(player) > 0) {
+        clientSight(player);
+      }
+    }, 1);
+  }
+
+  private static boolean holdsSkull(PlayerRef player) {
+    return NetherSkullToss.WITHER_SKELETON_SKULL.equals(player.inventory().mainHand().type());
+  }
+
+  /** Hands the arc to the thrower's own client with the skull's launch speed and gravity; false where it cannot. */
+  private boolean clientSight(PlayerRef player) {
+    if (sights.containsKey(player.uuid())) {
+      return true;
+    }
+    if (!NetherSkullToss.real()) {
+      return false;
+    }
+    FxAttach sight = Fx.attach(this, player, new FxCue(NetherDeclarations.Cues.SKULL_SIGHT, FxArgs.builder()
+        .entity("owner", player.uuid())
+        .number("speed", NetherSkullToss.SPEED * (1D + bonus(getActiveLevel(player))))
+        .number("gravity", NetherSkullToss.GRAVITY)
+        .build()), FxKind.FUNCTIONAL, player);
+    if (!sight.active()) {
+      return false;
+    }
+    sights.put(player.uuid(), sight);
+    if (!AdaptApi.scheduler().runEntity(player, () -> watch(player, sight), WATCH_TICKS)) {
+      endSight(player);
+    }
+    return true;
+  }
+
+  /** Ends the sight once the thrower stands up, lowers the skull or loses the ability. */
+  private void watch(PlayerRef player, FxAttach sight) {
+    if (sights.get(player.uuid()) != sight) {
+      return;
+    }
+    if (!player.isOnline() || !player.isSneaking() || !holdsSkull(player) || getActiveLevel(player) <= 0
+        || !AdaptApi.scheduler().runEntity(player, () -> watch(player, sight), WATCH_TICKS)) {
+      endSight(player);
+    }
+  }
+
+  private void endSight(PlayerRef player) {
+    FxAttach sight = sights.remove(player.uuid());
+    if (sight != null) {
+      sight.end();
+    }
   }
 
   private void preview(PlayerRef player) {

@@ -141,7 +141,7 @@ final class ArtData {
             throw new IllegalArgumentException(name + " has an unknown tint " + tint);
         }
         String motion = json.get("motion").getAsString();
-        if (!List.of("drift", "rise", "fall", "orbit", "spark", "ribbon", "decal", "glint").contains(motion)) {
+        if (!List.of("drift", "rise", "fall", "orbit", "spark", "ribbon", "decal", "glint", "flat", "streak").contains(motion)) {
             throw new IllegalArgumentException(name + " has an unknown motion " + motion);
         }
         JsonArray size = json.getAsJsonArray("size");

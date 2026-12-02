@@ -71,7 +71,7 @@ public final class BracedDraw extends PairAbility<BracedDraw.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Sneaking with Heavy Frame braces your aim: Heavy Draw's speed penalty shrinks while you hold still.")
+  @ConfigDescription("Bracing in Heavy Frame steadies your aim: Heavy Draw's speed penalty shrinks while you hold still.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Heavy Draw's speed penalty taken away at levels 1, 2 and 3.", impact = "Higher values make braced heavy shots fly at full speed.")
     double[] penaltyCutByLevel = {0.5D, 0.75D, 1D};

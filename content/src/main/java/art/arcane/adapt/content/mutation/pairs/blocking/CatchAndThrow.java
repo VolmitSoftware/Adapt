@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,21 +13,21 @@ import art.arcane.adapt.api.hold.HoldEnd;
 import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.hold.HoldSpec;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -50,7 +51,6 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   private static final Vec3 FREE_HAND = new Vec3(-0.45D, -0.2D, 0.9D);
   private final Map<UUID, Grab> grabs = new ConcurrentHashMap<>();
   private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
-  private Subscription throwKey = Subscription.NONE;
 
   public CatchAndThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"), Hook.PARRY, Hook.BLOCK);
@@ -64,8 +64,6 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
     grabs.clear();
     holds.values().forEach(Hold::drop);
     holds.clear();
-    throwKey.cancel();
-    throwKey = Subscription.NONE;
     super.unregister();
   }
 
@@ -123,6 +121,22 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
     }
   }
 
+  /** A melee punch that lands on the held mob throws it rather than hitting it. */
+  @Handle(priority = EventPriority.LOW)
+  public void punchHeld(EntityDamageByEntityEvent e) {
+    if (e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef p)) {
+      return;
+    }
+    Hold hold = holds.get(p.uuid());
+    Grab grab = grabs.get(p.uuid());
+    boolean held = hold != null && hold.target().map((EntityRef target) -> target.uuid().equals(e.entity().uuid())).orElse(false)
+        || grab != null && grab.mob().uuid().equals(e.entity().uuid());
+    if (held) {
+      e.setCancelled(true);
+      release(p);
+    }
+  }
+
   @Handle
   public void unsneak(PlayerToggleSneakEvent e) {
     if (!e.isSneaking() && (grabs.containsKey(e.player().uuid()) || holds.containsKey(e.player().uuid()))) {
@@ -131,12 +145,11 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   }
 
   /**
-   * The real hold: the parried mob rides a hold anchor at the free hand and struggles there; the throw key lets go
-   * along the look, and the first real collision of the thrown mob spends the counter stacks on it.
+   * The real hold: the parried mob rides a hold anchor at the free hand and struggles there; a punch or a released
+   * sneak lets go along the look, and the first real collision of the thrown mob spends the counter stacks on it.
    */
   private Outcome hold(PlayerRef p, LivingRef mob, int holdTicks, int stacks, double maxMass,
                        EntityDamageByEntityEvent parried) {
-    listenForThrow();
     HoldSpec spec = HoldSpec.builder(maxMass).handOffset(FREE_HAND).maxTicks(holdTicks)
         .breakFree(HoldSpec.BreakFree.BY_MASS)
         .onEnd((HoldEnd end) -> holds.remove(p.uuid(), end.hold()))
@@ -147,16 +160,6 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
     }
     holds.put(p.uuid(), hold.get());
     return Outcome.lasting(mob, holdTicks);
-  }
-
-  private synchronized void listenForThrow() {
-    if (throwKey == Subscription.NONE) {
-      throwKey = GuardFx.onPress(this, BlockingDeclarations.THROW, (PlayerRef p) -> {
-        if (holds.containsKey(p.uuid())) {
-          AdaptApi.scheduler().runEntity(p, () -> release(p));
-        }
-      });
-    }
   }
 
   private void slam(PlayerRef p, HoldImpact impact, int stacks, EntityDamageByEntityEvent parried) {

@@ -106,7 +106,6 @@ public class ChronosPocketWatch extends SimpleAdaptation<ChronosPocketWatch.Conf
   public void addStats(int level, StatLines v) {
     statLore(v, (getBudgetMillis(level) / 1000D) + "s", 1);
     v.addLore(TextFormat.YELLOW + "* " + Text.key("adapt.chronos.pocket_watch.lore2").resolve());
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.pocket_watch.lore3").resolve());
   }
 
   private long getBudgetMillis(int level) {

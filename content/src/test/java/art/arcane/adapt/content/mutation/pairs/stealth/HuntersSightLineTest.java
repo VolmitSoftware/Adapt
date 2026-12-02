@@ -39,7 +39,7 @@ class HuntersSightLineTest {
     StealthPairMob.at(bench.world, 0.5D, SignatureBench.Y, 10.5D);
     draw();
 
-    PairTests.move(bench, 0D);
+    tick();
 
     assertThat(bench.player.heardSounds()).isNotEmpty();
   }
@@ -50,9 +50,14 @@ class HuntersSightLineTest {
     StealthPairMob.at(bench.world, 0.5D, SignatureBench.Y, 10.5D);
     bench.player.setSneaking(true);
 
-    PairTests.move(bench, 0D);
+    tick();
 
     assertThat(bench.player.heardSounds()).isEmpty();
+  }
+
+  private void tick() {
+    bench.handler("stealth", "ranged", AbilitySlot.THIRD, HuntersSightLine.class).onTick();
+    bench.advance(1);
   }
 
   private void draw() {

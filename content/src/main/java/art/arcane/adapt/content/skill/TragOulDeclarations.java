@@ -10,12 +10,16 @@ import art.arcane.adapt.api.declare.EntityKind;
 import art.arcane.adapt.api.declare.EntityStyle;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.declare.SoundDefinition;
-import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.motion.ImpulseSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.motion.MotionAbility;
+import art.arcane.adapt.api.motion.MotionBody;
+import art.arcane.adapt.api.motion.MotionInput;
 import art.arcane.adapt.api.motion.MotionKernels;
-import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionState;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulShift;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.RegisteredItems;
@@ -24,15 +28,13 @@ import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 
 /** What TragOul declares: its bindings, kernels, cues, sounds, palette and registered things. */
 public final class TragOulDeclarations {
   public static final Id SKILL = Id.adapt("tragoul");
-  public static final Binding BIND_RAISE = Binding.builder(Id.adapt("tragoul/raise_servants"),
-      VanillaAction.USE).category(SKILL).owner(Id.adapt("tragoul/skeletal_servant"))
-      .owner(Id.adapt("tragoul/upgrade/deathless")).build();
 
   public static final Id CUE_THORNS = cue("thorns");
   public static final Id CUE_BLOOD_WAVE = cue("blood_wave");
@@ -159,7 +161,6 @@ public final class TragOulDeclarations {
   public static final String MARK_CHANNEL_IRON_POST = "tragoul-raised-by-iron";
 
   public static final Id KERNEL_FLIGHT_RESPONSE = Id.adapt("tragoul/flight_response");
-  public static final Id BIND_FLIGHT_RESPONSE = Id.adapt("tragoul/flight_response");
   public static final Id KERNEL_SHIFT = Id.adapt("tragoul/shift");
 
   public static final CustomItem.Definition<CustomItem.Plain> BLOOD_GLOBE =
@@ -236,10 +237,7 @@ public final class TragOulDeclarations {
     declarations.block(SHALLOW_GRAVE);
     declarations.entityStyle(new EntityStyle(AdaptIds.EntityStyles.CORPSE_LANCE, EntityKind.BOLT,
         Id.minecraft("arrow")));
-    declarations.binding(BIND_RAISE);
-    declarations.binding(Binding.builder(BIND_FLIGHT_RESPONSE, VanillaAction.JUMP).category(SKILL)
-        .owner(BindingOwners.pair("tragoul", "agility", AbilitySlot.FIRST)).build());
-    declarations.motion(KERNEL_FLIGHT_RESPONSE, MotionKernels.impulseOnInput(flightResponse()));
+    declarations.motion(KERNEL_FLIGHT_RESPONSE, flightResponse());
     declarations.motion(KERNEL_SHIFT, new TragoulShift());
     declarations.palette(new SkillPalette(SKILL, List.of(
         swap("crit", "bone_shard"),
@@ -258,8 +256,18 @@ public final class TragOulDeclarations {
   }
 
   /** Flight Response's Kip-Up push: each jump off the ground pushes along the look; tuning sets the speed. */
-  public static ImpulseSpec flightResponse() {
-    return new ImpulseSpec(BIND_FLIGHT_RESPONSE, 0.6D, 0.0D, ImpulseSpec.Where.GROUND, 4, 0, CUE_FLIGHT_RESPONSE);
+  public static MotionAbility flightResponse() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (!input.pressed(VanillaAction.JUMP) || aged.cooldownTicks() > 0 || MotionKernels.takeoffRise(body) < 0.0D) {
+        return MotionResult.pass(aged);
+      }
+      Vec3 look = input.look();
+      double speed = tuning.scalar("speed", 0.6D);
+      double lift = tuning.scalar("lift", 0.0D);
+      return MotionResult.act(aged.withCooldown(4), new Vec3(look.x() * speed, look.y() * speed + lift, look.z() * speed))
+          .withCue(FxCue.of(CUE_FLIGHT_RESPONSE));
+    };
   }
 
   private static SkillPalette.Swap swap(String vanilla, String particle) {

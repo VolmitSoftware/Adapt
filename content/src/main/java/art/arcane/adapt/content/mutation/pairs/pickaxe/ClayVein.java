@@ -14,7 +14,6 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,7 +48,7 @@ public final class ClayVein extends PairAbility<ClayVein.Config> {
     }
     PlayerRef player = e.player();
     BlockRef origin = e.block();
-    if (VEIN_MINED.get(origin) || BonusBreaks.isActive(player) || !stance(player)
+    if (VEIN_MINED.get(origin) || BonusBreaks.isActive(player) || !player.isSneaking()
         || !SOFT_VEINS.contains(origin.type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
         || getActiveLevel(player) <= 0 || PickaxeSignals.active(PickaxeSignals.VEINMINER, player) == null) {
       return;
@@ -81,9 +80,5 @@ public final class ClayVein extends PairAbility<ClayVein.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks one chain breaks at levels 1, 2 and 3.", impact = "Higher values clear bigger patches.")
     int[] blocksByLevel = {8, 16, 24};
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

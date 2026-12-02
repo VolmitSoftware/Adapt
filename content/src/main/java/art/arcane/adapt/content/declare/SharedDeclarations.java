@@ -34,9 +34,6 @@ public final class SharedDeclarations {
     plain(declarations, EntityKind.HOOK, "arrow");
     plain(declarations, EntityKind.DECOY, "armor_stand");
     plain(declarations, EntityKind.FIELD, "area_effect_cloud");
-    declarations.cue(AdaptIds.Cues.SHOCK, CueSource.renderer());
-    declarations.cue(AdaptIds.Cues.FLYIN, CueSource.renderer());
-    declarations.cue(AdaptIds.Cues.BREAK_WAVE, CueSource.renderer());
     for (Id look : AdaptIds.Cues.FIELD_LOOKS) {
       declarations.cue(look, CueSource.renderer());
     }

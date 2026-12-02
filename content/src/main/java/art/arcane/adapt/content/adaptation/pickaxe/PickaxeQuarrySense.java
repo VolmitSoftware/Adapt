@@ -33,7 +33,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.HiddenVein;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -46,7 +45,6 @@ import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.MaxDurability;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -54,6 +52,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
@@ -63,6 +62,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockScan;
@@ -92,7 +92,6 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       "deepslate_redstone_ore");
   private final Map<UUID, Long> markerGenerations = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
-  private Subscription scanKey = Subscription.NONE;
 
   public PickaxeQuarrySense() {
     super(ID);
@@ -110,8 +109,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, PickaxePreferences.TRIGGER, PickaxePreferences.MATERIALS, PickaxePreferences.GLOW),
-        PickaxePreferences.TRIGGER);
+    return List.of(CommonPreferences.ENABLED, PickaxePreferences.TRIGGER, PickaxePreferences.MATERIALS, PickaxePreferences.GLOW);
   }
 
   @Override
@@ -121,16 +119,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    scanKey = BindingRoute.on(this, PickaxesDeclarations.Bindings.QUARRY_SENSE, (PlayerRef p) -> scan(p));
-  }
-
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.QUARRY_SENSE)) {
-      return;
-    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;
@@ -141,7 +131,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     PlayerRef p = e.player();
-    if (!BindingRoute.input(this, p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())) {
+    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())) {
       return;
     }
     if (!p.isSneaking()) {
@@ -389,6 +379,20 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     activeScans.remove(playerId);
     BlockScan.cancel(this, playerId);
     displays().clearViewer(getId().toString(), playerId);
+    MarkPort.current().clearViewer(getId().toString(), playerId);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    BlockRef block = e.block();
+    if (!isQuarryOre(block.type())) {
+      return;
+    }
+    String key = "ore-" + block.x() + ":" + block.y() + ":" + block.z();
+    for (PlayerRef viewer : block.world().players()) {
+      MarkPort.current().clearViewerKey(getId().toString(), key, viewer.uuid());
+      displays().clearViewerKey(getId().toString(), key, viewer.uuid());
+    }
   }
 
   @Handle(ignoreCancelled = false)
@@ -398,15 +402,15 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     activeScans.remove(playerId);
     BlockScan.cancel(this, playerId);
     displays().clearViewer(getId().toString(), playerId);
+    MarkPort.current().clearViewer(getId().toString(), playerId);
   }
 
   @Override
   public void unregister() {
-    scanKey.cancel();
-    scanKey = Subscription.NONE;
     activeScans.clear();
     BlockScan.cancelAll(this);
     displays().clearChannel(getId().toString());
+    MarkPort.current().clearChannel(getId().toString());
     super.unregister();
   }
 

@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.tragoul.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -24,16 +23,12 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulPreferences;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSpirit;
 import art.arcane.adapt.content.golem.ServantFrame;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.GameMode;
-import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -41,6 +36,9 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lich's Bargain, built on Marrow Armor and Last Rites: bones absorb part of each heavy hit, and a killing blow leaves
@@ -57,7 +55,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   private final Cooldowns absorbCooldowns = cooldowns();
   private final Cooldowns raiseCooldowns = cooldowns();
-  private Subscription raiseKey = Subscription.NONE;
+  private final Map<UUID, Long> refusals = new ConcurrentHashMap<>();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
 
   public Deathless() {
@@ -153,8 +151,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking() || e.hand() != Hand.MAIN_HAND || e.item() == null || !BONE.equals(e.item().type())
-        || (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)) {
+    if (!TragoulSkeletalServant.raiseClick(e)) {
       return;
     }
     withAdaptedPlayer(p, () -> {
@@ -164,28 +161,6 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       }
       raiseByHand(p, level);
     });
-  }
-
-  private void raisePressed(PlayerRef p) {
-    withAdaptedPlayer(p, () -> {
-      int level = getActiveLevel(p);
-      if (level > 0) {
-        raiseByHand(p, level);
-      }
-    });
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    raiseKey.cancel();
-    raiseKey = BindingRoute.on(this, TragOulDeclarations.BIND_RAISE, this::raisePressed);
-  }
-
-  @Override
-  public void unregister() {
-    raiseKey.cancel();
-    raiseKey = Subscription.NONE;
-    super.unregister();
   }
 
   private void raiseByHand(PlayerRef p, int level) {
@@ -247,8 +222,14 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
     return risen;
   }
 
+  /** The refusal click, at most once a second so a held right-click does not repeat it every use tick. */
   private void refuse(PlayerRef p, float pitch) {
-    sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
+    long now = System.currentTimeMillis();
+    Long last = refusals.get(p.uuid());
+    if (last == null || now - last >= 1000L) {
+      refusals.put(p.uuid(), now);
+      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
+    }
   }
 
   private int servantLevel(TragoulSkeletalServant pack, int level) {

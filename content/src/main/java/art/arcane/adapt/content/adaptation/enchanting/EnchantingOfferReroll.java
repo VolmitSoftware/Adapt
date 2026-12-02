@@ -32,14 +32,11 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -59,8 +56,6 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingofferreroll.confirmation"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<EnchantingPreferences.Reserve> XP_RESERVE = EnchantingPreferences.reserve("xp-reserve", Text.key("adapt.enchanting.preferences.enchantingofferreroll.xp-reserve"));
   public static final PlayerPreference<EnchantingPreferences.Reserve> LAPIS_RESERVE = EnchantingPreferences.reserve("lapis-reserve", Text.key("adapt.enchanting.preferences.enchantingofferreroll.lapis-reserve"));
-
-  private Subscription rerollKey = Subscription.NONE;
 
   public EnchantingOfferReroll() {
     super(ID);
@@ -83,7 +78,6 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     registerMilestone("challenge_enchanting_reroll_1k", "enchanting.offer-reroll.rerolls", 1000, 1000);
   }
 
-
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, CONFIRM, XP_RESERVE, LAPIS_RESERVE);
@@ -98,24 +92,8 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    rerollKey.cancel();
-    rerollKey = BindingRoute.on(this, EnchantingDeclarations.REROLL, (PlayerRef p) -> reroll(p, p.targetBlock(5)));
-  }
-
-  @Override
-  public void unregister() {
-    rerollKey.cancel();
-    rerollKey = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.REROLL)) {
-      return;
-    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;

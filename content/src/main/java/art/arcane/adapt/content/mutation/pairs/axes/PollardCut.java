@@ -5,7 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,7 +12,6 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -35,7 +33,6 @@ import art.arcane.adapt.platform.world.WorldRef;
  * Cleave's cone and replants them, as Harvest &amp; Replant does. The cone is read from a bounded box.
  */
 public final class PollardCut extends PairAbility<PollardCut.Config> {
-  private Subscription keys = Subscription.NONE;
   private static final Id BERRY_BUSH = Id.minecraft("sweet_berry_bush");
   private static final Id COCOA = Id.minecraft("cocoa");
   private static final Id CAVE_VINES = Id.minecraft("cave_vines");
@@ -43,18 +40,6 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
 
   public PollardCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sweet_berries"));
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    keys = BindingRoute.on(this, AxesDeclarations.Bindings.POLLARD_CUT, this::swing);
-  }
-
-  @Override
-  public void unregister() {
-    keys.cancel();
-    keys = Subscription.NONE;
-    super.unregister();
   }
 
   @Override
@@ -69,8 +54,7 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if ((e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)
-        || !BindingRoute.vanilla(e.player(), AxesDeclarations.Bindings.POLLARD_CUT)) {
+    if ((e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)) {
       return;
     }
     swing(e.player());

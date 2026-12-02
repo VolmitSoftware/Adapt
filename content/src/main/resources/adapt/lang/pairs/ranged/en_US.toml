@@ -138,7 +138,7 @@ lore2 = "Throw strength on nearby targets"
 
 [mutated.signature.ranged.kinetics.second]
 name = "Recoil Hop"
-description = "Kicks you upward as Moon Jump would."
+description = "A full-draw shot aimed down kicks you upward as Moon Jump would."
 usage = "Fully draw and fire straight down while airborne"
 lore1 = "Blocks of lift"
 

@@ -19,11 +19,11 @@ class KineticsKernelsTest {
 
   @Test
   void moonHopAppliesTheFullHeightOnTheJumpTick() {
-    MotionAbility kernel = KineticsKernels.moonHop(KineticsMotionIds.BIND_MOON_JUMP);
+    MotionAbility kernel = KineticsKernels.moonHop();
     KernelFakes.Body body = new KernelFakes.Body();
     MotionTuning tuning = new MotionTuning(2, Map.of("jump", 0.5D, "hop", 0.2D, "gravity", 0.6D));
 
-    MotionResult hop = kernel.step(body, new KernelFakes.Input().press(KineticsMotionIds.BIND_MOON_JUMP),
+    MotionResult hop = kernel.step(body, new KernelFakes.Input().action(VanillaAction.JUMP),
         MotionState.IDLE, tuning);
 
     assertThat(hop.velocity().y()).isCloseTo(0.7D, within(1.0E-9D));
@@ -39,8 +39,8 @@ class KineticsKernelsTest {
   }
 
   @Test
-  void skateCoastsWhenKeysAreReleasedAndBrakesOnTheBinding() {
-    MotionAbility kernel = KineticsKernels.skate(KineticsMotionIds.BIND_SKATE_BRAKE);
+  void skateCoastsWhenKeysAreReleasedAndBrakesOnSneak() {
+    MotionAbility kernel = KineticsKernels.skate();
     KernelFakes.Body body = new KernelFakes.Body();
     body.velocity = new Vec3(0.0D, 0.0D, 0.4D);
     KernelFakes.Input steering = new KernelFakes.Input();
@@ -55,7 +55,7 @@ class KineticsKernelsTest {
     assertThat(coast.velocity().z()).isCloseTo(0.384D, within(1.0E-9D));
 
     body.velocity = new Vec3(0.0D, 0.0D, 0.4D);
-    MotionResult brake = kernel.step(body, new KernelFakes.Input().hold(KineticsMotionIds.BIND_SKATE_BRAKE), gliding,
+    MotionResult brake = kernel.step(body, new KernelFakes.Input().action(VanillaAction.SNEAK), gliding,
         TUNING);
     assertThat(brake.velocity().z()).isCloseTo(0.22D, within(1.0E-9D));
     assertThat(brake.cue().id()).isEqualTo(KineticsMotionIds.CUE_SKATE_BRAKE);
@@ -63,7 +63,7 @@ class KineticsKernelsTest {
 
   @Test
   void skateCoastThrowsSparksEveryFourTicksAlongTheGlide() {
-    MotionAbility kernel = KineticsKernels.skate(KineticsMotionIds.BIND_SKATE_BRAKE);
+    MotionAbility kernel = KineticsKernels.skate();
     KernelFakes.Body body = new KernelFakes.Body();
     body.velocity = new Vec3(0.0D, 0.0D, 0.4D);
     KernelFakes.Input steering = new KernelFakes.Input();
@@ -128,6 +128,7 @@ class KineticsKernelsTest {
   @Test
   void mountLungeSurgesAlongTheHeadingOnceACharge() {
     MotionAbility kernel = KineticsKernels.mountLunge();
+    assertThat(kernel.mounted()).isTrue();
     KernelFakes.Body body = new KernelFakes.Body();
     KernelFakes.Input input = new KernelFakes.Input();
     input.look = new Vec3(0.0D, -0.5D, 2.0D);

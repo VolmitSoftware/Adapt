@@ -265,6 +265,10 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     if (p == null || !p.isOnline()) {
       return;
     }
+    if (MotionGrant.live()) {
+      stop(p);
+      return;
+    }
 
     int level = getActiveLevel(p);
     Glide glide = glides.get(p.uuid());

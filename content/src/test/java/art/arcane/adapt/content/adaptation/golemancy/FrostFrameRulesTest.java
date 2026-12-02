@@ -161,4 +161,14 @@ class FrostFrameRulesTest {
     assertThat(FrostFrameRules.frostbiteFreezeTicks(0, 140, 0)).isEqualTo(142);
     assertThat(FrostFrameRules.frostbiteFreezeTicks(0, 140, Integer.MAX_VALUE)).isEqualTo(Integer.MAX_VALUE);
   }
+
+  @Test
+  void struckFaceIsTheBlockFaceTheContactLiesOn() {
+    assertThat(FrostFrameRules.struckFace(new Vec3(10.3D, 65.0D, -3.8D), 10, 64, -4)).isEqualTo(new Vec3(0D, 1D, 0D));
+    assertThat(FrostFrameRules.struckFace(new Vec3(10.4D, 64.0D, -3.5D), 10, 64, -4)).isEqualTo(new Vec3(0D, -1D, 0D));
+    assertThat(FrostFrameRules.struckFace(new Vec3(10.0D, 64.7D, -3.6D), 10, 64, -4)).isEqualTo(new Vec3(-1D, 0D, 0D));
+    assertThat(FrostFrameRules.struckFace(new Vec3(11.0D, 64.2D, -3.4D), 10, 64, -4)).isEqualTo(new Vec3(1D, 0D, 0D));
+    assertThat(FrostFrameRules.struckFace(new Vec3(10.6D, 64.5D, -4.0D), 10, 64, -4)).isEqualTo(new Vec3(0D, 0D, -1D));
+    assertThat(FrostFrameRules.struckFace(new Vec3(10.6D, 64.5D, -3.0D), 10, 64, -4)).isEqualTo(new Vec3(0D, 0D, 1D));
+  }
 }

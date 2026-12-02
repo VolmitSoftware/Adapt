@@ -57,7 +57,7 @@ import java.util.Map;
 public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCrafter.Config> {
   public static final Id ID = Id.adapt("blocking/phalanx_crafter");
   private static final Id SHIELD = Id.minecraft("shield");
-  private static final int NETHERITE_SHIELD_MAX_DURABILITY = 1200;
+  public static final int NETHERITE_SHIELD_MAX_DURABILITY = 1200;
   private final RecipeSpec netheriteRecipe;
 
   public BlockingPhalanxCrafter() {

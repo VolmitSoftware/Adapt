@@ -46,6 +46,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
@@ -164,13 +165,18 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.RED + Text.key("adapt.rift.gate.lore1").resolve());
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.gate.warning").withMarkup("danger", TextFormat.UNDERLINE + "" + TextFormat.RED + Text.key("adapt.rift.gate.lore2").resolve()).resolve());
+    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.gate.warning").with("duration", channelTime())
+        .withMarkup("danger", TextFormat.UNDERLINE + "" + TextFormat.RED + Text.key("adapt.rift.gate.lore1").resolve()).resolve());
   }
 
   @Override
   public String getDescription() {
-    return (getConfig().requireCraftedEye ? Text.key("adapt.rift.gate.description") : Text.key("adapt.rift.gate.description_freehand")).resolve();
+    return (getConfig().requireCraftedEye ? Text.key("adapt.rift.gate.description") : Text.key("adapt.rift.gate.description_freehand"))
+        .with("duration", channelTime()).resolve();
+  }
+
+  private static String channelTime() {
+    return Format.duration(CHANNEL_TICKS * 50.0D, 2);
   }
 
 

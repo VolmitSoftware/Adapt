@@ -9,17 +9,14 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
 import art.arcane.adapt.content.adaptation.discovery.XpMending;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,7 +27,6 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Discovery leading Seaborne, third ability: Better Mending repairs more per experience point while you are wet. */
 public final class BrineMending extends PairAbility<BrineMending.Config> {
-  private Subscription mendHook = Subscription.NONE;
 
   public BrineMending(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
@@ -46,26 +42,14 @@ public final class BrineMending extends PairAbility<BrineMending.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    mendHook = DiscoveryBetterMending.PRESSES.before(this, (PlayerRef player) -> mend(player, PressChain.PRESSED));
-  }
-
-  @Override
-  public void unregister() {
-    mendHook.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (XpMending.isPress(e) && e.player().isSneaking()
-        && BindingRoute.vanilla(e.player(), DiscoveryDeclarations.BETTER_MENDING)) {
+    if (XpMending.isPress(e) && e.player().isSneaking()) {
       mend(e.player(), e);
     }
   }
 
-  private void mend(PlayerRef player, Object context) {
+  private void mend(PlayerRef player, PlayerInteractEvent context) {
     if (getActiveLevel(player) > 0 && SeaborneWet.isWet(player)) {
       fire(player, null, player.location(), false, context);
     }
@@ -77,7 +61,7 @@ public final class BrineMending extends PairAbility<BrineMending.Config> {
     DiscoveryBetterMending mending = PairAbility.owned(DiscoveryBetterMending.ID, DiscoveryBetterMending.class);
     PlayerRef player = use.player();
     int mendingLevel = mending == null ? 0 : mending.getActiveLevel(player);
-    if ((e == null && context(PressChain.Pressed.class) == null) || mendingLevel <= 0) {
+    if (e == null || mendingLevel <= 0) {
       return Outcome.MISSED;
     }
     // This press cancels the click, so it stands in for Unity Prime's top-level mend when Unity Prime is held.

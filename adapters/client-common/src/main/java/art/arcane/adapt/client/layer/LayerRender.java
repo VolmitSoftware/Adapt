@@ -34,7 +34,7 @@ import java.util.Optional;
  */
 public final class LayerRender {
     private static final Identifier SWIRL = Identifier.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
-    private static final String PIP = "●";
+    private static final String PIP = "•";
     private static final float SHELL_GROWTH = 1.06F;
     private static final float ITEM_SCALE = 0.45F;
     private static final float DECAL = 0.18F;

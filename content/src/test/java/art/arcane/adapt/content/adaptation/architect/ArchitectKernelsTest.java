@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
@@ -15,16 +16,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ArchitectKernelsTest {
   private static final Id ELEVATOR = Id.adapt("elevator");
-  private static final Id UP = Id.adapt("architect/elevator_up");
-  private static final Id DOWN = Id.adapt("architect/elevator_down");
   private static final Id FOUNDATION = Id.adapt("foundation");
   private static final Id STONE = Id.minecraft("stone");
-  private static final MotionAbility RIDE = ArchitectKernels.elevatorRide(ELEVATOR, UP, DOWN, 1.0D, 16);
+  private static final MotionAbility RIDE = ArchitectKernels.elevatorRide(ELEVATOR, 1.0D, 16);
 
   @Test
   void jumpOnAnElevatorRidesUpToStandOnTheNextOne() {
     Map<Integer, Id> blocks = KernelBodies.blocks(-1, ELEVATOR, 5, ELEVATOR);
-    MotionResult start = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true), KernelBodies.pressing(Set.of(UP)),
+    MotionResult start = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true), KernelBodies.pressing(Set.of(VanillaAction.JUMP)),
         MotionState.IDLE, MotionTuning.ofLevel(1));
 
     assertThat(start.acted()).isTrue();
@@ -32,6 +31,20 @@ class ArchitectKernelsTest {
     assertThat(start.state().memory().y()).isEqualTo(6.0D);
     assertThat(start.velocity().y()).isEqualTo(1.0D);
     assertThat(start.gravityScale()).isZero();
+  }
+
+  @Test
+  void sneakAscentRidesUpOnlyWithSneakHeld() {
+    Map<Integer, Id> blocks = KernelBodies.blocks(-1, ELEVATOR, 5, ELEVATOR);
+    MotionTuning tuning = new MotionTuning(1, Map.of("sneakAscent", 1.0D));
+    MotionResult plain = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true),
+        KernelBodies.pressing(Set.of(VanillaAction.JUMP)), MotionState.IDLE, tuning);
+    MotionResult sneaking = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true),
+        KernelBodies.pressing(Set.of(VanillaAction.JUMP, VanillaAction.SNEAK)), MotionState.IDLE, tuning);
+
+    assertThat(plain.acted()).isFalse();
+    assertThat(sneaking.acted()).isTrue();
+    assertThat(sneaking.velocity().y()).isPositive();
   }
 
   @Test
@@ -49,7 +62,7 @@ class ArchitectKernelsTest {
   @Test
   void aBlockedColumnIsLeftToTheServer() {
     Map<Integer, Id> blocks = KernelBodies.blocks(-1, ELEVATOR, 2, STONE, 5, ELEVATOR);
-    MotionResult result = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true), KernelBodies.pressing(Set.of(UP)),
+    MotionResult result = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true), KernelBodies.pressing(Set.of(VanillaAction.JUMP)),
         MotionState.IDLE, MotionTuning.ofLevel(1));
 
     assertThat(result.acted()).isFalse();
@@ -58,10 +71,10 @@ class ArchitectKernelsTest {
   @Test
   void sneakRidesDownOnlyWithRoomAboveTheLowerElevator() {
     Map<Integer, Id> roomy = KernelBodies.blocks(-1, ELEVATOR, -5, ELEVATOR);
-    MotionResult down = RIDE.step(KernelBodies.column(roomy, Vec3.ZERO, true), KernelBodies.pressing(Set.of(DOWN)),
+    MotionResult down = RIDE.step(KernelBodies.column(roomy, Vec3.ZERO, true), KernelBodies.pressing(Set.of(VanillaAction.SNEAK)),
         MotionState.IDLE, MotionTuning.ofLevel(1));
     Map<Integer, Id> cramped = KernelBodies.blocks(-1, ELEVATOR, -3, ELEVATOR);
-    MotionResult none = RIDE.step(KernelBodies.column(cramped, Vec3.ZERO, true), KernelBodies.pressing(Set.of(DOWN)),
+    MotionResult none = RIDE.step(KernelBodies.column(cramped, Vec3.ZERO, true), KernelBodies.pressing(Set.of(VanillaAction.SNEAK)),
         MotionState.IDLE, MotionTuning.ofLevel(1));
 
     assertThat(down.state().memory().y()).isEqualTo(-4.0D);
@@ -70,9 +83,28 @@ class ArchitectKernelsTest {
   }
 
   @Test
+  void aRidePassesThroughElevatorsUntilItArrives() {
+    Map<Integer, Id> blocks = KernelBodies.blocks(-1, ELEVATOR, -5, ELEVATOR);
+    MotionResult down = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, true),
+        KernelBodies.pressing(Set.of(VanillaAction.SNEAK)), MotionState.IDLE, MotionTuning.ofLevel(1));
+    MotionResult middle = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, false), KernelBodies.pressing(Set.of()),
+        down.state(), MotionTuning.ofLevel(1));
+    MotionState arriving = new MotionState(0, 0, ArchitectKernels.RIDING, 4, new Vec3(0.0D, 6.0D, 0.0D));
+    MotionResult last = RIDE.step(KernelBodies.column(blocks, Vec3.ZERO, false), KernelBodies.pressing(Set.of()),
+        arriving, MotionTuning.ofLevel(1));
+
+    assertThat(down.noCollideTicks()).isPositive();
+    assertThat(middle.noCollideTicks()).isPositive();
+    assertThat(last.noCollideTicks()).isZero();
+    assertThat(down.sinks()).isTrue();
+    assertThat(middle.sinks()).isTrue();
+    assertThat(last.sinks()).isFalse();
+  }
+
+  @Test
   void nothingHappensOffAnElevator() {
     MotionResult result = RIDE.step(KernelBodies.column(KernelBodies.blocks(-1, STONE, 5, ELEVATOR), Vec3.ZERO, true),
-        KernelBodies.pressing(Set.of(UP)), MotionState.IDLE, MotionTuning.ofLevel(1));
+        KernelBodies.pressing(Set.of(VanillaAction.JUMP)), MotionState.IDLE, MotionTuning.ofLevel(1));
 
     assertThat(result.acted()).isFalse();
   }

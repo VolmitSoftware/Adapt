@@ -8,7 +8,6 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -35,8 +34,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Assassinate's multiplier. The cooldown starts with the first mob of the wave and the rest of that wave shares it.
  */
 public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
-  private Subscription waveHook = Subscription.NONE;
-
   private static final long WAVE_MILLIS = 1500L;
   private final Launches launches = new Launches();
   private final Map<UUID, Wave> waves = new ConcurrentHashMap<>();
@@ -51,17 +48,6 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(multiplier(level), 2), 1);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveHook = launches.follow(this);
-  }
-
-  @Override
-  public void unregister() {
-    waveHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)

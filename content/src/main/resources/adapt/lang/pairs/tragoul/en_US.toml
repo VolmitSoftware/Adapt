@@ -233,7 +233,7 @@ lore2 = "Most stored fall"
 
 [mutated.signature.tragoul.rift.third]
 name = "Rift Drained"
-description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When a mob or player hits you, it also drains the mob held in an Ender Taglock pearl you carry, if it is in range. The pearl is an ender pearl you tagged by sneaking and hitting the mob with it."
+description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When a mob or player hits you, it also drains the mob held in an Ender Taglock pearl you carry, if it is in range."
 lore1 = "Blocks away it is drained"
 
 [mutated.signature.tragoul.agility.second]
@@ -283,7 +283,8 @@ lore2 = "Delayed damage cleared per kill"
 
 [mutated.signature.tragoul.crafting.third]
 name = "Skull Raised"
-description = "Sneak and right-click with bones to raise a skeletal servant while you hold a wither skeleton skull in your off hand. The servant wears the skull, which is used up, and deals more damage, and from level 3 its hits also give Wither."
+description = "A skeletal servant raised with a wither skeleton skull in your off hand wears the skull, which is used up, and deals more damage, and from level 3 its hits also give Wither."
+usage = "Sneak + right-click with bones, a wither skeleton skull in your off hand"
 lore1 = "Extra damage"
 lore2 = "Wither on hit"
 
@@ -294,13 +295,15 @@ lore1 = "Rest between blocks"
 
 [mutated.signature.tragoul.seaborne.first]
 name = "Drowned Rites"
-description = "Sneak and right-click with bones to raise a skeletal servant while you stand in or next to water, and it swims fast and breathes underwater. From level 2 it fights with a trident, and at level 3 its hits in the rain call down lightning that deals extra damage, once every few seconds."
+description = "A skeletal servant raised in or next to water swims fast and breathes underwater. From level 2 it fights with a trident, and at level 3 its hits in the rain call down lightning that deals extra damage, once every few seconds."
+usage = "Sneak + right-click with bones in or next to water"
 lore1 = "Trident"
 lore2 = "Lightning in rain"
 
 [mutated.signature.tragoul.architect.third]
 name = "Bone Sentinel"
-description = "Sneak and right-click with bones to raise a skeletal servant while you stand on a block placed by a player, and it becomes a sentinel that guards that spot instead of following you. A sentinel lasts longer than a normal servant, and when you have too many, the oldest goes back to following you."
+description = "A skeletal servant raised on a block placed by a player becomes a sentinel that guards that spot instead of following you. A sentinel lasts longer than a normal servant, and when you have too many, the oldest goes back to following you."
+usage = "Sneak + right-click with bones standing on a placed block"
 lore1 = "Lifetime"
 lore2 = "Sentinels at a time"
 
@@ -312,12 +315,14 @@ lore2 = "Rises after"
 
 [mutated.signature.tragoul.enchanting.third]
 name = "Inscribed Servant"
-description = "Sneak and right-click with bones to raise a skeletal servant while you hold an enchanted book in your off hand. The servant's weapon takes enchantments from the book for as long as it lives, and the book is not used up."
+description = "A skeletal servant raised with an enchanted book in your off hand carries the book's enchantments on its weapon for as long as it lives, and the book is not used up."
+usage = "Sneak + right-click with bones, an enchanted book in your off hand"
 lore1 = "Enchantments carried"
 
 [mutated.signature.tragoul.kinetics.third]
 name = "Falling Servant"
-description = "Sneak and right-click with bones while falling to raise a skeletal servant on the ground a few blocks ahead of you. If your next melee hit within a few seconds also lands while you fall, hostile mobs around that servant take a share of its damage."
+description = "A skeletal servant raised while you fall lands on the ground a few blocks ahead of you. If your next melee hit within a few seconds also lands while you fall, hostile mobs around that servant take a share of its damage."
+usage = "Sneak + right-click with bones while falling"
 lore1 = "Share of your strike"
 
 [mutated.signature.tragoul.ranged.second]
@@ -327,12 +332,14 @@ lore1 = "Ranged effects carried"
 
 [mutated.signature.tragoul.rift.second]
 name = "Pearl Grave"
-description = "Throw an ender pearl, then sneak and right-click with bones while it is still in the air to raise a skeletal servant. When the pearl lands, the servant is moved to that spot instead of staying at your feet."
+description = "A skeletal servant raised while your ender pearl is still in the air moves to where the pearl lands instead of staying at your feet."
+usage = "Throw an ender pearl, then sneak + right-click with bones before it lands"
 lore1 = "Servants per throw"
 
 [mutated.signature.tragoul.swords.second]
 name = "Armed Servant"
-description = "Sneak and right-click with bones to raise a skeletal servant while you hold a sword in your off hand. The servant fights in melee with a copy of that sword, enchantments included, at reduced damage that rises with level. Your own sword is not used up."
+description = "A skeletal servant raised with a sword in your off hand fights in melee with a copy of that sword, enchantments included, at reduced damage that rises with level. Your own sword is not used up."
+usage = "Sneak + right-click with bones, a sword in your off hand"
 lore1 = "Share of the sword's damage"
 
 [mutated.signature.tragoul.hunter.second]
@@ -342,7 +349,8 @@ lore1 = "Servant range from you"
 
 [mutated.signature.tragoul.golemancy.third]
 name = "Raised by Iron"
-description = "Sneak and right-click with bones to raise a skeletal servant while you hold the Artificer's Crook in your off hand and look at one of your golems. The servant appears beside that golem and stays there on guard instead of following you."
+description = "A skeletal servant raised while you look at one of your golems with the Artificer's Crook in your off hand appears beside that golem and stays there on guard instead of following you."
+usage = "Sneak + right-click with bones looking at your golem, the Artificer's Crook in your off hand"
 lore1 = "Golem reach"
 
 [mutated.signature.tragoul.herbalism.second]
@@ -352,7 +360,8 @@ lore1 = "Reach"
 
 [mutated.signature.tragoul.nether.second]
 name = "Wither Servants"
-description = "Sneak and right-click with bones to raise a skeletal servant while you hold a wither skeleton skull in your off hand. The servant wears the skull, which is used up, and each of its hits gives Wither for a few seconds."
+description = "A skeletal servant raised with a wither skeleton skull in your off hand wears the skull, which is used up, and each of its hits gives Wither for a few seconds."
+usage = "Sneak + right-click with bones, a wither skeleton skull in your off hand"
 lore1 = "Wither per hit"
 
 [mutated.signature.tragoul.stealth.second]

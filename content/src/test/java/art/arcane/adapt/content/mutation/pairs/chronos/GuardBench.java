@@ -15,6 +15,8 @@ import java.util.Objects;
 
 /** Bench steps the Hourglass Guard and Borrowed Time ability tests share. */
 final class GuardBench {
+  private static final long PAYBACK_FROZEN_MILLIS = 3_600_000L;
+
   private GuardBench() {
   }
 
@@ -27,6 +29,8 @@ final class GuardBench {
     ChronosBorrowedTime borrowed = Objects.requireNonNull(
         PairAbility.owned(ChronosBorrowedTime.ID, ChronosBorrowedTime.class));
     bench.profile.getData().getSkillLine("chronos").setAdaptation(borrowed, 3);
+    // Its payback pulse runs on the wall clock; a slow run must not repay debt between a test's steps.
+    borrowed.setInterval(PAYBACK_FROZEN_MILLIS);
     return borrowed;
   }
 

@@ -66,15 +66,15 @@ class ArchitectBindingRouteTest extends AdaptTestBase {
   }
 
   @Test
-  void holdFollowsTheBindingOnItsOwnKey() {
+  void foundationHoldsOnSneakWhilePlacementFollowsItsOwnKey() {
     keyed();
     PlayerRef player = mock(PlayerRef.class);
     when(player.isSneaking()).thenReturn(true);
 
-    assertThat(ArchitectFoundation.holding(player)).isFalse();
-    held.add(ArchitectDeclarations.BIND_FOUNDATION.id());
     assertThat(ArchitectFoundation.holding(player)).isTrue();
     assertThat(ArchitectPlacement.holding(player)).isFalse();
+    held.add(ArchitectDeclarations.BIND_PLACEMENT.id());
+    assertThat(ArchitectPlacement.holding(player)).isTrue();
   }
 
   @Test
@@ -86,26 +86,6 @@ class ArchitectBindingRouteTest extends AdaptTestBase {
     placement.on(new PlayerToggleSneakEvent(player, true));
 
     verify(player, never()).inventory();
-  }
-
-  @Test
-  void holdFollowsSneakingWhileTheBindingSharesTheSneakKey() {
-    AdaptPorts.install(BindingPort.class, new BindingPort() {
-      @Override
-      public boolean available() {
-        return true;
-      }
-    });
-    AdaptPorts.install(ClientFeatures.class, new ClientFeatures() {
-        @Override
-        public boolean renders(PlayerRef viewer, ClientFeature feature) {
-          return feature == ClientFeature.BINDINGS;
-        }
-      });
-    PlayerRef player = mock(PlayerRef.class);
-    when(player.isSneaking()).thenReturn(true);
-
-    assertThat(ArchitectFoundation.holding(player)).isTrue();
   }
 
   private void keyed() {

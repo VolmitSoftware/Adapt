@@ -34,17 +34,13 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -80,10 +76,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private static final int BATCH_TIMEOUT_TICKS = 20;
   private static final Id DIRT = Id.minecraft("dirt");
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  /** Earth Mover's pairs, run around a wave sent on the binding. */
-  public static final PressChain PRESSES = new PressChain();
   private final Cooldowns cooldowns = cooldowns();
-  private Subscription waveKey = Subscription.NONE;
 
   public ExcavationEarthMover() {
     super(ID);
@@ -99,10 +92,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     registerMilestone("challenge_excavation_earthmover_250", "excavation.earth-mover.waves-unleashed", 250, 450);
   }
 
-
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, IGNORE_PASSIVE, FOOD_RESERVE, OFFHAND), OFFHAND);
+    return List.of(CommonPreferences.ENABLED, IGNORE_PASSIVE, FOOD_RESERVE, OFFHAND);
   }
 
   @Override
@@ -113,18 +105,6 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     statLore(v, Format.duration(getSlowTicks(level) * 50D, 1), 4);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 5);
     statLore(v, TextFormat.RED, "- ", getConfig().hungerCost, 6);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    waveKey = BindingRoute.on(ExcavationDeclarations.EARTH_MOVER, (PlayerRef p) -> PRESSES.reaches(p, this),
-        this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    waveKey.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -139,8 +119,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || BindingRoute.inputOn(this, p, OFFHAND) && !p.inventory().offHand().type().isAir()
-        || !BindingRoute.vanilla(p, ExcavationDeclarations.EARTH_MOVER)) {
+    if (!p.isSneaking() || preference(p, OFFHAND) == CommonPreferences.Toggle.ON && !p.inventory().offHand().type().isAir()) {
       return;
     }
 
@@ -152,20 +131,6 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return;
     }
     wave(p);
-  }
-
-  private void pressed(PlayerRef p) {
-    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
-      return;
-    }
-    PRESSES.run(this, p, (PlayerRef pressed) -> {
-      for (Adaptation<?> upgrade : getSkill().getUpgrades()) {
-        if (upgrade instanceof Landshaper landshaper && landshaper.slam(pressed)) {
-          return;
-        }
-      }
-      wave(pressed);
-    });
   }
 
   private void wave(PlayerRef p) {
@@ -421,7 +386,6 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private int getTargetFxLimit() {
     return Math.max(0, Math.min(getConfig().maxTargetFxPerActivation, HARD_MAX_TARGET_FX_PER_ACTIVATION));
   }
-
 
   @ConfigDescription("Sneak-right-click the air with a shovel to damage, knock back, and slow hostile mobs with damage based on shovel tier.")
   protected static class Config extends AdaptationConfig {

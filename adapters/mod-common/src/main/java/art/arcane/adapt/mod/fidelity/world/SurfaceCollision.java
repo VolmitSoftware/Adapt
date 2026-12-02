@@ -2,6 +2,7 @@ package art.arcane.adapt.mod.fidelity.world;
 
 import art.arcane.adapt.api.world.SurfaceSpec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -37,7 +38,11 @@ public final class SurfaceCollision {
         boolean client = entity.level().isClientSide();
         if (!original.isEmpty()) {
             PhaseTable phases = client ? PhaseTable.CLIENT : PhaseTable.SERVER;
-            return !phases.isEmpty() && phases.phasing(entity.getUUID()) && !context.isAbove(Shapes.block(), pos, false)
+            if (phases.isEmpty() || !phases.phasing(entity.getUUID())) {
+                return null;
+            }
+            return !context.isAbove(Shapes.block(), pos, false)
+                || PhaseTable.sinksThrough(pos.getY() + original.max(Direction.Axis.Y), phases.floor(entity.getUUID()))
                 ? Shapes.empty() : null;
         }
         SurfaceTable table = client ? SurfaceTable.CLIENT : SurfaceTable.SERVER;

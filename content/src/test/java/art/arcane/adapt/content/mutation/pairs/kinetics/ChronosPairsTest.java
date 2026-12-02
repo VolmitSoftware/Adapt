@@ -82,10 +82,24 @@ class ChronosPairsTest {
     k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.3D, 0D, 0D)));
     k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 4D, false);
 
-    k.bench.adapt.post(new PlayerInteractEvent(k.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
-        FakeItem.of("clock"), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    PlayerInteractEvent click = k.bench.adapt.post(new PlayerInteractEvent(k.bench.player,
+        InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.of("clock"), null, null, null, UseResult.DENY,
+        UseResult.DEFAULT));
 
     assertThat(k.bench.player.location().x()).isCloseTo(0.55D, within(1.0E-9D));
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
+  }
+
+  @Test
+  void recoiledChargeLeavesAClockClickAloneWithoutACharge() {
+    k.learn(AbilitySlot.THIRD, 1, RecoiledCharge.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+
+    PlayerInteractEvent click = k.bench.adapt.post(new PlayerInteractEvent(k.bench.player,
+        InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.of("clock"), null, null, null, UseResult.DENY,
+        UseResult.DEFAULT));
+
+    assertThat(click.useItem()).isEqualTo(UseResult.DEFAULT);
   }
 
   private EntityDamageEvent hit() {

@@ -93,20 +93,6 @@ public final class CraftingDeclarations {
   /** Compactor, Unmaker and Charnel Compactor; Swap Hands with Sneak held without the client mod. */
   public static final Binding BIND_COMPACT = bind("compact", VanillaAction.SWAP_HANDS, Id.adapt("crafting/compactor"),
       Id.adapt("crafting/upgrade/unmaker"), BindingOwners.pair("crafting", "tragoul", AbilitySlot.THIRD));
-  public static final Binding BIND_DECONSTRUCTION = bind("deconstruction", VanillaAction.USE,
-      Id.adapt("crafting/deconstruction"), BindingOwners.pair("crafting", "chronos", AbilitySlot.FIRST),
-      BindingOwners.pair("crafting", "enchanting", AbilitySlot.SECOND),
-      BindingOwners.pair("crafting", "discovery", AbilitySlot.THIRD));
-  public static final Binding BIND_HEWN_SALVAGE = bind("hewn_salvage", VanillaAction.USE,
-      BindingOwners.pair("crafting", "axes", AbilitySlot.FIRST));
-  public static final Binding BIND_PORTABLE_STATION = bind("portable_station", VanillaAction.USE,
-      Id.adapt("crafting/stations"));
-  public static final Binding BIND_PET_RECALL = bind("pet_recall", VanillaAction.USE,
-      BindingOwners.pair("crafting", "taming", AbilitySlot.THIRD));
-  public static final Binding BIND_POCKET_WHETSTONE = bind("pocket_whetstone", VanillaAction.USE,
-      BindingOwners.pair("crafting", "swords", AbilitySlot.SECOND));
-  public static final Binding BIND_WALKING_WORKSHOP = bind("walking_workshop", VanillaAction.USE,
-      BindingOwners.pair("crafting", "golemancy", AbilitySlot.THIRD));
   /** Server-decided pushes of the acting player: the Hurdle Rails vault and the Rolling Workshop handback. */
   public static final Id KERNEL_PUSH = Id.adapt("crafting/push");
 
@@ -153,10 +139,7 @@ public final class CraftingDeclarations {
     for (Id cue : List.of(CUE_SKULL_TRAIL, CUE_BACKPACK_OPEN, CUE_BACKPACK_CLOSE, CUE_BACKPACK_INSERT)) {
       declarations.cue(cue, CueSource.data());
     }
-    for (Binding binding : List.of(BIND_COMPACT, BIND_DECONSTRUCTION, BIND_HEWN_SALVAGE, BIND_PORTABLE_STATION,
-        BIND_PET_RECALL, BIND_POCKET_WHETSTONE, BIND_WALKING_WORKSHOP)) {
-      declarations.binding(binding);
-    }
+    declarations.binding(BIND_COMPACT);
     declarations.motion(KERNEL_PUSH, SwordsKernels.queued(null));
   }
 

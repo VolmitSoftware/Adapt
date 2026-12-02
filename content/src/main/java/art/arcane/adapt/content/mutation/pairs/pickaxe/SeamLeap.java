@@ -12,7 +12,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -20,7 +19,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
@@ -43,8 +41,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 public final class SeamLeap extends PairAbility<SeamLeap.Config> {
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
 
-  private Subscription key = Subscription.NONE;
-
   public SeamLeap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
   }
@@ -54,23 +50,11 @@ public final class SeamLeap extends PairAbility<SeamLeap.Config> {
     statLore(v, byLevel(getConfig().reachByLevel, level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.SEAM_LEAP, (PlayerRef player) -> pressed(player));
-  }
-
-  @Override
-  public void unregister() {
-    key.cancel();
-    key = Subscription.NONE;
-    super.unregister();
-  }
-
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
-    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.SEAM_LEAP) || (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
+    if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }

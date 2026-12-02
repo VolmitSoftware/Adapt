@@ -1,10 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -15,7 +11,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.adaptation.crafting.PortableStations;
 import art.arcane.adapt.content.golem.GolemAnchor;
@@ -46,9 +41,6 @@ import art.arcane.adapt.content.skill.CraftingDeclarations;
  * level 1, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3.
  */
 public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
-  private static final double REACH = 3D;
-  private Subscription workshopKey = Subscription.NONE;
-
   public WalkingWorkshop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fletching_table"));
   }
@@ -58,40 +50,19 @@ public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
     statLore(v, stations(level), 1);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    workshopKey = BindingRoute.on(this, CraftingDeclarations.BIND_WALKING_WORKSHOP, (PlayerRef p) -> pressed(p));
-  }
-
-  @Override
-  public void unregister() {
-    workshopKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
-    if (e.isCancelled() || e.protectionProbe() || e.hand() != Hand.MAIN_HAND
-        || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_WALKING_WORKSHOP)) {
+    if (e.isCancelled() || e.protectionProbe() || e.hand() != Hand.MAIN_HAND) {
       return;
     }
-    if (open(e.player(), e.clicked(), true)) {
+    if (open(e.player(), e.clicked())) {
       e.setCancelled(true);
     }
   }
 
-  private void pressed(PlayerRef player) {
-    Loc eye = player.eyeLocation();
-    RayHit hit = player.world().rayTraceEntityHit(eye.position(), eye.direction(), REACH, 0D,
-        (EntityRef entity) -> GolemancyRuntime.handle(entity).isPresent());
-    if (hit != null && hit.entity() != null && ProtectionProbes.attemptEntityInteract(player, hit.entity())) {
-      open(player, hit.entity(), false);
-    }
-  }
-
-  private boolean open(PlayerRef player, EntityRef clicked, boolean gesture) {
+  private boolean open(PlayerRef player, EntityRef clicked) {
     ItemRef hand = player.inventory().mainHand();
-    if ((gesture && !player.isSneaking()) || (hand != null && !hand.isEmpty()) || getActiveLevel(player) <= 0) {
+    if (!player.isSneaking() || (hand != null && !hand.isEmpty()) || getActiveLevel(player) <= 0) {
       return false;
     }
     Optional<GolemHandle> golem = GolemancyRuntime.handle(clicked)

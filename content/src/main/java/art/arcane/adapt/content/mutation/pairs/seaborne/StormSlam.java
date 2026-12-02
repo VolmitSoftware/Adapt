@@ -7,15 +7,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.adaptation.axe.AxeGroundSmash;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.content.mutation.pairs.axes.SmashLanding;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,14 +22,15 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
 /** Seaborne leading Axes, second ability: an Axe Ground Smash while wet calls Storm Strike lightning on mobs it throws. */
 public final class StormSlam extends PairAbility<StormSlam.Config> {
-  private final Set<UUID> armed = ConcurrentHashMap.newKeySet();
-  private Subscription slamKey = Subscription.NONE;
+  private final SmashLanding landing = new SmashLanding(this);
+  private final Map<UUID, Long> stormReadyAt = new ConcurrentHashMap<>();
 
   public StormSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lightning_rod"));
@@ -40,15 +38,13 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
 
   @Override
   protected void onRuntimeActivated() {
-    slamKey = BindingRoute.hold(this, SeaborneDeclarations.Bindings.STORM_SLAM, (PlayerRef player) -> sneak(player, true),
-        (PlayerRef player) -> sneak(player, false));
+    landing.listen();
   }
 
   @Override
   public void unregister() {
-    slamKey.cancel();
-    slamKey = Subscription.NONE;
-    armed.clear();
+    landing.close();
+    stormReadyAt.clear();
     super.unregister();
   }
 
@@ -57,42 +53,31 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
     statLore(v, byLevel(getConfig().mobsByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
-    if (!BindingRoute.vanilla(e.player(), SeaborneDeclarations.Bindings.STORM_SLAM)) {
-      return;
-    }
-    sneak(e.player(), e.isSneaking());
-  }
-
-  void sneak(PlayerRef player, boolean down) {
-    if (down && !player.isOnGround() && ItemKinds.isAxe(player.inventory().mainHand()) && getActiveLevel(player) > 0) {
-      armed.add(player.uuid());
-    } else if (!down) {
-      armed.remove(player.uuid());
-    }
+    landing.sneak(e, getActiveLevel(e.player()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isOnGround() || !held(player) || !armed.remove(player.uuid())) {
+    SmashLanding.Smash smash = landing.lands(e, getActiveLevel(player));
+    if (smash == null) {
       return;
     }
-    if (ItemKinds.isAxe(player.inventory().mainHand()) && SeaborneKit.wet(player) && SeaborneKit.stormLevel(player) > 0
-        && SeaborneKit.level(player, AxeGroundSmash.ID) > 0) {
-      fire(player, null, player.location(), false);
+    landing.smash(player, player.location(), smash);
+    long now = System.currentTimeMillis();
+    if (SeaborneKit.wet(player) && SeaborneKit.stormLevel(player) > 0 && fire(player, null, player.location(), false)) {
+      stormReadyAt.put(player.uuid(), now + cooldownMillis(getActiveLevel(player)));
     }
-  }
-
-  private static boolean held(PlayerRef player) {
-    return BindingRoute.vanilla(player, SeaborneDeclarations.Bindings.STORM_SLAM) ? player.isSneaking()
-        : BindingRoute.down(player, SeaborneDeclarations.Bindings.STORM_SLAM);
+    long storm = stormReadyAt.getOrDefault(player.uuid(), 0L) - now;
+    HudStatus.cooldown(player, this, Math.max(storm, smash.cooldownMillis()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    armed.remove(e.player().uuid());
+    landing.forget(e.player().uuid());
+    stormReadyAt.remove(e.player().uuid());
   }
 
   @Override

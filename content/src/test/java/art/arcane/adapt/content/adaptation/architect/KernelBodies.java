@@ -97,17 +97,17 @@ final class KernelBodies {
     return blocks;
   }
 
-  /** Input with these bindings pressed this tick and a look straight ahead along +X. */
-  static MotionInput pressing(Set<Id> pressed) {
+  /** Input with these vanilla actions pressed this tick and a look straight ahead along +X. */
+  static MotionInput pressing(Set<VanillaAction> pressed) {
     return new MotionInput() {
       @Override
       public boolean down(VanillaAction action) {
-        return false;
+        return pressed.contains(action);
       }
 
       @Override
       public boolean pressed(VanillaAction action) {
-        return false;
+        return pressed.contains(action);
       }
 
       @Override
@@ -117,12 +117,12 @@ final class KernelBodies {
 
       @Override
       public boolean down(Id binding) {
-        return pressed.contains(binding);
+        return false;
       }
 
       @Override
       public boolean pressed(Id binding) {
-        return pressed.contains(binding);
+        return false;
       }
 
       @Override

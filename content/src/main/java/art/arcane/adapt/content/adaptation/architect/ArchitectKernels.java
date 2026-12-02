@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -14,16 +15,21 @@ public final class ArchitectKernels {
   static final int RIDING = 1;
   static final int FALLING = 1;
   static final double FEET = -0.5D;
+  /**
+   * A ride passes through the elevator it leaves and the one it reaches; each riding tick keeps that open, sinking
+   * through the floor it stood on when going down, and the arrival tick closes it so the rider stands on the destination.
+   */
+  private static final int RIDE_PHASE_TICKS = 1;
 
   private ArchitectKernels() {
   }
 
   /**
-   * Rides the open column from the elevator under the feet to the next one above on {@code up}, or below on
-   * {@code down}, at tuning {@code speed} blocks a tick, without gravity. Tuning {@code range} caps the search.
+   * Rides the open column from the elevator under the feet to the next one above on a Jump press (with Sneak held
+   * when tuning {@code sneakAscent} is above 0), or below on a Sneak press, at tuning {@code speed} blocks a tick, without gravity. Tuning {@code range} caps the search.
    * A column with anything but air in it is left to the server's teleport.
    */
-  public static MotionAbility elevatorRide(Id elevator, Id up, Id down, double speed, int range) {
+  public static MotionAbility elevatorRide(Id elevator, double speed, int range) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double pace = Math.max(0.1D, tuning.scalar("speed", speed));
@@ -35,23 +41,25 @@ public final class ArchitectKernels {
           return MotionResult.act(aged.enter(0, Vec3.ZERO).withCooldown(4), new Vec3(0.0D, Math.signum(total) * Math.max(0.0D, left), 0.0D))
               .withGravity(0.0D);
         }
-        return MotionResult.act(aged, new Vec3(0.0D, Math.signum(total) * pace, 0.0D)).withGravity(0.0D);
+        return MotionResult.act(aged, new Vec3(0.0D, Math.signum(total) * pace, 0.0D)).withGravity(0.0D)
+            .phasing(RIDE_PHASE_TICKS).sinking();
       }
       if (aged.cooldownTicks() > 0 || !body.onGround() || !elevator.equals(body.blockAt(0.0D, FEET, 0.0D))) {
         return MotionResult.pass(aged);
       }
       int reach = (int) Math.max(2, tuning.scalar("range", range));
       int rise = 0;
-      if (input.pressed(up)) {
+      if (input.pressed(VanillaAction.JUMP)
+          && (tuning.scalar("sneakAscent", 0.0D) <= 0.0D || input.down(VanillaAction.SNEAK))) {
         rise = above(body, elevator, reach);
-      } else if (input.pressed(down)) {
+      } else if (input.pressed(VanillaAction.SNEAK)) {
         rise = -below(body, elevator, reach);
       }
       if (rise == 0) {
         return MotionResult.pass(aged);
       }
       return MotionResult.act(aged.enter(RIDING, new Vec3(0.0D, rise, 0.0D)), new Vec3(0.0D, Math.signum(rise) * pace, 0.0D))
-          .withGravity(0.0D);
+          .withGravity(0.0D).phasing(RIDE_PHASE_TICKS).sinking();
     };
   }
 

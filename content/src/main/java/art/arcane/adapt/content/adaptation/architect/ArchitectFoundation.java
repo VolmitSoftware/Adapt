@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
@@ -44,7 +43,6 @@ import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -83,7 +81,6 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
   public final Map<UUID, Integer> blockPower;
   public final Map<UUID, Long> cooldowns;
-  private Subscription foundationKey = Subscription.NONE;
   private final Map<UUID, Boolean> active;
   private final ArchitectTemporaryBlocks temporaryBlocks;
 
@@ -117,7 +114,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, EMPTY_HAND, DURATION, CONTROL), EMPTY_HAND);
+    return List.of(CommonPreferences.ENABLED, EMPTY_HAND, DURATION, CONTROL);
   }
 
   @Override
@@ -128,8 +125,6 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   @Override
   protected void onRuntimeActivated() {
     temporaryBlocks.recoverLoadedChunks();
-    foundationKey = BindingRoute.hold(this, ArchitectDeclarations.BIND_FOUNDATION,
-        (PlayerRef player) -> toggled(player, true, null), (PlayerRef player) -> toggled(player, false, null));
   }
 
   @Override
@@ -253,15 +248,12 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (!BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
-      return;
-    }
     toggled(e.player(), e.isSneaking(), e);
   }
 
-  /** Whether the player holds the foundation down: its binding where keys are reported, else sneaking. */
+  /** Whether the player holds the foundation down by sneaking. */
   public static boolean holding(PlayerRef player) {
-    return !BindingRoute.vanilla(player, ArchitectDeclarations.BIND_FOUNDATION) ? BindingRoute.down(player, ArchitectDeclarations.BIND_FOUNDATION) : player.isSneaking();
+    return player.isSneaking();
   }
 
   private void toggled(PlayerRef p, boolean pressed, @Nullable Cancellable e) {
@@ -281,7 +273,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
       boolean activeNow = active.containsKey(id);
 
       if (pressed && ready && !activeNow
-          && (!BindingRoute.inputOn(this, p, EMPTY_HAND) || p.inventory().mainHand().type().isAir())) {
+          && (preference(p, EMPTY_HAND) != CommonPreferences.Toggle.ON || p.inventory().mainHand().type().isAir())) {
         active.put(id, Boolean.TRUE);
         int power = getBlockPower(getLevelPercent(p));
         blockPower.put(id, power);
@@ -357,8 +349,6 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Override
   public void unregister() {
-    foundationKey.cancel();
-    foundationKey = Subscription.NONE;
     super.unregister();
     temporaryBlocks.clear();
     active.clear();

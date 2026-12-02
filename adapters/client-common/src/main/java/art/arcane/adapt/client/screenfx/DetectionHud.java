@@ -30,8 +30,8 @@ public final class DetectionHud {
     private static final double FOLLOW_PER_SECOND = 8.0D;
     private static final double WEDGE_SPREAD = 26.0D;
     private static final float WEDGE_REACH = 0.22F;
-    private static final int WEDGE_SEGMENT = 4;
-    private static final int WEDGE_STEP = 2;
+    /** GUI units of short screen side per unit of wedge cell, so a large GUI draws as many cells as a small one. */
+    private static final int WEDGE_CELLS = 270;
     private static final int EYE_HALF_WIDTH = 7;
     private static final int EYE_RISE = 14;
     private static final int LID = 0xFF2E2840;
@@ -39,7 +39,7 @@ public final class DetectionHud {
     private static final int WHITE = 0xFFEDEAF2;
     private static final int IRIS = 0xFF4A3F6E;
     private static final int SPOTTED = 0xFFD63030;
-    private static final int WARY_EDGE = 0xC8C4D4;
+    private static final int WARY_EDGE = 0x5E4A86;
     private static final int THREAT_EDGE = 0xD63030;
 
     private static final DetectionHud INSTANCE = new DetectionHud();
@@ -200,54 +200,91 @@ public final class DetectionHud {
 
     /**
      * A soft wedge on the screen edge where a line from the centre at {@code bearing} meets it: strongest on that line
-     * and at the edge, falling off along the edge and inwards on squared curves.
+     * and at the edge, falling off along the edge and inwards on squared curves. Each point is weighed by its own
+     * bearing and the edges meet on mitred corners, so a wedge toward a corner covers each point once, without a seam.
      */
     static void wedge(UiDraw draw, double bearing, float aware) {
         int width = draw.width();
         int height = draw.height();
-        double cx = width / 2.0D;
-        double cy = height / 2.0D;
         int depth = Math.max(4, Math.round(Math.min(width, height) * WEDGE_REACH * (0.6F + 0.4F * aware)));
         int rgb = mix(WARY_EDGE, THREAT_EDGE, aware >= 1.0F ? 1.0F : aware * 0.6F);
-        for (int along = 0; along < width; along += WEDGE_SEGMENT) {
-            int right = Math.min(width, along + WEDGE_SEGMENT);
-            double mid = (along + right) / 2.0D;
-            band(draw, weight(Math.toDegrees(Math.atan2(mid - cx, cy)), bearing), aware, rgb, depth, along, right, true, true);
-            band(draw, weight(Math.toDegrees(Math.atan2(mid - cx, -cy)), bearing), aware, rgb, depth, along, right, true, false);
+        int cell = Math.max(2, Math.min(width, height) / WEDGE_CELLS);
+        for (int along = 0; along < width; along += cell) {
+            int right = Math.min(width, along + cell);
+            band(draw, bearing, aware, rgb, depth, cell, along, right, true, true);
+            band(draw, bearing, aware, rgb, depth, cell, along, right, true, false);
         }
-        for (int along = 0; along < height; along += WEDGE_SEGMENT) {
-            int bottom = Math.min(height, along + WEDGE_SEGMENT);
-            double mid = (along + bottom) / 2.0D;
-            band(draw, weight(Math.toDegrees(Math.atan2(-cx, cy - mid)), bearing), aware, rgb, depth, along, bottom, false, true);
-            band(draw, weight(Math.toDegrees(Math.atan2(cx, cy - mid)), bearing), aware, rgb, depth, along, bottom, false, false);
+        for (int along = 0; along < height; along += cell) {
+            int bottom = Math.min(height, along + cell);
+            band(draw, bearing, aware, rgb, depth, cell, along, bottom, false, true);
+            band(draw, bearing, aware, rgb, depth, cell, along, bottom, false, false);
         }
     }
 
-    private static void band(UiDraw draw, float weight, float aware, int rgb, int depth, int from, int to,
+    /**
+     * One edge segment from {@code from} to {@code to}, inwards up to {@code depth} in rows {@code step} deep; the
+     * top and bottom edges own each point nearer them than a side, the sides the rest.
+     */
+    private static void band(UiDraw draw, double bearing, float aware, int rgb, int depth, int step, int from, int to,
                              boolean horizontal, boolean leading) {
-        if (weight <= 0.0F) {
-            return;
-        }
         int width = draw.width();
         int height = draw.height();
-        int reach = Math.max(WEDGE_STEP, Math.round(depth * (0.35F + 0.65F * weight)));
-        for (int inner = 0; inner < reach; inner += WEDGE_STEP) {
-            int outer = Math.min(reach, inner + WEDGE_STEP);
-            float fall = 1.0F - inner / (float) reach;
+        double mid = (from + to) / 2.0D;
+        if (!near(bearing, at(mid, 0.0D, horizontal, leading, width, height),
+                at(mid, depth, horizontal, leading, width, height))) {
+            return;
+        }
+        for (int inner = 0; inner < depth; inner += step) {
+            int outer = inner + step;
+            float weight = weight(at(mid, (inner + outer) / 2.0D, horizontal, leading, width, height), bearing);
+            float reach = Math.max(step, depth * (0.35F + 0.65F * weight));
+            if (weight <= 0.0F || inner >= reach) {
+                continue;
+            }
+            float fall = 1.0F - inner / reach;
             int color = ScreenOverlay.argb(rgb, 0.75F * aware * weight * fall * fall);
             if ((color >>> 24) == 0) {
-                return;
+                continue;
             }
             if (horizontal) {
                 int top = leading ? inner : height - outer;
                 int bottom = leading ? outer : height - inner;
-                draw.fill(from, top, to, bottom, color);
+                int left = Math.max(from, inner);
+                int right = Math.min(to, width - inner);
+                if (right > left) {
+                    draw.fill(left, top, right, bottom, color);
+                }
             } else {
                 int left = leading ? inner : width - outer;
                 int right = leading ? outer : width - inner;
-                draw.fill(left, from, right, to, color);
+                int top = Math.max(from, outer);
+                int bottom = Math.min(to, height - outer);
+                if (bottom > top) {
+                    draw.fill(left, top, right, bottom, color);
+                }
             }
         }
+    }
+
+    /**
+     * The screen bearing of the point {@code along} an edge and {@code in} from it: 0 straight up from the centre,
+     * positive to the right.
+     */
+    private static double at(double along, double in, boolean horizontal, boolean leading, int width, int height) {
+        double x = horizontal ? along : leading ? in : width - in;
+        double y = horizontal ? leading ? in : height - in : along;
+        return Math.toDegrees(Math.atan2(x - width / 2.0D, height / 2.0D - y));
+    }
+
+    /** Whether any bearing between {@code first} and {@code second} (less than half a turn apart) is in the wedge. */
+    private static boolean near(double bearing, double first, double second) {
+        double a = signed(first - bearing);
+        double b = signed(second - bearing);
+        return Math.min(Math.abs(a), Math.abs(b)) < WEDGE_SPREAD || (a < 0.0D) != (b < 0.0D) && Math.abs(a - b) < 180.0D;
+    }
+
+    private static double signed(double degrees) {
+        return ((degrees % 360.0D) + 540.0D) % 360.0D - 180.0D;
     }
 
     /** How strongly an edge point at screen bearing {@code at} belongs to a wedge at {@code bearing}. */

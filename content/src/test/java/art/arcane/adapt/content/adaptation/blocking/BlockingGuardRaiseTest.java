@@ -2,7 +2,6 @@ package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -25,18 +24,16 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Perfect Guard on a key of its own parries from the first press, with no right-click needed to wake it. */
-class BlockingGuardKeyTest {
+/** Where bindings reach the server, Perfect Guard has no key: the right click that raises the shield opens the parry. */
+class BlockingGuardRaiseTest {
   @TempDir
   Path data;
 
-  private FakeBindings keys;
   private SignatureBench bench;
 
   @BeforeEach
   void start() {
-    keys = FakeBindings.install();
-    keys.rebind(BlockingDeclarations.GUARD);
+    FakeBindings.install();
     bench = new SignatureBench(data, List.of(SkillBlocking.class));
     bench.profile.getData().getSkillLine("blocking")
         .setAdaptation(bench.registry.getAdaptation(BlockingPerfectGuard.ID), 5);
@@ -50,19 +47,16 @@ class BlockingGuardKeyTest {
   }
 
   @Test
-  void theGuardKeyParriesWithoutAnyRightClickFirst() {
-    keys.press(bench.player, BlockingDeclarations.GUARD);
-    bench.advance(1);
+  void aRightClickWithTheShieldParries() {
+    ItemRef shield = bench.player.inventory().offHand();
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, shield,
+        null, null, null, null, null));
 
     assertThat(hit().isCancelled()).isTrue();
   }
 
   @Test
-  void aRightClickNoLongerRaisesOnceTheGuardHasItsOwnKey() {
-    ItemRef shield = bench.player.inventory().offHand();
-    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, shield,
-        null, null, null, null, null));
-
+  void noRaiseNoParry() {
     assertThat(hit().isCancelled()).isFalse();
   }
 

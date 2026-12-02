@@ -208,7 +208,8 @@ lore2 = "Run speed needed, share of top speed"
 
 [mutated.signature.agility.taming.third]
 name = "Leap Frog"
-description = "Jump while riding your own mount and it leaps with Skyrunner's high jump. Horses, llamas and even pigs clear walls they never could."
+description = "Your own mount leaps with Skyrunner's high jump. Horses, llamas and even pigs clear walls they never could."
+usage = "Jump while riding your own mount"
 lore1 = "Extra leap height, in blocks"
 
 [mutated.signature.agility.brewing.first]

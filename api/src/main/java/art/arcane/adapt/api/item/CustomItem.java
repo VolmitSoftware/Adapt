@@ -56,6 +56,7 @@ public final class CustomItem {
     private final Id dataKey;
     private final Predicate<ItemRef> claimsGestures;
     private final boolean projectile;
+    private final int maxDamage;
 
     private Definition(Builder<D> builder) {
       this.id = builder.id;
@@ -77,6 +78,7 @@ public final class CustomItem {
       this.maxStackSize = builder.maxStackSize;
       this.claimsGestures = builder.claimsGestures;
       this.projectile = builder.projectile;
+      this.maxDamage = builder.maxDamage;
     }
 
     /** The item's id, which every stack of it carries. */
@@ -165,6 +167,15 @@ public final class CustomItem {
       return projectile;
     }
 
+    /**
+     * The durability of a registered stack, or 0 for the base item's. Only a shield or netherite chestplate base
+     * registers as equipment with durability; other bases ignore it.
+     */
+    @ApiStatus.Experimental
+    public int maxDamage() {
+      return maxDamage;
+    }
+
     /** A stack of {@code amount} carrying the default data. */
     public ItemRef create(int amount) {
       return Engine.bridge().items().create(this, defaultData, amount);
@@ -241,6 +252,7 @@ public final class CustomItem {
     private Id storedUnder;
     private Predicate<ItemRef> claimsGestures = (ItemRef stack) -> false;
     private boolean projectile;
+    private int maxDamage;
 
     private Builder(Id id, Id baseItem, DataCodec<D> codec, D defaultData) {
       this.id = ContentIds.require(id, "item");
@@ -349,6 +361,21 @@ public final class CustomItem {
     @ApiStatus.Experimental
     public Builder<D> projectile() {
       this.projectile = true;
+      return this;
+    }
+
+    /**
+     * Where the item is registered, its stacks wear out after {@code damage} uses in place of the base item's
+     * durability. Applies only to a shield or netherite chestplate base; other bases register without durability.
+     *
+     * @throws IllegalArgumentException below 1
+     */
+    @ApiStatus.Experimental
+    public Builder<D> maxDamage(int damage) {
+      if (damage < 1) {
+        throw new IllegalArgumentException("Durability must be at least 1, got " + damage);
+      }
+      this.maxDamage = damage;
       return this;
     }
 

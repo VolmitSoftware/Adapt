@@ -2,10 +2,13 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Unarmed's secondary cues: hit accents, charge telegraphs, fizzles and small impacts. */
 final class UnarmedHitCues {
+    private static final Rgb COPPER = new Rgb(196, 112, 72);
+
     private UnarmedHitCues() {
     }
 
@@ -183,8 +186,17 @@ final class UnarmedHitCues {
             }
         });
         cues.cue("golem_impact", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sphere(k.brush("minecraft:snowflake"), k.anchor(), 0.2D, k.count(10), 0.12D, false);
+            if (!k.at(0)) {
+                return;
+            }
+            if ("COPPER".equals(k.args().text("body", ""))) {
+                k.sphere(k.brush("rock_chip").tint(COPPER), k.anchor(), 0.2D, k.count(10), 0.14D, false);
+                k.sound("minecraft:block.copper.hit", 0.9D, 0.8D);
+                k.sound("minecraft:block.anvil.land", 0.2D, 1.6D);
+            } else {
+                k.sphere(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.anchor(), 0.2D, k.count(10), 0.16D, false);
+                k.ring(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.at(0.0D, -0.9D, 0.0D), 0.3D, k.count(8), 0.12D, 0.02D);
+                k.sound("minecraft:block.glass.break", 0.4D, 1.6D);
                 k.sound("minecraft:block.powder_snow.break", 0.8D, 1.0D);
                 k.sound("minecraft:entity.player.hurt_freeze", 0.4D, 1.2D);
             }

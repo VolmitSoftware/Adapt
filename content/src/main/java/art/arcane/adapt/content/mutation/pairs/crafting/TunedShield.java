@@ -59,11 +59,6 @@ public final class TunedShield extends PairAbility<TunedShield.Config> {
     rolls.prepare(e);
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    parry.listen();
-  }
-
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     parry.raise(e);

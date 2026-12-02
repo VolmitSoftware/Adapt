@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.hold.HoldPort;
-import art.arcane.adapt.api.input.BindingPort;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -41,7 +40,6 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -100,10 +98,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getForce(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 2);
-    if (!BindingPort.current().available()) {
-      v.addLore(TextFormat.GRAY + Text.key("adapt.unarmed.grapple.lore3").resolve());
-    }
-    statLore(v, TextFormat.RED, "- ", Format.f(getConfig().exhaustionPerThrow, 1), 4);
+    statLore(v, TextFormat.RED, "- ", Format.f(getConfig().exhaustionPerThrow, 1), 3);
   }
 
   @Handle(priority = EventPriority.HIGHEST)

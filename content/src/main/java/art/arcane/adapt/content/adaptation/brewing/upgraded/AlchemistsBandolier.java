@@ -14,9 +14,11 @@ import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -42,6 +44,8 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
   private static final int INVENTORY_SLOTS = 36;
   private static final int OFF_HAND = -1;
   private static final int RADIAL_TICKS = 30;
+  /** The most slots the client's radial draws. */
+  private static final int RADIAL_SLOTS = 12;
   private static final Rgb RADIAL_PICK = Rgb.of(0xE8A33D);
   private static final Set<String> UNREADABLE = ConcurrentHashMap.newKeySet();
   private final MasterDistiller distiller;
@@ -294,11 +298,21 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
       return;
     }
     int index = Math.floorMod(data.active, potions.size());
-    ScreenPort.current().hud(player, HudWidgets.RADIAL, FxArgs.builder().integer(HudWidgets.COUNT, potions.size())
+    FxArgs.Builder radial = FxArgs.builder().integer(HudWidgets.COUNT, potions.size())
         .integer(HudWidgets.VALUE, index).id(HudWidgets.ICON_ID, potions.get(index).type())
         .text(HudWidgets.LABEL, name(potions.get(index))).color(HudWidgets.COLOR, RADIAL_PICK)
-        .integer(HudWidgets.TICKS, RADIAL_TICKS).text(HudWidgets.KEY, "bandolier").build());
+        .integer(HudWidgets.TICKS, RADIAL_TICKS).text(HudWidgets.KEY, "bandolier");
+    for (int slot = 0; slot < Math.min(potions.size(), RADIAL_SLOTS); slot++) {
+      radial.id(HudWidgets.ICON_ID + slot, slotIcon(potions.get(slot)));
+    }
+    ScreenPort.current().hud(player, HudWidgets.RADIAL, radial.build());
     HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.brewing.bandolier.active").withMarkup("potion", name(potions.get(index))).withMarkup("slot", Integer.toString(index + 1)).withMarkup("count", Integer.toString(potions.size())).resolve());
+  }
+
+  /** A slot's icon in the radial: the potion's first effect, or its bottle when it shows no effect. */
+  private static Id slotIcon(ItemRef potion) {
+    List<EffectInstance> effects = BrewingDoses.effects(potion.potionContents().orElse(PotionContents.EMPTY));
+    return effects.isEmpty() ? potion.type() : effects.getFirst().type();
   }
 
   private static String name(ItemRef potion) {

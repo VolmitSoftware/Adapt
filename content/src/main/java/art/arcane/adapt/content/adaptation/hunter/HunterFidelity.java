@@ -60,7 +60,6 @@ public final class HunterFidelity {
   public static final Id CUE_PACK_HUNT = cue("pack_hunt");
   public static final Id CUE_ADRENALINE_PULSE = cue("adrenaline_pulse");
   public static final Id CUE_VEIL = cue("veil");
-  public static final Id CUE_LUCK_CHARM = cue("luck_charm");
   public static final Id CUE_STRENGTH = cue("strength");
   public static final Id CUE_FRENZY = cue("frenzy");
   public static final Id CUE_FOCUS_LOCK = cue("focus_lock");

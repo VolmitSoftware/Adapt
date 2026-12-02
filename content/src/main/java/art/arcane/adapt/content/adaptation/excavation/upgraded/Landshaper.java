@@ -33,8 +33,6 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationHasteBoost;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationHeave;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationPlane;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationShaft;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -52,7 +50,6 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -73,7 +70,6 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
 
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final int MAX_SLAM_TARGETS = 12;
-  private static final double SLAM_REACH = 5D;
 
   private final boolean hasteSupported =
       PlatformNeed.usable(ExcavationHasteBoost.NEEDS);
@@ -174,28 +170,10 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
     return (slammed != null && slammed == e.dispatchId()) || slamLevel(e) > 0;
   }
 
-  /**
-   * Slams when Earth Mover's binding is pressed while looking at the top of a block in reach; false when it does not,
-   * so the wave goes out instead.
-   */
-  public boolean slam(PlayerRef p) {
-    Loc eye = p.eyeLocation();
-    BlockHit hit = p.world().rayTraceBlockHit(eye.position(), eye.direction(), SLAM_REACH, false);
-    int level = hit == null || hit.face() != BlockFace.UP ? 0 : slamLevel(p, hit.block());
-    if (level <= 0) {
-      return false;
-    }
-    slamCooldowns.mark(p.uuid(), getSlamCooldownMillis(level));
-    damageHand(p, Math.max(0, getConfig().slamDurability));
-    slam(p, level);
-    return true;
-  }
-
   /** The level a sneak-right-click on top of a block slams at, or 0 when it does not: cooling down or unpaid. */
   private int slamLevel(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || e.clickedFace() != BlockFace.UP || !e.player().isSneaking() || e.clickedBlock() == null
-        || !BindingRoute.vanilla(e.player(), ExcavationDeclarations.EARTH_MOVER)) {
+        || e.clickedFace() != BlockFace.UP || !e.player().isSneaking() || e.clickedBlock() == null) {
       return 0;
     }
     return slamLevel(e.player(), e.clickedBlock());

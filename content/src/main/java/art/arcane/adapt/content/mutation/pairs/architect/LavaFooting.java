@@ -1,13 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -47,7 +45,6 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   private static final Id BASALT = Id.minecraft("smooth_basalt");
   private final ArchitectBlockMarks basalt = new ArchitectBlockMarks();
   private final Map<UUID, Integer> laid = playerState();
-  private Subscription resetKey = Subscription.NONE;
 
   public LavaFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("smooth_basalt"));
@@ -59,14 +56,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    resetKey = BindingRoute.on(this, ArchitectDeclarations.BIND_FOUNDATION, (PlayerRef player) -> laid.remove(player.uuid()));
-  }
-
-  @Override
   public void unregister() {
-    resetKey.cancel();
-    resetKey = Subscription.NONE;
     for (BlockRef block : basalt.clear()) {
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);
@@ -77,7 +67,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
+    if (e.isSneaking()) {
       laid.remove(e.player().uuid());
     }
   }

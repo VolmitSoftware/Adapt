@@ -14,7 +14,7 @@ import java.util.SplittableRandom;
  * dark to light; the same inputs always give the same bytes.
  */
 final class Pixels {
-    static final List<String> FAMILIES = List.of("spark", "mote", "ring", "glyph", "shard", "wisp", "ribbon", "droplet", "chip", "puff");
+    static final List<String> FAMILIES = List.of("spark", "mote", "ring", "glyph", "shard", "wisp", "ribbon", "droplet", "chip", "puff", "streak", "dial", "paw", "ghost");
     static final int FRAMES = 4;
     static final int[] GREY = {0x5a5a5a, 0x9a9a9a, 0xd0d0d0, 0xffffff};
 
@@ -23,7 +23,8 @@ final class Pixels {
 
     static int size(String family) {
         return switch (family) {
-            case "ring", "wisp", "ribbon", "puff" -> 16;
+            case "streak", "dial" -> 32;
+            case "ring", "wisp", "ribbon", "puff", "paw", "ghost" -> 16;
             default -> 8;
         };
     }
@@ -120,6 +121,48 @@ final class Pixels {
                     return 0;
                 }
                 return dx < -0.4 && dy > -0.5 && dy < 1.5 ? 4 : body < 1.2 ? 3 : 2;
+            }
+            case "streak": {
+                double reach = 15.0 - t * 2.0;
+                double ax = StrictMath.abs(dx);
+                double ay = StrictMath.abs(dy);
+                if (ax > reach) {
+                    return 0;
+                }
+                double taper = 1.0 - ax / reach;
+                if (ay < 1.0) {
+                    return taper > 0.45 ? 4 : taper > 0.2 ? 3 : 2;
+                }
+                return ay < 2.0 && taper > 0.4 ? 1 : 0;
+            }
+            case "dial": {
+                double edge = StrictMath.abs(r - 14.0);
+                double turn = StrictMath.atan2(dy, dx) / (StrictMath.PI / 6.0);
+                double off = StrictMath.abs(turn - StrictMath.rint(turn)) * r * StrictMath.PI / 6.0;
+                boolean quarter = StrictMath.floorMod((long) StrictMath.rint(turn), 3L) == 0L;
+                if (off < 0.75 && r < 14.5 && r > (quarter ? 9.5 : 12.0)) {
+                    return 4;
+                }
+                return edge < 0.6 ? 3 : edge < 1.3 ? 1 : 0;
+            }
+            case "paw": {
+                double pad = StrictMath.sqrt(dx * dx / 12.0 + (dy - 2.5) * (dy - 2.5) / 7.0);
+                if (pad < 1.0) {
+                    return pad < 0.6 ? 4 : 3;
+                }
+                for (int toe = 0; toe < 4; toe++) {
+                    double tx = -5.1 + toe * 3.4;
+                    double ty = toe == 0 || toe == 3 ? -1.6 : -4.0;
+                    double reach = StrictMath.sqrt((dx - tx) * (dx - tx) + (dy - ty) * (dy - ty));
+                    if (reach < 1.6) {
+                        return reach < 0.9 ? 4 : 3;
+                    }
+                }
+                return 0;
+            }
+            case "ghost": {
+                double body = StrictMath.sqrt(dx * dx / 9.0 + dy * dy / 44.0) + t * 0.25;
+                return body < 0.4 ? 3 : body < 0.75 ? 2 : body < 1.0 ? 1 : 0;
             }
             case "chip":
             case "puff": {

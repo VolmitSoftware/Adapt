@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.skill.KineticsDeclarations;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.field.Anchor;
 import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.field.AnchorSpec;
@@ -22,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,7 +43,6 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
   private final Map<UUID, KineticsKit.Run> runs = playerState();
   private final Map<UUID, Loc> starts = playerState();
   private final Map<UUID, Mark> marks = playerState();
-  private Subscription recoilKey = Subscription.NONE;
 
   public RecoiledCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
@@ -98,37 +95,25 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
     }
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    super.onRuntimeActivated();
-    recoilKey.cancel();
-    recoilKey = BindingRoute.on(this, KineticsDeclarations.RECOILED_CHARGE, (PlayerRef p) -> recoil(p));
-  }
-
-  @Override
-  public void unregister() {
-    recoilKey.cancel();
-    recoilKey = Subscription.NONE;
-    super.unregister();
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
+  /**
+   * Runs before every other clock ability and acts only inside a marked charge's window; a click it takes has its
+   * item use denied, which later clock handlers read as taken.
+   */
+  @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
-    PlayerRef p = e.player();
-    if (e.action().isRightClick() && e.item() != null && CLOCK.equals(e.item().type()) && BindingRoute.vanilla(p, KineticsDeclarations.RECOILED_CHARGE)) {
-      recoil(p);
+    if (e.action().isRightClick() && !RecallKit.clickTaken(e) && e.item() != null && CLOCK.equals(e.item().type())
+        && recoil(e.player())) {
+      e.setCancelled(true);
     }
   }
 
   /** Takes the player back to where a marked charge began, inside its window. */
-  private void recoil(PlayerRef p) {
+  private boolean recoil(PlayerRef p) {
     if (marks.isEmpty()) {
-      return;
+      return false;
     }
     Mark mark = marks.get(p.uuid());
-    if (mark != null && mark.until() >= System.currentTimeMillis()) {
-      fire(p, null, mark.start(), false, mark);
-    }
+    return mark != null && mark.until() >= System.currentTimeMillis() && fire(p, null, mark.start(), false, mark);
   }
 
   @Override

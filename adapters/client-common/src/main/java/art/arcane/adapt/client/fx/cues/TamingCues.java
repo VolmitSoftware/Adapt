@@ -14,6 +14,7 @@ public final class TamingCues {
     static final Rgb GROWTH = new Rgb(143, 209, 106);
     static final Rgb TOTEM = new Rgb(245, 230, 99);
     static final Rgb MUD = new Rgb(214, 200, 170);
+    static final Rgb WARD = new Rgb(176, 124, 255);
 
     private TamingCues() {
     }
@@ -195,7 +196,17 @@ public final class TamingCues {
         });
         cues.cue("stone_back", 1, (CueKit k) -> {
         });
-        cues.cue("ward_glyph", 1, (CueKit k) -> {
+        cues.cue("ward_glyph", 8, (CueKit k) -> {
+            int protection = Math.max(1, Math.min(16, k.integer("protection", 4)));
+            double radius = 0.45D + protection * 0.025D;
+            if (k.at(0)) {
+                k.ring(k.brush("glyph").tint(WARD), k.at(0.0D, 0.5D, 0.0D), radius, k.count(4 + protection), -0.02D, 0.03D);
+                k.sound("minecraft:block.enchantment_table.use", 0.4D, 1.6D);
+                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
+            }
+            if (k.at(4)) {
+                k.ring(k.brush("glyph").tint(WARD), k.at(0.0D, 0.8D, 0.0D), radius * 0.8D, k.count(2 + protection / 2), -0.02D, 0.02D);
+            }
         });
         cues.cue("blade_streak", 6, (CueKit k) -> {
             Vec3 bite = Vec3.fromRotation((float) k.number("yaw", 0.0D), 0.0F);
@@ -233,12 +244,22 @@ public final class TamingCues {
         cues.cue("bubble_trail", 1, (CueKit k) -> chime(k, "minecraft:entity.dolphin.splash", 0.5D, 1.2D));
         cues.cue("red_pulse", 1, (CueKit k) -> chime(k, "minecraft:entity.wolf.hurt", 0.4D, 0.8D));
         cues.cue("glyph_lift", 16, (CueKit k) -> {
-            Vec3 book = k.anchor().add(UnarmedCues.offset(k));
+            Vec3 span = UnarmedCues.offset(k);
             if (k.at(0)) {
+                k.cone(k.brush("glyph").tint(WARD), k.anchor(), Vec3.UP, 25.0D, k.count(6), 0.03D, 0.08D);
                 k.sound("minecraft:block.enchantment_table.use", 0.6D, 1.3D);
             }
+            if (k.during(1, 14)) {
+                double t = (k.age() - 1) / 13.0D;
+                Vec3 at = k.anchor().add(span.multiply(t)).add(0.0D, Math.sin(t * Math.PI) * 0.6D, 0.0D);
+                int glyphs = k.count(2, k.envelope(3, 4));
+                for (int glyph = 0; glyph < glyphs; glyph++) {
+                    k.point(k.brush("glyph").tint(WARD), at.add(new Vec3(k.gauss(0.08D), k.gauss(0.08D), k.gauss(0.08D))),
+                            span.multiply(0.01D));
+                }
+            }
             if (k.at(15)) {
-                k.scatter(k.brush("lapis_mote"), book, 4, 0.08D, 0.0D);
+                k.scatter(k.brush("lapis_mote"), k.anchor().add(span), k.count(4), 0.12D, 0.02D);
                 k.sound("minecraft:item.book.page_turn", 0.7D, 1.0D);
             }
         });

@@ -202,8 +202,13 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
 
   /** The puff on a harvested crop; {@code planted} adds the planting sound. */
   public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, boolean planted) {
+    harvestFx(owner, cause, b, b.type(), planted);
+  }
+
+  /** As {@link #harvestFx(Adaptation, PlayerRef, BlockRef, boolean)}, tinted for {@code crop} read before the harvest. */
+  public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, Id crop, boolean planted) {
     HerbalismFidelity.cue(owner, b.location().add(0.5, 0.6, 0.5), "replant", FxArgs.builder()
-            .flag("planted", planted).id("crop", b.type()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+            .flag("planted", planted).id("crop", crop).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
         (FxEmitter fx) -> fx.dustRing(LIME, 0.4D, 8, 0.8F)
             .particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
             .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D));

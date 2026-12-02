@@ -159,6 +159,7 @@ lore1 = "Break speed per step"
 [mutated.signature.swords.architect.third]
 name = "Stonecutter Hone"
 description = "With a stonecutter in your pack, Whetstone Ritual works anywhere, for one extra level and a longer buff."
+usage = "Sneak and right-click the air with a sword."
 lore1 = "Longer sharpening"
 lore2 = "Experience levels per sharpening"
 
@@ -288,7 +289,8 @@ lore1 = "Most arrows"
 
 [mutated.signature.swords.rift.second]
 name = "Killing Step"
-description = "A sword kill readies a free blink for a few seconds. Sneak to blink where you look."
+description = "A sword kill readies a free blink toward where you look for a few seconds."
+usage = "Sneak to blink."
 lore1 = "Blink ready for"
 [mutated.signature.swords.taming.second]
 name = "Pack Duel"

@@ -11,9 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -56,7 +54,7 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (BonusBreaks.isActive(player) || !stance(player) || getActiveLevel(player) <= 0
+    if (BonusBreaks.isActive(player) || !player.isSneaking() || getActiveLevel(player) <= 0
         || !ItemKinds.isPickaxe(player.inventory().mainHand())
         || PickaxeSignals.active(PickaxeSignals.TUNNEL_BORE, player) == null) {
       return;
@@ -112,9 +110,5 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Level from which rails and cobwebs are cleared too.", impact = "Lower values clear more of a mineshaft sooner.")
     int railsLevel = 2;
-  }
-
-  private static boolean stance(PlayerRef player) {
-    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

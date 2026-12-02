@@ -10,7 +10,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -36,8 +35,6 @@ import java.util.Set;
  * the ground around it, and each globe grows the crops in the cascade's reach.
  */
 public final class GraveCompost extends PairAbility<GraveCompost.Config> {
-  private Subscription cascadeHook = Subscription.NONE;
-
   private static final DataKey<Byte> GLOBE = DataKey.adapt("tragoul-globe", DataCodecs.BYTE);
   private static final Set<Id> REMAINS = Set.of(Id.minecraft("rotten_flesh"), Id.minecraft("bone"));
   private static final int SCAN_BUDGET = 8192;
@@ -55,22 +52,6 @@ public final class GraveCompost extends PairAbility<GraveCompost.Config> {
   @Override
   public boolean paysOut() {
     return true;
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
-      BlockRef composter = HerbalismG4Parts.pressTarget(player);
-      if (composter != null && getActiveLevel(player) > 0) {
-        fire(player, null, composter.center(), false, composter);
-      }
-    });
-  }
-
-  @Override
-  public void unregister() {
-    cascadeHook.cancel();
-    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)

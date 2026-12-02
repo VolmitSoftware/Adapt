@@ -1,8 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -31,8 +28,6 @@ import art.arcane.adapt.platform.value.Rgb;
 
 /** Crafting leading Axes, first ability: an axe takes drops apart, and wooden things give back more planks. */
 public final class HewnSalvage extends PairAbility<HewnSalvage.Config> {
-  private Subscription hewKey = Subscription.NONE;
-
   public HewnSalvage(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
   }
@@ -47,30 +42,18 @@ public final class HewnSalvage extends PairAbility<HewnSalvage.Config> {
     return true;
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    hewKey = BindingRoute.on(this, CraftingDeclarations.BIND_HEWN_SALVAGE, (PlayerRef p) -> hew(p, false));
-  }
-
-  @Override
-  public void unregister() {
-    hewKey.cancel();
-    super.unregister();
-  }
-
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.OFF_HAND || !e.action().isRightClick()
-        || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_HEWN_SALVAGE)) {
+    if (e.hand() == Hand.OFF_HAND || !e.action().isRightClick()) {
       return;
     }
-    if (hew(e.player(), true)) {
+    if (hew(e.player())) {
       e.setCancelled(true);
     }
   }
 
-  private boolean hew(PlayerRef player, boolean gesture) {
-    if ((gesture && !player.isSneaking()) || !isAxe(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0) {
+  private boolean hew(PlayerRef player) {
+    if (!player.isSneaking() || !isAxe(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0) {
       return false;
     }
     ItemEntityRef drop = Salvage.lookedAt(player);

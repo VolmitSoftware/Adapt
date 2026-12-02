@@ -5,13 +5,11 @@ import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.declare.CueSource;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.declare.ItemComponent;
+import art.arcane.adapt.api.declare.ParticleDefinition;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.declare.SoundDefinition;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.input.Binding;
-import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.discovery.CalculatedFallKernel;
 import art.arcane.adapt.content.mutation.pairs.discovery.PulseLeapKernel;
@@ -22,9 +20,18 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
-/** What Discovery declares: its bindings, kernels, cues, sounds, palette and registered things. */
+/** What Discovery declares: its kernels, cues, sounds, palette and registered things. */
 public final class DiscoveryDeclarations {
   public static final Id SKILL = Id.adapt("discovery");
+
+  public static final ParticleDefinition INK_STROKE = new ParticleDefinition(Id.adapt("ink_stroke"), "ink_stroke",
+      ParticleDefinition.Motion.STREAK, 16, 0.32F, 0.32F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
+  public static final ParticleDefinition INK_DOT = new ParticleDefinition(Id.adapt("ink_dot"), "ink_dot",
+      ParticleDefinition.Motion.GLINT, 30, 0.06F, 0.04F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
+  public static final ParticleDefinition PAW_PRINT = new ParticleDefinition(Id.adapt("paw_print"), "paw_print",
+      ParticleDefinition.Motion.FLAT, 40, 0.2F, 0.2F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
+  public static final ParticleDefinition TALLY_MARK = new ParticleDefinition(Id.adapt("tally_mark"), "tally_mark",
+      ParticleDefinition.Motion.STREAK, 28, 0.22F, 0.22F, ParticleDefinition.Tint.NONE, true, Particles.WAX_ON);
 
   public static final Id CUE_UNITY = cue("unity");
   public static final Id CUE_WORLD_ARMOR = cue("world_armor");
@@ -76,22 +83,6 @@ public final class DiscoveryDeclarations {
   public static final Id KERNEL_PULSE_LEAP = Id.adapt("discovery/pulse_leap");
   public static final Id KERNEL_CALCULATED_FALL = Id.adapt("discovery/calculated_fall");
 
-  public static final Binding CARTOGRAPHER_PULSE = bind("cartographer_pulse", VanillaAction.USE,
-      Id.adapt("discovery/cartographer_pulse"), BindingOwners.pair("discovery", "agility", AbilitySlot.FIRST), BindingOwners.pair("discovery", "kinetics", AbilitySlot.FIRST),
-      BindingOwners.pair("discovery", "pickaxe", AbilitySlot.SECOND), BindingOwners.pair("discovery", "architect", AbilitySlot.FIRST), BindingOwners.pair("discovery", "ranged", AbilitySlot.SECOND),
-      BindingOwners.pair("discovery", "herbalism", AbilitySlot.THIRD));
-  public static final Binding SEEKERS_EYE = bind("seekers_eye", VanillaAction.ATTACK, BindingOwners.pair("discovery", "rift", AbilitySlot.FIRST));
-  public static final Binding BETTER_MENDING = bind("better_mending", VanillaAction.ATTACK,
-      Id.adapt("discovery/better_mending"), Id.adapt("discovery/upgrade/unity_prime"),
-      BindingOwners.pair("discovery", "seaborne", AbilitySlot.THIRD));
-  public static final Binding APPRAISE = bind("appraise", VanillaAction.USE,
-      Id.adapt("discovery/relic_appraiser"), Id.adapt("discovery/upgrade/explorers_luck"),
-      BindingOwners.pair("discovery", "crafting", AbilitySlot.THIRD), BindingOwners.pair("discovery", "chronos", AbilitySlot.SECOND));
-  public static final Binding FIRST_SIGHT_RETURN = bind("first_sight_return", VanillaAction.USE,
-      BindingOwners.pair("discovery", "chronos", AbilitySlot.FIRST));
-  public static final Binding STALLED_SPAWNER = bind("stalled_spawner", VanillaAction.USE,
-      BindingOwners.pair("discovery", "chronos", AbilitySlot.THIRD));
-
   /** The relic stamp: 1 once appraised. */
   public static final ItemComponent.Definition<Byte> APPRAISAL = ItemComponent.of(AdaptIds.Components.APPRAISAL, DataCodecs.BYTE);
 
@@ -113,10 +104,10 @@ public final class DiscoveryDeclarations {
     )));
     declarations.sound(new SoundDefinition(AdaptIds.Sounds.DISCOVERY_XP_SHIELD, Id.minecraft("item.totem.use")));
     declarations.component(APPRAISAL);
-    for (Binding binding : List.of(APPRAISE, CARTOGRAPHER_PULSE, SEEKERS_EYE, BETTER_MENDING, FIRST_SIGHT_RETURN,
-        STALLED_SPAWNER)) {
-      declarations.binding(binding);
-    }
+    declarations.particle(INK_DOT);
+    declarations.particle(INK_STROKE);
+    declarations.particle(PAW_PRINT);
+    declarations.particle(TALLY_MARK);
     declarations.motion(KERNEL_PULSE_LEAP, new PulseLeapKernel());
     declarations.motion(KERNEL_CALCULATED_FALL, new CalculatedFallKernel());
     for (Id data : List.of(CUE_UNITY, CUE_WORLD_ARMOR, CUE_XP_SHIELD, CUE_MEND_GLINT, CUE_BRUSHED_FIND, CUE_WAYPOINT,
@@ -142,13 +133,5 @@ public final class DiscoveryDeclarations {
 
   private static SkillPalette.Swap swap(ParticleSpec vanilla, ParticleSpec particle) {
     return new SkillPalette.Swap(vanilla.type(), particle.type(), (Rgb) null);
-  }
-
-  private static Binding bind(String name, VanillaAction action, Id... owners) {
-    Binding.Builder builder = Binding.builder(Id.adapt("discovery/" + name), action).category(SKILL);
-    for (Id owner : owners) {
-      builder.owner(owner);
-    }
-    return builder.build();
   }
 }

@@ -63,7 +63,7 @@ lore2 = "Sheets of paper per copy"
 
 [mutated.signature.crafting.ranged.first]
 name = "Masterwork Fletching"
-description = "Arrows you craft roll Masterwork, each stack of a shift click batch on its own. A Masterwork arrow flies faster, and at level 3 it pierces one more mob."
+description = "Arrows you craft roll Masterwork, each stack of a Bulk Artisan batch on its own. A Masterwork arrow flies faster, and at level 3 it pierces one more mob."
 lore1 = "Arrow speed"
 lore2 = "Extra pierce"
 
@@ -253,7 +253,8 @@ lore1 = "Share of the ritual's levels"
 
 [mutated.signature.crafting.golemancy.third]
 name = "Walking Workshop"
-description = "Sneak right-click one of your golems with an empty hand to open a station kept in its home chest, wherever it has walked, with no Portable Tables hunger. A crafting table at first, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3."
+description = "Open a station kept in one of your golems' home chest, wherever the golem has walked, with no Portable Tables hunger. A crafting table at first, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3."
+usage = "Sneak + right-click your golem with an empty hand"
 lore1 = "Workstation kinds it opens"
 
 [mutated.signature.crafting.rift.second]
@@ -279,12 +280,14 @@ lore2 = "Longest armor hold"
 
 [mutated.signature.crafting.nether.third]
 name = "Field Smelter"
-description = "With a blast furnace in your main hand, right-click lava or a magma block to smelt the raw ore you carry on the spot."
+description = "A blast furnace held over lava or a magma block smelts the raw ore you carry on the spot."
+usage = "Right-click lava or a magma block holding a blast furnace"
 lore1 = "Ore per use"
 
 [mutated.signature.crafting.swords.second]
 name = "Pocket Whetstone"
-description = "Sneak right-click with a sword while holding a grindstone in your off hand to run Whetstone Ritual without placing it, at part of its bonus."
+description = "A grindstone in your off hand runs Whetstone Ritual on your sword without placing it, at part of its bonus."
+usage = "Sneak + right-click with a sword, grindstone in your off hand"
 lore1 = "Ritual bonus"
 
 [mutated.signature.crafting.herbalism.third]
@@ -320,7 +323,8 @@ lore1 = "Uses per chisel"
 
 [mutated.signature.crafting.taming.third]
 name = "Pet Collar"
-description = "Craft a collar from leather and an iron nugget and put it on a pet. Sneak right-click with a collar to call collared pets to you from anywhere in the world."
+description = "Craft a collar from leather and an iron nugget and put it on a pet. A collar calls collared pets to you from anywhere in the world."
+usage = "Sneak + right-click with a collar"
 lore1 = "Most collared pets"
 
 [mutated.signature.crafting.stealth.first]

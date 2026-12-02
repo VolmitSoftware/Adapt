@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -14,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.value.Rgb;
  * near you, outlining the ones you cannot see for two seconds.
  */
 public final class GroundListener extends PairAbility<GroundListener.Config> {
+  private static final Id GLOWING = Id.minecraft("glowing");
   private static final Rgb HOSTILE_RED = new Rgb(220, 70, 60);
   public GroundListener(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_sensor"));
@@ -62,8 +63,7 @@ public final class GroundListener extends PairAbility<GroundListener.Config> {
         marked++;
       } else if (entity instanceof LivingRef living && Digging.hostile(living) && !player.hasLineOfSight(living)
           && !living.isGlowing()) {
-        living.setGlowing(true);
-        AdaptApi.scheduler().runEntity(living, () -> living.setGlowing(false), getConfig().glowTicks);
+        living.addEffect(EffectInstance.of(GLOWING, getConfig().glowTicks, 0).withParticles(false));
         marked++;
       }
     }

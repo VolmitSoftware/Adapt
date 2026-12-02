@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -8,13 +9,16 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class GolemancyCues {
     private static final Rgb FROST = Rgb.of(0xE6F7FF);
     private static final Rgb SHIELD = Rgb.of(0x7FD6FF);
+    private static final double RESTING = 1.0E-4D;
+    private static final Rgb CARE = Rgb.of(0xFF9FB8);
+    private static final Rgb GRIT = Rgb.of(0xC4B9A4);
 
     private GolemancyCues() {
     }
 
     public static void register(CueSet cues) {
         cues.cue("pin_snow", 3, GolemancyCues::pinSnow);
-        cues.cue("node_place", 1, GolemancyCues::nodePlace);
+        cues.cue("node_place", 6, GolemancyCues::nodePlace);
         cues.cue("animus_crack", 1, GolemancyCues::animusCrack);
         cues.cue("bell", 1, GolemancyCues::bell);
         cues.cue("bind", 60, GolemancyCues::bind);
@@ -23,8 +27,11 @@ public final class GolemancyCues {
         cues.cue("chop", 1, GolemancyCues::chop);
         cues.cue("colossus", 1, GolemancyCues::colossus);
         cues.cue("command", 3, GolemancyCues::command);
+        cues.cue("frost_shard", 20, GolemancyCues::frostShard);
         cues.cue("frost_shatter", 1, GolemancyCues::frostShatter);
+        cues.cue("guard_stance", 7, GolemancyCues::guardStance);
         cues.cue("heavy_crit", 1, GolemancyCues::heavyCrit);
+        cues.cue("kennel", 10, GolemancyCues::kennel);
         cues.cue("mend", 1, GolemancyCues::mend);
         cues.cue("page_fold", 8, GolemancyCues::pageFold);
         cues.cue("scrap", 1, GolemancyCues::scrap);
@@ -33,10 +40,13 @@ public final class GolemancyCues {
         cues.cue("sink", 12, GolemancyCues::sink);
         cues.cue("squash", 1, GolemancyCues::squash);
         cues.cue("stasis", 1, GolemancyCues::stasis);
+        cues.cue("thread", 12, GolemancyCues::thread);
         cues.cue("void_ripple", 1, GolemancyCues::voidRipple);
         cues.cue("wake", 1, GolemancyCues::wake);
         cues.cue("whet", 1, GolemancyCues::whet);
+        cues.cue("work", 1, GolemancyCues::work);
         GolemancyHitCues.register(cues);
+        GolemancyPairCues.register(cues);
     }
 
     /** The wreck cracks open: bone shards spit out with a soul's sigh. */
@@ -101,10 +111,82 @@ public final class GolemancyCues {
         }
     }
 
-    /** Ice splinters burst where the shard lands. */
-    private static void frostShatter(CueKit k) {
-        k.sphere(k.brush("adapt:bone_shard").tint(FROST), k.at(0, 0.5D, 0), 0.1D, 6, 0.15D, false);
-        k.sound("minecraft:block.glass.break", 0.4D, 1.6D);
+    /** Ice crumbs break off the shard in flight and fall away behind it, over a thin line of rime. */
+    private static void frostShard(CueKit k) {
+        if (k.motion().lengthSquared() < RESTING) {
+            return;
+        }
+        Vec3 back = k.motion().multiply(-0.15D);
+        int crumbs = k.count(1, k.envelope(3, 0));
+        for (int i = 0; i < crumbs; i++) {
+            k.point(splinter(k), k.anchor().add(k.gauss(0.05D), k.gauss(0.05D), k.gauss(0.05D)),
+                    back.add(k.gauss(0.02D), k.gauss(0.02D), k.gauss(0.02D)));
+        }
+        if (k.every(2)) {
+            k.point(k.dust(FROST, 0.5F), k.anchor(), Vec3.ZERO);
+        }
+    }
+
+    /**
+     * The shard bursts on what it hit: ice splinters rebound off the struck face, chips of ice drop from it, and on a
+     * block a patch of rime spreads over the face.
+     */
+    static void frostShatter(CueKit k) {
+        Vec3 flight = k.vector("direction", Vec3.ZERO);
+        Vec3 normal = k.vector("normal", struckFace(flight));
+        Vec3 rebound = flight.lengthSquared() < 1.0E-6D ? normal
+                : flight.normalize().subtract(normal.multiply(2.0D * flight.normalize().dot(normal))).add(normal);
+        Vec3 point = k.anchor().add(normal.multiply(0.08D));
+        k.cone(splinter(k), point, rebound, 50.0D, 9, 0.12D, 0.32D);
+        k.cone(k.block(Id.minecraft("packed_ice")), point, normal, 70.0D, 5, 0.04D, 0.14D);
+        if (k.args().vector("normal", null) != null) {
+            k.disc(k.dust(FROST, 0.7F), k.anchor().add(normal.multiply(0.04D)), normal, 0.35D, 8, 0.02D, 0.0D);
+        }
+        k.sound("minecraft:block.glass.break", 0.4D, 1.7D);
+        k.sound("minecraft:block.powder_snow.break", 0.5D, 1.3D);
+    }
+
+    /** A guess at the face a shot flying along {@code flight} struck, for a hit that names none: the axis it mostly flew against. */
+    private static Vec3 struckFace(Vec3 flight) {
+        double x = Math.abs(flight.x());
+        double y = Math.abs(flight.y());
+        double z = Math.abs(flight.z());
+        if (x < 1.0E-6D && y < 1.0E-6D && z < 1.0E-6D) {
+            return Vec3.UP;
+        }
+        if (y >= x && y >= z) {
+            return new Vec3(0.0D, -Math.signum(flight.y()), 0.0D);
+        }
+        return x >= z ? new Vec3(-Math.signum(flight.x()), 0.0D, 0.0D) : new Vec3(0.0D, 0.0D, -Math.signum(flight.z()));
+    }
+
+    private static CueKit.Brush splinter(CueKit k) {
+        return k.brush("adapt:frost_splinter", "minecraft:snowflake");
+    }
+
+    /**
+     * The guardian plants its feet: dust jumps from under them and a wall of ward plates unfolds toward the threat, from
+     * the middle out, rising to its trunk, standing there and shrinking away.
+     */
+    private static void guardStance(CueKit k) {
+        double yaw = Math.toRadians(k.number("yaw", 0.0D));
+        double height = k.number("height", 1.0D);
+        if (k.at(0)) {
+            k.ring(k.brush("adapt:dustwave").tint(GRIT), k.at(0, 0.05D, 0), 0.45D, 6, 0.0D, 0.0D);
+            k.sound("minecraft:entity.iron_golem.step", 0.6D, 0.7D);
+            k.sound("minecraft:item.shield.block", 0.4D, 0.8D);
+        }
+        if (k.age() % 2 != 0) {
+            return;
+        }
+        int step = k.age() / 2;
+        CueKit.Brush plate = k.brush("adapt:ward_plate", "minecraft:enchant").tint(SHIELD);
+        double radius = 0.45D + 0.2D * height;
+        for (int side = step == 0 ? 1 : -1; side <= 1; side += 2) {
+            double angle = yaw + side * step * Math.toRadians(100.0D / 6.0D);
+            Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+            k.point(plate, k.at(0, 0.2D * height, 0).add(spoke.multiply(radius)), new Vec3(0.0D, 0.035D * height, 0.0D));
+        }
     }
 
     /** An impact ring sets on the big target with a heavy crit. */
@@ -193,9 +275,51 @@ public final class GolemancyCues {
         }
     }
 
-    /** The node's rune ring locks into the block with a short chime. */
-    private static void nodePlace(CueKit k) {
-        k.ring(k.brush("adapt:rune_glyph"), k.anchor(), 0.4D, 6, 0.0D, 0.0D);
-        k.sound("minecraft:block.amethyst_block.place", 0.6D, 1.4D);
+    /** A rune ring lying on the clicked face closes onto the node, then the node locks with a pop of sparks. */
+    static void nodePlace(CueKit k) {
+        Vec3 normal = k.vector("normal", Vec3.UP);
+        Vec3 face = k.anchor().subtract(normal.multiply(0.06D));
+        if (k.at(0)) {
+            k.disc(k.brush("adapt:rune_glyph"), face, normal, 0.62D, 8, -0.035D, 0.0D);
+            k.sound("minecraft:block.amethyst_block.place", 0.6D, 1.4D);
+        }
+        if (k.at(5)) {
+            k.disc(k.brush("adapt:gear_spark", "minecraft:crit"), face, normal, 0.12D, 5, 0.05D, 0.03D);
+            k.sound("minecraft:block.chain.place", 0.4D, 1.8D);
+        }
+    }
+
+    /** A halo settles from over the animal's head onto its back as the kennel tends it. */
+    private static void kennel(CueKit k) {
+        if (k.every(4)) {
+            double step = k.age() / 4.0D;
+            k.ring(k.brush("adapt:ore_glint", "minecraft:wax_off").tint(CARE), k.at(0, 0.25D - 0.22D * step, 0), 0.42D - 0.05D * step,
+                    6 - (int) step, 0.0D, 0.0D);
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.amethyst_block.chime", 0.35D, 1.6D);
+        }
+    }
+
+    /** What the golem gathered runs to its owner in a lifted strand and closes on the chest. */
+    private static void thread(CueKit k) {
+        CueKit.Brush bead = k.brush(k.id("particle", Id.adapt("xp_glint")), Id.minecraft("wax_off"));
+        Vec3 from = k.entity("from");
+        if (from != null) {
+            GolemancyPairCues.strand(k, bead, bead, from.add(0.0D, 0.6D, 0.0D), k.anchor(), 9, 0.35D);
+        }
+        if (k.at(from == null ? 0 : 9)) {
+            k.ring(bead, k.anchor(), 0.3D, 5, 0.0D, 0.0D);
+            k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.4D);
+        }
+    }
+
+    /** The tool lands: a glint at the strike and chips thrown back from it toward the golem. */
+    private static void work(CueKit k) {
+        Vec3 reach = CueKit.flat(k.vector("direction", Vec3.ZERO));
+        Vec3 back = reach.lengthSquared() < 1.0E-6D ? Vec3.UP : reach.normalize().multiply(-1.0D).add(0.0D, 0.6D, 0.0D);
+        Vec3 strike = k.at(0, 0.3D, 0);
+        k.point(k.brush("adapt:ore_glint", "minecraft:wax_off").tint(GRIT), strike, Vec3.ZERO);
+        k.cone(k.brush("adapt:rock_chip", "minecraft:white_ash").tint(GRIT), strike, back, 28.0D, 5, 0.1D, 0.22D);
     }
 }

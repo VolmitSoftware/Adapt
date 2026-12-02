@@ -42,6 +42,11 @@ public final class CueRuntime {
         BESPOKE.put(Objects.requireNonNull(cue, "cue"), Objects.requireNonNull(renderer, "renderer"));
     }
 
+    /** Whether a Java renderer is registered for {@code cue}. */
+    public static boolean coded(Id cue) {
+        return BESPOKE.containsKey(cue);
+    }
+
     /** Forgets loaded definitions, so the next cue reads them again. */
     public static void reload() {
         DEFINED.clear();
@@ -87,8 +92,10 @@ public final class CueRuntime {
             ACTIVE.clear();
             ANCHORED.clear();
             FIELDS.clear();
+            LoopSounds.clear();
             return;
         }
+        LoopSounds.tick();
         if (++anchorScan >= ANCHOR_SCAN_TICKS) {
             anchorScan = 0;
             anchors();

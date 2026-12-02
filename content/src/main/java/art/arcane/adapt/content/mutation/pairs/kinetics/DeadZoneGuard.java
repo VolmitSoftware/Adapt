@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.viewer.LayerPort;
@@ -62,6 +63,7 @@ public final class DeadZoneGuard extends PairAbility<DeadZoneGuard.Config> {
         return;
       }
       lastShove.put(p.uuid(), now);
+      HudStatus.cooldown(p, this, getConfig().shoveCooldownMillis);
       int held = stacks.merge(p.uuid(), 1, (Integer a, Integer b) -> Math.min(byLevel(getConfig().maxStacksByLevel, getActiveLevel(p)), a + b));
       if (LayerPort.current().available()) {
         LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_WARD_PLATES).value(held));

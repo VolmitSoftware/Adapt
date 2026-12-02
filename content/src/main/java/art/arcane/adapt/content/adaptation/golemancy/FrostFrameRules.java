@@ -54,6 +54,20 @@ final class FrostFrameRules {
     return direction.normalize().multiply(SNOWBALL_SPEED);
   }
 
+  /**
+   * The face of the block at {@code x}, {@code y}, {@code z} that a shot touched at {@code contact}: the axis along
+   * which the contact lies farthest from the block's middle.
+   */
+  static Vec3 struckFace(Vec3 contact, int x, int y, int z) {
+    double dx = contact.x() - (x + 0.5D);
+    double dy = contact.y() - (y + 0.5D);
+    double dz = contact.z() - (z + 0.5D);
+    if (Math.abs(dy) >= Math.abs(dx) && Math.abs(dy) >= Math.abs(dz)) {
+      return new Vec3(0D, dy < 0D ? -1D : 1D, 0D);
+    }
+    return Math.abs(dx) >= Math.abs(dz) ? new Vec3(dx < 0D ? -1D : 1D, 0D, 0D) : new Vec3(0D, 0D, dz < 0D ? -1D : 1D);
+  }
+
   static boolean extraShot(int level, int bonusLevel, double chance, double roll) {
     return GolemancyRules.unlocked(level, bonusLevel) && roll < chance;
   }

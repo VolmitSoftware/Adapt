@@ -35,14 +35,12 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BreakWavePort;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -65,7 +63,6 @@ import java.util.List;
 public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   public static final Id ID = Id.adapt("axe/chop");
 
-  private Subscription keys = Subscription.NONE;
 
   public AxeChop() {
     super(ID);
@@ -95,21 +92,8 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    keys = BindingRoute.on(this, AxesDeclarations.Bindings.CHOP, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    keys.cancel();
-    keys = Subscription.NONE;
-    super.unregister();
-  }
-
-  @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.WORK),
-        AxePreferences.SNEAK);
+    return List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.WORK);
   }
 
   @Override
@@ -135,26 +119,16 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     }
 
     PlayerRef p = e.player();
-    if (!BindingRoute.vanilla(p, AxesDeclarations.Bindings.CHOP)) {
-      return;
-    }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
-    if (BindingRoute.inputOn(this, p, AxePreferences.SNEAK) && !p.isSneaking()) {
+    if (preference(p, AxePreferences.SNEAK) == CommonPreferences.Toggle.ON && !p.isSneaking()) {
       return;
     }
 
     BlockRef target = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
     if (chops(p, target)) {
       e.setCancelled(true);
-      fell(p, target);
-    }
-  }
-
-  private void pressed(PlayerRef p) {
-    BlockRef target = p.targetBlock(5);
-    if (chops(p, target)) {
       fell(p, target);
     }
   }

@@ -83,6 +83,7 @@ class TeleportUsageXpTest {
     when(player.isOnline()).thenReturn(online);
     Loc location = new Loc(world, 0D, 70D, 0D);
     when(player.location()).thenAnswer(invocation -> location);
+    when(player.eyeLocation()).thenAnswer(invocation -> location.add(0D, 1.62D, 0D));
     return player;
   }
 

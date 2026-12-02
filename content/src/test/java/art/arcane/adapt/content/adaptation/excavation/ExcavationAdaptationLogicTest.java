@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Predicate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,6 +168,22 @@ class ExcavationAdaptationLogicTest {
     assertThat(ExcavationSpelunker.markerColor(Id.minecraft("redstone_ore")))
         .isEqualTo(new Rgb(255, 60, 60));
     assertThat(ExcavationSpelunker.markerColor(Id.minecraft("coal_ore"))).isEqualTo(new Rgb(255, 255, 255));
+  }
+
+  @Test
+  void spelunkerKeyScanFindsEveryAllowedOreAndAnOffhandOreNarrowsIt() {
+    Predicate<Id> every = ExcavationSpelunker.matcher(null, ExcavationPreferences.Ores.ALL);
+    assertThat(every.test(Id.minecraft("deepslate_diamond_ore"))).isTrue();
+    assertThat(every.test(Id.minecraft("ancient_debris"))).isTrue();
+    assertThat(every.test(Id.minecraft("stone"))).isFalse();
+
+    Predicate<Id> gold = ExcavationSpelunker.matcher(null, ExcavationPreferences.Ores.GOLD);
+    assertThat(gold.test(Id.minecraft("nether_gold_ore"))).isTrue();
+    assertThat(gold.test(Id.minecraft("iron_ore"))).isFalse();
+
+    Predicate<Id> held = ExcavationSpelunker.matcher(Id.minecraft("iron_ore"), ExcavationPreferences.Ores.ALL);
+    assertThat(held.test(Id.minecraft("iron_ore"))).isTrue();
+    assertThat(held.test(Id.minecraft("gold_ore"))).isFalse();
   }
 
   @Test

@@ -25,12 +25,14 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltHit;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
@@ -63,6 +65,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -251,15 +254,22 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     }
     BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
         .gravity(SHARD_GRAVITY)
-        .trail(Particles.SNOWFLAKE.type())
         .lifetimeTicks(SHARD_LIFETIME_TICKS)
         .onHit((BoltHit hit) -> shardHit(golem, hit, level, aimed, extra))
         .build();
-    return bolts.adopt(snowball, spec).isPresent();
+    Optional<Bolt> bolt = bolts.adopt(snowball, spec);
+    bolt.ifPresent((Bolt adopted) -> Fx.attach(this, adopted.entity(), FxCue.of(GolemancyDeclarations.CUE_FROST_SHARD),
+        FxKind.AESTHETIC, null));
+    return bolt.isPresent();
   }
 
   private void shardHit(MobRef golem, BoltHit hit, int level, UUID aimed, boolean extra) {
-    Fx.cue(this, hit.at(), FxCue.of(GolemancyDeclarations.CUE_FROST_SHATTER), FxPriority.AMBIENT, FxKind.AESTHETIC, null,
+    FxArgs.Builder shatter = FxArgs.builder().vector("direction", hit.velocity());
+    BlockRef struck = hit.block();
+    if (struck != null) {
+      shatter.vector("normal", FrostFrameRules.struckFace(hit.at().position(), struck.x(), struck.y(), struck.z()));
+    }
+    Fx.cue(this, hit.at(), new FxCue(GolemancyDeclarations.CUE_FROST_SHATTER, shatter.build()), FxPriority.AMBIENT, FxKind.AESTHETIC, null,
         (FxEmitter emitter) -> emitter.burst(Particles.SNOWFLAKE, 8, 0.2D));
     if (!(hit.entity() instanceof LivingRef victim) || !FrostFrameRules.affects(aimed, victim.uuid(), victim.has(EntityTrait.ENEMY))) {
       return;

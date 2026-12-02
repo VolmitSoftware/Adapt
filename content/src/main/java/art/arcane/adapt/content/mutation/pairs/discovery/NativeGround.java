@@ -4,7 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -32,7 +31,6 @@ import java.util.Map;
  * your compass at the nearest biome where that plant grows wild. The search reads the loaded land around you.
  */
 public final class NativeGround extends PairAbility<NativeGround.Config> {
-  private Subscription pulseHook = Subscription.NONE;
 
   private static final Map<String, List<String>> HOMES = Map.ofEntries(
       Map.entry("oak_sapling", List.of("forest", "plains")), Map.entry("birch_sapling", List.of("birch")),
@@ -72,11 +70,6 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
     if (homes != null && pulse != null && pulse.getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, new Homes(homes));
     }
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -164,7 +157,6 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
 
   @Override
   public void unregister() {
-    pulseHook.cancel();
     MarkViews.clearChannel(getId().toString());
     super.unregister();
   }

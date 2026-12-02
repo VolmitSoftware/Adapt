@@ -28,7 +28,6 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.integration.TreeFelling;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -41,7 +40,6 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ScreenPort;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -69,7 +67,6 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
   private static final int POUR_TICKS = 10;
   private final Map<UUID, IrisFellerRunHooks> activeRuns = playerState();
   private final Cooldowns activationCooldown = cooldowns();
-  private Subscription keys = Subscription.NONE;
 
   public AxeIrisFeller() {
     super(ID);
@@ -88,21 +85,9 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
     };
   }
 
-  @Override
-  protected void onRuntimeActivated() {
-    keys = BindingRoute.on(this, AxesDeclarations.Bindings.VEINMINE, this::stopRun);
-  }
-
-  @Override
-  public void unregister() {
-    keys.cancel();
-    keys = Subscription.NONE;
-    super.unregister();
-  }
-
   @Handle
   public void on(PlayerToggleSneakEvent event) {
-    if (event.isSneaking() && BindingRoute.vanilla(event.player(), AxesDeclarations.Bindings.VEINMINE)) {
+    if (event.isSneaking()) {
       stopRun(event.player());
     }
   }
@@ -220,7 +205,7 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
 
   private boolean meetsTrigger(PlayerRef player) {
     ItemRef tool = player.inventory().mainHand();
-    return (BindingRoute.vanilla(player, AxesDeclarations.Bindings.VEINMINE) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.VEINMINE))
+    return player.isSneaking()
         && ItemKinds.isAxe(tool);
   }
 

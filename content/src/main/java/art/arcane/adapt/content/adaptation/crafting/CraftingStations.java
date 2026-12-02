@@ -51,11 +51,7 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.List;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
-import org.jetbrains.annotations.Nullable;
-
 
 public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> {
   public static final Id ID = Id.adapt("crafting/stations");
@@ -68,7 +64,6 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> LOOM = CommonPreferences.toggle("loom", Text.key("adapt.crafting.preferences.craftingstations.loom"), CommonPreferences.Toggle.ON);
 
   private final Cooldowns blockedCue = cooldowns();
-  private Subscription stationKey = Subscription.NONE;
   private final PortableStations stations = new PortableStations(this);
   private final PortableStations.Feedback feedback = new PortableStations.Feedback() {
     @Override
@@ -99,11 +94,9 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     registerMilestone(stations5k.key(), "crafting.stations.portable-opens", 5000, 1000);
   }
 
-
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK, WORKBENCH, GRINDSTONE, ANVIL, STONECUTTER, CARTOGRAPHY, LOOM),
-        SNEAK);
+    return List.of(CommonPreferences.ENABLED, SNEAK, WORKBENCH, GRINDSTONE, ANVIL, STONECUTTER, CARTOGRAPHY, LOOM);
   }
 
   @Override
@@ -115,30 +108,18 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     }
   }
 
-
-  @Override
-  protected void onRuntimeActivated() {
-    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> open(p, false, null));
-  }
-
-  @Override
-  public void unregister() {
-    stationKey.cancel();
-    super.unregister();
-  }
-
   @Handle
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_PORTABLE_STATION)) {
+    if (e.hand() != Hand.MAIN_HAND) {
       return;
     }
-    if (open(e.player(), true, e.action())) {
+    if (open(e.player(), e.action())) {
       e.setCancelled(true);
     }
   }
 
   /** Opens the held station; true when the click is refused because the station item is cooling down. */
-  private boolean open(PlayerRef p, boolean gesture, @Nullable InteractAction action) {
+  private boolean open(PlayerRef p, InteractAction action) {
     if (!hasActiveAdaptation(p)) {
       return false;
     }
@@ -146,7 +127,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     ItemRef hand = p.inventory().mainHand();
     CraftingStation station = PortableStations.station(hand.type());
 
-    if (station == null || gesture && BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()
+    if (station == null || preferenceEnabled(p, SNEAK) && !p.isSneaking()
         || station != null && !preferenceEnabled(p, switch (station) {
           case WORKBENCH -> WORKBENCH;
           case GRINDSTONE -> GRINDSTONE;
@@ -166,7 +147,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
       return true;
     }
 
-    if (action != null && action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) {
+    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) {
       return false;
     }
 
@@ -202,7 +183,6 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
         })
         .start();
   }
-
 
   @ConfigDescription("Use crafting tables, anvils, and other stations in the palm of your hand.")
   protected static class Config extends AdaptationConfig {

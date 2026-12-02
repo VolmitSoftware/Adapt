@@ -1,8 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -29,18 +27,10 @@ final class HerbalismG4Parts {
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY
         || composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking()
-        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0
-        || !BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
       return null;
     }
     return composter;
-  }
-
-  /** The composter a press of the Compost Cascade binding runs a cascade on, or null. */
-  static @Nullable BlockRef pressTarget(PlayerRef player) {
-    BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
-    return composter == null || player.hasCooldown(COMPOSTER)
-        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0 ? null : composter;
   }
 
   /** The composter's fill level, from 0 to {@link #FULL_COMPOSTER}; -1 when it is not a composter. */

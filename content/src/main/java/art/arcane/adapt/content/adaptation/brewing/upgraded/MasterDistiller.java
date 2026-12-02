@@ -108,9 +108,9 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
         || bandolier.level(player) <= 0) {
       return;
     }
-    e.setCancelled(true);
     boolean back = player.isSneaking();
     if (BindingRoute.following(player, back ? BrewingDeclarations.BIND_BANDOLIER_BACK : BrewingDeclarations.BIND_BANDOLIER_PICK)) {
+      e.setCancelled(true);
       pick(player, back ? -1 : 1);
     }
   }

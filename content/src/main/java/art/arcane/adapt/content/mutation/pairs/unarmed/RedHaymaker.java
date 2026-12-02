@@ -79,16 +79,16 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     }
     double bonus = hearts * byLevel(getConfig().damagePerHeartByLevel, use.level());
     AbilityDamage.deal(victim, bonus, player);
-    int ticks = Math.max(1, getConfig().bleedTicks);
-    double perTick = bonus / ticks;
-    UnarmedFx.layer(victim, DRIP, 1, null, ticks * 20, null);
-    UnarmedFx.effect(victim, AdaptIds.Effects.BLEED, ticks * 20, 0);
-    for (int tick = 1; tick <= ticks; tick++) {
+    int seconds = Math.max(1, getConfig().bleedSeconds);
+    double perSecond = bonus / seconds;
+    UnarmedFx.layer(victim, DRIP, 1, null, seconds * 20, null);
+    UnarmedFx.effect(victim, AdaptIds.Effects.BLEED, seconds * 20, 0);
+    for (int second = 1; second <= seconds; second++) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {
-          AbilityDamage.deal(victim, perTick, player);
+          AbilityDamage.deal(victim, perSecond, player);
         }
-      }, tick * 20L);
+      }, second * 20L);
     }
     Loc fist = player.location().add(0D, 1.2D, 0D);
     Loc hit = victim.location().add(0D, 1D, 0D);
@@ -96,7 +96,7 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
             .number("dy", fist.y() - hit.y()).number("dz", fist.z() - hit.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
         .particle(Particles.DAMAGE_INDICATOR, 8, 0.2D, 0.3D, 0.2D, 0.1D, 0D));
-    return Outcome.lasting(victim, ticks * 20);
+    return Outcome.lasting(victim, seconds * 20);
   }
 
   @ConfigDescription("Unbroken Combo's finisher spends your stored blood for damage, and the target bleeds as much again.")
@@ -106,6 +106,6 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     @ConfigDoc(value = "Most hearts one finisher spends at levels 1, 2 and 3.", impact = "Higher values spend more blood at once.")
     double[] heartsByLevel = {6D, 8D, 10D};
     @ConfigDoc(value = "Seconds the bleed lasts; the same damage again is split over them.", impact = "Higher values spread the bleed thinner.")
-    int bleedTicks = 4;
+    int bleedSeconds = 4;
   }
 }

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -54,12 +55,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.world.BlockScan;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 
 public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Config> {
@@ -79,7 +82,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
       "deepslate_coal_ore", "nether_gold_ore", "nether_quartz_ore", "ancient_debris");
   private final Cooldowns cooldowns = cooldowns();
   private Subscription scanKey = Subscription.NONE;
-  private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
+  private final Map<UUID, ActiveScan> activeScans = new ConcurrentHashMap<>();
   private final ExcavationOreMarkers markers = new ExcavationOreMarkers(this, this::isPlayerEnabled);
 
   public ExcavationSpelunker() {
@@ -118,25 +121,29 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + Text.key("adapt.excavation.spelunker.lore1").resolve());
     v.addLore(TextFormat.YELLOW + Text.key("adapt.excavation.spelunker.range").withMarkup("range", String.valueOf(getScanRadius(level))).resolve());
     v.addLore(TextFormat.YELLOW + Text.key("adapt.excavation.spelunker.lore3").resolve());
   }
 
   @Override
   protected void onRuntimeActivated() {
-    scanKey = BindingRoute.on(this, ExcavationDeclarations.SPELUNKER, this::scan);
+    scanKey = BindingRoute.on(this, ExcavationDeclarations.SPELUNKER, (PlayerRef p) -> scan(p, true));
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerToggleSneakEvent e) {
     if (e.isSneaking() && BindingRoute.vanilla(e.player(), ExcavationDeclarations.SPELUNKER)) {
-      scan(e.player());
+      scan(e.player(), false);
     }
   }
 
-  private void scan(PlayerRef p) {
-    if (!hasGlowberries(p) || !hasOreInOffhand(p)) {
+  /**
+   * Starts a scan. The sneak gesture needs berries in the main hand and the ore to look for in the off hand. A press
+   * of the ability's own key needs a berry anywhere in the inventory and looks for the off-hand ore, or with none
+   * there, every ore the player's preference allows.
+   */
+  private void scan(PlayerRef p, boolean keyed) {
+    if (!hasGlowberries(p, keyed) || (!keyed && !hasOreInOffhand(p))) {
       return;
     }
 
@@ -161,21 +168,26 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
 
     int radius = Math.max(1, (int) Math.floor(getScanRadius(level) * preference(p, RANGE).multiplier()));
     Loc origin = p.location();
-    Id targetOre = p.inventory().offHand().type();
-    if (!preference(p, ORES).allows(targetOre)) {
+    ExcavationPreferences.Ores allowed = preference(p, ORES);
+    Id targetOre = hasOreInOffhand(p) ? p.inventory().offHand().type() : null;
+    if (targetOre != null && !allowed.allows(targetOre)) {
       return;
     }
-    startScan(p, origin, targetOre, radius);
+    startScan(p, origin, targetOre, allowed, radius, keyed);
     cooldowns.mark(p.uuid(), cooldownMillis);
   }
 
-  private boolean hasGlowberries(PlayerRef player) {
-    return player.inventory().mainHand().type().equals(GLOW_BERRIES);
+  private boolean hasGlowberries(PlayerRef player, boolean anywhere) {
+    return anywhere ? player.inventory().contains(GLOW_BERRIES, 1)
+        : player.inventory().mainHand().type().equals(GLOW_BERRIES);
   }
 
-  private boolean consumeGlowberry(PlayerRef player) {
+  private boolean consumeGlowberry(PlayerRef player, boolean anywhere) {
     ItemRef berries = player.inventory().mainHand();
     return payItemCost(player, "glowberry", AdaptApi.platform().host().items().create(GLOW_BERRIES), 1, () -> {
+      if (anywhere && !berries.type().equals(GLOW_BERRIES)) {
+        return player.inventory().removeItem(GLOW_BERRIES, 1) == 1;
+      }
       berries.setAmount(berries.amount() - 1);
       player.inventory().setMainHand(berries);
       return true;
@@ -187,26 +199,35 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     return offhandType.isMinecraft() && ORE_TYPES.contains(offhandType.path());
   }
 
-  private void startScan(PlayerRef p, Loc origin, Id targetOre, int radius) {
-    FxArgs sonar = FxArgs.builder().number("radius", radius)
-        .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK)
-        .color("color", preference(p, COLOR).color(markerColor(targetOre))).build();
-    ExcavationFidelity.cue(this, origin, "sonar", sonar, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
-        (FxEmitter ignored) -> {
-          if (!Declarations.registered()) {
-            timeline(origin, FxKind.AESTHETIC, p)
-                .duration(5)
-                .priority(FxPriority.GAMEPLAY)
-                .cullRadius(24)
-                .frame((fx, tick, progress) -> {
-                  fx.ring(Particles.END_ROD, 0.5D + (2.0D * progress), 16, 1.0D);
-                  if (tick == 0) {
-                    fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.6f, 1.0f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f);
-                  }
-                })
-                .start();
-          }
-        });
+  private void startScan(PlayerRef p, Loc origin, @Nullable Id targetOre, ExcavationPreferences.Ores allowed, int radius,
+                         boolean keyed) {
+    FxArgs.Builder sonar = FxArgs.builder().number("radius", radius)
+        .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK);
+    ExcavationPreferences.Palette palette = preference(p, COLOR);
+    if (targetOre != null) {
+      sonar.color("color", palette.color(markerColor(targetOre)));
+    } else if (palette != ExcavationPreferences.Palette.DEFAULT) {
+      sonar.color("color", palette.color(new Rgb(255, 255, 255)));
+    }
+    FxArgs shell = sonar.build();
+    if (Declarations.registered()) {
+      ExcavationFidelity.cue(this, origin, "sonar", FxArgs.builder().flag("charge", true).build(), FxPriority.GAMEPLAY,
+          FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+          });
+    } else {
+      ExcavationFidelity.cue(this, origin, "sonar", shell, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+          (FxEmitter ignored) -> timeline(origin, FxKind.AESTHETIC, p)
+              .duration(5)
+              .priority(FxPriority.GAMEPLAY)
+              .cullRadius(24)
+              .frame((fx, tick, progress) -> {
+                fx.ring(Particles.END_ROD, 0.5D + (2.0D * progress), 16, 1.0D);
+                if (tick == 0) {
+                  fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.6f, 1.0f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f);
+                }
+              })
+              .start());
+    }
 
     int limit = Math.min(MAX_HIGHLIGHTS_PER_ACTIVATION, Math.max(1, getConfig().maxHighlights));
     int checks = Math.min(MAX_BLOCK_CHECKS_PER_ACTIVATION, Math.max(1, getConfig().maxBlockChecks));
@@ -215,49 +236,92 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
         .denseRadius(getConfig().denseScanRadius)
         .maxSamples(checks)
         .maxResults(limit)
-        .matching((Id type) -> type.equals(targetOre))
-        .onComplete((BlockScan.Result result) -> completeScan(p, targetOre, result))
+        .matching(matcher(targetOre, allowed))
+        .onComplete((BlockScan.Result result) -> completeScan(p, result))
         .build();
     UUID scanId = request.submit(this, p.uuid());
-    activeScans.put(p.uuid(), scanId);
+    activeScans.put(p.uuid(), new ActiveScan(scanId, targetOre, keyed, origin, shell));
   }
 
-  private void completeScan(PlayerRef p, Id targetOre, BlockScan.Result result) {
+  /** The ore a scan looks for: {@code targetOre} alone, or with none, every ore {@code allowed} lets through. */
+  static Predicate<Id> matcher(@Nullable Id targetOre, ExcavationPreferences.Ores allowed) {
+    if (targetOre != null) {
+      return (Id type) -> type.equals(targetOre);
+    }
+    return (Id type) -> type.isMinecraft() && ORE_TYPES.contains(type.path()) && allowed.allows(type);
+  }
+
+  private void completeScan(PlayerRef p, BlockScan.Result result) {
     UUID playerId = p.uuid();
-    if (!result.scan().equals(activeScans.get(playerId))) {
+    ActiveScan pending = activeScans.get(playerId);
+    if (pending == null || !result.scan().equals(pending.id())) {
       return;
     }
 
     boolean scheduled = AdaptApi.scheduler().runEntity(p, () -> {
-      if (!activeScans.remove(playerId, result.scan()) || !p.isOnline()) {
+      if (!activeScans.remove(playerId, pending) || !p.isOnline()) {
         return;
       }
 
       List<BlockScan.Match> matches = result.matches();
       if (matches.isEmpty()) {
+        release(p, pending);
         showScanFailure(p);
         return;
       }
-      if (!hasGlowberries(p) || !p.inventory().offHand().type().equals(targetOre)) {
+      if (!hasGlowberries(p, pending.keyed())
+          || (!pending.keyed() && !p.inventory().offHand().type().equals(pending.targetOre()))) {
         showScanFailure(p);
         return;
       }
 
-      if (!consumeGlowberry(p)) {
+      if (!consumeGlowberry(p, pending.keyed())) {
         return;
       }
 
-      ExcavationOreMarkers.Style style = new ExcavationOreMarkers.Style(
-          preference(p, COLOR).color(markerColor(targetOre)),
-          (float) Math.max(0.5D, Math.min(2D, getConfig().displayViewRange)), getMarkerDurationTicks(), true);
+      ExcavationPreferences.Palette palette = preference(p, COLOR);
+      float viewRange = (float) Math.max(0.5D, Math.min(2D, getConfig().displayViewRange));
+      int duration = getMarkerDurationTicks();
+      boolean pings = ExcavationFidelity.marks(p);
+      release(p, pending);
       for (BlockScan.Match match : matches) {
         addStat(p, "excavation.spelunker.ores-revealed", 1);
-        markers.show(p, result.world(), match, style,
-            ExcavationMotion.shellDelay(Math.sqrt(match.distanceSquared()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK));
+        double distance = Math.sqrt(match.distanceSquared());
+        int delay = ExcavationMotion.shellDelay(distance, ExcavationFidelity.SONAR_BLOCKS_PER_TICK);
+        markers.show(p, result.world(), match, new ExcavationOreMarkers.Style(
+            palette.color(markerColor(match.block())), viewRange, duration, true), delay);
+        if (pings) {
+          ping(p, new Loc(result.world(), match.x() + 0.5D, match.y() + 0.5D, match.z() + 0.5D), distance, delay);
+        }
       }
     });
     if (!scheduled) {
-      activeScans.remove(playerId, result.scan());
+      activeScans.remove(playerId, pending);
+    }
+  }
+
+  /**
+   * Sends the shell out from where the scan began. It waits for the scan's answer so that each ore lights as the
+   * shell reaches it; the press itself only clicks.
+   */
+  private void release(PlayerRef p, ActiveScan scan) {
+    if (Declarations.registered()) {
+      ExcavationFidelity.cue(this, scan.origin(), "sonar", scan.shell(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+          (FxEmitter ignored) -> {
+          });
+    }
+  }
+
+  /** One soft chime at an ore as the shell lights it, lower the farther out it is. */
+  private void ping(PlayerRef p, Loc ore, double distance, int delay) {
+    float pitch = (float) Math.max(0.8D, 1.6D - distance * 0.025D);
+    Runnable chime = () -> {
+      if (p.isOnline()) {
+        Fx.sound(this, p, ore, ExcavationDeclarations.PING_SOUND, 0.45f, pitch, FxKind.AESTHETIC);
+      }
+    };
+    if (delay <= 0 || !AdaptApi.scheduler().runEntity(p, chime, delay)) {
+      chime.run();
     }
   }
 
@@ -325,7 +389,10 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     return (int) Math.min(MAX_SCAN_RADIUS, Math.max(1L, configuredRadius));
   }
 
-  @ConfigDescription("See ores through the ground using Glowberries in your main hand.")
+  private record ActiveScan(UUID id, @Nullable Id targetOre, boolean keyed, Loc origin, FxArgs shell) {
+  }
+
+  @ConfigDescription("See ores through the ground at the cost of a Glowberry.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Cooldown for the Excavation Spelunker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double cooldown = 6.0;

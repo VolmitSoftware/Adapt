@@ -341,7 +341,8 @@ lore2 = "Most damage taken away"
 
 [mutated.signature.blocking.unarmed.first]
 name = "Catch and Throw"
-description = "A Perfect Guard parry against a melee attacker grabs it with your free hand, as Grapple does. Punch or release sneak to throw it along your look, and a thrown mob that hits a wall takes your Counter Guard stacks as damage."
+description = "A Perfect Guard parry against a melee attacker grabs it with your free hand, as Grapple does, then throws it along your look. A thrown mob that hits a wall takes your Counter Guard stacks as damage."
+usage = "Punch or release sneak to throw the grabbed mob"
 lore1 = "Grab held for up to"
 lore2 = "Most counter stacks spent"
 

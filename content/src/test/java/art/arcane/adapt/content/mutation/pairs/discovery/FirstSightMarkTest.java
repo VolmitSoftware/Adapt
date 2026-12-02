@@ -4,6 +4,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -44,9 +46,10 @@ class FirstSightMarkTest {
     mark(1);
     bench.player.moveTo(new Loc(bench.world, 60.5D, SignatureBench.Y, 0.5D));
 
-    DiscoveryBench.use(bench);
+    PlayerInteractEvent click = DiscoveryBench.use(bench);
 
     assertThat(bench.player.location().blockX()).isZero();
+    assertThat(click.useItem()).isEqualTo(UseResult.DENY);
   }
 
   @Test
@@ -67,6 +70,28 @@ class FirstSightMarkTest {
     DiscoveryBench.use(bench);
 
     assertThat(bench.player.location().blockX()).isZero();
+  }
+
+  @Test
+  void aSneakingClockClickIsLeftToTheChronosClockAbilities() {
+    mark(3);
+    bench.player.moveTo(new Loc(bench.world, 60.5D, SignatureBench.Y, 0.5D));
+    bench.player.setSneaking(true);
+
+    DiscoveryBench.use(bench);
+
+    assertThat(bench.player.location().blockX()).isEqualTo(60);
+  }
+
+  @Test
+  void aRefusedReturnLeavesTheClickOpen() {
+    mark(1);
+    bench.player.moveTo(new Loc(bench.world, 300.5D, SignatureBench.Y, 0.5D));
+
+    PlayerInteractEvent click = DiscoveryBench.use(bench);
+
+    assertThat(click.useItem()).isEqualTo(UseResult.DEFAULT);
+    assertThat(bench.player.location().blockX()).isEqualTo(300);
   }
 
   private void mark(int level) {

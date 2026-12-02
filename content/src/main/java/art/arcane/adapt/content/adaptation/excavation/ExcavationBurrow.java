@@ -35,15 +35,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -71,7 +68,6 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> DURABILITY_RESERVE = CommonPreferences.toggle("durability-reserve", Text.key("adapt.excavation.preferences.excavationburrow.durability-reserve"), CommonPreferences.Toggle.OFF);
 
   private final Cooldowns cooldowns = cooldowns();
-  private Subscription burrowKey = Subscription.NONE;
   private final ExcavationShaft shaft = new ExcavationShaft(this, (PlayerRef player, BlockRef dug) -> {
     addStat(player, "excavation.burrow.blocks-burrowed", 1);
     xp(player, getConfig().xpPerBlock);
@@ -91,7 +87,6 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     registerMilestone("challenge_excavation_burrow_100", "excavation.burrow.burrows-dug", 100, 450);
   }
 
-
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, DEPTH, FOOD_RESERVE, DURABILITY_RESERVE);
@@ -103,17 +98,6 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     statLore(v, getConfig().durabilityCostPerBlock, 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 3);
     statLore(v, TextFormat.RED, "- ", getConfig().hungerCost, 4);
-  }
-
-  @Override
-  protected void onRuntimeActivated() {
-    burrowKey = BindingRoute.on(this, ExcavationDeclarations.BURROW, this::pressed);
-  }
-
-  @Override
-  public void unregister() {
-    burrowKey.cancel();
-    super.unregister();
   }
 
   @ReceiveCancelledEvents
@@ -129,7 +113,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || !BindingRoute.vanilla(p, ExcavationDeclarations.BURROW)) {
+    if (!p.isSneaking()) {
       return;
     }
 
@@ -146,18 +130,12 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     burrow(p, action == InteractAction.RIGHT_CLICK_AIR ? aimed(p) : e.clickedBlock(), vetoed, e);
   }
 
-  private void pressed(PlayerRef p) {
-    if (ItemKinds.isShovel(p.inventory().mainHand())) {
-      burrow(p, aimed(p), false, null);
-    }
-  }
-
   private static BlockRef aimed(PlayerRef p) {
     BlockRef target = p.targetBlock(5);
     return target == null ? p.world().blockAt(p.location()).relative(BlockFace.DOWN) : target;
   }
 
-  private void burrow(PlayerRef p, @Nullable BlockRef clicked, boolean vetoed, @Nullable PlayerInteractEvent e) {
+  private void burrow(PlayerRef p, @Nullable BlockRef clicked, boolean vetoed, PlayerInteractEvent e) {
     ItemRef hand = p.inventory().mainHand();
 
     if (clicked == null || !isShovelable(clicked.type())) {
@@ -172,7 +150,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     int level = context.level();
     long cooldownMillis = getCooldownMillis(level);
     if (vetoed) {
-      if (e != null && !cooldowns.isReady(p.uuid(), cooldownMillis)) {
+      if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
         e.setCancelled(true);
       }
       return;
@@ -212,9 +190,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     cooldowns.mark(p.uuid(), cooldownMillis);
     p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
-    if (e != null) {
-      e.setCancelled(true);
-    }
+    e.setCancelled(true);
 
     ExcavationFidelity.cue(this, p.location(), "burrow", FxArgs.builder().integer("depth", planSize)
             .id("block", clicked.type()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
@@ -265,7 +241,6 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
   private long getCooldownMillis(int level) {
     return Math.max(2000L, (long) Math.round(getConfig().cooldownMillisBase - (getLevelPercent(level) * getConfig().cooldownMillisFactor)));
   }
-
 
   @ConfigDescription("Sneak-right-click soft ground with a shovel to rapidly dig straight down, stopping before hazards.")
   protected static class Config extends AdaptationConfig {

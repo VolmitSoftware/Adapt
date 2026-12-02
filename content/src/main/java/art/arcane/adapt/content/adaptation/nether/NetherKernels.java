@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.motion.MotionAbility;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionInput;
@@ -47,9 +48,9 @@ public final class NetherKernels {
 
   /**
    * Lava Skater: while sprinting on a lava surface the player carves toward the look at {@code speed}, turning by
-   * {@code carve} a tick, and a press of {@code jump} lifts them to {@code jumpLift}.
+   * {@code carve} a tick, and a jump lifts them to {@code jumpLift}.
    */
-  public static MotionAbility lavaSkate(Id jump, Id cue) {
+  public static MotionAbility lavaSkate(Id cue) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       if (!body.onGround() || !body.sprinting() || !LAVA.equals(body.blockAt(0D, -0.2D, 0D))) {
@@ -62,7 +63,7 @@ public final class NetherKernels {
       Vec3 current = body.velocity().withY(0D);
       Vec3 target = look.multiply(tuning.scalar("speed", 0.45D));
       Vec3 carved = current.add(target.subtract(current).multiply(tuning.scalar("carve", 0.3D)));
-      if (input.pressed(jump)) {
+      if (input.pressed(VanillaAction.JUMP)) {
         return MotionResult.act(aged, carved.withY(tuning.scalar("jumpLift", 0.6D))).withCue(FxCue.of(cue));
       }
       return MotionResult.act(aged, carved.withY(body.velocity().y()));

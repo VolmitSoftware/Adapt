@@ -174,7 +174,8 @@ public final class MixedFace extends Signature<MixedFace.Config> {
       }
     };
     ExcavationFidelity.cue(this, origin.center(), "mixed_face", FxArgs.builder().integer("stone", stone.size())
-            .integer("soft", soft.size()).integer("pickaxe", pickaxe).integer("shovel", shovel).build(),
+            .integer("soft", soft.size()).integer("pickaxe", pickaxe).integer("shovel", shovel)
+            .vector("direction", player.eyeLocation().position().subtract(origin.center().position())).build(),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
         });
     pass(player, stone, pickaxe, true, () -> pass(player, soft, shovel, false, handBack));

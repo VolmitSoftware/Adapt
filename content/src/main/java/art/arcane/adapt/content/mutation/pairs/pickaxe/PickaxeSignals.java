@@ -161,12 +161,7 @@ final class PickaxeSignals {
         && active(TROPHY_POLISH, e.player()) != null;
   }
 
-  /** A press of the Quarry Sense key that its mutations act on: a pickaxe in the main hand of a holder of it. */
-  static boolean quarryKey(PlayerRef player) {
-    return ItemKinds.isPickaxe(player.inventory().mainHand()) && active(QUARRY_SENSE, player) != null;
-  }
-
-  /** A press of the Ore Chisel key that its mutations act on: a pickaxe in the main hand of a holder of it. */
+  /** An Ore Chisel use its mutations act on: a pickaxe in the main hand of a holder of it. */
   static boolean chiselKey(PlayerRef player) {
     return ItemKinds.isPickaxe(player.inventory().mainHand()) && active(ORE_CHISEL, player) != null;
   }

@@ -1,8 +1,5 @@
 {
   "en_us": {
-    "key.adapt.excavation.burrow": "Burrow",
-    "key.adapt.excavation.earth_mover": "Earth Mover",
-    "key.adapt.excavation.shaft_spring": "Shaft Spring",
     "key.adapt.excavation.ender_rise": "Ender Rise",
     "key.adapt.excavation.omni_split": "Omni-Tool Split",
     "key.adapt.excavation.spelunker": "Spelunker Scan",
@@ -12,6 +9,9 @@
     "subtitles.adapt.excavation.treasure": "Treasure unearthed",
     "subtitles.adapt.excavation.pour": "Foundation poured",
     "subtitles.adapt.excavation.ping": "Ore pings",
-    "item.adapt.excavation.tool.grading_stakes": "Grading Stakes"
+    "item.adapt.excavation.tool.grading_stakes": "Grading Stakes",
+    "item.adapt.stake.desc": "Marks ground to level",
+    "item.adapt.excavation.tool.grading_stakes.desc": "Levels the ground between stakes",
+    "item.adapt.omni_tool.desc": "Several tools in one that swaps to the right one"
   }
 }

@@ -131,7 +131,8 @@ lore2 = "Targets cut per jet"
 
 [mutated.signature.seaborne.agility.first]
 name = "Surface Breach"
-description = "A Hydro Jet that bursts out through the surface keeps flying: you get Air Dash charges to spend with a left click in the air, and the landing rolls on its own with no sneak."
+description = "A Hydro Jet that bursts through the surface keeps flying, grants Air Dash charges, and rolls your landing."
+usage = "Left-click in the air to spend an Air Dash charge"
 lore1 = "Mid-air dashes"
 lore2 = "Safe fall height (blocks)"
 
@@ -142,7 +143,8 @@ lore1 = "Blocks bored"
 
 [mutated.signature.seaborne.nether.second]
 name = "Lava Jet"
-description = "With Fire Resistance on you, sneaking in lava jets you forward as Hydro Jet does in water, at reduced strength."
+description = "With Fire Resistance on you, Hydro Jet works in lava at reduced strength."
+usage = "Sneak in lava"
 lore1 = "Share of the jet's push"
 
 [mutated.signature.seaborne.discovery.first]

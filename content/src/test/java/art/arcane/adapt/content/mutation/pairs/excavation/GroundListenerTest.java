@@ -73,8 +73,7 @@ class GroundListenerTest {
 
     Ground.dig(bench, 0, 60, 3, "dirt");
 
-    assertThat(zombie.isGlowing()).isTrue();
-    bench.advance(41);
+    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(40);
     assertThat(zombie.isGlowing()).isFalse();
   }
 
@@ -85,6 +84,6 @@ class GroundListenerTest {
 
     Ground.dig(bench, 0, 60, 3, "dirt");
 
-    assertThat(zombie.isGlowing()).isFalse();
+    assertThat(zombie.effect(Id.minecraft("glowing"))).isNull();
   }
 }

@@ -6,6 +6,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -51,7 +52,7 @@ class HeldComboTest {
     bench.kit.hit(bench.player, zombie, 2D, false);
     bench.player.setSneaking(true);
 
-    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).isCancelled()).isTrue();
+    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).useItem()).isEqualTo(UseResult.DENY);
 
     long window = chain.getComboWindowMillis(1);
     long until = System.currentTimeMillis() + window + 500L;
@@ -68,7 +69,7 @@ class HeldComboTest {
     chain = bench.upgrade("unarmed", UnbrokenCombo.class, 1);
     bench.player.setSneaking(true);
 
-    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).isCancelled()).isFalse();
+    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).useItem()).isEqualTo(UseResult.DEFAULT);
   }
 
   @Test
@@ -77,6 +78,6 @@ class HeldComboTest {
     chain = bench.upgrade("unarmed", UnbrokenCombo.class, 1);
     bench.kit.hit(bench.player, zombie, 2D, false);
 
-    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).isCancelled()).isFalse();
+    assertThat(clicks.click(InteractAction.RIGHT_CLICK_AIR).useItem()).isEqualTo(UseResult.DEFAULT);
   }
 }

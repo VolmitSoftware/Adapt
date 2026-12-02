@@ -1,9 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.input.Subscription;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -41,7 +38,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class RunningBench extends PairAbility<RunningBench.Config> {
   private final Set<UUID> crafting = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Long> heldUntil = playerState();
-  private Subscription stationKey = Subscription.NONE;
 
   public RunningBench(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
@@ -54,13 +50,7 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
   }
 
   @Override
-  protected void onRuntimeActivated() {
-    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
-  }
-
-  @Override
   public void unregister() {
-    stationKey.cancel();
     crafting.clear();
     super.unregister();
   }

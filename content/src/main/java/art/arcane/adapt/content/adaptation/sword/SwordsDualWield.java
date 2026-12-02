@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -34,20 +35,19 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.input.BindingPort;
-import art.arcane.adapt.api.input.KeyEdge;
-import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import java.util.Map;
@@ -58,9 +58,7 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
   public static final Id ID = Id.adapt("sword/dual_wield");
   private static final Rgb GOLD = Rgb.of(0xFFD54A);
   private final Cooldowns fxThrottle = cooldowns();
-  private final Map<UUID, Integer> presses = new ConcurrentHashMap<>();
-  private Subscription attackKeys = Subscription.NONE;
-  private boolean listening;
+  private final Map<UUID, Integer> hits = new ConcurrentHashMap<>();
 
   public SwordsDualWield() {
     super(ID);
@@ -105,11 +103,8 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
 
     boolean sameWeapon = main.type().equals(off.type());
     double multiplier = sameWeapon ? getSameMultiplier(combat.level()) : getMixedMultiplier(combat.level());
-    if (listen()) {
-      if (!offHandTurn(p)) {
-        return;
-      }
-      p.swingHand(Hand.OFF_HAND);
+    if (BindingPort.current().available() && !offHandTurn(p, e)) {
+      return;
     }
     double originalDamage = e.damage();
     e.setDamage(scaledDamage(originalDamage, multiplier));
@@ -136,33 +131,34 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
 
   @Override
   public void unregister() {
-    attackKeys.cancel();
-    presses.clear();
+    hits.clear();
     super.unregister();
   }
 
-  /**
-   * Where the client reports its attack key, hits alternate hands: every second press is the off hand's, which
-   * swings and carries the bonus. False where key edges are not reported.
-   */
-  private synchronized boolean listen() {
-    BindingPort port = BindingPort.current();
-    if (!port.available()) {
-      return false;
-    }
-    if (!listening) {
-      attackKeys = BindingRoute.edges(this, SwordsDeclarations.BIND_DUAL_WIELD, (PlayerRef player, KeyEdge edge) -> {
-        if (edge == KeyEdge.PRESS) {
-          presses.merge(player.uuid(), 1, (Integer a, Integer b) -> (a + b) & 1);
-        }
-      });
-      listening = true;
-    }
-    return true;
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    hits.remove(e.player().uuid());
   }
 
-  private boolean offHandTurn(PlayerRef p) {
-    return presses.getOrDefault(p.uuid(), 1) == 0;
+  /**
+   * Where the client is modded, swings alternate hands: every second swing that lands is the off hand's, which swings
+   * and carries the bonus. A sweep shares its swing's turn; ability damage never takes a turn.
+   */
+  private boolean offHandTurn(PlayerRef p, EntityDamageByEntityEvent e) {
+    if (AbilityDamage.dealing() || AbilityDamage.fixed(e)) {
+      return false;
+    }
+    if (e.cause() == DamageCause.ENTITY_SWEEP_ATTACK) {
+      return hits.getOrDefault(p.uuid(), 1) == 0;
+    }
+    if (e.cause() != DamageCause.ENTITY_ATTACK) {
+      return false;
+    }
+    boolean off = hits.merge(p.uuid(), 1, (Integer a, Integer b) -> (a + b) & 1) == 0;
+    if (off) {
+      p.swingHand(Hand.OFF_HAND);
+    }
+    return off;
   }
 
   private double getSameMultiplier(int level) {

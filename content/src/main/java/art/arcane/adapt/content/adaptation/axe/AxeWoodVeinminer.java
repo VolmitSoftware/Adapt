@@ -40,7 +40,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -107,7 +106,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
 
     PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
-    if (!preference(p, AxePreferences.TRIGGER).accepts(BindingRoute.vanilla(p, AxesDeclarations.Bindings.VEINMINE) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.VEINMINE)) || !ItemKinds.isAxe(tool) || !AxeFelling.isWood(e.block().type())) {
+    if (!preference(p, AxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isAxe(tool) || !AxeFelling.isWood(e.block().type())) {
       return;
     }
 
